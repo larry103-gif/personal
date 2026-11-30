@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>拼豆工作室 Perler Beads Studio</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入 EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        :root {
+            --bg-cream: #FDF8F2;
+            --wood-light: #F3E5D0;
+            --wood-dark: #D4B483;
+            --ink-brown: #4A3B32;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--ink-brown);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+        }
+        .craft-bg {
+            background-image: radial-gradient(#E2D4C0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        .bead-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 rgba(74, 59, 50, 0.2);
+            cursor: pointer;
+        }
+        .bead-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(74, 59, 50, 0.22);
+        }
+        .bead-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(74, 59, 50, 0.2);
+        }
+        .bead-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .color-swatch {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            cursor: pointer;
+        }
+        .color-swatch.active {
+            transform: scale(1.16);
+            box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #4A3B32;
+            z-index: 10;
+        }
+        .hue-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(to right,
+                #ff0000 0%,
+                #ffff00 17%,
+                #00ff00 33%,
+                #00ffff 50%,
+                #0000ff 67%,
+                #ff00ff 83%,
+                #ff0000 100%
+            );
+            border: 2px solid #E5D5C0;
+            outline: none;
+            cursor: pointer;
+        }
+        .hue-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 3px solid #4A3B32;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            cursor: grab;
+        }
+        .hue-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 3px solid #4A3B32;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            cursor: grab;
+        }
+        @keyframes ironingMotion {
+            0% { transform: translate(-25px, -15px) rotate(-12deg); }
+            25% { transform: translate(25px, -10px) rotate(8deg); }
+            50% { transform: translate(20px, 18px) rotate(-6deg); }
+            75% { transform: translate(-20px, 15px) rotate(10deg); }
+            100% { transform: translate(-25px, -15px) rotate(-12deg); }
+        }
+        .animate-iron {
+            animation: ironingMotion 1.1s infinite ease-in-out;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(4deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        #beadCanvas {
+            touch-action: none;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4B483;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="craft-bg min-h-screen flex flex-col">
+
+    <!-- ==================== 全域通知提示條 (Toast) ==================== -->
+    <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+        <div id="toastInner" class="bg-[#4A3B32] text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base flex items-center gap-2.5 border-2 border-[#D4B483]">
+            <i id="toastIcon" class="fa-solid fa-sparkles text-amber-300"></i>
+            <span id="toastText">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- ==================== 1. 主選單畫面 ==================== -->
+    <section id="mainMenuScreen" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 transition-opacity duration-300 relative">
+        
+        <!-- 右上角雲端帳號與進度狀態列 -->
+        <div class="w-full max-w-5xl flex justify-end items-center gap-2.5 mb-3">
+            <div id="menuGuestBar" class="flex items-center gap-2">
+                <button type="button" onclick="openAuthModal('login')" class="bead-btn bg-white hover:bg-amber-50 text-[#4A3B32] border-2 border-[#E5D5C0] px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-cloud text-sky-500"></i> 登入 / 註冊雲端同步
+                </button>
+            </div>
+            <div id="menuUserBar" class="hidden flex flex-wrap items-center gap-2 bg-white/95 border-2 border-[#E5D5C0] px-3.5 py-1.5 rounded-2xl shadow-sm">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="menuUserEmail" class="text-xs sm:text-sm font-black text-[#4A3B32] max-w-[160px] truncate">創作者</span>
+                </div>
+                <button type="button" onclick="openCloudGalleryModal()" class="bead-btn bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-folder-open"></i> 雲端作品庫
+                </button>
+                <button type="button" onclick="logoutUser()" class="text-xs font-bold text-stone-400 hover:text-rose-500 px-2 py-1 rounded-lg transition">
+                    登出
+                </button>
+            </div>
+        </div>
+
+        <!-- 標題橫幅區 -->
+        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 bg-amber-100 border-2 border-amber-300 text-amber-900 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-4 shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+                <span>手作像素工藝模擬器 · 支援熨燙定型與雲端同步</span>
+            </div>
+            
+            <div class="flex items-center justify-center gap-3 sm:gap-4 mb-3">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-float" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="20" fill="#FF5E7E"/>
+                    <circle cx="24" cy="24" r="7" fill="#FDF8F2"/>
+                    <path d="M12 16 A14 14 0 0 1 28 10" stroke="rgba(255,255,255,0.6)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                </svg>
+                <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-[#4A3B32] drop-shadow-sm">
+                    拼豆工作室
+                </h1>
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-float" style="animation-delay: 0.8s;" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="20" fill="#38BDF8"/>
+                    <circle cx="24" cy="24" r="7" fill="#FDF8F2"/>
+                    <path d="M12 16 A14 14 0 0 1 28 10" stroke="rgba(255,255,255,0.6)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+            <p class="text-sm sm:text-lg text-[#7A6558] font-medium">
+                挑選你喜歡的遊玩模式，一顆一顆排列出專屬你的立體像素藝術！
+            </p>
+        </div>
+
+        <!-- 主選單三個選項卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-7 w-full max-w-5xl">
+            
+            <!-- 選項 1：自由創作模式 -->
+            <button type="button" onclick="startGame('free')" class="bead-btn group bg-white hover:bg-rose-50/60 border-4 border-[#E8D8C3] hover:border-rose-400 rounded-3xl p-6 sm:p-8 text-left flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-rose-100 rounded-full opacity-60 group-hover:scale-125 transition-transform pointer-events-none"></div>
+                <div class="pointer-events-none">
+                    <div class="w-16 h-16 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-3xl shadow-md mb-5 group-hover:rotate-6 transition-transform">
+                        <i class="fa-solid fa-palette"></i>
+                    </div>
+                    <span class="inline-block bg-rose-100 text-rose-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">選項一 · 無限創意</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-[#4A3B32] mb-2">自由創作</h2>
+                    <p class="text-sm text-[#7A6558] leading-relaxed">
+                        自由調整釘板大小，搭配 24 色與無段 16 進制調色盤，隨心所欲設計你的專屬像素作品並熨燙保存！
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-rose-600 font-bold text-sm pointer-events-none">
+                    <span>開始自由拼豆</span>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+                </div>
+            </button>
+
+            <!-- 選項 2：圖案臨摹模式 -->
+            <button type="button" onclick="startGame('template')" class="bead-btn group bg-white hover:bg-sky-50/60 border-4 border-[#E8D8C3] hover:border-sky-400 rounded-3xl p-6 sm:p-8 text-left flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-sky-100 rounded-full opacity-60 group-hover:scale-125 transition-transform pointer-events-none"></div>
+                <div class="pointer-events-none">
+                    <div class="w-16 h-16 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-3xl shadow-md mb-5 group-hover:-rotate-6 transition-transform">
+                        <i class="fa-solid fa-border-all"></i>
+                    </div>
+                    <span class="inline-block bg-sky-100 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">選項二 · 療癒手作</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-[#4A3B32] mb-2">圖案臨摹</h2>
+                    <p class="text-sm text-[#7A6558] leading-relaxed">
+                        跟著釘板上的半透明底稿提示，挑選 12 款可愛圖案依序填入對應色彩，享受零壓力的拼豆樂趣。
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-sky-600 font-bold text-sm pointer-events-none">
+                    <span>選擇可愛圖稿</span>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+                </div>
+            </button>
+
+            <!-- 選項 3：限時挑戰模式 -->
+            <button type="button" onclick="startGame('challenge')" class="bead-btn group bg-white hover:bg-amber-50/60 border-4 border-[#E8D8C3] hover:border-amber-400 rounded-3xl p-6 sm:p-8 text-left flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-amber-100 rounded-full opacity-60 group-hover:scale-125 transition-transform pointer-events-none"></div>
+                <div class="pointer-events-none">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-3xl shadow-md mb-5 group-hover:rotate-6 transition-transform">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">選項三 · 極速達人</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-[#4A3B32] mb-2">限時挑戰</h2>
+                    <p class="text-sm text-[#7A6558] leading-relaxed">
+                        在 90 秒倒數內精準復刻指定圖案！達成 100% 零誤放正確率立即過關結算並獲得高分評價。
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-amber-600 font-bold text-sm pointer-events-none">
+                    <span>挑戰拼豆極限</span>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+                </div>
+            </button>
+
+        </div>
+
+        <!-- 底部操作提示 -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm text-[#8C7668] font-medium">
+            <span class="flex items-center gap-1.5 bg-white/80 px-3.5 py-1.5 rounded-full border border-[#E5D5C0]">
+                <i class="fa-solid fa-hand-pointer text-rose-500"></i> 點擊或拖曳連續放豆
+            </span>
+            <span class="flex items-center gap-1.5 bg-white/80 px-3.5 py-1.5 rounded-full border border-[#E5D5C0]">
+                <i class="fa-solid fa-temperature-high text-amber-500"></i> 熨斗定型融化效果
+            </span>
+            <span class="flex items-center gap-1.5 bg-white/80 px-3.5 py-1.5 rounded-full border border-[#E5D5C0]">
+                <i class="fa-solid fa-cloud-arrow-up text-sky-500"></i> 會員雲端作品庫同步
+            </span>
+        </div>
+    </section>
+
+    <!-- ==================== 2. 遊戲工作台畫面 ==================== -->
+    <section id="gameScreen" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto p-3 sm:p-5 gap-3 sm:gap-4">
+        
+        <!-- 頂部狀態與導覽列 -->
+        <header class="bg-white border-2 border-[#E5D5C0] rounded-2xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="returnToMenu()" class="bead-btn bg-[#F3E5D0] hover:bg-[#E7D2B5] text-[#4A3B32] px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="hidden sm:inline">主選單</span>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="modeBadge" class="bg-rose-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">自由創作</span>
+                        <h2 id="modeTitle" class="font-black text-base sm:text-lg text-[#4A3B32]">自由畫布</h2>
+                    </div>
+                    <p id="modeSubtitle" class="text-xs text-[#7A6558] hidden sm:block">點擊畫布放置拼豆，完成後可使用上方熨斗定型</p>
+                </div>
+            </div>
+
+            <!-- 中間動態計分板 / 挑戰完成按鈕 / 倒數計時器 -->
+            <div id="statusPanel" class="flex items-center gap-2.5 sm:gap-4 flex-wrap">
+                <!-- 自由創作網格尺寸切換 -->
+                <div id="freeGridControls" class="flex items-center gap-1.5 bg-[#FDF8F2] p-1 rounded-xl border border-[#E5D5C0]">
+                    <span class="text-xs font-bold text-[#7A6558] pl-2">釘板：</span>
+                    <button type="button" onclick="changeGridSize(12)" data-size="12" class="grid-size-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#4A3B32] text-white">12×12</button>
+                    <button type="button" onclick="changeGridSize(16)" data-size="16" class="grid-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-[#4A3B32] hover:bg-[#F3E5D0]">16×16</button>
+                    <button type="button" onclick="changeGridSize(20)" data-size="20" class="grid-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-[#4A3B32] hover:bg-[#F3E5D0]">20×20</button>
+                </div>
+
+                <!-- 臨摹 / 挑戰圖案選擇器 -->
+                <div id="templateControls" class="hidden flex items-center gap-2">
+                    <select id="templateSelect" onchange="selectTemplate(this.value)" class="bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-[#4A3B32] focus:outline-none focus:border-sky-400">
+                    </select>
+                </div>
+
+                <!-- 限時挑戰計時器與完成結算按鈕 (僅挑戰模式顯示) -->
+                <div id="timerBox" class="hidden flex items-center gap-2 bg-amber-50 border-2 border-amber-300 px-3.5 py-1.5 rounded-xl">
+                    <i class="fa-solid fa-clock text-amber-500 animate-pulse"></i>
+                    <span id="timerText" class="font-black text-base sm:text-lg text-amber-700 tabular-nums">01:30</span>
+                </div>
+                <button type="button" id="submitChallengeBtn" onclick="finishChallengeNow()" class="hidden bead-btn bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-flag-checkered"></i> 完成並計算正確率
+                </button>
+            </div>
+
+            <!-- 右側：雲端存檔與作品庫按鈕 + 已放豆數 -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openSaveCloudModal()" class="bead-btn bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span class="hidden sm:inline">雲端存檔</span>
+                </button>
+                <button type="button" onclick="openCloudGalleryModal()" class="bead-btn bg-[#FDF8F2] hover:bg-amber-50 text-[#4A3B32] border border-[#E5D5C0] px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-folder-open text-amber-500"></i>
+                    <span class="hidden md:inline">作品庫</span>
+                </button>
+                <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold text-[#7A6558] bg-[#FDF8F2] px-3 py-1.5 rounded-xl border border-[#E5D5C0]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
+                    <span>已放：<strong id="beadCountText" class="text-[#4A3B32]">0</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 上方整合區：手作工具箱 + 拼豆調色盤 (置於畫布正上方方便操作) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            
+            <!-- 左上：手作工具箱與熨斗操作區 -->
+            <section class="lg:col-span-5 bg-white border-2 border-[#E5D5C0] rounded-3xl p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-black text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-toolbox text-amber-500"></i> 手作工具箱
+                    </h3>
+                    <div class="flex items-center gap-3 text-xs font-bold">
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="checkbox" id="toggleGridLines" checked onchange="renderCanvas()" class="w-3.5 h-3.5 accent-rose-500 rounded">
+                            <span>網格線</span>
+                        </label>
+                        <label id="hintToggleRow" class="hidden flex items-center gap-1 cursor-pointer">
+                            <input type="checkbox" id="toggleHints" checked onchange="renderCanvas()" class="w-3.5 h-3.5 accent-sky-500 rounded">
+                            <span>底稿提示</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 繪製工具 + 復原/重做/清空 -->
+                <div class="grid grid-cols-6 gap-1.5">
+                    <button type="button" id="toolPen" onclick="setTool('pen')" class="bead-btn bg-[#4A3B32] text-white py-2 px-1 rounded-xl font-bold text-xs flex flex-col items-center gap-0.5">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                        <span>放豆</span>
+                    </button>
+                    <button type="button" id="toolEraser" onclick="setTool('eraser')" class="bead-btn bg-[#FDF8F2] text-[#4A3B32] border border-[#E5D5C0] py-2 px-1 rounded-xl font-bold text-xs flex flex-col items-center gap-0.5">
+                        <i class="fa-solid fa-eraser text-xs"></i>
+                        <span>夾起</span>
+                    </button>
+                    <button type="button" id="toolPicker" onclick="setTool('picker')" class="bead-btn bg-[#FDF8F2] text-[#4A3B32] border border-[#E5D5C0] py-2 px-1 rounded-xl font-bold text-xs flex flex-col items-center gap-0.5">
+                        <i class="fa-solid fa-eye-dropper text-xs"></i>
+                        <span>吸色</span>
+                    </button>
+                    <button type="button" id="undoBtn" onclick="undo()" disabled class="bead-btn bg-[#F3E5D0] text-[#4A3B32] py-2 px-1 rounded-xl font-bold text-xs flex flex-col items-center gap-0.5">
+                        <i class="fa-solid fa-rotate-left text-xs"></i>
+                        <span>復原</span>
+                    </button>
+                    <button type="button" id="redoBtn" onclick="redo()" disabled class="bead-btn bg-[#F3E5D0] text-[#4A3B32] py-2 px-1 rounded-xl font-bold text-xs flex flex-col items-center gap-0.5">
+                        <i class="fa-solid fa-rotate-right text-xs"></i>
+                        <span>重做</span>
+                    </button>
+                    <button type="button" onclick="confirmClearBoard()" class="bead-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 py-2 px-1 rounded-xl font-bold text-xs flex flex-col items-center gap-0.5">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                        <span>清空</span>
+                    </button>
+                </div>
+
+                <!-- 熨斗定型與儲存匯出 -->
+                <div class="grid grid-cols-12 gap-2">
+                    <button type="button" id="ironBtn" onclick="toggleIroning()" class="col-span-7 bead-btn bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-fire-burner"></i>
+                        <span id="ironBtnText">熨斗加熱定型</span>
+                    </button>
+                    <button type="button" onclick="exportArtwork()" class="col-span-5 bead-btn bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 px-2.5 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>下載 PNG</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右上：24色拼豆調色盤 + 無段 16 進制色相調色器 -->
+            <section class="lg:col-span-7 bg-white border-2 border-[#E5D5C0] rounded-3xl p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-black text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-swatchbook text-rose-500"></i> 拼豆色庫
+                        </h3>
+                        <span id="selectedColorName" class="text-xs font-bold bg-[#F3E5D0] px-2.5 py-0.5 rounded-full text-[#4A3B32]">櫻花粉</span>
+                    </div>
+                    <!-- 當前手持拼豆預覽 + HEX 輸入 -->
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-[#FDF8F2] px-2.5 py-1 rounded-xl border border-[#E5D5C0]">
+                            <span id="currentBeadDot" class="w-4 h-4 rounded-full border border-black/15 inline-block shadow-inner" style="background:#FF5E7E;"></span>
+                            <span id="currentBeadHex" class="text-xs font-mono font-bold text-[#7A6558]">#FF5E7E</span>
+                        </div>
+                        <label class="relative w-7 h-7 rounded-lg border-2 border-[#E5D5C0] overflow-hidden cursor-pointer shadow-inner shrink-0" title="開啟精細調色盤">
+                            <input type="color" id="nativeColorPicker" value="#FF5E7E" oninput="onNativePickerChange(this.value)" class="absolute -inset-2 w-12 h-12 cursor-pointer opacity-0">
+                            <div id="nativeColorPreview" class="w-full h-full" style="background-color: #FF5E7E;"></div>
+                        </label>
+                        <div class="flex items-center bg-[#FDF8F2] border border-[#E5D5C0] focus-within:border-sky-400 rounded-lg px-2 py-0.5 w-20">
+                            <span class="text-[11px] font-black text-[#9C8677] mr-0.5">#</span>
+                            <input type="text" id="hexColorInput" maxlength="6" value="FF5E7E" placeholder="FF5E7E"
+                                oninput="onHexTextInput(this.value)"
+                                onkeydown="if(event.key==='Enter') this.blur()"
+                                class="w-full bg-transparent text-xs font-mono font-black text-[#4A3B32] uppercase focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 24 顆顏色色票橫向網格 -->
+                <div id="paletteGrid" class="grid grid-cols-12 gap-1.5 sm:gap-2">
+                </div>
+
+                <!-- 無段彩虹色相滑桿 -->
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-black text-[#7A6558] shrink-0"><i class="fa-solid fa-sliders text-sky-500 mr-1"></i>無段色相</span>
+                    <input type="range" id="hueSlider" min="0" max="360" value="348" oninput="onHueSliderChange(this.value)" class="hue-slider flex-1" title="拖曳調整色相">
+                    <span id="customColorBadge" class="hidden">#FF5E7E</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- 下方主畫布區：拼豆釘板互動畫布 -->
+        <main class="flex-1 flex flex-col items-center justify-center py-1">
+            <div class="relative bg-[#EEDCC3] p-3 sm:p-5 rounded-[2rem] border-4 border-[#D4B483] shadow-xl w-full max-w-[540px] aspect-square flex items-center justify-center">
+                <!-- 釘板四個角落裝飾螺絲孔 -->
+                <span class="absolute top-2.5 left-2.5 w-3 h-3 rounded-full bg-[#C4A170] shadow-inner"></span>
+                <span class="absolute top-2.5 right-2.5 w-3 h-3 rounded-full bg-[#C4A170] shadow-inner"></span>
+                <span class="absolute bottom-2.5 left-2.5 w-3 h-3 rounded-full bg-[#C4A170] shadow-inner"></span>
+                <span class="absolute bottom-2.5 right-2.5 w-3 h-3 rounded-full bg-[#C4A170] shadow-inner"></span>
+
+                <!-- 畫布本體 -->
+                <canvas id="beadCanvas" class="w-full h-full rounded-2xl bg-[#FAF4EB] shadow-inner cursor-crosshair"></canvas>
+
+                <!-- 熨燙中動態覆蓋層 -->
+                <div id="ironingOverlay" class="hidden absolute inset-0 bg-amber-900/25 backdrop-blur-[2px] rounded-[1.8rem] flex flex-col items-center justify-center z-20">
+                    <div class="bg-white/95 px-6 py-5 rounded-3xl shadow-2xl border-4 border-amber-400 flex flex-col items-center text-center">
+                        <div class="text-5xl text-rose-500 mb-3 animate-iron">
+                            <i class="fa-solid fa-shirt"></i>
+                        </div>
+                        <p class="font-black text-lg text-[#4A3B32]">正在高溫熨燙定型中...</p>
+                        <p class="text-xs text-[#7A6558] mt-1">嘶嘶～塑膠拼豆正在均勻融化黏合！</p>
+                    </div>
+                </div>
+
+                <!-- 已熨燙定型徽章 -->
+                <div id="ironedBadge" class="hidden absolute top-4 right-4 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 z-10">
+                    <i class="fa-solid fa-fire"></i> 已熨燙定型成品
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ==================== 3. 清空確認自訂對話框 ==================== -->
+    <div id="clearModal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-14 h-14 bg-rose-100 text-rose-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-black text-xl text-[#4A3B32] mb-1">確定要清空釘板嗎？</h3>
+            <p class="text-xs text-[#7A6558] mb-5">畫布上所有的拼豆都會被移除（可使用復原鍵救回）</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeClearModal()" class="bead-btn bg-[#F3E5D0] text-[#4A3B32] py-2.5 rounded-xl font-bold text-sm">先不要</button>
+                <button type="button" onclick="executeClearBoard()" class="bead-btn bg-rose-500 text-white py-2.5 rounded-xl font-bold text-sm">確認清空</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. 挑戰模式結算彈窗 ==================== -->
+    <div id="resultModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 sm:p-7 max-w-md w-full text-center shadow-2xl">
+            <div class="w-16 h-16 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner">
+                <i id="resultIcon" class="fa-solid fa-trophy"></i>
+            </div>
+            <span id="resultBadge" class="inline-block bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full mb-2">挑戰結算完成</span>
+            <h3 id="resultTitle" class="font-black text-2xl text-[#4A3B32] mb-1">最終正確率 100%！</h3>
+            <p id="resultDesc" class="text-xs sm:text-sm text-[#7A6558] mb-4">每一顆豆子的顏色都精準無誤！</p>
+
+            <div class="grid grid-cols-2 gap-3 bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-2xl p-3.5 mb-5">
+                <div>
+                    <div class="text-[11px] font-bold text-[#7A6558]">最終正確率</div>
+                    <div id="resultAccuracy" class="text-2xl font-black text-emerald-600">100%</div>
+                    <div id="resultStatsDetail" class="text-[11px] font-bold text-[#8C7668] mt-0.5">0/0 · 誤放 0</div>
+                </div>
+                <div class="border-l border-[#E5D5C0]">
+                    <div class="text-[11px] font-bold text-[#7A6558]">剩餘時間</div>
+                    <div id="resultTime" class="text-2xl font-black text-amber-600">45 秒</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeResultModalAndIron()" class="bead-btn bg-gradient-to-r from-amber-500 to-rose-500 text-white py-2.5 rounded-xl font-black text-xs sm:text-sm">
+                    <i class="fa-solid fa-fire mr-1"></i> 立即熨燙定型
+                </button>
+                <button type="button" onclick="nextChallengeOrTemplate()" class="bead-btn bg-sky-500 text-white py-2.5 rounded-xl font-black text-xs sm:text-sm">
+                    挑戰下一關 <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 雲端會員登入 / 註冊驗證碼彈窗 ==================== -->
+    <div id="authModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-6 max-w-md w-full shadow-2xl relative">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F3E5D0] text-[#4A3B32] font-black text-sm flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 bg-sky-100 text-sky-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
+                    <i class="fa-solid fa-cloud"></i>
+                </div>
+                <h3 class="font-black text-xl text-[#4A3B32]">雲端手作帳號</h3>
+                <p class="text-xs text-[#7A6558]">跨裝置保存你的每一幅拼豆作品與進度</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-[#F3E5D0] p-1 rounded-2xl mb-4">
+                <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl font-black text-xs sm:text-sm bg-white text-[#4A3B32] shadow-xs transition">帳號登入</button>
+                <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl font-black text-xs sm:text-sm text-[#7A6558] transition">新會員註冊</button>
+            </div>
+
+            <!-- 登入表單 -->
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">電子信箱</label>
+                    <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">密碼</label>
+                    <input type="password" id="loginPassword" required placeholder="請輸入密碼" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-500 bg-rose-50 p-2.5 rounded-xl"></p>
+                <button type="submit" id="loginSubmitBtn" class="w-full bead-btn bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-black text-sm">立即登入雲端</button>
+            </form>
+
+            <!-- 註冊表單 (含 EmailJS 驗證碼) -->
+            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">創作者暱稱</label>
+                    <input type="text" id="regNickname" required placeholder="例如：小豆子達人" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">電子信箱 (接收驗證碼)</label>
+                    <div class="flex gap-2">
+                        <input type="email" id="regEmail" required placeholder="name@example.com" class="flex-1 bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none">
+                        <button type="button" id="sendCodeBtn" onclick="sendVerificationCode()" class="bead-btn bg-amber-400 hover:bg-amber-500 text-[#4A3B32] px-3 py-2 rounded-xl font-black text-xs shrink-0">寄送驗證碼</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">6 位數信箱驗證碼</label>
+                    <input type="text" id="regCode" maxlength="6" required placeholder="請輸入信件中的 6 位數字" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-mono font-black tracking-widest focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">設定登入密碼 (至少 6 碼)</label>
+                    <input type="password" id="regPassword" minlength="6" required placeholder="請設定密碼" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <p id="regErrorMsg" class="hidden text-xs font-bold text-rose-500 bg-rose-50 p-2.5 rounded-xl"></p>
+                <button type="submit" id="regSubmitBtn" class="w-full bead-btn bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-black text-sm">驗證並完成註冊</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 6. 雲端存檔命名彈窗 ==================== -->
+    <div id="saveCloudModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 class="font-black text-lg text-[#4A3B32] mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up text-sky-500"></i> 儲存作品至雲端
+            </h3>
+            <p class="text-xs text-[#7A6558] mb-4">為這幅拼豆作品取一個名字吧！</p>
+            <input type="text" id="cloudWorkTitle" maxlength="30" placeholder="輸入作品名稱..." class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-bold mb-4 focus:outline-none">
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeSaveCloudModal()" class="bead-btn bg-[#F3E5D0] text-[#4A3B32] py-2.5 rounded-xl font-bold text-sm">取消</button>
+                <button type="button" id="confirmSaveCloudBtn" onclick="saveCurrentWorkToCloud()" class="bead-btn bg-sky-500 text-white py-2.5 rounded-xl font-black text-sm">確認上傳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 7. 雲端作品庫彈窗 ==================== -->
+    <div id="cloudGalleryModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5D5C0]">
+                <div>
+                    <h3 class="font-black text-xl text-[#4A3B32] flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-amber-500"></i> 我的雲端作品庫
+                    </h3>
+                    <p id="galleryUserSubtitle" class="text-xs font-bold text-[#7A6558]">創作者</p>
+                </div>
+                <button type="button" onclick="closeCloudGalleryModal()" class="w-8 h-8 rounded-full bg-[#F3E5D0] text-[#4A3B32] font-black text-sm flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="cloudWorksList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto py-4 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 8. 核心拼豆遊戲邏輯腳本 ==================== -->
+    <script>
+        /* -------------------- 24 色精選拼豆色票 -------------------- */
+        const BEAD_PALETTE = [
+            { name: '櫻花粉', hex: '#FF5E7E' },
+            { name: '正紅色', hex: '#EF4444' },
+            { name: '活力橘', hex: '#F97316' },
+            { name: '向日葵黃', hex: '#FACC15' },
+            { name: '奶油淡黃', hex: '#FEF08A' },
+            { name: '嫩芽萊姆', hex: '#84CC16' },
+            { name: '森林翠綠', hex: '#16A34A' },
+            { name: '薄荷青綠', hex: '#2DD4BF' },
+            { name: '晴空藍', hex: '#38BDF8' },
+            { name: '深海寶藍', hex: '#2563EB' },
+            { name: '夢幻薰衣草', hex: '#A855F7' },
+            { name: '莓果紫紅', hex: '#DB2777' },
+            { name: '純淨白', hex: '#FFFFFF' },
+            { name: '雲朵淺灰', hex: '#CBD5E1' },
+            { name: '岩石中灰', hex: '#64748B' },
+            { name: '曜石黑', hex: '#1E293B' },
+            { name: '蜜桃膚色', hex: '#FDBA74' },
+            { name: '焦糖琥珀', hex: '#D97706' },
+            { name: '可可深棕', hex: '#78350F' },
+            { name: '冰晶淺藍', hex: '#BAE6FD' },
+            { name: '淡紫丁香', hex: '#E9D5FF' },
+            { name: '西瓜淺綠', hex: '#BBF7D0' },
+            { name: '珊瑚粉橘', hex: '#FB7185' },
+            { name: '古銅金黃', hex: '#CA8A04' }
+        ];
+
+        /* -------------------- 32 款內建可愛像素圖案範本 (12x12，已校正難易度並新增20款) -------------------- */
+        const TEMPLATES = [
+            // --- 原有 12 款 (難易度已由「簡單」至「困難」正確排序) ---
+            {
+                id: 'heart', name: '經典愛心 (簡單)', size: 12,
+                rows: [
+                    '............',
+                    '..RR....RR..',
+                    '.RRRR..RRRR.',
+                    'RRRRRRRRRRRR',
+                    'RRRRRRRRRRRR',
+                    'RRRRRRRRRRRR',
+                    '.RRRRRRRRRR.',
+                    '..RRRRRRRR..',
+                    '...RRRRRR...',
+                    '....RRRR....',
+                    '.....RR.....',
+                    '............'
+                ],
+                map: { 'R': '#EF4444' }
+            },
+            {
+                id: 'watermelon', name: '多汁西瓜片 (簡單)', size: 12,
+                rows: [
+                    '............',
+                    '............',
+                    '.GGGGGGGGGG.',
+                    '.GWWWWWWWWG.',
+                    '..GRRRRRRG..',
+                    '..GRKRRKRG..',
+                    '...GRRRRG...',
+                    '...GRKRRG...',
+                    '....GRRG....',
+                    '.....GG.....',
+                    '............',
+                    '............'
+                ],
+                map: { 'G': '#16A34A', 'W': '#BBF7D0', 'R': '#EF4444', 'K': '#1E293B' }
+            },
+            {
+                id: 'star', name: '閃亮許願星 (簡單)', size: 12,
+                rows: [
+                    '.....YY.....',
+                    '.....YY.....',
+                    '....YYYY....',
+                    '.YYYYYYYYYY.',
+                    '..YYYYYYYY..',
+                    '...YYKYYK...',
+                    '...YYYYYY...',
+                    '..YYYYYYYY..',
+                    '..YYY..YYY..',
+                    '.YYY....YYY.',
+                    '.YY......YY.',
+                    '............'
+                ],
+                map: { 'Y': '#FACC15', 'K': '#1E293B' }
+            },
+            {
+                id: 'icecream', name: '雙球甜筒冰淇淋 (簡單)', size: 12,
+                rows: [
+                    '....PPPP....',
+                    '...PPPPPP...',
+                    '...PPPPPP...',
+                    '...MMMMMM...',
+                    '..MMMMMMMM..',
+                    '..MMMMMMMM..',
+                    '...OOOOOO...',
+                    '....OOOO....',
+                    '....OOOO....',
+                    '.....OO.....',
+                    '.....OO.....',
+                    '............'
+                ],
+                map: { 'P': '#FF5E7E', 'M': '#2DD4BF', 'O': '#D97706' }
+            },
+            {
+                id: 'chick', name: '呆萌小黃雞 (中等)', size: 12,
+                rows: [
+                    '....YYYY....',
+                    '...YYYYYY...',
+                    '..YYYYYYYY..',
+                    '..YEYYYYEY..',
+                    '..YYYOYYYY..',
+                    '..YYYYYYYY..',
+                    '.WYYYYYYYYW.',
+                    '.WYYYYYYYYW.',
+                    '..YYYYYYYY..',
+                    '...YYYYYY...',
+                    '....O..O....',
+                    '...OO..OO...'
+                ],
+                map: { 'Y': '#FACC15', 'E': '#1E293B', 'O': '#F97316', 'W': '#FEF08A' }
+            },
+            {
+                id: 'cat', name: '粉耳小黑貓 (中等)', size: 12,
+                rows: [
+                    '..K......K..',
+                    '.KPK....KPK.',
+                    '.KKK....KKK.',
+                    '.KKKKKKKKKK.',
+                    'KKKKKKKKKKKK',
+                    'KKYKKKKKKYKK',
+                    'KKKKKKKKKKKK',
+                    'KKKKKPKKKKKK',
+                    '.KKKKKKKKKK.',
+                    '..KKKKKKKK..',
+                    '...KKKKKK...',
+                    '............'
+                ],
+                map: { 'K': '#1E293B', 'P': '#FF5E7E', 'Y': '#FACC15' }
+            },
+            {
+                id: 'ghost', name: '俏皮小幽靈 (中等)', size: 12,
+                rows: [
+                    '....WWWW....',
+                    '...WWWWWW...',
+                    '..WWWWWWWW..',
+                    '.WWWWWWWWWW.',
+                    '.WWKWWWWKWW.',
+                    '.WWKWWWWKWW.',
+                    '.WWPWWWWPWW.',
+                    '.WWWWWWWWWW.',
+                    '.WWWWWWWWWW.',
+                    '.WWWWWWWWWW.',
+                    '.WW.WWWW.WW.',
+                    '.W...WW...W.'
+                ],
+                map: { 'W': '#FFFFFF', 'K': '#1E293B', 'P': '#FF5E7E' }
+            },
+            {
+                id: 'cactus', name: '盆栽小仙人掌 (中等)', size: 12,
+                rows: [
+                    '.....PP.....',
+                    '....GGGG....',
+                    '..G.GGGG.G..',
+                    '..GGGGGGGG..',
+                    '..GGGGGGGG..',
+                    '....GGGG....',
+                    '....GGGG....',
+                    '...OOOOOO...',
+                    '...OOOOOO...',
+                    '....OOOO....',
+                    '....OOOO....',
+                    '............'
+                ],
+                map: { 'P': '#FF5E7E', 'G': '#16A34A', 'O': '#D97706' }
+            },
+            {
+                id: 'mushroom', name: '紅白小蘑菇 (困難)', size: 12,
+                rows: [
+                    '....RRRR....',
+                    '..RRRRRRRR..',
+                    '.RRWWRRWWRR.',
+                    'RRWWWWRWWWWR',
+                    'RRWWWWRWWWWR',
+                    'RRRRRRRRRRRR',
+                    '.RRRRRRRRRR.',
+                    '...SSSSSS...',
+                    '...SEESES...',
+                    '...SSSSSS...',
+                    '....SSSS....',
+                    '............'
+                ],
+                map: { 'R': '#EF4444', 'W': '#FFFFFF', 'S': '#FDBA74', 'E': '#1E293B' }
+            },
+            {
+                id: 'strawberry', name: '香甜大草莓 (困難)', size: 12,
+                rows: [
+                    '.....GG.....',
+                    '...GGGGGG...',
+                    '..GGGGGGGG..',
+                    '.RRRRRRRRRR.',
+                    'RRYRRRRRRYRR',
+                    'RRRRRYRRRRRR',
+                    'RRYRRRRRRYRR',
+                    '.RRRRRYRRRR.',
+                    '..RRYRRRYR..',
+                    '...RRRRRR...',
+                    '....RRRR....',
+                    '.....RR.....'
+                ],
+                map: { 'G': '#16A34A', 'R': '#FF5E7E', 'Y': '#FEF08A' }
+            },
+            {
+                id: 'penguin', name: '圓滾滾企鵝 (困難)', size: 12,
+                rows: [
+                    '....BBBB....',
+                    '...BBBBBB...',
+                    '..BBBBBBBB..',
+                    '..BWWWWWWB..',
+                    '..BWKWWKWB..',
+                    '..BWWOOOWB..',
+                    '.BBWWWWWWBB.',
+                    '.BBWWWWWWBB.',
+                    '..BWWWWWWB..',
+                    '...BBBBBB...',
+                    '...OO..OO...',
+                    '............'
+                ],
+                map: { 'B': '#38BDF8', 'W': '#FFFFFF', 'K': '#1E293B', 'O': '#F97316' }
+            },
+            {
+                id: 'whale', name: '噴水小藍鯨 (困難)', size: 12,
+                rows: [
+                    '....C..C....',
+                    '...C.CC.C...',
+                    '.....CC.....',
+                    '...BBBBBB...',
+                    '..BBBBBBBB..',
+                    '.BBBBBBBBBBB',
+                    '.BBKBBBBBBKB',
+                    '.BWWWWWWWWB.',
+                    '..BWWWWWWB..',
+                    '...BBBBBB...',
+                    '............',
+                    '............'
+                ],
+                map: { 'C': '#BAE6FD', 'B': '#2563EB', 'K': '#1E293B', 'W': '#FFFFFF' }
+            },
+            // --- 新增 20 款可愛像素圖案 ---
+            {
+                id: 'cherry', name: '雙子紅櫻桃 (簡單)', size: 12,
+                rows: [
+                    '.....GG.....',
+                    '....GGGG....',
+                    '...GG..GG...',
+                    '..GG....GG..',
+                    '..GG....GG..',
+                    '.RRR....RRR.',
+                    'RRWRR..RRWRR',
+                    'RRRRR..RRRRR',
+                    '.RRR....RRR.',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'G': '#16A34A', 'R': '#EF4444', 'W': '#FFFFFF' }
+            },
+            {
+                id: 'sunflower', name: '陽光向日葵 (簡單)', size: 12,
+                rows: [
+                    '....YYYY....',
+                    '..YYYYYYYY..',
+                    '.YYYBBBBYYY.',
+                    'YYYBBBBBBYYY',
+                    'YYYBBBBBBYYY',
+                    '.YYYBBBBYYY.',
+                    '..YYYYYYYY..',
+                    '....YGGY....',
+                    '.....GG.....',
+                    '...GGGGGG...',
+                    '.....GG.....',
+                    '............'
+                ],
+                map: { 'Y': '#FACC15', 'B': '#78350F', 'G': '#16A34A' }
+            },
+            {
+                id: 'apple', name: '脆甜紅蘋果 (簡單)', size: 12,
+                rows: [
+                    '.....BB.....',
+                    '.....BGG....',
+                    '...RRRRRR...',
+                    '..RRRRRRRR..',
+                    '.RRWRRRRRRR.',
+                    '.RRWRRRRRRR.',
+                    '.RRRRRRRRRR.',
+                    '.RRRRRRRRRR.',
+                    '..RRRRRRRR..',
+                    '...RR..RR...',
+                    '............',
+                    '............'
+                ],
+                map: { 'B': '#78350F', 'G': '#16A34A', 'R': '#EF4444', 'W': '#FFFFFF' }
+            },
+            {
+                id: 'lemon', name: '酸甜黃檸檬 (簡單)', size: 12,
+                rows: [
+                    '......GG....',
+                    '.....GG.....',
+                    '...YYYYYY...',
+                    '..YYYYYYYY..',
+                    '.YYYYWYYYYY.',
+                    'YYYYYWYYYYYY',
+                    'YYYYYYYYYYYY',
+                    '.YYYYYYYYYY.',
+                    '..YYYYYYYY..',
+                    '...YYYYYY...',
+                    '............',
+                    '............'
+                ],
+                map: { 'G': '#16A34A', 'Y': '#FACC15', 'W': '#FEF08A' }
+            },
+            {
+                id: 'cloud', name: '微笑軟綿雲 (簡單)', size: 12,
+                rows: [
+                    '............',
+                    '....CCCC....',
+                    '..CCCCCCCC..',
+                    '.CCCCCCCCCC.',
+                    'CCCCCCCCCCCC',
+                    'CCKCCCCCCKCC',
+                    'CCCPCCCCPCCC',
+                    '.CCCCCCCCCC.',
+                    '..CCCCCCCC..',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'C': '#BAE6FD', 'K': '#1E293B', 'P': '#FF5E7E' }
+            },
+            {
+                id: 'tulip', name: '粉紅鬱金香 (簡單)', size: 12,
+                rows: [
+                    '..P..PP..P..',
+                    '..PPPPPPPP..',
+                    '..PPPPPPPP..',
+                    '...PPPPPP...',
+                    '....PPPP....',
+                    '.....GG.....',
+                    '...GGGGGG...',
+                    '..GGG..GGG..',
+                    '.....GG.....',
+                    '.....GG.....',
+                    '............',
+                    '............'
+                ],
+                map: { 'P': '#FF5E7E', 'G': '#16A34A' }
+            },
+            {
+                id: 'bunny', name: '長耳小白兔 (中等)', size: 12,
+                rows: [
+                    '...WW..WW...',
+                    '...WP..PW...',
+                    '...WP..PW...',
+                    '...WW..WW...',
+                    '..WWWWWWWW..',
+                    '.WWWWWWWWWW.',
+                    '.WWKWWWWKWW.',
+                    '.WWWWPWWWWW.',
+                    '..WWWWWWWW..',
+                    '...WWWWWW...',
+                    '............',
+                    '............'
+                ],
+                map: { 'W': '#FFFFFF', 'P': '#FF5E7E', 'K': '#1E293B' }
+            },
+            {
+                id: 'frog', name: '大眼小青蛙 (中等)', size: 12,
+                rows: [
+                    '..GG....GG..',
+                    '.GWWG..GWWG.',
+                    '.GWKG..GWKG.',
+                    '..GGGGGGGG..',
+                    '.GGGGGGGGGG.',
+                    'GGGGGGGGGGGG',
+                    'GGPGGGGGGPGG',
+                    '.GGGGGGGGGG.',
+                    '..GGGGGGGG..',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'G': '#84CC16', 'W': '#FFFFFF', 'K': '#1E293B', 'P': '#FF5E7E' }
+            },
+            {
+                id: 'bear', name: '焦糖泰迪熊 (中等)', size: 12,
+                rows: [
+                    '..BB....BB..',
+                    '.BSSB..BSSB.',
+                    '..BBBBBBBB..',
+                    '.BBBBBBBBBB.',
+                    '.BBKBBBBKBB.',
+                    '.BBBBSSBBBB.',
+                    '.BBBBKKBBBB.',
+                    '..BBBBBBBB..',
+                    '...BBBBBB...',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'B': '#D97706', 'S': '#FDBA74', 'K': '#1E293B' }
+            },
+            {
+                id: 'piggy', name: '粉嫩小豬豬 (中等)', size: 12,
+                rows: [
+                    '..PP....PP..',
+                    '.PPPP..PPPP.',
+                    '..PPPPPPPP..',
+                    '.PPPPPPPPPP.',
+                    '.PPKPPPPKPP.',
+                    '.PPPPMMMPPP.',
+                    '.PPPPMMMPPP.',
+                    '..PPPPPPPP..',
+                    '...PPPPPP...',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'P': '#FF5E7E', 'K': '#1E293B', 'M': '#DB2777' }
+            },
+            {
+                id: 'donut', name: '草莓糖霜甜甜圈 (中等)', size: 12,
+                rows: [
+                    '....PPPP....',
+                    '..PPPPPPPP..',
+                    '.PPWPPPPYPP.',
+                    'PPPP....PPPP',
+                    'PPBP....PPWP',
+                    'PPPP....PPPP',
+                    '.OOPPPPPPOO.',
+                    '..OOOOOOOO..',
+                    '....OOOO....',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'P': '#FF5E7E', 'W': '#FFFFFF', 'Y': '#FACC15', 'B': '#38BDF8', 'O': '#FDBA74' }
+            },
+            {
+                id: 'cupcake', name: '櫻桃杯子蛋糕 (中等)', size: 12,
+                rows: [
+                    '.....RR.....',
+                    '....WWWW....',
+                    '..WWWWWWWW..',
+                    '.WWWWWWWWWW.',
+                    '..PPPPPPPP..',
+                    '..PBPBPBPB..',
+                    '...PPPPPP...',
+                    '...PPPPPP...',
+                    '....PPPP....',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'R': '#EF4444', 'W': '#FFFFFF', 'P': '#FF5E7E', 'B': '#BAE6FD' }
+            },
+            {
+                id: 'bee', name: '勤勞小蜜蜂 (中等)', size: 12,
+                rows: [
+                    '...CC..CC...',
+                    '..CCCCCCCCC.',
+                    '...CC..CC...',
+                    '..YYYYYYYY..',
+                    '.YYKYYYYKYY.',
+                    'YYYYKKKKYYYY',
+                    'YYYYYYYYYYYY',
+                    '.YYYKKKKYYY.',
+                    '..YYYYYYYY..',
+                    '.....KK.....',
+                    '............',
+                    '............'
+                ],
+                map: { 'C': '#BAE6FD', 'Y': '#FACC15', 'K': '#1E293B' }
+            },
+            {
+                id: 'ufo', name: '外星飛碟 UFO (困難)', size: 12,
+                rows: [
+                    '....CCCC....',
+                    '...CCCCCC...',
+                    '...CCCCCC...',
+                    '..SSSSSSSS..',
+                    '.SSYSSYSSYS.',
+                    'SSSSSSSSSSSS',
+                    '.SSSSSSSSSS.',
+                    '...YY..YY...',
+                    '..YY....YY..',
+                    '.YY......YY.',
+                    '............',
+                    '............'
+                ],
+                map: { 'C': '#BAE6FD', 'S': '#64748B', 'Y': '#FACC15' }
+            },
+            {
+                id: 'rocket', name: '太空探險火箭 (困難)', size: 12,
+                rows: [
+                    '.....RR.....',
+                    '....RRRR....',
+                    '....WWWW....',
+                    '...WWBBWW...',
+                    '...WWBBWW...',
+                    '...WWWWWW...',
+                    '..RWWWWWWWR.',
+                    '.RRWWWWWWWRR',
+                    'RR..OOOO..RR',
+                    '....OYYO....',
+                    '.....YY.....',
+                    '............'
+                ],
+                map: { 'R': '#EF4444', 'W': '#FFFFFF', 'B': '#38BDF8', 'O': '#F97316', 'Y': '#FACC15' }
+            },
+            {
+                id: 'panda', name: '竹葉小熊貓 (困難)', size: 12,
+                rows: [
+                    '..KK....KK..',
+                    '.KKKK..KKKK.',
+                    '..WWWWWWWW..',
+                    '.WWWWWWWWWW.',
+                    '.WKKWWWWKKW.',
+                    '.WKWKWWKWKW.',
+                    '.WWWWKKWWWW.',
+                    '..WWWWWWWW..',
+                    '...WWGGWW...',
+                    '..GGGGGGGG..',
+                    '............',
+                    '............'
+                ],
+                map: { 'K': '#1E293B', 'W': '#FFFFFF', 'G': '#16A34A' }
+            },
+            {
+                id: 'fox', name: '森林小赤狐 (困難)', size: 12,
+                rows: [
+                    '.OO......OO.',
+                    'OSSO....OSSO',
+                    'OOOO....OOOO',
+                    'OOOOOOOOOOOO',
+                    'OOKOOOOOOKOO',
+                    'WOOOOOOOOOOW',
+                    'WWOOOKKOOOWW',
+                    '.WWWWWWWWWW.',
+                    '..WWWWWWWW..',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'O': '#F97316', 'S': '#FDBA74', 'K': '#1E293B', 'W': '#FFFFFF' }
+            },
+            {
+                id: 'owl', name: '智慧貓頭鷹 (困難)', size: 12,
+                rows: [
+                    '..PP....PP..',
+                    '.PPPPPPPPPP.',
+                    'PPWWPPPPWWPP',
+                    'PPWKPPPPWKPP',
+                    'PPPPPOOPPPPP',
+                    'PPSSSSSSSSPP',
+                    'PPSPSPSPSPPP',
+                    '.PPSSSSSSPP.',
+                    '..PPPPPPPP..',
+                    '...OO..OO...',
+                    '............',
+                    '............'
+                ],
+                map: { 'P': '#A855F7', 'W': '#FFFFFF', 'K': '#1E293B', 'O': '#F97316', 'S': '#E9D5FF' }
+            },
+            {
+                id: 'pizza', name: '起司臘腸披薩 (困難)', size: 12,
+                rows: [
+                    '.....OO.....',
+                    '....OOOO....',
+                    '....YYYY....',
+                    '...YYRYYY...',
+                    '...YYYYYY...',
+                    '..YYYYYRYY..',
+                    '..YYGYYYYY..',
+                    '.YYYYRYYYYY.',
+                    '.YYYYYYGYYY.',
+                    'YYYYYYYYYYYY',
+                    '............',
+                    '............'
+                ],
+                map: { 'O': '#D97706', 'Y': '#FACC15', 'R': '#EF4444', 'G': '#16A34A' }
+            },
+            {
+                id: 'crown', name: '寶石黃金皇冠 (困難)', size: 12,
+                rows: [
+                    '.....YY.....',
+                    '.Y...YY...Y.',
+                    'YY..YYYY..YY',
+                    'YYY.YYYY.YYY',
+                    'YYYYYYYYYYYY',
+                    'YYRYYBYYGYYY',
+                    'YYYYYYYYYYYY',
+                    'YYYYYYYYYYYY',
+                    '.OOOOOOOOOO.',
+                    '............',
+                    '............',
+                    '............'
+                ],
+                map: { 'Y': '#FACC15', 'R': '#EF4444', 'B': '#2563EB', 'G': '#16A34A', 'O': '#CA8A04' }
+            }
+        ];
+
+        /* -------------------- 遊戲全域狀態 -------------------- */
+        const state = {
+            mode: 'free',
+            gridSize: 12,
+            grid: [],
+            targetGrid: null,
+            selectedColor: BEAD_PALETTE[0].hex,
+            tool: 'pen',
+            isDrawing: false,
+            lastCell: null,
+            isIroned: false,
+            history: [],
+            redoStack: [],
+            templateIndex: 0,
+            timerSeconds: 90,
+            timerInterval: null,
+            challengeCompleted: false,
+            currentUser: null
+        };
+
+        /* -------------------- 音效合成器 (Web Audio API，含逼真熨斗蒸氣聲) -------------------- */
+        let audioCtx = null;
+        function playBeadSound(type = 'place') {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'iron') {
+                    // 模擬高溫熨斗噴出蒸氣「嘶嘶聲」與加熱低頻嗡鳴
+                    const duration = 1.5;
+                    const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+                    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+
+                    const whiteNoise = audioCtx.createBufferSource();
+                    whiteNoise.buffer = noiseBuffer;
+
+                    // 帶通濾波器塑造蒸氣嘶嘶聲頻率
+                    const bandpass = audioCtx.createBiquadFilter();
+                    bandpass.type = 'bandpass';
+                    bandpass.frequency.setValueAtTime(2400, now);
+                    bandpass.Q.setValueAtTime(1.4, now);
+
+                    const steamGain = audioCtx.createGain();
+                    steamGain.gain.setValueAtTime(0.01, now);
+                    steamGain.gain.linearRampToValueAtTime(0.24, now + 0.15);
+                    steamGain.gain.setValueAtTime(0.18, now + 0.65);
+                    steamGain.gain.linearRampToValueAtTime(0.26, now + 0.85);
+                    steamGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    whiteNoise.connect(bandpass);
+                    bandpass.connect(steamGain);
+                    steamGain.connect(audioCtx.destination);
+                    whiteNoise.start(now);
+                    whiteNoise.stop(now + duration);
+
+                    // 搭配熨斗接觸釘板的低頻熱壓聲
+                    const humOsc = audioCtx.createOscillator();
+                    const humGain = audioCtx.createGain();
+                    humOsc.type = 'sine';
+                    humOsc.frequency.setValueAtTime(110, now);
+                    humOsc.frequency.linearRampToValueAtTime(85, now + duration);
+                    humGain.gain.setValueAtTime(0.08, now);
+                    humGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    humOsc.connect(humGain);
+                    humGain.connect(audioCtx.destination);
+                    humOsc.start(now);
+                    humOsc.stop(now + duration);
+                    return;
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'place') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'erase') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(160, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'win') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.1);
+                        g.gain.setValueAtTime(0.15, now + idx * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.25);
+                        o.start(now + idx * 0.1);
+                        o.stop(now + idx * 0.1 + 0.25);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        /* -------------------- Toast 訊息提示 -------------------- */
+        let toastTimer = null;
+        function showToast(msg, iconClass = 'fa-sparkles text-amber-300') {
+            const box = document.getElementById('toastBox');
+            const text = document.getElementById('toastText');
+            const icon = document.getElementById('toastIcon');
+            if (!box || !text || !icon) return;
+            text.textContent = msg;
+            icon.className = 'fa-solid ' + iconClass;
+            box.classList.remove('opacity-0', '-translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', '-translate-y-4');
+            }, 2600);
+        }
+
+        /* -------------------- 初始化畫面與事件 -------------------- */
+        function initApp() {
+            renderPalette();
+            populateTemplateSelect();
+            setupCanvasEvents();
+            window.addEventListener('resize', () => {
+                if (!document.getElementById('gameScreen').classList.contains('hidden')) {
+                    resizeCanvas();
+                    renderCanvas();
+                }
+            });
+        }
+
+        function renderPalette() {
+            const container = document.getElementById('paletteGrid');
+            if (!container) return;
+            container.innerHTML = '';
+            BEAD_PALETTE.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = `${item.name} (${item.hex})`;
+                btn.className = `color-swatch w-full aspect-square rounded-full border-2 border-black/15 relative flex items-center justify-center shadow-sm ${state.selectedColor.toUpperCase() === item.hex.toUpperCase() ? 'active' : ''}`;
+                btn.style.backgroundColor = item.hex;
+                btn.dataset.hex = item.hex.toUpperCase();
+                btn.innerHTML = `<span class="w-1/3 h-1/3 rounded-full bg-[#FDF8F2]/85 pointer-events-none"></span>`;
+                btn.onclick = () => selectColor(item.hex, item.name);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectColor(hex, customName = null, syncPicker = true) {
+            const normalizedHex = hex.toUpperCase();
+            state.selectedColor = normalizedHex;
+            if (state.tool === 'eraser') setTool('pen');
+
+            const found = BEAD_PALETTE.find(c => c.hex.toUpperCase() === normalizedHex);
+            const displayName = customName || (found ? found.name : '自訂特調色');
+
+            document.getElementById('selectedColorName').textContent = displayName;
+            document.getElementById('currentBeadDot').style.backgroundColor = normalizedHex;
+            document.getElementById('currentBeadHex').textContent = normalizedHex;
+            document.getElementById('customColorBadge').textContent = normalizedHex;
+
+            if (syncPicker) {
+                document.getElementById('nativeColorPicker').value = normalizedHex;
+                document.getElementById('nativeColorPreview').style.backgroundColor = normalizedHex;
+                document.getElementById('hexColorInput').value = normalizedHex.replace('#', '');
+                const hsl = hexToHsl(normalizedHex);
+                if (hsl) document.getElementById('hueSlider').value = hsl.h;
+            }
+
+            document.querySelectorAll('.color-swatch').forEach((el) => {
+                if (el.dataset.hex === normalizedHex) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        function onHueSliderChange(hueVal) {
+            const hex = hslToHex(Number(hueVal), 92, 58);
+            document.getElementById('nativeColorPicker').value = hex;
+            document.getElementById('nativeColorPreview').style.backgroundColor = hex;
+            document.getElementById('hexColorInput').value = hex.replace('#', '');
+            selectColor(hex, '無段特調色', false);
+        }
+
+        function onNativePickerChange(hexVal) {
+            const upperHex = hexVal.toUpperCase();
+            document.getElementById('nativeColorPreview').style.backgroundColor = upperHex;
+            document.getElementById('hexColorInput').value = upperHex.replace('#', '');
+            const hsl = hexToHsl(upperHex);
+            if (hsl) document.getElementById('hueSlider').value = hsl.h;
+            selectColor(upperHex, '調色盤自訂色', false);
+        }
+
+        function onHexTextInput(rawText) {
+            const cleaned = rawText.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+            document.getElementById('hexColorInput').value = cleaned;
+            if (cleaned.length === 6) {
+                const fullHex = '#' + cleaned;
+                document.getElementById('nativeColorPicker').value = fullHex;
+                document.getElementById('nativeColorPreview').style.backgroundColor = fullHex;
+                const hsl = hexToHsl(fullHex);
+                if (hsl) document.getElementById('hueSlider').value = hsl.h;
+                selectColor(fullHex, 'HEX 指定色', false);
+            }
+        }
+
+        function hslToHex(h, s, l) {
+            s /= 100;
+            l /= 100;
+            const k = n => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0');
+            return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`.toUpperCase();
+        }
+
+        function hexToHsl(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            if (!result) return null;
+            let r = parseInt(result[1], 16) / 255;
+            let g = parseInt(result[2], 16) / 255;
+            let b = parseInt(result[3], 16) / 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h = 0, s = 0, l = (max + min) / 2;
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+        }
+
+        function populateTemplateSelect() {
+            const select = document.getElementById('templateSelect');
+            if (!select) return;
+            select.innerHTML = '';
+            TEMPLATES.forEach((tpl, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = `圖稿 #${index + 1}：${tpl.name}`;
+                select.appendChild(opt);
+            });
+        }
+
+        /* -------------------- 模式切換與主選單導航 -------------------- */
+        function startGame(mode) {
+            state.mode = mode;
+            state.isIroned = false;
+            state.challengeCompleted = false;
+            clearInterval(state.timerInterval);
+
+            document.getElementById('mainMenuScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            const badge = document.getElementById('modeBadge');
+            const title = document.getElementById('modeTitle');
+            const sub = document.getElementById('modeSubtitle');
+            const freeControls = document.getElementById('freeGridControls');
+            const tplControls = document.getElementById('templateControls');
+            const timerBox = document.getElementById('timerBox');
+            const submitChallengeBtn = document.getElementById('submitChallengeBtn');
+            const hintToggleRow = document.getElementById('hintToggleRow');
+
+            freeControls.classList.add('hidden');
+            tplControls.classList.add('hidden');
+            timerBox.classList.add('hidden');
+            submitChallengeBtn.classList.add('hidden');
+            hintToggleRow.classList.add('hidden');
+
+            if (mode === 'free') {
+                badge.textContent = '自由創作';
+                badge.className = 'bg-rose-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full';
+                title.textContent = '自由畫布';
+                sub.textContent = '隨心所欲擺放彩色拼豆，完成後使用上方熨斗加熱定型！';
+                freeControls.classList.remove('hidden');
+                state.targetGrid = null;
+                initEmptyGrid(state.gridSize);
+            } else if (mode === 'template') {
+                badge.textContent = '圖案臨摹';
+                badge.className = 'bg-sky-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full';
+                title.textContent = '底稿臨摹練習';
+                sub.textContent = '依照釘板上的半透明顏色提示輕鬆拼豆，享受療癒創作！';
+                tplControls.classList.remove('hidden');
+                hintToggleRow.classList.remove('hidden');
+                document.getElementById('toggleHints').checked = true;
+                loadTemplateByIndex(state.templateIndex);
+            } else if (mode === 'challenge') {
+                badge.textContent = '限時挑戰';
+                badge.className = 'bg-amber-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full';
+                title.textContent = '90 秒極速挑戰';
+                sub.textContent = '拼完後按下「完成並計算正確率」或待時間結束進行結算！';
+                tplControls.classList.remove('hidden');
+                timerBox.classList.remove('hidden');
+                submitChallengeBtn.classList.remove('hidden');
+                hintToggleRow.classList.remove('hidden');
+                document.getElementById('toggleHints').checked = true;
+                loadTemplateByIndex(state.templateIndex);
+                startChallengeTimer();
+            }
+
+            updateIronUI();
+            setTimeout(() => {
+                resizeCanvas();
+                renderCanvas();
+            }, 30);
+        }
+
+        function returnToMenu() {
+            clearInterval(state.timerInterval);
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('mainMenuScreen').classList.remove('hidden');
+        }
+
+        /* -------------------- 網格資料與範本載入 -------------------- */
+        function initEmptyGrid(size) {
+            state.gridSize = size;
+            state.grid = Array.from({ length: size }, () => Array(size).fill(null));
+            state.history = [];
+            state.redoStack = [];
+            state.isIroned = false;
+            updateUndoRedoButtons();
+            updateStats();
+            updateIronUI();
+        }
+
+        function changeGridSize(newSize) {
+            if (state.mode !== 'free') return;
+            document.querySelectorAll('.grid-size-btn').forEach(btn => {
+                if (parseInt(btn.dataset.size) === newSize) {
+                    btn.className = 'grid-size-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#4A3B32] text-white';
+                } else {
+                    btn.className = 'grid-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-[#4A3B32] hover:bg-[#F3E5D0]';
+                }
+            });
+            initEmptyGrid(newSize);
+            resizeCanvas();
+            renderCanvas();
+            showToast(`已切換為 ${newSize}×${newSize} 釘板`);
+        }
+
+        function loadTemplateByIndex(idx) {
+            state.templateIndex = parseInt(idx);
+            const tpl = TEMPLATES[state.templateIndex];
+            document.getElementById('templateSelect').value = state.templateIndex;
+
+            state.gridSize = tpl.size;
+            state.targetGrid = Array.from({ length: tpl.size }, (_, r) =>
+                Array.from({ length: tpl.size }, (__, c) => {
+                    const ch = tpl.rows[r][c];
+                    return tpl.map[ch] || null;
+                })
+            );
+            state.grid = Array.from({ length: tpl.size }, () => Array(tpl.size).fill(null));
+            state.history = [];
+            state.redoStack = [];
+            state.isIroned = false;
+            state.challengeCompleted = false;
+
+            const firstColor = Object.values(tpl.map)[0];
+            if (firstColor) selectColor(firstColor);
+
+            updateUndoRedoButtons();
+            updateStats();
+            updateIronUI();
+            resizeCanvas();
+            renderCanvas();
+        }
+
+        function selectTemplate(idx) {
+            loadTemplateByIndex(idx);
+            if (state.mode === 'challenge') {
+                startChallengeTimer();
+            }
+            showToast(`已載入圖稿：${TEMPLATES[idx].name}`);
+        }
+
+        /* -------------------- 限時挑戰計時器 -------------------- */
+        function startChallengeTimer() {
+            clearInterval(state.timerInterval);
+            state.timerSeconds = 90;
+            state.challengeCompleted = false;
+            updateTimerDisplay();
+
+            state.timerInterval = setInterval(() => {
+                if (state.challengeCompleted) {
+                    clearInterval(state.timerInterval);
+                    return;
+                }
+                state.timerSeconds--;
+                updateTimerDisplay();
+
+                if (state.timerSeconds <= 0) {
+                    clearInterval(state.timerInterval);
+                    state.challengeCompleted = true;
+                    showChallengeResult(false);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+            const secs = String(state.timerSeconds % 60).padStart(2, '0');
+            const el = document.getElementById('timerText');
+            el.textContent = `${mins}:${secs}`;
+            if (state.timerSeconds <= 15) {
+                el.classList.add('text-rose-600');
+            } else {
+                el.classList.remove('text-rose-600');
+            }
+        }
+
+        /* -------------------- 畫布渲染引擎 (Canvas 2D) -------------------- */
+        const canvas = document.getElementById('beadCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function renderCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            if (width === 0 || height === 0) return;
+
+            const n = state.gridSize;
+            const padding = 10;
+            const boardSize = Math.min(width, height) - padding * 2;
+            const cellSize = boardSize / n;
+
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.fillStyle = state.isIroned ? '#FFFDF9' : '#FAF4EB';
+            ctx.fillRect(0, 0, width, height);
+
+            const showGrid = document.getElementById('toggleGridLines').checked;
+            if (showGrid && !state.isIroned) {
+                ctx.strokeStyle = 'rgba(212, 180, 131, 0.35)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i <= n; i++) {
+                    const pos = padding + i * cellSize;
+                    ctx.beginPath();
+                    ctx.moveTo(pos, padding);
+                    ctx.lineTo(pos, padding + boardSize);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(padding, pos);
+                    ctx.lineTo(padding + boardSize, pos);
+                    ctx.stroke();
+                }
+            }
+
+            const showHints = state.targetGrid && document.getElementById('toggleHints').checked && !state.isIroned;
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    const cx = padding + (c + 0.5) * cellSize;
+                    const cy = padding + (r + 0.5) * cellSize;
+
+                    if (!state.isIroned) {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, Math.max(1.8, cellSize * 0.11), 0, Math.PI * 2);
+                        ctx.fillStyle = '#D8C3A5';
+                        ctx.fill();
+                    }
+
+                    if (showHints && state.targetGrid[r][c] && !state.grid[r][c]) {
+                        const hintColor = state.targetGrid[r][c];
+                        ctx.save();
+                        ctx.globalAlpha = 0.28;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, cellSize * 0.38, 0, Math.PI * 2);
+                        ctx.fillStyle = hintColor;
+                        ctx.fill();
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeStyle = hintColor;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    const color = state.grid[r][c];
+                    if (color) {
+                        if (state.isIroned) {
+                            drawIronedBead(cx, cy, cellSize, color, r, c);
+                        } else {
+                            drawRawBead(cx, cy, cellSize, color);
+                        }
+                    }
+                }
+            }
+        }
+
+        function drawRawBead(cx, cy, cellSize, color) {
+            const outerR = cellSize * 0.44;
+            const innerR = cellSize * 0.15;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy + outerR * 0.12, outerR, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(74, 59, 50, 0.22)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerR * 0.86, -Math.PI * 0.8, -Math.PI * 0.15);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+            ctx.lineWidth = Math.max(1.5, cellSize * 0.08);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+            ctx.fillStyle = '#FAF4EB';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawIronedBead(cx, cy, cellSize, color, r, c) {
+            const size = cellSize * 0.96;
+            const half = size / 2;
+            const radius = cellSize * 0.22;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(cx - half, cy - half, size, size, radius);
+            ctx.fillStyle = color;
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, cellSize * 0.06, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        /* -------------------- 畫布滑鼠與觸控互動 -------------------- */
+        function setupCanvasEvents() {
+            const getCellFromEvent = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+
+                const padding = 10;
+                const boardSize = Math.min(rect.width, rect.height) - padding * 2;
+                const cellSize = boardSize / state.gridSize;
+
+                const c = Math.floor((x - padding) / cellSize);
+                const r = Math.floor((y - padding) / cellSize);
+
+                if (r >= 0 && r < state.gridSize && c >= 0 && c < state.gridSize) {
+                    return { r, c };
+                }
+                return null;
+            };
+
+            const handleStart = (e) => {
+                if (e.cancelable) e.preventDefault();
+                if (state.isIroned) {
+                    showToast('作品已熨燙定型！請先解除定型再修改', 'fa-lock text-amber-300');
+                    return;
+                }
+                const cell = getCellFromEvent(e);
+                if (!cell) return;
+
+                if (state.tool === 'picker') {
+                    const picked = state.grid[cell.r][cell.c] || (state.targetGrid && state.targetGrid[cell.r][cell.c]);
+                    if (picked) {
+                        selectColor(picked);
+                        showToast(`已吸取顏色 ${picked}`, 'fa-eye-dropper text-sky-300');
+                    }
+                    return;
+                }
+
+                saveHistorySnapshot();
+                state.isDrawing = true;
+                state.lastCell = `${cell.r},${cell.c}`;
+                applyToolAt(cell.r, cell.c);
+            };
+
+            const handleMove = (e) => {
+                if (!state.isDrawing || state.isIroned) return;
+                if (e.cancelable) e.preventDefault();
+                const cell = getCellFromEvent(e);
+                if (!cell) return;
+
+                const key = `${cell.r},${cell.c}`;
+                if (key !== state.lastCell) {
+                    state.lastCell = key;
+                    applyToolAt(cell.r, cell.c);
+                }
+            };
+
+            const handleEnd = () => {
+                state.isDrawing = false;
+                state.lastCell = null;
+            };
+
+            canvas.addEventListener('mousedown', handleStart);
+            window.addEventListener('mousemove', handleMove);
+            window.addEventListener('mouseup', handleEnd);
+
+            canvas.addEventListener('touchstart', handleStart, { passive: false });
+            canvas.addEventListener('touchmove', handleMove, { passive: false });
+            window.addEventListener('touchend', handleEnd);
+        }
+
+        function applyToolAt(r, c) {
+            const current = state.grid[r][c];
+            if (state.tool === 'pen') {
+                if (current !== state.selectedColor) {
+                    state.grid[r][c] = state.selectedColor;
+                    playBeadSound('place');
+                    renderCanvas();
+                    updateStats();
+                }
+            } else if (state.tool === 'eraser') {
+                if (current !== null) {
+                    state.grid[r][c] = null;
+                    playBeadSound('erase');
+                    renderCanvas();
+                    updateStats();
+                }
+            }
+        }
+
+        /* -------------------- 工具切換與復原/重做 -------------------- */
+        function setTool(toolName) {
+            state.tool = toolName;
+            const tools = ['pen', 'eraser', 'picker'];
+            const ids = { pen: 'toolPen', eraser: 'toolEraser', picker: 'toolPicker' };
+
+            tools.forEach(t => {
+                const btn = document.getElementById(ids[t]);
+                if (!btn) return;
+                if (t === toolName) {
+                    btn.className = 'bead-btn bg-[#4A3B32] text-white py-2.5 px-2 rounded-xl font-bold text-xs flex flex-col items-center gap-1';
+                } else {
+                    btn.className = 'bead-btn bg-[#FDF8F2] text-[#4A3B32] border border-[#E5D5C0] py-2.5 px-2 rounded-xl font-bold text-xs flex flex-col items-center gap-1';
+                }
+            });
+        }
+
+        function saveHistorySnapshot() {
+            const copy = state.grid.map(row => [...row]);
+            state.history.push(copy);
+            if (state.history.length > 30) state.history.shift();
+            state.redoStack = [];
+            updateUndoRedoButtons();
+        }
+
+        function undo() {
+            if (state.history.length === 0 || state.isIroned) return;
+            state.redoStack.push(state.grid.map(row => [...row]));
+            state.grid = state.history.pop();
+            updateUndoRedoButtons();
+            renderCanvas();
+            updateStats();
+        }
+
+        function redo() {
+            if (state.redoStack.length === 0 || state.isIroned) return;
+            state.history.push(state.grid.map(row => [...row]));
+            state.grid = state.redoStack.pop();
+            updateUndoRedoButtons();
+            renderCanvas();
+            updateStats();
+        }
+
+        function updateUndoRedoButtons() {
+            const undoBtn = document.getElementById('undoBtn');
+            const redoBtn = document.getElementById('redoBtn');
+            if (undoBtn) undoBtn.disabled = state.history.length === 0 || state.isIroned;
+            if (redoBtn) redoBtn.disabled = state.redoStack.length === 0 || state.isIroned;
+        }
+
+        function confirmClearBoard() {
+            if (state.isIroned) {
+                showToast('請先解除熨燙定型再清空畫布！', 'fa-lock text-amber-300');
+                return;
+            }
+            document.getElementById('clearModal').classList.remove('hidden');
+        }
+
+        function closeClearModal() {
+            document.getElementById('clearModal').classList.add('hidden');
+        }
+
+        function executeClearBoard() {
+            closeClearModal();
+            saveHistorySnapshot();
+            state.grid = Array.from({ length: state.gridSize }, () => Array(state.gridSize).fill(null));
+            playBeadSound('erase');
+            renderCanvas();
+            updateStats();
+            showToast('釘板已清空');
+        }
+
+        /* -------------------- 嚴謹雙向正確率評估系統 -------------------- */
+        function calculateAccuracyMetrics() {
+            if (!state.targetGrid) {
+                return { accuracy: 0, totalTargets: 0, matched: 0, wrongOrExtra: 0, isPerfect: false };
+            }
+
+            let totalTargets = 0;
+            let matched = 0;
+            let wrongOrExtra = 0;
+
+            for (let r = 0; r < state.gridSize; r++) {
+                for (let c = 0; c < state.gridSize; c++) {
+                    const targetColor = state.targetGrid[r][c] ? state.targetGrid[r][c].toUpperCase() : null;
+                    const placedColor = state.grid[r][c] ? state.grid[r][c].toUpperCase() : null;
+
+                    if (targetColor) {
+                        totalTargets++;
+                        if (placedColor === targetColor) {
+                            matched++;
+                        } else if (placedColor !== null) {
+                            wrongOrExtra++;
+                        }
+                    } else if (placedColor !== null) {
+                        wrongOrExtra++;
+                    }
+                }
+            }
+
+            const denominator = totalTargets + wrongOrExtra;
+            const accuracy = denominator > 0 ? Math.round((matched / denominator) * 100) : 0;
+            const isPerfect = (totalTargets > 0 && matched === totalTargets && wrongOrExtra === 0);
+
+            return { accuracy, totalTargets, matched, wrongOrExtra, isPerfect };
+        }
+
+        function updateStats() {
+            let count = 0;
+            for (let r = 0; r < state.gridSize; r++) {
+                for (let c = 0; c < state.gridSize; c++) {
+                    if (state.grid[r][c]) count++;
+                }
+            }
+            document.getElementById('beadCountText').textContent = count;
+        }
+
+        /* -------------------- 限時挑戰手動完成結算 -------------------- */
+        function finishChallengeNow() {
+            if (state.mode !== 'challenge' || state.challengeCompleted) return;
+            state.challengeCompleted = true;
+            clearInterval(state.timerInterval);
+            const metrics = calculateAccuracyMetrics();
+            showChallengeResult(metrics.isPerfect);
+        }
+
+        /* -------------------- 熨斗加熱定型效果 (含蒸氣音效) -------------------- */
+        function toggleIroning() {
+            let beadCount = 0;
+            for (let r = 0; r < state.gridSize; r++) {
+                for (let c = 0; c < state.gridSize; c++) {
+                    if (state.grid[r][c]) beadCount++;
+                }
+            }
+
+            if (beadCount === 0) {
+                showToast('釘板上還沒有任何拼豆喔！先放幾顆豆子吧', 'fa-circle-info text-sky-300');
+                return;
+            }
+
+            if (state.isIroned) {
+                state.isIroned = false;
+                updateIronUI();
+                updateUndoRedoButtons();
+                renderCanvas();
+                showToast('已解除定型，可繼續編輯拼豆');
+                return;
+            }
+
+            // 播放逼真的熨斗蒸氣與熱壓音效
+            playBeadSound('iron');
+            const overlay = document.getElementById('ironingOverlay');
+            overlay.classList.remove('hidden');
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                state.isIroned = true;
+                playBeadSound('win');
+                updateIronUI();
+                updateUndoRedoButtons();
+                renderCanvas();
+                showToast('熨燙定型完成！拼豆已完美融化黏合 ✨', 'fa-fire text-amber-300');
+            }, 1600);
+        }
+
+        function updateIronUI() {
+            const btn = document.getElementById('ironBtn');
+            const btnText = document.getElementById('ironBtnText');
+            const badge = document.getElementById('ironedBadge');
+
+            if (state.isIroned) {
+                btn.className = 'col-span-7 bead-btn bg-stone-700 hover:bg-stone-800 text-white py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm';
+                btnText.textContent = '解除定型繼續編輯';
+                badge.classList.remove('hidden');
+            } else {
+                btn.className = 'col-span-7 bead-btn bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm';
+                btnText.textContent = '熨斗加熱定型';
+                badge.classList.add('hidden');
+            }
+        }
+
+        /* -------------------- 挑戰模式結算彈窗與匯出 PNG -------------------- */
+        function showChallengeResult(isWin) {
+            playBeadSound('win');
+            const modal = document.getElementById('resultModal');
+            const icon = document.getElementById('resultIcon');
+            const badge = document.getElementById('resultBadge');
+            const title = document.getElementById('resultTitle');
+            const desc = document.getElementById('resultDesc');
+            const acc = document.getElementById('resultAccuracy');
+            const statsDetail = document.getElementById('resultStatsDetail');
+            const time = document.getElementById('resultTime');
+
+            const metrics = calculateAccuracyMetrics();
+            acc.textContent = `${metrics.accuracy}%`;
+            if (statsDetail) {
+                statsDetail.textContent = `${metrics.matched}/${metrics.totalTargets} · 誤放 ${metrics.wrongOrExtra}`;
+            }
+
+            time.textContent = state.timerSeconds > 0 ? `${state.timerSeconds} 秒` : '時間到';
+
+            if (isWin) {
+                icon.className = 'fa-solid fa-trophy';
+                badge.textContent = '限時挑戰滿分過關！';
+                badge.className = 'inline-block bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full mb-2';
+                title.textContent = '100% 完美零失誤還原！';
+                desc.textContent = '每一顆豆子的顏色都精準無誤，快用熨斗將它定型保存吧！';
+            } else {
+                icon.className = 'fa-solid fa-star-half-stroke';
+                badge.textContent = '挑戰結算完成';
+                badge.className = 'inline-block bg-sky-100 text-sky-700 text-xs font-black px-3 py-1 rounded-full mb-2';
+                title.textContent = `最終正確率 ${metrics.accuracy}%！`;
+                desc.textContent = `本次精準放對 ${metrics.matched} 顆（誤放 ${metrics.wrongOrExtra} 顆），繼續挑戰下一關吧！`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeResultModalAndIron() {
+            document.getElementById('resultModal').classList.add('hidden');
+            if (!state.isIroned) toggleIroning();
+        }
+
+        function nextChallengeOrTemplate() {
+            document.getElementById('resultModal').classList.add('hidden');
+            const nextIdx = (state.templateIndex + 1) % TEMPLATES.length;
+            selectTemplate(nextIdx);
+        }
+
+        function exportArtwork() {
+            renderCanvas();
+            const link = document.createElement('a');
+            link.download = `perler-beads-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('拼豆作品 PNG 圖檔已下載！', 'fa-image text-emerald-300');
+        }
+
+        function generateThumbnailDataUrl() {
+            const thumbCanvas = document.createElement('canvas');
+            const size = 160;
+            thumbCanvas.width = size;
+            thumbCanvas.height = size;
+            const tCtx = thumbCanvas.getContext('2d');
+            tCtx.fillStyle = '#FAF4EB';
+            tCtx.fillRect(0, 0, size, size);
+
+            const n = state.gridSize;
+            const pad = 8;
+            const cell = (size - pad * 2) / n;
+
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    const color = state.grid[r][c];
+                    const cx = pad + (c + 0.5) * cell;
+                    const cy = pad + (r + 0.5) * cell;
+                    if (color) {
+                        tCtx.fillStyle = color;
+                        if (state.isIroned) {
+                            tCtx.fillRect(cx - cell * 0.48, cy - cell * 0.48, cell * 0.96, cell * 0.96);
+                        } else {
+                            tCtx.beginPath();
+                            tCtx.arc(cx, cy, cell * 0.43, 0, Math.PI * 2);
+                            tCtx.fill();
+                            tCtx.beginPath();
+                            tCtx.arc(cx, cy, cell * 0.14, 0, Math.PI * 2);
+                            tCtx.fillStyle = '#FAF4EB';
+                            tCtx.fill();
+                        }
+                    } else {
+                        tCtx.beginPath();
+                        tCtx.arc(cx, cy, Math.max(1, cell * 0.1), 0, Math.PI * 2);
+                        tCtx.fillStyle = '#D8C3A5';
+                        tCtx.fill();
+                    }
+                }
+            }
+            return thumbCanvas.toDataURL('image/png', 0.85);
+        }
+
+        // 啟動遊戲初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+
+    <!-- ==================== 9. Firebase & EmailJS 雲端同步模組 (獨立載入不阻塞遊戲) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            getDocs, 
+            deleteDoc, 
+            doc, 
+            serverTimestamp,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB3XdSLsZOVA2UBWmwtcgiAwgWmIYVuuXM",
+            authDomain: "personal-bookkeeping-9c4c7.firebaseapp.com",
+            projectId: "personal-bookkeeping-9c4c7",
+            storageBucket: "personal-bookkeeping-9c4c7.firebasestorage.app",
+            messagingSenderId: "36395046784",
+            appId: "1:36395046784:web:03203ecadb9d3cf3311365",
+            measurementId: "G-9DKW9FFTMQ"
+        };
+
+        const EMAILJS_PUBLIC_KEY  = "w944FFd1_403jmOVb";
+        const EMAILJS_SERVICE_ID  = "service_idwnyff";
+        const EMAILJS_TEMPLATE_ID = "template_pe4q7sr";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const APP_CLOUD_ID = "perler-beads-studio";
+
+        if (window.emailjs) {
+            window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        }
+
+        let pendingVerification = {
+            email: '',
+            code: '',
+            expiresAt: 0,
+            cooldownTimer: null
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            state.currentUser = user;
+            const guestBar = document.getElementById('menuGuestBar');
+            const userBar = document.getElementById('menuUserBar');
+            const userEmailEl = document.getElementById('menuUserEmail');
+
+            if (user) {
+                guestBar.classList.add('hidden');
+                userBar.classList.remove('hidden');
+                userEmailEl.textContent = user.displayName || user.email;
+            } else {
+                guestBar.classList.remove('hidden');
+                userBar.classList.add('hidden');
+            }
+        });
+
+        window.openAuthModal = function(tab = 'login') {
+            document.getElementById('authModal').classList.remove('hidden');
+            switchAuthTab(tab);
+        };
+
+        window.closeAuthModal = function() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('regErrorMsg').classList.add('hidden');
+        };
+
+        window.switchAuthTab = function(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const regForm = document.getElementById('registerForm');
+            const tabLogin = document.getElementById('tabLoginBtn');
+            const tabReg = document.getElementById('tabRegisterBtn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'py-2 rounded-xl font-black text-xs sm:text-sm bg-white text-[#4A3B32] shadow-xs transition';
+                tabReg.className = 'py-2 rounded-xl font-black text-xs sm:text-sm text-[#7A6558] transition';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'py-2 rounded-xl font-black text-xs sm:text-sm bg-white text-[#4A3B32] shadow-xs transition';
+                tabLogin.className = 'py-2 rounded-xl font-black text-xs sm:text-sm text-[#7A6558] transition';
+            }
+        };
+
+        window.sendVerificationCode = async function() {
+            const emailInput = document.getElementById('regEmail');
+            const nicknameInput = document.getElementById('regNickname');
+            const errEl = document.getElementById('regErrorMsg');
+            const btn = document.getElementById('sendCodeBtn');
+
+            const email = emailInput.value.trim();
+            const nickname = nicknameInput.value.trim() || '拼豆創作者';
+
+            errEl.classList.add('hidden');
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errEl.textContent = '請先輸入有效的電子信箱格式！';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            pendingVerification.email = email.toLowerCase();
+            pendingVerification.code = code;
+            pendingVerification.expiresAt = Date.now() + 10 * 60 * 1000;
+
+            btn.disabled = true;
+            btn.textContent = '寄送中...';
+
+            try {
+                await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: email,
+                    user_email: email,
+                    email: email,
+                    to_name: nickname,
+                    code: code,
+                    passcode: code,
+                    verification_code: code,
+                    message: `您的「拼豆工作室」註冊驗證碼為：${code}（10 分鐘內有效）`
+                });
+
+                showToast('6 位數驗證碼已寄至您的信箱！', 'fa-envelope-circle-check text-emerald-300');
+
+                let sec = 60;
+                btn.textContent = `${sec}s 後重寄`;
+                clearInterval(pendingVerification.cooldownTimer);
+                pendingVerification.cooldownTimer = setInterval(() => {
+                    sec--;
+                    if (sec <= 0) {
+                        clearInterval(pendingVerification.cooldownTimer);
+                        btn.disabled = false;
+                        btn.textContent = '重新寄送';
+                    } else {
+                        btn.textContent = `${sec}s 後重寄`;
+                    }
+                }, 1000);
+            } catch (err) {
+                console.error('EmailJS 寄送失敗:', err);
+                btn.disabled = false;
+                btn.textContent = '寄送驗證碼';
+                errEl.textContent = '驗證碼寄送失敗，請確認信箱是否正確或稍後再試。';
+                errEl.classList.remove('hidden');
+            }
+        };
+
+        window.handleRegisterSubmit = async function(e) {
+            e.preventDefault();
+            const nickname = document.getElementById('regNickname').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const code = document.getElementById('regCode').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const errEl = document.getElementById('regErrorMsg');
+            const submitBtn = document.getElementById('regSubmitBtn');
+
+            errEl.classList.add('hidden');
+
+            if (!pendingVerification.code || pendingVerification.email !== email) {
+                errEl.textContent = '請先點擊「寄送驗證碼」並確認信箱一致！';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (Date.now() > pendingVerification.expiresAt) {
+                errEl.textContent = '驗證碼已過期，請重新寄送驗證碼！';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (code !== pendingVerification.code) {
+                errEl.textContent = '6 位數驗證碼輸入錯誤，請再檢查一次信件！';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '建立帳號中...';
+
+            try {
+                const userCred = await createUserWithEmailAndPassword(auth, email, password);
+                if (nickname) {
+                    await updateProfile(userCred.user, { displayName: nickname });
+                }
+                pendingVerification = { email: '', code: '', expiresAt: 0, cooldownTimer: null };
+                closeAuthModal();
+                showToast(`歡迎加入，${nickname || '創作者'}！雲端同步已啟用 🎉`, 'fa-cloud-check text-emerald-300');
+            } catch (err) {
+                let msg = '註冊失敗：' + err.message;
+                if (err.code === 'auth/email-already-in-use') msg = '此信箱已經註冊過了，請直接切換至「帳號登入」！';
+                if (err.code === 'auth/weak-password') msg = '密碼強度不足，請設定至少 6 個字元！';
+                if (err.code === 'auth/configuration-not-found') msg = '請先至 Firebase 後台啟用「電子郵件/密碼」登入方式！';
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '驗證並完成註冊';
+            }
+        };
+
+        window.handleLoginSubmit = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errEl = document.getElementById('loginErrorMsg');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+
+            errEl.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '登入中...';
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                closeAuthModal();
+                showToast(`歡迎回來，${cred.user.displayName || email}！`, 'fa-cloud text-sky-300');
+            } catch (err) {
+                let msg = '登入失敗，請檢查信箱與密碼是否正確。';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+                    msg = '信箱或密碼不正確，請重新輸入！';
+                }
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '立即登入雲端';
+            }
+        };
+
+        window.logoutUser = async function() {
+            await signOut(auth);
+            showToast('已登出雲端帳號');
+        };
+
+        window.openSaveCloudModal = function() {
+            if (!state.currentUser) {
+                showToast('請先登入或註冊雲端帳號即可保存作品！', 'fa-cloud text-sky-300');
+                openAuthModal('login');
+                return;
+            }
+            const defaultName = state.mode === 'free'
+                ? `自由創作 (${state.gridSize}×${state.gridSize})`
+                : TEMPLATES[state.templateIndex].name.split(' ')[0];
+            document.getElementById('cloudWorkTitle').value = defaultName;
+            document.getElementById('saveCloudModal').classList.remove('hidden');
+        };
+
+        window.closeSaveCloudModal = function() {
+            document.getElementById('saveCloudModal').classList.add('hidden');
+        };
+
+        window.saveCurrentWorkToCloud = async function() {
+            if (!state.currentUser) return;
+            const title = document.getElementById('cloudWorkTitle').value.trim() || '未命名拼豆作品';
+            const btn = document.getElementById('confirmSaveCloudBtn');
+
+            btn.disabled = true;
+            btn.textContent = '上傳中...';
+
+            try {
+                const thumbnail = generateThumbnailDataUrl();
+                const userWorksRef = collection(db, 'artifacts', APP_CLOUD_ID, 'users', state.currentUser.uid, 'artworks');
+                
+                await addDoc(userWorksRef, {
+                    title: title,
+                    mode: state.mode,
+                    gridSize: state.gridSize,
+                    gridJson: JSON.stringify(state.grid),
+                    isIroned: state.isIroned,
+                    templateIndex: state.templateIndex,
+                    thumbnail: thumbnail,
+                    updatedAt: serverTimestamp()
+                });
+
+                closeSaveCloudModal();
+                showToast(`「${title}」已成功同步至雲端作品庫！`, 'fa-cloud-arrow-up text-sky-300');
+            } catch (err) {
+                console.error('雲端儲存錯誤:', err);
+                showToast('雲端儲存失敗，請確認 Firestore 權限規則或網路狀態', 'fa-triangle-exclamation text-rose-300');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '確認上傳';
+            }
+        };
+
+        window.openCloudGalleryModal = async function() {
+            if (!state.currentUser) {
+                showToast('請先登入雲端帳號查看作品庫！', 'fa-cloud text-sky-300');
+                openAuthModal('login');
+                return;
+            }
+            document.getElementById('cloudGalleryModal').classList.remove('hidden');
+            document.getElementById('galleryUserSubtitle').textContent = `創作者：${state.currentUser.displayName || state.currentUser.email}`;
+            await loadCloudWorksList();
+        };
+
+        window.closeCloudGalleryModal = function() {
+            document.getElementById('cloudGalleryModal').classList.add('hidden');
+        };
+
+        async function loadCloudWorksList() {
+            const listEl = document.getElementById('cloudWorksList');
+            listEl.innerHTML = `<div class="col-span-full text-center py-10 text-sm font-bold text-[#7A6558]"><i class="fa-solid fa-spinner fa-spin mr-2"></i>正在讀取雲端作品...</div>`;
+
+            try {
+                const userWorksRef = collection(db, 'artifacts', APP_CLOUD_ID, 'users', state.currentUser.uid, 'artworks');
+                const q = query(userWorksRef, orderBy('updatedAt', 'desc'));
+                const snapshot = await getDocs(q);
+
+                if (snapshot.empty) {
+                    listEl.innerHTML = `
+                        <div class="col-span-full text-center py-12 px-4">
+                            <i class="fa-solid fa-box-open text-4xl text-[#D4B483] mb-3"></i>
+                            <p class="font-black text-[#4A3B32]">雲端作品庫目前還是空的</p>
+                            <p class="text-xs text-[#7A6558] mt-1">在畫布創作後點擊「雲端存檔」，即可永久保存！</p>
+                        </div>`;
+                    return;
+                }
+
+                listEl.innerHTML = '';
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const docId = docSnap.id;
+                    const card = document.createElement('div');
+                    card.className = 'bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-2xl p-3 flex items-center gap-3 hover:border-sky-400 transition';
+                    
+                    const modeLabel = data.mode === 'free' ? '自由創作' : (data.mode === 'template' ? '圖案臨摹' : '限時挑戰');
+                    const ironTag = data.isIroned ? '<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-1.5 py-0.5 rounded">已熨燙</span>' : '';
+
+                    card.innerHTML = `
+                        <img src="${data.thumbnail || ''}" alt="${data.title}" class="w-16 h-16 rounded-xl border border-[#D4B483] bg-white object-cover shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h4 class="font-black text-sm text-[#4A3B32] truncate">${data.title}</h4>
+                                ${ironTag}
+                            </div>
+                            <p class="text-[11px] font-bold text-[#7A6558] mt-0.5">${modeLabel} · ${data.gridSize}×${data.gridSize}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button type="button" class="load-work-btn bead-btn bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-3 py-1 rounded-lg">
+                                    載入畫布
+                                </button>
+                                <button type="button" class="del-work-btn text-xs font-bold text-stone-400 hover:text-rose-500 px-2 py-1 rounded-lg">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    card.querySelector('.load-work-btn').onclick = () => applyCloudWorkToCanvas(data);
+                    card.querySelector('.del-work-btn').onclick = () => deleteCloudWork(docId, data.title);
+                    listEl.appendChild(card);
+                });
+            } catch (err) {
+                console.error('讀取雲端作品失敗:', err);
+                listEl.innerHTML = `<div class="col-span-full text-center py-8 text-xs font-bold text-rose-500">讀取失敗，請確認網路連線或 Firestore 權限規則。</div>`;
+            }
+        }
+
+        function applyCloudWorkToCanvas(data) {
+            closeCloudGalleryModal();
+            const parsedGrid = JSON.parse(data.gridJson);
+            const targetMode = data.mode || 'free';
+            if (typeof data.templateIndex === 'number') {
+                state.templateIndex = data.templateIndex;
+            }
+            state.gridSize = data.gridSize || parsedGrid.length;
+            startGame(targetMode);
+
+            state.grid = parsedGrid;
+            state.isIroned = Boolean(data.isIroned);
+            state.history = [];
+            state.redoStack = [];
+            updateUndoRedoButtons();
+            updateIronUI();
+            updateStats();
+            resizeCanvas();
+            renderCanvas();
+            showToast(`已載入雲端作品「${data.title}」`, 'fa-folder-open text-sky-300');
+        }
+
+        async function deleteCloudWork(docId, title) {
+            try {
+                await deleteDoc(doc(db, 'artifacts', APP_CLOUD_ID, 'users', state.currentUser.uid, 'artworks', docId));
+                showToast(`已刪除「${title}」`);
+                await loadCloudWorksList();
+            } catch (err) {
+                showToast('刪除失敗，請稍後再試', 'fa-triangle-exclamation text-rose-300');
+            }
+        }
+    </script>
+</body>
+</html>
