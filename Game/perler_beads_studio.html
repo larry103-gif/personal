@@ -220,7 +220,7 @@
                     <span class="inline-block bg-sky-100 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">選項二 · 療癒手作</span>
                     <h2 class="text-2xl sm:text-3xl font-black text-[#4A3B32] mb-2">圖案臨摹</h2>
                     <p class="text-sm text-[#7A6558] leading-relaxed">
-                        跟著釘板上的半透明底稿提示，挑選 12 款可愛圖案依序填入對應色彩，享受零壓力的拼豆樂趣。
+                        跟著釘板上的半透明底稿提示，挑選 32 款可愛圖案依序填入對應色彩，享受零壓力的拼豆樂趣。
                     </p>
                 </div>
                 <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-sky-600 font-bold text-sm pointer-events-none">
@@ -239,7 +239,7 @@
                     <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">選項三 · 極速達人</span>
                     <h2 class="text-2xl sm:text-3xl font-black text-[#4A3B32] mb-2">限時挑戰</h2>
                     <p class="text-sm text-[#7A6558] leading-relaxed">
-                        在 90 秒倒數內精準復刻指定圖案！達成 100% 零誤放正確率立即過關結算並獲得高分評價。
+                        在 90 秒倒數內精準復刻指定圖案！完成後按下結算按鈕即可計算最終正確率並獲得高分評價。
                     </p>
                 </div>
                 <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-amber-600 font-bold text-sm pointer-events-none">
@@ -635,7 +635,6 @@
 
         /* -------------------- 32 款內建可愛像素圖案範本 (12x12，已校正難易度並新增20款) -------------------- */
         const TEMPLATES = [
-            // --- 原有 12 款 (難易度已由「簡單」至「困難」正確排序) ---
             {
                 id: 'heart', name: '經典愛心 (簡單)', size: 12,
                 rows: [
@@ -852,7 +851,6 @@
                 ],
                 map: { 'C': '#BAE6FD', 'B': '#2563EB', 'K': '#1E293B', 'W': '#FFFFFF' }
             },
-            // --- 新增 20 款可愛像素圖案 ---
             {
                 id: 'cherry', name: '雙子紅櫻桃 (簡單)', size: 12,
                 rows: [
@@ -1249,7 +1247,6 @@
                 const now = audioCtx.currentTime;
 
                 if (type === 'iron') {
-                    // 模擬高溫熨斗噴出蒸氣「嘶嘶聲」與加熱低頻嗡鳴
                     const duration = 1.5;
                     const bufferSize = Math.floor(audioCtx.sampleRate * duration);
                     const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
@@ -1261,7 +1258,6 @@
                     const whiteNoise = audioCtx.createBufferSource();
                     whiteNoise.buffer = noiseBuffer;
 
-                    // 帶通濾波器塑造蒸氣嘶嘶聲頻率
                     const bandpass = audioCtx.createBiquadFilter();
                     bandpass.type = 'bandpass';
                     bandpass.frequency.setValueAtTime(2400, now);
@@ -1280,7 +1276,6 @@
                     whiteNoise.start(now);
                     whiteNoise.stop(now + duration);
 
-                    // 搭配熨斗接觸釘板的低頻熱壓聲
                     const humOsc = audioCtx.createOscillator();
                     const humGain = audioCtx.createGain();
                     humOsc.type = 'sine';
@@ -2035,7 +2030,6 @@
                 return;
             }
 
-            // 播放逼真的熨斗蒸氣與熱壓音效
             playBeadSound('iron');
             const overlay = document.getElementById('ironingOverlay');
             overlay.classList.remove('hidden');
@@ -2166,7 +2160,6 @@
             return thumbCanvas.toDataURL('image/png', 0.85);
         }
 
-        // 啟動遊戲初始化
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initApp);
         } else {
@@ -2174,7 +2167,7 @@
         }
     </script>
 
-    <!-- ==================== 9. Firebase & EmailJS 雲端同步模組 (獨立載入不阻塞遊戲) ==================== -->
+    <!-- ==================== 9. Firebase & EmailJS 雲端同步模組 (person-73687 專屬連線) ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { 
@@ -2192,24 +2185,22 @@
             getDocs, 
             deleteDoc, 
             doc, 
-            serverTimestamp,
-            query,
-            orderBy
+            serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyB3XdSLsZOVA2UBWmwtcgiAwgWmIYVuuXM",
-            authDomain: "personal-bookkeeping-9c4c7.firebaseapp.com",
-            projectId: "personal-bookkeeping-9c4c7",
-            storageBucket: "personal-bookkeeping-9c4c7.firebasestorage.app",
-            messagingSenderId: "36395046784",
-            appId: "1:36395046784:web:03203ecadb9d3cf3311365",
-            measurementId: "G-9DKW9FFTMQ"
+            apiKey: "AIzaSyBMmiwUAIYh1mfpZtGSWvzk2ByLhBKGiic",
+            authDomain: "person-73687.firebaseapp.com",
+            projectId: "person-73687",
+            storageBucket: "person-73687.firebasestorage.app",
+            messagingSenderId: "449382124427",
+            appId: "1:449382124427:web:32ae2aca6cc14ad5313d8e",
+            measurementId: "G-44PMRVS0BD"
         };
 
         const EMAILJS_PUBLIC_KEY  = "w944FFd1_403jmOVb";
         const EMAILJS_SERVICE_ID  = "service_idwnyff";
-        const EMAILJS_TEMPLATE_ID = "template_pe4q7sr";
+        const EMAILJS_TEMPLATE_ID = "template_7fxx8xl";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -2454,7 +2445,8 @@
                     isIroned: state.isIroned,
                     templateIndex: state.templateIndex,
                     thumbnail: thumbnail,
-                    updatedAt: serverTimestamp()
+                    updatedAt: serverTimestamp(),
+                    createdAtMs: Date.now()
                 });
 
                 closeSaveCloudModal();
@@ -2489,8 +2481,7 @@
 
             try {
                 const userWorksRef = collection(db, 'artifacts', APP_CLOUD_ID, 'users', state.currentUser.uid, 'artworks');
-                const q = query(userWorksRef, orderBy('updatedAt', 'desc'));
-                const snapshot = await getDocs(q);
+                const snapshot = await getDocs(userWorksRef);
 
                 if (snapshot.empty) {
                     listEl.innerHTML = `
@@ -2502,10 +2493,19 @@
                     return;
                 }
 
-                listEl.innerHTML = '';
+                const works = [];
                 snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    const docId = docSnap.id;
+                    works.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                works.sort((a, b) => {
+                    const timeA = a.createdAtMs || (a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0);
+                    const timeB = b.createdAtMs || (b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0);
+                    return timeB - timeA;
+                });
+
+                listEl.innerHTML = '';
+                works.forEach((data) => {
+                    const docId = data.id;
                     const card = document.createElement('div');
                     card.className = 'bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-2xl p-3 flex items-center gap-3 hover:border-sky-400 transition';
                     
