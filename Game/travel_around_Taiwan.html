@@ -739,7 +739,6 @@ function latLngToWorld(lat, lng) {
   return { x: ((lng - 120.92) / 1.15) * 140000, z: ((23.72 - lat) / 1.65) * 380000 };
 }
 
-// 全台 22 縣市 + 沖繩縣 完整 368 鄉鎮市區＋沖繩市町村（精準經緯度）
 const RAW_DISTRICTS_BY_COUNTY = {
   "宜蘭縣": [
     ["宜蘭市",24.7570,121.7530,"幾米廣場",1,0],["羅東鎮",24.6770,121.7669,"羅東夜市/林業園區",1,0],
@@ -1225,14 +1224,14 @@ async function fetchRealOSMRoadsAround(wx, wz) {
 }
 
 // =========================================================
-// 4. 雙層立體環形系統交流道建造器（還原新竹系統交流道結構）
+// 4. 雙層立體環形系統交流道建造器（修正大世界 Z-Fighting 閃爍並確保 368 區道路完整呈現）
 // =========================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x7dd3fc);
 scene.fog = new THREE.FogExp2(0xbae6fd, 0.00085);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1100);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.6, 1200);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 document.body.appendChild(renderer.domElement);
@@ -1249,10 +1248,10 @@ function getSharedMat(hex, rough = 0.65, metal = 0.1) {
   return matCache[key];
 }
 
-// 全域寫實大地底層（無綠色誤差島嶼，100% 貼合真實經緯度）
+// 全域寫實大地底層（拉開與路面的高度差，徹底杜絕閃爍）
 const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(1600000, 1600000), getSharedMat(0x2d4a22, 0.92));
 groundPlane.rotation.x = -Math.PI / 2;
-groundPlane.position.y = -0.05;
+groundPlane.position.y = -0.35;
 scene.add(groundPlane);
 
 const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -1 });
@@ -1276,34 +1275,33 @@ function build3DRoadMeshFromPolyline(poly) {
       const segLen = len + poly.width * 0.35;
 
       const holder = new THREE.Group();
-      holder.position.set((p1.x + p2.x) / 2, 0.08, (p1.z + p2.z) / 2);
+      holder.position.set((p1.x + p2.x) / 2, 0.14, (p1.z + p2.z) / 2);
       holder.rotation.y = Math.atan2(dx, dz);
 
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(poly.width, 0.16, segLen), poly.isFreeway ? freewayMat : asphaltMat);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(poly.width, 0.24, segLen), poly.isFreeway ? freewayMat : asphaltMat);
       holder.add(deck);
 
       if (poly.isFreeway) {
-        // 中央紐澤西護欄 + 兩側護欄 + 雙向四線道白色虛線
         const centerGuard = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.85, segLen), barrierMat);
-        centerGuard.position.set(0, 0.48, 0);
+        centerGuard.position.set(0, 0.52, 0);
         const leftGuard = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.75, segLen), barrierMat);
-        leftGuard.position.set(-poly.width * 0.48, 0.42, 0);
+        leftGuard.position.set(-poly.width * 0.48, 0.46, 0);
         const rightGuard = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.75, segLen), barrierMat);
-        rightGuard.position.set(poly.width * 0.48, 0.42, 0);
-        const laneL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, segLen * 0.55), whiteLineMat);
-        laneL.position.set(-poly.width * 0.24, 0.1, 0);
-        const laneR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, segLen * 0.55), whiteLineMat);
-        laneR.position.set(poly.width * 0.24, 0.1, 0);
+        rightGuard.position.set(poly.width * 0.48, 0.46, 0);
+        const laneL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, segLen * 0.55), whiteLineMat);
+        laneL.position.set(-poly.width * 0.24, 0.15, 0);
+        const laneR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, segLen * 0.55), whiteLineMat);
+        laneR.position.set(poly.width * 0.24, 0.15, 0);
         holder.add(centerGuard, leftGuard, rightGuard, laneL, laneR);
       } else if (poly.isHighway) {
-        const y1m = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, segLen), yellowLineMat);
-        y1m.position.set(-0.32, 0.09, 0);
-        const y2m = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, segLen), yellowLineMat);
-        y2m.position.set(0.32, 0.09, 0);
+        const y1m = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, segLen), yellowLineMat);
+        y1m.position.set(-0.32, 0.14, 0);
+        const y2m = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, segLen), yellowLineMat);
+        y2m.position.set(0.32, 0.14, 0);
         holder.add(y1m, y2m);
       } else {
-        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, segLen * 0.55), whiteLineMat);
-        dash.position.set(0, 0.09, 0);
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, segLen * 0.55), whiteLineMat);
+        dash.position.set(0, 0.14, 0);
         holder.add(dash);
       }
       chunkGroup.add(holder);
@@ -1320,7 +1318,6 @@ function buildSystemInterchange(x, z, label) {
   highwayInterchanges.push({ x, z, label });
   const g = new THREE.Group();
 
-  // 上層跨線高架主橋（Y = 8.5m，長 260m）
   const overpass = new THREE.Mesh(new THREE.BoxGeometry(22, 1.2, 260), freewayMat);
   overpass.position.set(0, 8.5, 0);
   const opGuardL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 260), barrierMat);
@@ -1329,14 +1326,12 @@ function buildSystemInterchange(x, z, label) {
   opGuardR.position.set(10.6, 9.4, 0);
   g.add(overpass, opGuardL, opGuardR);
 
-  // 高架橋墩支柱
   [-95, -55, -25, 25, 55, 95].forEach(pz => {
     const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.0, 8.5, 12), barrierMat);
     pillar.position.set(0, 4.25, pz);
     g.add(pillar);
   });
 
-  // 兩側引道斜坡（可真實開上高架層）
   const rampN = new THREE.Mesh(new THREE.BoxGeometry(22, 0.8, 120), freewayMat);
   rampN.position.set(0, 4.25, -185);
   rampN.rotation.x = Math.atan2(8.5, 120);
@@ -1345,7 +1340,6 @@ function buildSystemInterchange(x, z, label) {
   rampS.rotation.x = -Math.atan2(8.5, 120);
   g.add(rampN, rampS);
 
-  // 四葉草環形迴轉匝道（Loop Ramps，還原衛星圖螺旋曲線）
   [[-42, -42], [42, 42], [-42, 42], [42, -42]].forEach(([lx, lz], idx) => {
     const loopSegs = 24;
     const radius = 34;
@@ -1362,7 +1356,6 @@ function buildSystemInterchange(x, z, label) {
     }
   });
 
-  // 國道綠色高架指引牌
   const signBoard = new THREE.Mesh(new THREE.BoxGeometry(18, 3.6, 0.4), getSharedMat(0x15803d, 0.4));
   signBoard.position.set(0, 14.5, -35);
   g.add(signBoard);
@@ -1381,7 +1374,7 @@ function buildSystemInterchange(x, z, label) {
 ].forEach(([ix, iz, lbl]) => buildSystemInterchange(ix, iz, lbl));
 
 // =========================================================
-// 5. GPS 藍光導航與 368 鄉鎮市區動態視距串流建築生成器
+// 5. GPS 藍光導航與 368 鄉鎮市區動態視距串流建築＋道路生成器
 // =========================================================
 let activeNavRoute = [];
 let navDestinationName = "";
@@ -1462,7 +1455,7 @@ function rebuild3DNavLine() {
     const len = Math.hypot(dx, dz);
     if (len < 0.5) continue;
     const strip = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, len + 1.5), mat);
-    strip.position.set((p1.x + p2.x) / 2, 0.28, (p1.z + p2.z) / 2);
+    strip.position.set((p1.x + p2.x) / 2, 0.34, (p1.z + p2.z) / 2);
     strip.rotation.y = Math.atan2(dx, dz);
     nav3DGroup.add(strip);
   }
@@ -1616,23 +1609,52 @@ function updateCharacterWalkAnim(charGroup, isMoving, phase, inAir = false) {
   }
 }
 
-// 動態視距串流生成該鄉鎮市區建築群（確保 368 區都能進入且滿幀順暢）
+// 動態視距串流生成該鄉鎮市區「完整市區道路網＋聯外主幹道＋建築群」
 function ensureDistrictBuilt(d) {
   if (builtDistrictSet.has(d.id)) return;
   builtDistrictSet.add(d.id);
 
-  const cityPad = new THREE.Mesh(new THREE.CircleGeometry(340, 28), getSharedMat(0x475569, 0.92));
-  cityPad.rotation.x = -Math.PI / 2; cityPad.position.set(d.x, 0.03, d.z);
+  // 為該鄉鎮市區建立井字型市區主幹道與聯外道路（確保進入任何 368 區都能立刻看到馬路）
+  const localRoads = [
+    { pts: [{ x: d.x - 450, z: d.z - 45 }, { x: d.x + 450, z: d.z - 45 }], width: 18, isHighway: true, isFreeway: false, color: "#facc15", name: `${d.fullName} 中正路主幹道` },
+    { pts: [{ x: d.x - 450, z: d.z + 65 }, { x: d.x + 450, z: d.z + 65 }], width: 14, isHighway: false, isFreeway: false, color: "#94a3b8", name: `${d.fullName} 中山路` },
+    { pts: [{ x: d.x, z: d.z - 450 }, { x: d.x, z: d.z + 450 }], width: 18, isHighway: true, isFreeway: false, color: "#facc15", name: `${d.fullName} 民生大道` },
+    { pts: [{ x: d.x - 140, z: d.z - 450 }, { x: d.x - 140, z: d.z + 450 }], width: 14, isHighway: false, isFreeway: false, color: "#94a3b8", name: `${d.fullName} 文化街` },
+    { pts: [{ x: d.x + 140, z: d.z - 450 }, { x: d.x + 140, z: d.z + 450 }], width: 14, isHighway: false, isFreeway: false, color: "#94a3b8", name: `${d.fullName} 復興路` }
+  ];
+
+  // 自動建立一條聯外公路連接最近的國道/省道主幹道
+  let nearestHwPt = null, minHwDist = Infinity;
+  for (let i = 0; i < irregularRoadPolylines.length; i++) {
+    const poly = irregularRoadPolylines[i];
+    if (!poly.isHighway) continue;
+    for (let j = 0; j < poly.pts.length; j += 2) {
+      const dist = Math.hypot(poly.pts[j].x - d.x, poly.pts[j].z - d.z);
+      if (dist < minHwDist) { minHwDist = dist; nearestHwPt = poly.pts[j]; }
+    }
+  }
+  if (nearestHwPt && minHwDist > 120 && minHwDist < 25000) {
+    const linkPts = sampleCatmullRom([[d.x, d.z - 45], [(d.x + nearestHwPt.x) / 2, (d.z + nearestHwPt.z) / 2], [nearestHwPt.x, nearestHwPt.z]], 16);
+    localRoads.push({ pts: linkPts, width: 18, isHighway: true, isFreeway: false, color: "#facc15", name: `${d.name} 聯絡道` });
+  }
+
+  localRoads.forEach(lr => {
+    irregularRoadPolylines.push(lr);
+    build3DRoadMeshFromPolyline(lr);
+  });
+
+  const cityPad = new THREE.Mesh(new THREE.CircleGeometry(360, 28), getSharedMat(0x475569, 0.92));
+  cityPad.rotation.x = -Math.PI / 2; cityPad.position.set(d.x, -0.05, d.z);
   scene.add(cityPad);
 
-  const lmSpot = findSafeSpot(d.x + 95, d.z + 95, 38);
+  const lmSpot = findSafeSpot(d.x + 75, d.z + 15, 34);
   createArchitecturalBuilding(lmSpot.x, lmSpot.z, 26, d.h, 26, 0x1e40af, d.h > 80 ? "skyscraper" : "temple", `${d.fullName} • ${d.landmark}`, "#b91c1c");
 
   // 7-TWELVE 超商
-  const stSpot = findSafeSpot(d.x - 110, d.z - 110, 34);
+  const stSpot = findSafeSpot(d.x - 75, d.z - 105, 32);
   const w = 18, h = 8, dep = 16, g = new THREE.Group();
   const wallMat = getSharedMat(0xf8fafc, 0.5);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, dep), getSharedMat(0xe2e8f0, 0.8)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.12; g.add(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, dep), getSharedMat(0xe2e8f0, 0.8)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.16; g.add(floor);
   const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 1.2, dep + 1), wallMat); roof.position.y = h; g.add(roof);
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, 3), new THREE.MeshBasicMaterial({ map: makeSignTex("#008060", "7-TWELVE", d.fullName + "門市") }));
   sign.position.set(0, h + 1.5, dep / 2 + 0.2); g.add(sign);
@@ -1642,7 +1664,7 @@ function ensureDistrictBuilt(d) {
 
   // 火車站
   if (d.hasStation) {
-    const trSpot = findSafeSpot(d.x + 125, d.z - 110, 38);
+    const trSpot = findSafeSpot(d.x + 85, d.z - 105, 34);
     const tg = new THREE.Group();
     const hall = new THREE.Mesh(new THREE.BoxGeometry(32, 11, 18), getSharedMat(0xe2e8f0, 0.5)); hall.position.y = 5.5; tg.add(hall);
     const tsign = new THREE.Mesh(new THREE.PlaneGeometry(24, 4.2), new THREE.MeshBasicMaterial({ map: makeSignTex("#1d4ed8", `🚆 ${d.name}火車站`, "按 E 搭乘列車跨區移動") }));
@@ -1654,7 +1676,7 @@ function ensureDistrictBuilt(d) {
 
   // 國際機場
   if (d.hasAirport) {
-    const apSpot = findSafeSpot(d.x - 145, d.z + 135, 50);
+    const apSpot = findSafeSpot(d.x - 85, d.z + 125, 42);
     const ag = new THREE.Group();
     const term = new THREE.Mesh(new THREE.BoxGeometry(44, 15, 22), getSharedMat(0x0284c7, 0.25, 0.4)); term.position.y = 7.5; ag.add(term);
     const asign = new THREE.Mesh(new THREE.PlaneGeometry(34, 5.2), new THREE.MeshBasicMaterial({ map: makeSignTex("#0369a1", `✈️ ${d.airportName}`, d.isOkinawa ? "按 E 購票飛回台灣 (NT$ 10,000)" : "按 E 購票直飛日本沖繩 (NT$ 10,000)") }));
@@ -1674,8 +1696,8 @@ function ensureDistrictBuilt(d) {
       }
     }
   }
-  spawnVehicle("taxi", d.x + 15, d.z + 45, 0);
-  spawnVehicle("scooter", d.x - 15, d.z - 45, Math.PI);
+  spawnVehicle("taxi", d.x + 18, d.z - 45, Math.PI / 2);
+  spawnVehicle("scooter", d.x - 18, d.z - 45, -Math.PI / 2);
 }
 
 // =========================================================
@@ -1685,7 +1707,7 @@ const playerMesh = createCharacterMesh(0x166534, 0x1e293b, false);
 scene.add(playerMesh);
 
 const player = {
-  x: getD("宜蘭縣","羅東鎮").x, y: 0, vy: 0, z: getD("宜蘭縣","羅東鎮").z - 45, rotY: 0, speed: 0.45, walkPhase: 0,
+  x: getD("宜蘭縣","羅東鎮").x, y: 0.25, vy: 0, z: getD("宜蘭縣","羅東鎮").z - 45, rotY: 0, speed: 0.45, walkPhase: 0,
   hp: 100, money: 2000, wanted: 0, wantedCooldownTimer: 0,
   stocks: { tsmc: 0, evergreen: 0, foxconn: 0 },
   weapons: [
@@ -1768,7 +1790,7 @@ function spawnVehicle(type, x, z, rotY = 0) {
     g.add(createDetailedWheel(-1.02, 1.5), createDetailedWheel(1.02, 1.5), createDetailedWheel(-1.02, -1.5), createDetailedWheel(1.02, -1.5));
   }
 
-  g.position.set(x, 0, z);
+  g.position.set(x, 0.25, z);
   g.rotation.y = rotY;
   scene.add(g);
 
@@ -1805,16 +1827,15 @@ function damageVehicle(v, amt = 1) {
   else if (v.hp <= 0) triggerVehicleExplosion(v);
 }
 
-// 取得立體交流道高架層高度（玩家開上高架橋時高度平滑抬升至 8.5m）
 function getElevatedRoadY(x, z) {
-  let maxY = 0;
+  let maxY = 0.25;
   for (let i = 0; i < highwayInterchanges.length; i++) {
     const ic = highwayInterchanges[i];
     const dx = x - ic.x, dz = z - ic.z;
     if (Math.abs(dx) < 13 && Math.abs(dz) < 130) maxY = Math.max(maxY, 9.1);
     else if (Math.abs(dx) < 13 && Math.abs(dz) >= 130 && Math.abs(dz) < 250) {
       const ratio = 1 - (Math.abs(dz) - 130) / 120;
-      maxY = Math.max(maxY, ratio * 9.1);
+      maxY = Math.max(maxY, 0.25 + ratio * 8.85);
     }
   }
   return maxY;
@@ -1834,7 +1855,7 @@ function checkWallCollision(nx, nz, radius = 0.7) {
 const footCops = [];
 function spawnFootCop(x, z) {
   const copMesh = createCharacterMesh(0x1e3a8a, 0x0f172a, true);
-  copMesh.position.set(x, 0, z);
+  copMesh.position.set(x, 0.25, z);
   scene.add(copMesh);
   footCops.push({ mesh: copMesh, x, z, hp: 150, alive: true, phase: 0 });
 }
@@ -1857,7 +1878,7 @@ let activeMission = null, nearMissionStarter = null;
 const missionRings = [];
 MISSIONS_LIST.forEach(m => {
   const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 4.6, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
-  ring.rotation.x = -Math.PI / 2; ring.position.set(m.startX, 0.25, m.startZ); scene.add(ring);
+  ring.rotation.x = -Math.PI / 2; ring.position.set(m.startX, 0.32, m.startZ); scene.add(ring);
   missionRings.push({ mesh: ring, mission: m });
 });
 const destRing = new THREE.Mesh(new THREE.RingGeometry(4.0, 5.8, 24), new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide }));
@@ -1903,7 +1924,7 @@ function startGame() {
   }
 
   const sp = ALL_DISTRICTS.find(d => d.id === selectedDistrictId) || ALL_DISTRICTS[1];
-  player.x = sp.x; player.y = 0; player.z = sp.z - 45;
+  player.x = sp.x; player.y = 0.25; player.z = sp.z - 45;
   ensureDistrictBuilt(sp);
   spawnVehicle("van", sp.x + 8, sp.z - 45, 0);
   fetchRealOSMRoadsAround(player.x, player.z);
@@ -1916,7 +1937,8 @@ function startGame() {
 
 function handleJumpOrDriftStart() {
   keys['Space'] = true;
-  if (!player.inVehicle && player.y <= 0.02 && !isPaused) { player.vy = 0.24; playSound('jump'); }
+  const gY = getElevatedRoadY(player.x, player.z);
+  if (!player.inVehicle && player.y <= gY + 0.02 && !isPaused) { player.vy = 0.24; playSound('jump'); }
 }
 
 window.addEventListener('keydown', e => {
@@ -2029,7 +2051,7 @@ function handleSceneInteract() {
     activeMission = nearMissionStarter;
     document.getElementById('mission-title').innerText = activeMission.title;
     document.getElementById('mission-desc').innerText = activeMission.desc;
-    destRing.position.set(activeMission.endX, 0.28, activeMission.endZ);
+    destRing.position.set(activeMission.endX, 0.34, activeMission.endZ);
     destRing.visible = true;
     computeGPSRoute(activeMission.endX, activeMission.endZ, activeMission.title);
     return;
@@ -2465,10 +2487,10 @@ function initLeafletMap() {
 
 function teleportPlayerTo(wx, wz) {
   if (player.inVehicle) {
-    player.inVehicle.mesh.position.set(wx, 0, wz);
+    player.inVehicle.mesh.position.set(wx, 0.25, wz);
     player.inVehicle.vx = 0; player.inVehicle.vz = 0; player.inVehicle.speed = 0;
   }
-  player.x = wx; player.y = 0; player.z = wz;
+  player.x = wx; player.y = 0.25; player.z = wz;
   fetchRealOSMRoadsAround(wx, wz);
   syncAllMaps(); updateHUD();
 }
@@ -2527,13 +2549,11 @@ function drawGameVectorMap() {
 
   gvCtx.fillStyle = "#081c34"; gvCtx.fillRect(-3000, -3000, 8000, 8000);
 
-  // 經緯度網格線
   gvCtx.strokeStyle = "rgba(56, 189, 248, 0.12)";
   gvCtx.lineWidth = 1 / gvZoom;
   for (let gx = -1000; gx <= 2000; gx += 40) { gvCtx.beginPath(); gvCtx.moveTo(gx, -1000); gvCtx.lineTo(gx, 2000); gvCtx.stroke(); }
   for (let gy = -1000; gy <= 2000; gy += 40) { gvCtx.beginPath(); gvCtx.moveTo(-1000, gy); gvCtx.lineTo(2000, gy); gvCtx.stroke(); }
 
-  // 國道、省道與市區路網
   irregularRoadPolylines.forEach(poly => {
     if (!poly.isHighway && gvZoom < 4.5) return;
     gvCtx.strokeStyle = poly.isFreeway ? "#22c55e" : (poly.isHighway ? "#facc15" : "#94a3b8");
@@ -2546,7 +2566,6 @@ function drawGameVectorMap() {
     gvCtx.stroke();
   });
 
-  // 立體系統交流道雙圈標誌
   highwayInterchanges.forEach(ic => {
     const p = gvWorldToScreen(ic.x, ic.z);
     gvCtx.strokeStyle = "#f97316";
@@ -2554,7 +2573,6 @@ function drawGameVectorMap() {
     gvCtx.beginPath(); gvCtx.arc(p.mx, p.my, 4.5 / Math.sqrt(gvZoom), 0, Math.PI * 2); gvCtx.stroke();
   });
 
-  // GPS 導航路線
   if (activeNavRoute.length >= 2) {
     gvCtx.strokeStyle = "#38bdf8"; gvCtx.lineWidth = 4.5 / gvZoom;
     gvCtx.beginPath();
@@ -2565,7 +2583,6 @@ function drawGameVectorMap() {
     gvCtx.stroke();
   }
 
-  // 全台 368 鄉鎮市區 ＋ 沖繩縣行政區點位與名稱
   ALL_DISTRICTS.forEach((d, idx) => {
     if (gvZoom < 2.2 && idx % 3 !== 0 && !d.hasAirport) return;
     const { mx, my } = gvWorldToScreen(d.x, d.z);
@@ -2830,34 +2847,37 @@ function animate() {
   else pF.style.display = 'none';
 
   if (nearMissionStarter) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `接取【${nearMissionStarter.title}】`; }
-  else if (nearAirport) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入 ${nearAirport.name} 購票登機 (NT$ 10,000)`; }
-  else if (nearStation) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入 ${nearStation.name} 購票搭車`; }
-  else if (nearStore) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入 ${nearStore.name} 櫃檯結帳`; }
+  else if (nearAirport) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入【${nearAirport.name}】櫃檯`; }
+  else if (nearStation) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入【${nearStation.name}】購票`; }
+  else if (nearStore) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入 7-TWELVE ${nearStore.name}`; }
   else pE.style.display = 'none';
 
   for (let i = bullets.length - 1; i >= 0; i--) {
-    const b = bullets[i]; b.mesh.position.x += b.vx; b.mesh.position.z += b.vz; b.life--;
+    const b = bullets[i];
+    b.mesh.position.x += b.vx; b.mesh.position.z += b.vz; b.life--;
     if (b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); }
   }
 
-  const camDist = player.inVehicle ? 13.5 : 8.5;
-  const targetCamX = player.x + Math.sin(camYaw) * camDist * Math.cos(camPitch);
-  const targetCamY = player.y + Math.sin(camPitch) * camDist + 2.2;
-  const targetCamZ = player.z + Math.cos(camYaw) * camDist * Math.cos(camPitch);
-  camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.16);
+  const camDist = player.inVehicle ? 11.5 : 7.0;
+  camera.position.set(
+    player.x + Math.sin(camYaw) * camDist * Math.cos(camPitch),
+    (player.inVehicle ? player.y + 3.2 : player.y + 2.2) + Math.sin(camPitch) * camDist,
+    player.z + Math.cos(camYaw) * camDist * Math.cos(camPitch)
+  );
   camera.lookAt(player.x, player.y + 1.5, player.z);
 
-  if (tick % 2 === 0) drawMinimap();
-  if (tick % 12 === 0) updateHUD();
+  if (tick % 10 === 0) updateHUD();
+  drawMinimap();
   renderer.render(scene, camera);
 }
-animate();
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+animate();
 </script>
 </body>
 </html>
