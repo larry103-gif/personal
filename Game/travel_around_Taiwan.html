@@ -189,7 +189,7 @@
     position: fixed; bottom: 26px; left: 18px; z-index: 20;
     width: 146px; height: 146px; border-radius: 50%;
     border: 3px solid rgba(255,255,255,0.85); overflow: hidden;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.8); background: #1e293b;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.8); background: #2d4a22;
   }
   #minimap { width: 100%; height: 100%; }
   #hp-label {
@@ -237,10 +237,10 @@
   .map-wrap-box {
     position: relative; width: 96vw; max-width: 1060px; height: 80vh;
     border: 2px solid #38bdf8; border-radius: 12px; overflow: hidden;
-    box-shadow: 0 0 35px rgba(2, 132, 199, 0.5); background: #0a2540;
+    box-shadow: 0 0 35px rgba(2, 132, 199, 0.5); background: #0284c7;
   }
   #leaflet-map { width: 100%; height: 100%; z-index: 2; display: none; }
-  #game-vector-canvas { width: 100%; height: 100%; display: block; cursor: grab; background: #091d36; }
+  #game-vector-canvas { width: 100%; height: 100%; display: block; cursor: grab; background: #0284c7; }
   .map-legend {
     position: absolute; bottom: 12px; left: 12px; z-index: 999; background: rgba(15, 23, 42, 0.92);
     border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 6px 12px;
@@ -462,9 +462,10 @@
 
 <div id="big-map-modal">
   <div id="big-map-header">
-    <span>🗺️ 環遊臺灣 368 鄉鎮市區 & 沖繩縣雙模式導航地圖</span>
+    <span>🗺️ 環遊臺灣 368 鄉鎮市區 & 沖繩縣三模式導航地圖</span>
     <div class="map-btn-grp">
-      <button class="m-tab-btn active" id="tab-game" onclick="switchMapType('game')">🛣️ 遊戲中全島路網圖</button>
+      <button class="m-tab-btn active" id="tab-game" onclick="switchMapType('game')">🎮 遊戲中地圖 (純路網)</button>
+      <button class="m-tab-btn" id="tab-labels" onclick="switchMapType('labels')">📍 含鄉鎮區標示地圖</button>
       <button class="m-tab-btn" id="tab-sat" onclick="switchMapType('sat')">🛰️ 真實衛星空照圖</button>
       <button class="m-tab-btn" style="background:#0284c7;" onclick="clearNavRoute()">清除導航</button>
       <button class="m-tab-btn" style="background:#ef4444;" onclick="toggleBigMap()">關閉 (M)</button>
@@ -1216,7 +1217,7 @@ async function fetchRealOSMRoadsAround(wx, wz) {
         }
       });
       if (addedWays > 0) {
-        if (currentMapMode === 'game') drawGameVectorMap();
+        if (currentMapMode === 'game' || currentMapMode === 'labels') drawGameVectorMap();
         break;
       }
     } catch (e) {}
@@ -1224,7 +1225,7 @@ async function fetchRealOSMRoadsAround(wx, wz) {
 }
 
 // =========================================================
-// 4. 雙層立體環形系統交流道建造器（修正大世界 Z-Fighting 閃爍並確保 368 區道路完整呈現）
+// 4. 雙層立體環形系統交流道建造器
 // =========================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x7dd3fc);
@@ -1248,7 +1249,6 @@ function getSharedMat(hex, rough = 0.65, metal = 0.1) {
   return matCache[key];
 }
 
-// 全域寫實大地底層（拉開與路面的高度差，徹底杜絕閃爍）
 const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(1600000, 1600000), getSharedMat(0x2d4a22, 0.92));
 groundPlane.rotation.x = -Math.PI / 2;
 groundPlane.position.y = -0.35;
@@ -1313,7 +1313,6 @@ function build3DRoadMeshFromPolyline(poly) {
 
 irregularRoadPolylines.forEach(poly => build3DRoadMeshFromPolyline(poly));
 
-// 新竹系統交流道級「雙層立體高架 + 環形匝道」
 function buildSystemInterchange(x, z, label) {
   highwayInterchanges.push({ x, z, label });
   const g = new THREE.Group();
@@ -1609,12 +1608,10 @@ function updateCharacterWalkAnim(charGroup, isMoving, phase, inAir = false) {
   }
 }
 
-// 動態視距串流生成該鄉鎮市區「完整市區道路網＋聯外主幹道＋建築群」
 function ensureDistrictBuilt(d) {
   if (builtDistrictSet.has(d.id)) return;
   builtDistrictSet.add(d.id);
 
-  // 為該鄉鎮市區建立井字型市區主幹道與聯外道路（確保進入任何 368 區都能立刻看到馬路）
   const localRoads = [
     { pts: [{ x: d.x - 450, z: d.z - 45 }, { x: d.x + 450, z: d.z - 45 }], width: 18, isHighway: true, isFreeway: false, color: "#facc15", name: `${d.fullName} 中正路主幹道` },
     { pts: [{ x: d.x - 450, z: d.z + 65 }, { x: d.x + 450, z: d.z + 65 }], width: 14, isHighway: false, isFreeway: false, color: "#94a3b8", name: `${d.fullName} 中山路` },
@@ -1623,7 +1620,6 @@ function ensureDistrictBuilt(d) {
     { pts: [{ x: d.x + 140, z: d.z - 450 }, { x: d.x + 140, z: d.z + 450 }], width: 14, isHighway: false, isFreeway: false, color: "#94a3b8", name: `${d.fullName} 復興路` }
   ];
 
-  // 自動建立一條聯外公路連接最近的國道/省道主幹道
   let nearestHwPt = null, minHwDist = Infinity;
   for (let i = 0; i < irregularRoadPolylines.length; i++) {
     const poly = irregularRoadPolylines[i];
@@ -1650,7 +1646,6 @@ function ensureDistrictBuilt(d) {
   const lmSpot = findSafeSpot(d.x + 75, d.z + 15, 34);
   createArchitecturalBuilding(lmSpot.x, lmSpot.z, 26, d.h, 26, 0x1e40af, d.h > 80 ? "skyscraper" : "temple", `${d.fullName} • ${d.landmark}`, "#b91c1c");
 
-  // 7-TWELVE 超商
   const stSpot = findSafeSpot(d.x - 75, d.z - 105, 32);
   const w = 18, h = 8, dep = 16, g = new THREE.Group();
   const wallMat = getSharedMat(0xf8fafc, 0.5);
@@ -1662,7 +1657,6 @@ function ensureDistrictBuilt(d) {
   g.position.set(stSpot.x, 0, stSpot.z); scene.add(g);
   enterableStores.push({ x: stSpot.x, z: stSpot.z, counterX: stSpot.x, counterZ: stSpot.z - dep/2 + 4.5, name: d.fullName + "門市" });
 
-  // 火車站
   if (d.hasStation) {
     const trSpot = findSafeSpot(d.x + 85, d.z - 105, 34);
     const tg = new THREE.Group();
@@ -1674,7 +1668,6 @@ function ensureDistrictBuilt(d) {
     trainStationsList.push({ x: trSpot.x, z: trSpot.z, triggerX: trSpot.x, triggerZ: trSpot.z + 11, name: `${d.fullName}火車站` });
   }
 
-  // 國際機場
   if (d.hasAirport) {
     const apSpot = findSafeSpot(d.x - 85, d.z + 125, 42);
     const ag = new THREE.Group();
@@ -1686,7 +1679,6 @@ function ensureDistrictBuilt(d) {
     airportsList.push({ x: apSpot.x, z: apSpot.z, triggerX: apSpot.x, triggerZ: apSpot.z + 13.5, name: d.airportName, isOkinawa: d.isOkinawa });
   }
 
-  // 街區樓房與車輛
   for (let gx = -220; gx <= 220; gx += 75) {
     for (let gz = -220; gz <= 220; gz += 75) {
       if (Math.hypot(gx, gz) < 90 || Math.hypot(gx, gz) > 250) continue;
@@ -2437,14 +2429,29 @@ window.summonSpecificVehicle = (type) => {
 };
 
 // =========================================================
-// 10. 10 倍大地圖（預設顯示遊戲路網圖 + 368鄉鎮市區 + 立體交流道 + 衛星圖切換）
+// 10. 10 倍大地圖（1. 遊戲中地圖(純路網無標示) / 2. 含鄉鎮區標示地圖 / 3. 真實衛星空照圖）
 // =========================================================
 let currentMapMode = 'game';
 let leafletMap = null, playerMapMarker = null, routeMapPolyline = null, destMapMarker = null;
 
+// 台灣本島與沖繩縣真實綠色陸地輪廓多邊形（與遊戲中草地綠色 #2d4a22 一致）
+const TAIWAN_LAND_LATLNG = [
+  [25.29, 121.56], [25.17, 121.69], [25.02, 121.91], [24.85, 121.82],
+  [24.60, 121.85], [24.00, 121.63], [23.33, 121.48], [22.79, 121.15],
+  [22.35, 120.89], [21.90, 120.85], [21.95, 120.74], [22.46, 120.44],
+  [22.62, 120.28], [23.00, 120.14], [23.45, 120.14], [23.92, 120.31],
+  [24.35, 120.58], [24.81, 120.95], [25.15, 121.40], [25.29, 121.56]
+];
+const OKINAWA_LAND_LATLNG = [
+  [26.87, 128.25], [26.70, 128.02], [26.66, 127.88], [26.49, 127.84],
+  [26.39, 127.72], [26.21, 127.66], [26.08, 127.67], [26.15, 127.80],
+  [26.35, 127.85], [26.58, 128.05], [26.87, 128.25]
+];
+
 function switchMapType(mode) {
   currentMapMode = mode;
   document.getElementById('tab-game').className = 'm-tab-btn' + (mode === 'game' ? ' active' : '');
+  document.getElementById('tab-labels').className = 'm-tab-btn' + (mode === 'labels' ? ' active' : '');
   document.getElementById('tab-sat').className = 'm-tab-btn' + (mode === 'sat' ? ' active' : '');
   const lDiv = document.getElementById('leaflet-map');
   const gCan = document.getElementById('game-vector-canvas');
@@ -2541,38 +2548,72 @@ window.addEventListener('mouseup', e => {
 });
 gvCanvas.addEventListener('dblclick', e => { const dest = gvScreenToWorld(e.clientX, e.clientY); teleportPlayerTo(dest.x, dest.z); });
 
+function drawLandPolygon(latLngList) {
+  gvCtx.fillStyle = "#2d4a22";
+  gvCtx.strokeStyle = "#eab308";
+  gvCtx.lineWidth = 1.6 / Math.sqrt(gvZoom);
+  gvCtx.beginPath();
+  latLngList.forEach(([lat, lng], idx) => {
+    const w = latLngToWorld(lat, lng);
+    const p = gvWorldToScreen(w.x, w.z);
+    if (idx === 0) gvCtx.moveTo(p.mx, p.my); else gvCtx.lineTo(p.mx, p.my);
+  });
+  gvCtx.closePath();
+  gvCtx.fill();
+  gvCtx.stroke();
+}
+
 function drawGameVectorMap() {
   gvCtx.clearRect(0, 0, 1060, 760);
   gvCtx.save();
   gvCtx.translate(gvPanX, gvPanY);
   gvCtx.scale(gvZoom, gvZoom);
 
-  gvCtx.fillStyle = "#081c34"; gvCtx.fillRect(-3000, -3000, 8000, 8000);
+  // 1. 與遊戲中一致的藍色海洋背景 (#0284c7)
+  gvCtx.fillStyle = "#0284c7";
+  gvCtx.fillRect(-3000, -3000, 8000, 8000);
 
-  gvCtx.strokeStyle = "rgba(56, 189, 248, 0.12)";
-  gvCtx.lineWidth = 1 / gvZoom;
-  for (let gx = -1000; gx <= 2000; gx += 40) { gvCtx.beginPath(); gvCtx.moveTo(gx, -1000); gvCtx.lineTo(gx, 2000); gvCtx.stroke(); }
-  for (let gy = -1000; gy <= 2000; gy += 40) { gvCtx.beginPath(); gvCtx.moveTo(-1000, gy); gvCtx.lineTo(2000, gy); gvCtx.stroke(); }
+  // 2. 與遊戲中一致的綠色草地陸地 (#2d4a22)
+  drawLandPolygon(TAIWAN_LAND_LATLNG);
+  drawLandPolygon(OKINAWA_LAND_LATLNG);
 
+  // 3. 各已載入鄉鎮市區灰色都市水泥地坪 (#475569)
+  ALL_DISTRICTS.forEach(d => {
+    const p = gvWorldToScreen(d.x, d.z);
+    gvCtx.fillStyle = "#475569";
+    gvCtx.beginPath();
+    gvCtx.arc(p.mx, p.my, 1.4 / Math.sqrt(gvZoom), 0, Math.PI * 2);
+    gvCtx.fill();
+  });
+
+  // 4. 遊戲中真實路網（國道、省道、市區街道）
   irregularRoadPolylines.forEach(poly => {
     if (!poly.isHighway && gvZoom < 4.5) return;
-    gvCtx.strokeStyle = poly.isFreeway ? "#22c55e" : (poly.isHighway ? "#facc15" : "#94a3b8");
-    gvCtx.lineWidth = poly.isFreeway ? (2.8 / Math.sqrt(gvZoom)) : (poly.isHighway ? (2.0 / Math.sqrt(gvZoom)) : (1.1 / gvZoom));
+    gvCtx.strokeStyle = poly.isFreeway ? "#1e293b" : (poly.isHighway ? "#334155" : "#64748b");
+    gvCtx.lineWidth = poly.isFreeway ? (3.2 / Math.sqrt(gvZoom)) : (poly.isHighway ? (2.2 / Math.sqrt(gvZoom)) : (1.2 / gvZoom));
     gvCtx.beginPath();
     poly.pts.forEach((pt, i) => {
       const p = gvWorldToScreen(pt.x, pt.z);
       if (i === 0) gvCtx.moveTo(p.mx, p.my); else gvCtx.lineTo(p.mx, p.my);
     });
     gvCtx.stroke();
+
+    if (poly.isFreeway || poly.isHighway) {
+      gvCtx.strokeStyle = poly.isFreeway ? "#4ade80" : "#facc15";
+      gvCtx.lineWidth = 0.7 / Math.sqrt(gvZoom);
+      gvCtx.stroke();
+    }
   });
 
+  // 5. 雙層系統交流道圓環
   highwayInterchanges.forEach(ic => {
     const p = gvWorldToScreen(ic.x, ic.z);
     gvCtx.strokeStyle = "#f97316";
-    gvCtx.lineWidth = 2 / gvZoom;
-    gvCtx.beginPath(); gvCtx.arc(p.mx, p.my, 4.5 / Math.sqrt(gvZoom), 0, Math.PI * 2); gvCtx.stroke();
+    gvCtx.lineWidth = 1.8 / gvZoom;
+    gvCtx.beginPath(); gvCtx.arc(p.mx, p.my, 4.0 / Math.sqrt(gvZoom), 0, Math.PI * 2); gvCtx.stroke();
   });
 
+  // 6. GPS 藍光導航路線
   if (activeNavRoute.length >= 2) {
     gvCtx.strokeStyle = "#38bdf8"; gvCtx.lineWidth = 4.5 / gvZoom;
     gvCtx.beginPath();
@@ -2583,301 +2624,6 @@ function drawGameVectorMap() {
     gvCtx.stroke();
   }
 
-  ALL_DISTRICTS.forEach((d, idx) => {
-    if (gvZoom < 2.2 && idx % 3 !== 0 && !d.hasAirport) return;
-    const { mx, my } = gvWorldToScreen(d.x, d.z);
-    gvCtx.fillStyle = d.isOkinawa ? "#f87171" : (d.hasAirport ? "#facc15" : "#38bdf8");
-    gvCtx.beginPath(); gvCtx.arc(mx, my, 2.2 / Math.sqrt(gvZoom), 0, Math.PI * 2); gvCtx.fill();
-    if (gvZoom >= 2.0 || d.hasAirport) {
-      gvCtx.fillStyle = "#f8fafc";
-      gvCtx.font = `bold ${9.5 / Math.sqrt(gvZoom)}px Microsoft JhengHei`;
-      gvCtx.fillText(d.name, mx + 3 / gvZoom, my + 3 / gvZoom);
-    }
-  });
-
-  const pp = gvWorldToScreen(player.x, player.z);
-  gvCtx.fillStyle = "#22c55e";
-  gvCtx.beginPath(); gvCtx.arc(pp.mx, pp.my, 5.5 / Math.sqrt(gvZoom), 0, Math.PI * 2); gvCtx.fill();
-  gvCtx.restore();
-}
-
-function syncAllMaps() {
-  if (leafletMap) {
-    const pLL = worldToLatLng(player.x, player.z);
-    if (playerMapMarker) playerMapMarker.setLatLng(pLL);
-    if (routeMapPolyline) { leafletMap.removeLayer(routeMapPolyline); routeMapPolyline = null; }
-    if (destMapMarker) { leafletMap.removeLayer(destMapMarker); destMapMarker = null; }
-    if (activeNavRoute.length >= 2) {
-      const latLngs = activeNavRoute.map(pt => worldToLatLng(pt.x, pt.z));
-      routeMapPolyline = L.polyline(latLngs, { color: '#38bdf8', weight: 6, opacity: 0.95 }).addTo(leafletMap);
-      destMapMarker = L.circleMarker(latLngs[latLngs.length - 1], {
-        radius: 8, color: '#fff', weight: 2, fillColor: '#ef4444', fillOpacity: 1
-      }).addTo(leafletMap).bindTooltip(`🚩 終點：${navDestinationName}`, { permanent: true, direction: 'top' });
-    }
-  }
-  if (currentMapMode === 'game') drawGameVectorMap();
-}
-
-function toggleBigMap() {
-  const modal = document.getElementById('big-map-modal');
-  const willOpen = modal.style.display !== 'flex';
-  document.getElementById('smartphone-frame').style.display = 'none';
-  document.getElementById('side-panel').style.display = 'none';
-  modal.style.display = willOpen ? 'flex' : 'none';
-  updatePauseState();
-  if (willOpen) {
-    centerGameMapOnPlayer();
-    switchMapType('game');
-  }
-}
-
-const miniCtx = document.getElementById('minimap').getContext('2d');
-function drawMinimap() {
-  miniCtx.fillStyle = "#1e293b"; miniCtx.fillRect(0, 0, 146, 146);
-  miniCtx.save(); miniCtx.translate(73, 73); miniCtx.rotate(camYaw);
-  const s = 0.52;
-
-  irregularRoadPolylines.forEach(poly => {
-    const p0 = poly.pts[0];
-    if (Math.abs(p0.x - player.x) > 4000 && Math.abs(p0.z - player.z) > 4000) return;
-    miniCtx.strokeStyle = poly.isFreeway ? "#22c55e" : (poly.isHighway ? "#facc15" : "#64748b");
-    miniCtx.lineWidth = poly.width * s;
-    miniCtx.beginPath();
-    poly.pts.forEach((pt, idx) => {
-      const rx = (pt.x - player.x) * s, rz = (pt.z - player.z) * s;
-      if (idx === 0) miniCtx.moveTo(rx, rz); else miniCtx.lineTo(rx, rz);
-    });
-    miniCtx.stroke();
-  });
-
-  if (activeNavRoute.length >= 2) {
-    miniCtx.strokeStyle = "#38bdf8"; miniCtx.lineWidth = 4;
-    miniCtx.beginPath();
-    activeNavRoute.forEach((pt, idx) => {
-      const rx = (pt.x - player.x) * s, rz = (pt.z - player.z) * s;
-      if (idx === 0) miniCtx.moveTo(rx, rz); else miniCtx.lineTo(rx, rz);
-    });
-    miniCtx.stroke();
-  }
-
-  vehicles.forEach(v => {
-    if (!v.exploded && Math.abs(v.mesh.position.x - player.x) < 220 && Math.abs(v.mesh.position.z - player.z) < 220) {
-      miniCtx.fillStyle = v.isPolice ? "#ef4444" : "#38bdf8";
-      miniCtx.beginPath(); miniCtx.arc((v.mesh.position.x - player.x) * s, (v.mesh.position.z - player.z) * s, 3.2, 0, Math.PI * 2); miniCtx.fill();
-    }
-  });
-  miniCtx.restore();
-
-  miniCtx.fillStyle = "#fff";
-  miniCtx.beginPath(); miniCtx.moveTo(73, 66); miniCtx.lineTo(78, 78); miniCtx.lineTo(73, 75); miniCtx.lineTo(68, 78); miniCtx.closePath(); miniCtx.fill();
-}
-
-// =========================================================
-// 11. 主遊戲循環
-// =========================================================
-let tick = 0;
-function animate() {
-  requestAnimationFrame(animate);
-  if (!gameStarted || isPaused) { renderer.render(scene, camera); return; }
-  tick++;
-  if (tick % 60 === 0) gameMinutes += 0.25;
-  if (tick % 120 === 0) fetchRealOSMRoadsAround(player.x, player.z);
-
-  if (tick % 3 === 0) {
-    for (let i = 0; i < dynamicRoadChunks.length; i++) {
-      const r = dynamicRoadChunks[i];
-      const range = r.isHighway ? 2200 : 1000;
-      r.mesh.visible = (Math.abs(r.x - player.x) < range && Math.abs(r.z - player.z) < range);
-    }
-  }
-
-  if (player.wanted > 0) {
-    let copSeesPlayer = false;
-    for (let i = 0; i < vehicles.length; i++) {
-      const v = vehicles[i];
-      if (v.isPolice && !v.exploded && Math.hypot(v.mesh.position.x - player.x, v.mesh.position.z - player.z) < 55) { copSeesPlayer = true; break; }
-    }
-    if (copSeesPlayer) player.wantedCooldownTimer = 15 * 60;
-    else {
-      player.wantedCooldownTimer--;
-      if (player.wantedCooldownTimer <= 0) {
-        player.wanted = Math.max(0, player.wanted - 1);
-        player.wantedCooldownTimer = player.wanted > 0 ? 15 * 60 : 0;
-        if (player.wanted === 0) clearAllWantedStars();
-        updateHUD();
-      }
-    }
-  }
-
-  const upInput = keys['KeyW'] || keys['ArrowUp'] || joyVec.z < -0.2;
-  const downInput = keys['KeyS'] || keys['ArrowDown'] || joyVec.z > 0.2;
-  const leftInput = keys['KeyA'] || keys['ArrowLeft'] || joyVec.x < -0.2;
-  const rightInput = keys['KeyD'] || keys['ArrowRight'] || joyVec.x > 0.2;
-  const driftInput = keys['Space'];
-
-  if (!player.inVehicle) {
-    let mx = 0, mz = 0;
-    const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
-    const rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
-    if (upInput) { mx += fwdX; mz += fwdZ; }
-    if (downInput) { mx -= fwdX; mz -= fwdZ; }
-    if (leftInput) { mx -= rgtX; mz -= rgtZ; }
-    if (rightInput) { mx += rgtX; mz += rgtZ; }
-
-    const isMoving = (mx !== 0 || mz !== 0);
-    if (isMoving) {
-      const len = Math.hypot(mx, mz);
-      const stepX = (mx / len) * player.speed, stepZ = (mz / len) * player.speed;
-      if (!checkWallCollision(player.x + stepX, player.z, 0.55)) player.x += stepX;
-      if (!checkWallCollision(player.x, player.z + stepZ, 0.55)) player.z += stepZ;
-      player.rotY = Math.atan2(mx, mz);
-      player.walkPhase += 0.28;
-    }
-
-    const groundY = getElevatedRoadY(player.x, player.z);
-    if (player.y > groundY || player.vy !== 0) {
-      player.y += player.vy;
-      player.vy -= 0.015;
-      if (player.y <= groundY) { player.y = groundY; player.vy = 0; }
-    } else {
-      player.y = groundY;
-    }
-    updateCharacterWalkAnim(playerMesh, isMoving, player.walkPhase, player.y > groundY + 0.05);
-    playerMesh.position.set(player.x, player.y, player.z);
-    playerMesh.rotation.y = player.rotY;
-  } else {
-    const v = player.inVehicle;
-    if (!v.exploded) {
-      if (upInput) v.speed = Math.min(v.maxSpeed, v.speed + 0.045);
-      else if (downInput) v.speed = Math.max(-v.maxSpeed * 0.4, v.speed - 0.045);
-      else v.speed *= 0.968;
-
-      const isDrifting = driftInput && Math.abs(v.speed) > 0.38 && (leftInput || rightInput);
-      document.getElementById('drift-badge').style.display = isDrifting ? 'block' : 'none';
-
-      if (Math.abs(v.speed) > 0.02) {
-        const dir = v.speed >= 0 ? 1 : -1;
-        const speedDamping = Math.max(0.45, 1.0 - Math.abs(v.speed) * 0.32);
-        const turnRate = (isDrifting ? 0.068 : 0.042) * speedDamping;
-        if (leftInput) v.mesh.rotation.y += turnRate * dir;
-        if (rightInput) v.mesh.rotation.y -= turnRate * dir;
-      }
-
-      const targetSlip = isDrifting ? (leftInput ? -0.32 : 0.32) : 0;
-      v.driftAngle += (targetSlip - v.driftAngle) * 0.15;
-      if (isDrifting) v.speed *= 0.992;
-
-      const moveHeading = v.mesh.rotation.y + v.driftAngle;
-      v.vx = Math.sin(moveHeading) * v.speed;
-      v.vz = Math.cos(moveHeading) * v.speed;
-    } else {
-      v.vx = 0; v.vz = 0; v.speed = 0;
-    }
-  }
-
-  for (let i = 0; i < vehicles.length; i++) {
-    const v1 = vehicles[i];
-    if (v1.crashCooldown > 0) v1.crashCooldown--;
-    if (v1.exploded) continue;
-
-    const curSpeed = Math.hypot(v1.vx, v1.vz);
-    if (curSpeed > 0.001) {
-      const nx = v1.mesh.position.x + v1.vx;
-      const nz = v1.mesh.position.z + v1.vz;
-      if (!checkWallCollision(nx, nz, 1.3)) {
-        v1.mesh.position.x = nx; v1.mesh.position.z = nz;
-        v1.mesh.position.y = getElevatedRoadY(nx, nz);
-      } else {
-        if (curSpeed > 1.35 && v1.crashCooldown === 0 && gameMode === 'free') { v1.crashCooldown = 35; damageVehicle(v1, 2); }
-        else if (curSpeed > 0.45 && v1.crashCooldown === 0) { v1.crashCooldown = 20; playSound('crash'); }
-        v1.vx = -v1.vx * 0.5; v1.vz = -v1.vz * 0.5; v1.speed = -v1.speed * 0.4;
-      }
-      if (v1 !== player.inVehicle) { v1.vx *= 0.92; v1.vz *= 0.92; }
-    }
-  }
-
-  if (player.inVehicle) {
-    player.x = player.inVehicle.mesh.position.x;
-    player.y = player.inVehicle.mesh.position.y;
-    player.z = player.inVehicle.mesh.position.z;
-    camYaw = player.inVehicle.mesh.rotation.y + Math.PI;
-    document.getElementById('speed-num').innerText = Math.round(Math.abs(player.inVehicle.speed) * 165);
-  }
-
-  for (let i = explosions.length - 1; i >= 0; i--) {
-    const ex = explosions[i];
-    ex.scale += 0.35; ex.life--;
-    ex.mesh.scale.set(ex.scale, ex.scale, ex.scale);
-    ex.mesh.material.opacity = ex.life / 30;
-    if (ex.life <= 0) { scene.remove(ex.mesh); explosions.splice(i, 1); }
-  }
-
-  if (activeNavRoute.length >= 2 && tick % 8 === 0) { updateNavStatusHUD(); rebuild3DNavLine(); }
-
-  nearVehicle = null; nearStore = null; nearAirport = null; nearStation = null; nearMissionStarter = null;
-  if (!activeMission) {
-    for (let i = 0; i < missionRings.length; i++) {
-      const mr = missionRings[i];
-      mr.mesh.rotation.z += 0.04;
-      if (Math.hypot(player.x - mr.mission.startX, player.z - mr.mission.startZ) < 6.5) { nearMissionStarter = mr.mission; break; }
-    }
-  } else {
-    destRing.rotation.z += 0.05;
-    if (Math.hypot(player.x - activeMission.endX, player.z - activeMission.endZ) < 8.5) {
-      alert(`🎉 任務完成：【${activeMission.title}】\n獲得報酬 NT$ ${activeMission.reward.toLocaleString()}！`);
-      player.money += activeMission.reward; activeMission.done = true; syncProgressToFirebase();
-      activeMission = null; destRing.visible = false; clearNavRoute(); updateHUD();
-    }
-  }
-
-  if (!player.inVehicle) {
-    let minD = 6.5;
-    vehicles.forEach(v => {
-      if (v.exploded) return;
-      const d = Math.hypot(v.mesh.position.x - player.x, v.mesh.position.z - player.z);
-      if (d < minD) { minD = d; nearVehicle = v; }
-    });
-    enterableStores.forEach(st => { if (Math.hypot(st.counterX - player.x, st.counterZ - player.z) < 5.0) nearStore = st; });
-    airportsList.forEach(ap => { if (Math.hypot(ap.triggerX - player.x, ap.triggerZ - player.z) < 7.5) nearAirport = ap; });
-    trainStationsList.forEach(st => { if (Math.hypot(st.triggerX - player.x, st.triggerZ - player.z) < 7.5) nearStation = st; });
-  }
-
-  const pF = document.getElementById('prompt-f'), pE = document.getElementById('prompt-e');
-  if (!player.inVehicle && nearVehicle) { pF.style.display = 'flex'; document.getElementById('label-f').innerText = `駕駛 ${nearVehicle.name}`; }
-  else pF.style.display = 'none';
-
-  if (nearMissionStarter) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `接取【${nearMissionStarter.title}】`; }
-  else if (nearAirport) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入【${nearAirport.name}】櫃檯`; }
-  else if (nearStation) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入【${nearStation.name}】購票`; }
-  else if (nearStore) { pE.style.display = 'flex'; document.getElementById('label-e').innerText = `進入 7-TWELVE ${nearStore.name}`; }
-  else pE.style.display = 'none';
-
-  for (let i = bullets.length - 1; i >= 0; i--) {
-    const b = bullets[i];
-    b.mesh.position.x += b.vx; b.mesh.position.z += b.vz; b.life--;
-    if (b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); }
-  }
-
-  const camDist = player.inVehicle ? 11.5 : 7.0;
-  camera.position.set(
-    player.x + Math.sin(camYaw) * camDist * Math.cos(camPitch),
-    (player.inVehicle ? player.y + 3.2 : player.y + 2.2) + Math.sin(camPitch) * camDist,
-    player.z + Math.cos(camYaw) * camDist * Math.cos(camPitch)
-  );
-  camera.lookAt(player.x, player.y + 1.5, player.z);
-
-  if (tick % 10 === 0) updateHUD();
-  drawMinimap();
-  renderer.render(scene, camera);
-}
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-animate();
-</script>
-</body>
-</html>
+  // 7. 僅在第二個模式「含鄉鎮區標示地圖 (labels)」顯示鄉鎮區圓點與文字；第一個模式「遊戲中地圖 (game)」不顯示
+  if (currentMapMode === 'labels') {
+    ALL_DISTRICTS.for
