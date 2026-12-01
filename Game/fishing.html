@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>深海傳奇：3D 航海與釣魚大亨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js 3D 引擎 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Noto Sans TC', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #041526;
+        }
+        /* 3D 與 2D 畫布容器 */
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        #three-canvas, #fishing-2d-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #fishing-2d-canvas {
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease-in-out;
+        }
+        #fishing-2d-canvas.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        /* 全螢幕金幣噴發畫布 */
+        #coin-fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 70;
+            pointer-events: none;
+        }
+        /* 毛玻璃質感面板 */
+        .glass-panel {
+            background: rgba(10, 28, 48, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        .btn-ocean {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            border: 1px solid rgba(125, 211, 252, 0.4);
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-ocean:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.6);
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        }
+        .btn-ocean:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .btn-ocean:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: 1px solid rgba(253, 224, 71, 0.65);
+            box-shadow: 0 4px 18px rgba(245, 158, 11, 0.5);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(251, 191, 36, 0.8);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            border: 1px solid rgba(252, 165, 165, 0.5);
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.7);
+        }
+        /* 等級徽章顏色 */
+        .rank-E { background: #64748b; color: #f8fafc; }
+        .rank-D { background: #10b981; color: #ffffff; }
+        .rank-C { background: #3b82f6; color: #ffffff; }
+        .rank-B { background: #a855f7; color: #ffffff; }
+        .rank-A { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; box-shadow: 0 0 12px rgba(245,158,11,0.7); }
+        .rank-BOSS { background: linear-gradient(135deg, #fde047, #f59e0b, #dc2626); color: #1e1b4b; font-weight: 900; box-shadow: 0 0 18px rgba(250,204,21,0.95); }
+
+        /* 動畫效果 */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
+            50% { transform: scale(1.05); box-shadow: 0 0 28px rgba(56, 189, 248, 0.95); }
+        }
+        .pulse-btn {
+            animation: pulseGlow 1.8s infinite;
+        }
+        @keyframes bossAlertPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(239, 68, 68, 0.85); }
+            50% { transform: scale(1.04); box-shadow: 0 0 36px rgba(250, 204, 21, 0.95); }
+        }
+        .boss-alert-glow {
+            animation: bossAlertPulse 1.1s infinite;
+        }
+        @keyframes jackpotShine {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .jackpot-banner {
+            background: linear-gradient(270deg, #78350f, #b45309, #f59e0b, #b45309, #78350f);
+            background-size: 300% 300%;
+            animation: jackpotShine 3s ease infinite;
+        }
+        /* 釣起揭曉翻牌閃光動畫 */
+        @keyframes revealFlipPop {
+            0% {
+                opacity: 0;
+                transform: perspective(900px) rotateY(75deg) scale(0.75);
+                filter: brightness(2.5);
+            }
+            60% {
+                opacity: 1;
+                transform: perspective(900px) rotateY(-8deg) scale(1.04);
+                filter: brightness(1.35);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(900px) rotateY(0deg) scale(1);
+                filter: brightness(1);
+            }
+        }
+        .reveal-card-anim {
+            animation: revealFlipPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.5); border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-100">
+
+<div id="game-container">
+    <!-- 3D 航海視角畫布 -->
+    <div id="three-canvas"></div>
+    <!-- 2D 水下釣魚剖面畫布 -->
+    <canvas id="fishing-2d-canvas"></canvas>
+    <!-- 金幣噴發特效層 -->
+    <canvas id="coin-fx-canvas"></canvas>
+
+    <!-- 頂部狀態資訊列 (HUD) -->
+    <header class="fixed top-0 left-0 right-0 z-30 p-2 sm:p-4 pointer-events-none flex flex-wrap justify-between items-start gap-2">
+        <!-- 左側：玩家等級、金錢、天數與次數 -->
+        <div class="glass-panel rounded-2xl p-2.5 sm:p-3.5 pointer-events-auto flex flex-wrap items-center gap-3 sm:gap-5">
+            <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400 flex flex-col items-center justify-center">
+                    <span class="text-[10px] text-sky-300 leading-none font-bold">LV</span>
+                    <span id="ui-level" class="text-lg font-black text-white leading-tight">1</span>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-400">第 <span id="ui-day" class="text-sky-300 font-bold">1</span> 天</div>
+                    <div class="text-sm sm:text-base font-black text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-coins"></i> <span id="ui-money">500</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-slate-700 hidden sm:block"></div>
+
+            <!-- 釣魚次數 -->
+            <div class="flex flex-col">
+                <span class="text-[11px] text-slate-400">今日釣魚次數</span>
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-fish-fins text-sky-400"></i>
+                    <span id="ui-casts" class="text-base font-extrabold text-white">10 / 10</span>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-slate-700 hidden sm:block"></div>
+
+            <!-- 船隻與屬性摘要 -->
+            <div class="hidden md:flex items-center gap-4 text-xs">
+                <div>
+                    <span class="text-slate-400 block">船隻等級 / 航速</span>
+                    <span class="font-bold text-emerald-400"><i class="fa-solid fa-ship mr-1"></i>Lv.<span id="ui-ship-lv">1</span> (速:<span id="ui-speed">1.0</span>x)</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">幸運值 / 拉力</span>
+                    <span class="font-bold text-purple-400"><i class="fa-solid fa-clover mr-1"></i><span id="ui-luck">5</span>% / Lv.<span id="ui-rod-lv">1</span></span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">可達深度</span>
+                    <span id="ui-max-depth-name" class="font-bold text-cyan-300">淺海 (150m)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：功能按鈕列 -->
+        <div class="glass-panel rounded-2xl p-2 pointer-events-auto flex items-center gap-2">
+            <button onclick="openModal('upgrade-modal')" class="btn-ocean px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-up-right-dots"></i>
+                <span>升級商店</span>
+            </button>
+            <button onclick="openModal('fish-dex-modal')" class="btn-ocean px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-book-open"></i>
+                <span>魚艙 / 圖鑑</span>
+                <span id="ui-bag-count" class="bg-amber-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+            <button onclick="sleepNextDay()" class="bg-indigo-600/85 hover:bg-indigo-500 border border-indigo-400/40 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-moon"></i>
+                <span class="hidden sm:inline">睡到明天</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 頂部浮動通知橫幅 (用於一夜致富或警告提示) -->
+    <div id="toast-banner" class="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4 w-[92%] max-w-lg">
+        <div id="toast-content" class="glass-panel rounded-2xl px-5 py-3 text-center font-bold text-sm sm:text-base shadow-2xl border-2 border-amber-400">
+        </div>
+    </div>
+
+    <!-- 3D 航行模式下的雷達與操作提示 -->
+    <div id="hud-3d-controls" class="fixed bottom-4 left-0 right-0 z-20 px-4 pointer-events-none flex flex-col items-center gap-3">
+        <!-- 當前海域與魚群感應提示 -->
+        <div id="fish-spot-indicator" class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 text-xs sm:text-sm transition-all">
+            <span id="zone-badge" class="px-2.5 py-1 rounded-lg bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold">淺海區 (0~150m)</span>
+            <span id="spot-status-text" class="text-slate-200 font-medium">駕駛船隻尋找水面波紋魚群，或紅光巨魚漩渦！</span>
+        </div>
+
+        <!-- 下竿與行動控制列 -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
+            <!-- 手機版虛擬方向鍵 -->
+            <div class="grid grid-cols-3 gap-1.5 md:hidden glass-panel p-2 rounded-2xl">
+                <div></div>
+                <button id="btn-up" class="w-11 h-11 rounded-xl bg-slate-800/90 active:bg-sky-600 flex items-center justify-center text-white"><i class="fa-solid fa-caret-up text-xl"></i></button>
+                <div></div>
+                <button id="btn-left" class="w-11 h-11 rounded-xl bg-slate-800/90 active:bg-sky-600 flex items-center justify-center text-white"><i class="fa-solid fa-caret-left text-xl"></i></button>
+                <button id="btn-down" class="w-11 h-11 rounded-xl bg-slate-800/90 active:bg-sky-600 flex items-center justify-center text-white"><i class="fa-solid fa-caret-down text-xl"></i></button>
+                <button id="btn-right" class="w-11 h-11 rounded-xl bg-slate-800/90 active:bg-sky-600 flex items-center justify-center text-white"><i class="fa-solid fa-caret-right text-xl"></i></button>
+            </div>
+
+            <!-- 拋竿按鈕 -->
+            <button id="btn-cast-rod" onclick="startFishingMode(false)" class="btn-ocean pulse-btn px-7 py-4 rounded-2xl text-base sm:text-lg font-black tracking-wider flex items-center gap-2.5 text-white">
+                <i class="fa-solid fa-anchor text-xl"></i>
+                <span>拋下釣竿 (進入2D深海視角)</span>
+            </button>
+
+            <!-- 翻船狀態緊急買船按鈕 -->
+            <button id="btn-emergency-buy-ship" onclick="buyEmergencyShip()" class="hidden btn-gold px-6 py-4 rounded-2xl text-sm sm:text-base font-black flex items-center gap-2 text-slate-950">
+                <i class="fa-solid fa-life-ring text-lg"></i>
+                <span>緊急購置新船 ($<span id="emergency-ship-cost">800</span>)</span>
+            </button>
+        </div>
+
+        <div class="text-[11px] text-slate-300/80 bg-slate-950/60 px-3 py-1 rounded-full hidden md:block">
+            操作提示：WASD / 方向鍵 駕船移動 ｜ 空白鍵 拋竿與拉線 ｜ 滑鼠左鍵拖曳旋轉 3D 視角
+        </div>
+    </div>
+
+    <!-- 2D 水下釣魚模式下的操作提示與控制 -->
+    <div id="hud-2d-controls" class="hidden fixed bottom-5 left-0 right-0 z-20 px-4 pointer-events-none flex flex-col items-center gap-2">
+        <div class="glass-panel rounded-2xl px-5 py-3 flex flex-wrap items-center justify-center gap-4 pointer-events-auto">
+            <div id="fishing-2d-hint" class="text-xs sm:text-sm font-bold text-cyan-200">
+                左右移動滑鼠 / 觸控滑動 控制魚鉤閃避水母，憑黑影體型勾住未知目標！
+            </div>
+            <button id="btn-reel-action" onmousedown="setReeling(true)" onmouseup="setReeling(false)" ontouchstart="setReeling(true)" ontouchend="setReeling(false)" class="hidden btn-gold px-6 py-3 rounded-xl font-black text-slate-950 text-sm sm:text-base shadow-lg">
+                <i class="fa-solid fa-bolt mr-1"></i> 按住收線 / 空白鍵拉魚！(注意張力)
+            </button>
+            <button onclick="abortFishing()" class="bg-slate-700/85 hover:bg-slate-600 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-200">
+                放棄收竿
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= 彈出視窗 1：突發巨魚事件警告 ================= -->
+    <div id="boss-event-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel boss-alert-glow border-2 border-red-500 rounded-3xl max-w-md w-full p-6 text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-red-600/20 via-transparent to-amber-500/20 pointer-events-none"></div>
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-red-600/30 border-2 border-amber-400 flex items-center justify-center text-3xl text-amber-300">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="inline-block px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black tracking-widest mb-2">
+                突發海怪警報・未知巨大黑影
+            </div>
+            <h2 id="boss-event-title" class="text-2xl font-black text-amber-300 mb-2">⚠️ 海面出現巨大黑影！</h2>
+            <p id="boss-event-desc" class="text-sm text-slate-200 leading-relaxed mb-4">
+                聲納偵測到無法辨識品種的龐然黑影正在下方翻騰！成功釣起並揭曉身分可獲得 <span class="text-amber-400 font-black">3.5x ~ 10x 暴富懸賞金</span>！
+            </p>
+            <div class="bg-slate-900/80 border border-amber-500/40 rounded-2xl p-3 mb-5 text-left text-xs space-y-1.5">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">聲納辨識狀態：</span>
+                    <span id="boss-target-name" class="font-black text-amber-300">❓ 未知超巨型生物黑影</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">預估懸賞價值：</span>
+                    <span id="boss-target-reward" class="font-black text-emerald-400">$100,000 ~ $2,000,000+</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">風險警告：</span>
+                    <span class="font-bold text-red-400">若拉斷魚線或失敗將會翻船並損失魚艙漁獲！</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="declineBossEvent()" class="bg-slate-700 hover:bg-slate-600 py-3.5 rounded-xl font-bold text-sm text-slate-200 transition">
+                    放棄安全撤離
+                </button>
+                <button onclick="acceptBossEvent()" class="btn-danger py-3.5 rounded-xl font-black text-sm text-white flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-fire"></i> 全速追擊巨影！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 彈出視窗 2：釣獲豪華揭曉結算面板 ================= -->
+    <div id="catch-result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="catch-card" class="glass-panel rounded-3xl max-w-md w-full p-6 text-center relative overflow-hidden border-2 border-sky-400">
+            <!-- 巨魚一夜致富專屬橫幅 -->
+            <div id="jackpot-header" class="hidden jackpot-banner -mx-6 -mt-6 mb-4 py-2.5 px-4 text-center border-b border-amber-300/60">
+                <div class="text-xs font-black tracking-widest text-amber-200 uppercase">MYSTERY SHADOW REVEALED</div>
+                <div class="text-lg sm:text-xl font-black text-white drop-shadow">
+                    <i class="fa-solid fa-crown text-yellow-300 mr-1"></i> 巨影揭曉！一夜致富懸賞達成！
+                </div>
+            </div>
+
+            <div class="inline-block px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] font-bold mb-2">
+                ✨ 神秘魚影正式揭曉 ✨
+            </div>
+
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <span id="catch-rank-badge" class="rank-A px-3 py-1 rounded-lg text-xs font-black">A 級</span>
+                <span id="catch-zone-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 text-xs font-bold">極限海底</span>
+            </div>
+
+            <div id="catch-fish-icon" class="text-6xl my-3 drop-shadow-lg">🦈</div>
+            <h3 id="catch-fish-name" class="text-2xl font-black text-white mb-1">深海巨口鯊</h3>
+            <p id="catch-fish-desc" class="text-xs text-slate-300 mb-4">稀有的深淵掠食者，肉質與魚翅價值連城。</p>
+
+            <!-- 詳細計價明細 -->
+            <div class="bg-slate-900/90 rounded-2xl p-4 mb-5 border border-slate-700/80 space-y-2 text-sm">
+                <div class="flex justify-between text-slate-300">
+                    <span>魚獲重量：</span>
+                    <span id="catch-weight" class="font-bold text-white">125.4 kg</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>品種每公斤單價：</span>
+                    <span id="catch-unit-price" class="font-bold text-sky-300">$120 / kg</span>
+                </div>
+                <div id="catch-bonus-row" class="hidden flex justify-between text-amber-300 font-bold">
+                    <span><i class="fa-solid fa-fire-flame-curved mr-1"></i>巨魚暴富懸賞倍率：</span>
+                    <span id="catch-multiplier" class="font-black text-amber-400">x 6.5 倍</span>
+                </div>
+                <div class="border-t border-slate-700 pt-2 flex justify-between items-center">
+                    <span class="font-bold text-slate-200">總計獲得金額：</span>
+                    <span id="catch-total-value" class="text-2xl font-black text-amber-400">+$15,048</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="keepFishInBag()" class="btn-ocean py-3.5 rounded-xl font-bold text-sm text-white">
+                    <i class="fa-solid fa-box-archive mr-1"></i> 收入魚艙收藏
+                </button>
+                <button onclick="sellCaughtFishImmediately()" class="btn-gold py-3.5 rounded-xl font-black text-sm text-slate-950">
+                    <i class="fa-solid fa-coins mr-1"></i> 立即變現入袋
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 彈出視窗 3：升級商店 ================= -->
+    <div id="upgrade-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-700">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-wrench text-sky-400"></i> 造船廠與漁具升級中心
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">投資裝備以潛入更深海域、提升每日釣魚次數並捕獲天價巨魚</p>
+                </div>
+                <button onclick="closeModal('upgrade-modal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto py-4 space-y-3 pr-1 flex-1" id="upgrade-list-container">
+                <!-- 由 JS 動態生成升級項目 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 彈出視窗 4：魚艙與品種圖鑑 ================= -->
+    <div id="fish-dex-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-3xl w-full p-5 sm:p-6 max-h-[90vh] flex flex-col">
+            <div class="flex flex-wrap justify-between items-center gap-2 pb-4 border-b border-slate-700">
+                <div class="flex items-center gap-2">
+                    <button id="tab-bag-btn" onclick="switchDexTab('bag')" class="px-4 py-2 rounded-xl font-bold text-sm bg-sky-600 text-white">
+                        我的魚艙 (<span id="modal-bag-count">0</span>)
+                    </button>
+                    <button id="tab-dex-btn" onclick="switchDexTab('dex')" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+                        全海域魚種圖鑑 (<span id="modal-dex-count">0</span>)
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-sell-all" onclick="sellAllBagFish()" class="btn-gold px-4 py-2 rounded-xl font-black text-xs sm:text-sm text-slate-950">
+                        <i class="fa-solid fa-sack-dollar mr-1"></i> 一鍵全賣 (+$<span id="bag-total-val">0</span>)
+                    </button>
+                    <button onclick="closeModal('fish-dex-modal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="dex-content-area" class="overflow-y-auto py-4 grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1 flex-1">
+                <!-- 動態渲染魚艙或圖鑑卡片 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 遊戲資料庫：深度海域、魚種階級 (E/D/C/B/A + 突發巨魚) 與單價設定
+ * ============================================================================
+ */
+const DEPTH_ZONES = [
+    { id: 'shallow', name: '淺海區', range: '0 ~ 150m', minDepth: 0, maxDepth: 150, reqLv: 1, color: '#38bdf8', bgTop: '#0284c7', bgBottom: '#0369a1' },
+    { id: 'mid', name: '中度深海', range: '150 ~ 400m', minDepth: 150, maxDepth: 400, reqLv: 3, color: '#34d399', bgTop: '#0369a1', bgBottom: '#1e3a8a' },
+    { id: 'deep', name: '深海區', range: '400 ~ 800m', minDepth: 400, maxDepth: 800, reqLv: 5, color: '#c084fc', bgTop: '#1e3a8a', bgBottom: '#172554' },
+    { id: 'abyss', name: '極限海底', range: '800m+', minDepth: 800, maxDepth: 1200, reqLv: 7, color: '#f472b6', bgTop: '#172554', bgBottom: '#090d16' }
+];
+// ... existing code ... -->
+    // 鍵盤控制 (支援 WASD/方向鍵駕船，空白鍵下竿與拉線)
+    window.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        keysPressed[key] = true;
+        if (e.code === 'Space') {
+            if (isFishing2DActive && f2d.phase === 'fighting') {
+                e.preventDefault();
+                setReeling(true);
+            } else if (!isFishing2DActive && !state.isCapsized && document.querySelectorAll('.fixed.inset-0:not(.hidden)').length === 0) {
+                e.preventDefault();
+                startFishingMode(false);
+            }
+        }
+    });
+    window.addEventListener('keyup', (e) => {
+        const key = e.key.toLowerCase();
+        keysPressed[key] = false;
+        if (e.code === 'Space' && f2d.isReeling) {
+            setReeling(false);
+        }
+    });
+// ... existing code ... -->
+    // 定時有機率在海面刷新新的突發巨魚漩渦
+    bossSpawnTimer++;
+    if (bossSpawnTimer > 900) {
+        bossSpawnTimer = 0;
+        const existingBosses = fishSpots3D.filter(s => s.isBoss).length;
+        if (existingBosses < 2) {
+            spawnFishSpot3D(true);
+            showToast('⚠️ 海面雷達警報！遠方出現無法辨識的「巨大黑影漩渦」！', 'border-red-500 text-amber-300');
+        }
+    }
+
+    // 更新狀態列與下竿按鈕
+    const statusText = document.getElementById('spot-status-text');
+    const castBtn = document.getElementById('btn-cast-rod');
+
+    if (state.isCapsized) {
+        statusText.innerHTML = '<span class="text-red-400 font-black">船隻已翻覆！請點擊「緊急購置新船」或「睡到明天」。</span>';
+        castBtn.disabled = true;
+    } else if (!canFishHere) {
+        statusText.innerHTML = `<span class="text-amber-400 font-bold">海域過深！需玩家等級 Lv.${currentZone.reqLv} 才能在此下竿（請在商店升級）。</span>`;
+        castBtn.disabled = true;
+    } else if (state.castsLeft <= 0) {
+        statusText.innerHTML = '<span class="text-amber-300 font-bold">今日釣魚次數已用盡！請點擊右上角「睡到明天」恢復次數。</span>';
+        castBtn.disabled = true;
+    } else {
+        castBtn.disabled = false;
+        if (nearestSpot && minSpotDist < 9.5) {
+            if (nearestSpot.isBoss) {
+                statusText.innerHTML = `<span class="text-red-400 font-black animate-pulse">⚠️ 海面出現巨大黑影！立即拋竿可追擊未知超巨型生物！</span>`;
+                state.activeBossSpot = nearestSpot;
+            } else {
+                statusText.innerHTML = `<span class="text-emerald-300 font-bold">🌊 發現水面波紋與神秘魚影！快下竿看看水下藏著什麼魚！</span>`;
+                state.activeBossSpot = null;
+            }
+        } else {
+            statusText.textContent = `目前位於${currentZone.name}，可隨時拋竿探索水下未知魚影！`;
+            state.activeBossSpot = null;
+        }
+    }
+// ... existing code ... -->
+function startFishingMode(forceBoss = false) {
+    if (state.isCapsized || state.castsLeft <= 0) return;
+
+    // 若靠近突發巨魚漩渦且尚未確認，先跳出突發巨魚選擇視窗（不洩漏品種名稱！）
+    if (!forceBoss && state.activeBossSpot) {
+        const boss = state.activeBossSpot.bossSpecies;
+        currentBossTarget = boss;
+        const estMin = Math.round(boss.minW * boss.pricePerKg * boss.bossMultMin);
+        const estMax = Math.round(boss.maxW * boss.pricePerKg * boss.bossMultMax);
+
+        document.getElementById('boss-target-name').textContent = '❓ 未知超巨型生物黑影';
+        document.getElementById('boss-target-reward').textContent = `$${estMin.toLocaleString()} ~ $${estMax.toLocaleString()}`;
+        SoundFX.playAlert();
+        document.getElementById('boss-event-modal').classList.remove('hidden');
+        return;
+    }
+
+    // 扣除今日釣魚次數
+    state.castsLeft--;
+    updateHUD();
+    SoundFX.playSplash();
+
+    isBossChallengeActive = forceBoss;
+    isFishing2DActive = true;
+
+    // 切換 HUD 與畫布
+    document.getElementById('hud-3d-controls').classList.add('hidden');
+    document.getElementById('hud-2d-controls').classList.remove('hidden');
+    document.getElementById('btn-reel-action').classList.add('hidden');
+    document.getElementById('fishing-2d-hint').textContent = forceBoss
+        ? '⚠️ 深處潛伏著龐然巨大黑影！閃避水母並勾住牠，釣上來才能揭曉真面目！'
+        : '左右移動滑鼠 / 觸控滑動 控制魚鉤閃避水母，憑剪影體型與游速推測目標！';
+
+    canvas2D.classList.add('active');
+    setup2DFishingEntities(forceBoss);
+}
+// ... existing code ... -->
+            // 魚鉤勾到魚！進入張力拉鋸戰（完全隱藏品種與等級，僅提示拉力強度）
+            if (Math.hypot(f2d.hookX - f.x, f2d.hookY - f.y) < f.radius + 12) {
+                f2d.hookedFish = f;
+                f2d.phase = 'fighting';
+                SoundFX.playHook();
+                document.getElementById('btn-reel-action').classList.remove('hidden');
+
+                const isBoss = f.species.rank === 'BOSS';
+                const pullDesc = isBoss
+                    ? '🔥 恐怖巨力！整艘船都在劇烈震動！'
+                    : (f.species.rank === 'A' || f.species.rank === 'B'
+                        ? '⚡ 拉力極為強勁！可能是大型高階魚！'
+                        : '🌊 感受到水下掙扎！持續控制張力拉起！');
+
+                document.getElementById('fishing-2d-hint').innerHTML =
+                    `<span class="text-amber-300 font-black">神秘魚影上鉤！拉鋸中...</span>（${pullDesc}）`;
+                break;
+            }
+        }
+// ... existing code ... -->
+function draw2DFish(f, isHooked = false) {
+    ctx2D.save();
+    ctx2D.translate(f.x, f.y);
+    const isBoss = f.species.rank === 'BOSS';
+    const dir = f.vx >= 0 ? 1 : -1;
+
+    // 神秘脈動暗影光暈（巨影帶有微弱紅紫壓迫感，但不顯示品種與等級）
+    ctx2D.beginPath();
+    ctx2D.arc(0, 0, f.radius + (isBoss ? 14 : 6), 0, Math.PI * 2);
+    ctx2D.fillStyle = isBoss ? 'rgba(239, 68, 68, 0.24)' : 'rgba(2, 6, 23, 0.35)';
+    ctx2D.fill();
+
+    // 統一深色神秘剪影魚身輪廓（魚身 + 魚尾）
+    ctx2D.save();
+    ctx2D.scale(dir, 1);
+    ctx2D.fillStyle = isBoss ? '#1e1b4b' : '#081221';
+    ctx2D.strokeStyle = isBoss ? 'rgba(248, 113, 113, 0.7)' : 'rgba(56, 189, 248, 0.38)';
+    ctx2D.lineWidth = isBoss ? 2.5 : 1.5;
+
+    // 魚身
+    ctx2D.beginPath();
+    ctx2D.ellipse(0, 0, f.radius, f.radius * 0.54, 0, 0, Math.PI * 2);
+    ctx2D.fill();
+    ctx2D.stroke();
+
+    // 魚尾
+    ctx2D.beginPath();
+    ctx2D.moveTo(-f.radius * 0.85, 0);
+    ctx2D.lineTo(-f.radius * 1.45, -f.radius * 0.45);
+    ctx2D.lineTo(-f.radius * 1.45, f.radius * 0.45);
+    ctx2D.closePath();
+    ctx2D.fill();
+    ctx2D.stroke();
+    ctx2D.restore();
+
+    // 剪影中央與上方僅顯示「？」問號標記，保持完全神秘感
+    ctx2D.fillStyle = isBoss ? '#fca5a5' : '#7dd3fc';
+    ctx2D.font = `900 ${isBoss ? 24 : 15}px "Noto Sans TC"`;
+    ctx2D.textAlign = 'center';
+    ctx2D.textBaseline = 'middle';
+    ctx2D.fillText('?', 0, 1);
+
+    if (isHooked) {
+        ctx2D.fillStyle = '#fde047';
+        ctx2D.font = 'bold 12px "Noto Sans TC"';
+        ctx2D.fillText('❓ 未知魚影掙扎中', 0, -f.radius * 0.85);
+    }
+    ctx2D.restore();
+}
+// ... existing code ... -->
+    if (isBoss) {
+        card.classList.remove('border-sky-400');
+        card.classList.add('border-amber-400');
+        jackpotHeader.classList.remove('hidden');
+        bonusRow.classList.remove('hidden');
+        document.getElementById('catch-multiplier').textContent = `x ${multiplier} 倍懸賞金！`;
+
+        // 震撼金幣噴發特效與勝利音效！
+        SoundFX.playCoinJackpot(true);
+        spawnCoinFountain(140);
+        showToast(`👑 巨影揭曉為「${sp.name}」！暴富價值 $${totalValue.toLocaleString()}！`, 'border-amber-400 text-amber-300');
+    } else {
+        card.classList.remove('border-amber-400');
+        card.classList.add('border-sky-400');
+        jackpotHeader.classList.add('hidden');
+        bonusRow.classList.add('hidden');
+
+        if (sp.rank === 'A' || totalValue >= 15000) {
+            SoundFX.playCoinJackpot(false);
+            spawnCoinFountain(65);
+        } else {
+            SoundFX.playHook();
+        }
+    }
+
+    // 觸發閃光翻牌揭曉動畫
+    card.classList.remove('reveal-card-anim');
+    void card.offsetWidth;
+    card.classList.add('reveal-card-anim');
+
+    document.getElementById('catch-result-modal').classList.remove('hidden');
+}
+// ... existing code ... -->
+function triggerCapsizeFromBoss() {
+    state.isCapsized = true;
+    // 翻船懲罰：損失當前魚艙內未變現的漁獲
+    const lostCount = state.bag.length;
+    state.bag = [];
+    SoundFX.playCapsize();
+    exit2DFishing(true);
+    updateHUD();
+    const lostMsg = lostCount > 0 ? `並損失了魚艙內 ${lostCount} 尾未變現漁獲！` : '';
+    showToast(`🌊 未知巨影狂暴撞擊導致船隻翻覆${lostMsg}請「緊急買船」或「睡到明天」！`, 'border-red-500 text-red-200');
+}
+// ... existing code ... -->
+        FISH_SPECIES.forEach(sp => {
+            const count = state.unlockedDex[sp.id] || 0;
+            const zoneObj = DEPTH_ZONES.find(z => z.id === sp.zone);
+            const zoneName = zoneObj ? zoneObj.name : '全海域突發事件';
+            const div = document.createElement('div');
+            div.className = `bg-slate-900/90 border ${count > 0 ? 'border-sky-500/40' : 'border-slate-800 opacity-65'} rounded-2xl p-3.5 flex items-start gap-3`;
+            div.innerHTML = `
+                <div class="text-3xl ${count > 0 ? '' : 'grayscale brightness-50'}">${count > 0 ? sp.icon : '❓'}</div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="${count > 0 ? `rank-${sp.rank}` : 'bg-slate-700 text-slate-300'} px-2 py-0.5 rounded text-[10px] font-black">${count > 0 ? sp.rank : '?'}</span>
+                            <span class="font-bold text-white text-sm">${count > 0 ? sp.name : '？？？ (尚未發現剪影)'}</span>
+                        </div>
+                        <span class="text-[11px] text-cyan-300 font-bold">${zoneName}</span>
+                    </div>
+                    <div class="text-xs text-amber-400 font-bold mt-1">
+                        ${count > 0
+                            ? `每公斤單價：$${sp.pricePerKg}/kg ${sp.rank === 'BOSS' ? `(巨魚懸賞 ${sp.bossMultMin}x~${sp.bossMultMax}x)` : ''}`
+                            : '每公斤單價：？？？ / kg'}
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-1">${count > 0 ? sp.desc : '在對應深度海域釣起此神秘魚影後即可正式點亮解鎖圖鑑！'}</div>
+                </div>
+            `;
+            area.appendChild(div);
+        });
+// ... existing code ... -->
