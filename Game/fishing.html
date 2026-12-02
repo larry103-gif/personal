@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>深海傳奇：3D 航海與釣魚大亨（真實雲端版）</title>
+  <title>深海傳奇：3D 航海與釣魚大亨（七大海域擴充版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- 真實 EmailJS SDK -->
@@ -61,7 +61,7 @@
 <body>
 
   <!-- =====================================================================
-       【已完整整合全新專案真實金鑰】EmailJS + Firebase Firestore (person-55494)
+       【已完整整合真實金鑰】EmailJS + Firebase Firestore (person-55494)
        ===================================================================== -->
   <script>
     const APP_CONFIG = {
@@ -88,12 +88,12 @@
   <canvas id="canvas-2d"></canvas>
   <canvas id="fx-canvas"></canvas>
 
-  <!-- 入口與登入大廳（免登入遊客模式 / 真實 EmailJS + Firebase 會員登入） -->
+  <!-- 入口與登入大廳 -->
   <div id="auth-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-md px-4 overflow-y-auto py-6">
     <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-7 border-cyan-400/40">
       <div class="text-center mb-5">
         <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-wider mb-2">
-          3D 航海探索 × 2D 深海盲釣 × 雲端同步
+          7 大傳說海域 × 16 層深海盲釣 × 雲端同步
         </div>
         <h1 class="text-3xl font-black bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent">
           深海傳奇：釣魚大亨
@@ -175,7 +175,7 @@
       </button>
       <div class="text-right hidden sm:block">
         <div id="ui-real-date" class="text-[10px] text-cyan-300 font-medium">2026/12/02</div>
-        <div id="ui-real-clock" class="text-xs font-black tracking-wider text-white">19:17:00</div>
+        <div id="ui-real-clock" class="text-xs font-black tracking-wider text-white">19:37:00</div>
       </div>
       <button id="btn-skip-day" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-bold text-white cursor-pointer text-left">
         <div>⏭️ 跳過一天</div>
@@ -187,22 +187,22 @@
   <!-- 手機版面板切換按鈕列（3D 模式下顯示） -->
   <div id="panel-toggles" class="fixed top-16 left-2 right-2 z-20 flex justify-between pointer-events-none sm:hidden">
     <button id="toggle-zone-mobile" class="pointer-events-auto px-3 py-1.5 rounded-xl glass-panel text-xs font-bold text-cyan-300">
-      🗺️ 切換海域
+      🗺️ 切換海域 (7區)
     </button>
     <button id="toggle-upgrade-mobile" class="pointer-events-auto px-3 py-1.5 rounded-xl glass-panel text-xs font-bold text-amber-300">
       ⚙️ 升等 / 圖鑑
     </button>
   </div>
 
-  <!-- 左側：三大海域區域切換面板 -->
-  <aside id="zone-panel" class="hidden sm:block fixed top-24 sm:top-20 left-2 z-30 w-72 max-w-[calc(100vw-16px)] glass-panel rounded-2xl p-3.5 transition-all">
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-xs font-bold text-cyan-300 tracking-wider">🗺️ 海域區域選擇（需升等解鎖）</span>
+  <!-- 左側：七大海域區域切換面板（可捲動瀏覽全部 7 區） -->
+  <aside id="zone-panel" class="hidden sm:flex fixed top-24 sm:top-20 left-2 z-30 w-76 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-170px)] glass-panel rounded-2xl p-3.5 flex-col transition-all">
+    <div class="flex items-center justify-between mb-2 shrink-0">
+      <span class="text-xs font-bold text-cyan-300 tracking-wider">🗺️ 七大海域選擇（需升等解鎖）</span>
       <button id="close-zone-mobile" class="sm:hidden text-xs text-slate-400 px-2 py-0.5">✕</button>
     </div>
-    <div id="zone-list" class="space-y-2"></div>
-    <div class="mt-2 pt-2 border-t border-slate-700/70 text-[11px] text-slate-400">
-      💡 所有區域皆含高產值「海底層」（與中度深海同級收益，品種不同）。
+    <div id="zone-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+    <div class="mt-2 pt-2 border-t border-slate-700/70 text-[11px] text-slate-400 shrink-0">
+      💡 越深的海域擁有越多水層與高產值專屬海床，最高單價達 $3,200/kg！
     </div>
   </aside>
 
@@ -212,7 +212,7 @@
       <span class="text-xs font-bold text-amber-300">⚙️ 船長升等與圖鑑</span>
       <button id="close-upgrade-mobile" class="text-xs text-slate-400 px-2 py-0.5">✕</button>
     </div>
-    <div class="grid grid-cols-4 gap-1 bg-slate-900/80 p-1 rounded-xl mb-3 text-xs font-bold">
+    <div class="grid grid-cols-4 gap-1 bg-slate-900/80 p-1 rounded-xl mb-3 text-xs font-bold shrink-0">
       <button data-tab="level" class="tab-btn py-1.5 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer">升等</button>
       <button data-tab="ship" class="tab-btn py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">船隻</button>
       <button data-tab="gear" class="tab-btn py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">屬性</button>
@@ -248,7 +248,7 @@
       <h2 class="text-xl sm:text-2xl font-black text-white mb-2">海面出現巨型未知黑影！</h2>
       <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
         雷達偵測到體型極其龐大的神秘巨物！<br/>
-        <span class="text-amber-300 font-bold">追擊成功：</span>獲得數萬至數十萬超高額懸賞獎金！<br/>
+        <span class="text-amber-300 font-bold">追擊成功：</span>獲得數十萬至數百萬超高額懸賞獎金！<br/>
         <span class="text-rose-400 font-bold">追擊失敗：</span>船隻翻覆，需等待真實 24 小時（一天）或花高價買船！
       </p>
       <div class="grid grid-cols-2 gap-3">
@@ -342,7 +342,7 @@
     }
     initRealCloudServices();
 
-    // ==================== 2. 資料庫：區域、深度與魚種 ====================
+    // ==================== 2. 資料庫：7 大主題海域、16 種深度水層與 42+6 魚種 ====================
     const ZONES = [
       {
         id: 1,
@@ -350,8 +350,9 @@
         reqLevel: 1,
         waterColor: 0x0ea5e9,
         skyColor: 0x0c4a6e,
+        bgGrad: ['#38bdf8', '#0284c7', '#0c4a6e', '#020617'],
         layers: ['shallow', 'seabed_1'],
-        desc: 'Lv.1 開放｜淺海 ＋ 淺灣海床（高產海底層）'
+        desc: 'Lv.1 開放｜淺海層 ＋ 淺灣海床'
       },
       {
         id: 2,
@@ -359,8 +360,9 @@
         reqLevel: 3,
         waterColor: 0x0284c7,
         skyColor: 0x082f49,
+        bgGrad: ['#0ea5e9', '#0369a1', '#082f49', '#020617'],
         layers: ['shallow', 'mid', 'seabed_2'],
-        desc: '需 Lv.3 解鎖｜淺海 ＋ 中度深海 ＋ 大陸棚海底'
+        desc: '需 Lv.3｜淺海 ＋ 中度深海 ＋ 大陸棚海底'
       },
       {
         id: 3,
@@ -368,52 +370,152 @@
         reqLevel: 6,
         waterColor: 0x1d4ed8,
         skyColor: 0x0f172a,
+        bgGrad: ['#0284c7', '#1e3a8a', '#090d16', '#020617'],
         layers: ['shallow', 'mid', 'deep', 'seabed_3'],
-        desc: '需 Lv.6 解鎖｜淺海 ＋ 中度深海 ＋ 深海 ＋ 海溝海底'
+        desc: '需 Lv.6｜淺海 ＋ 中度 ＋ 深海 ＋ 海溝極限海底'
+      },
+      {
+        id: 4,
+        name: '第四區・極光冰封海域',
+        reqLevel: 9,
+        waterColor: 0x06b6d4,
+        skyColor: 0x164e63,
+        bgGrad: ['#67e8f9', '#0891b2', '#164e63', '#042f2e'],
+        layers: ['arctic_top', 'arctic_mid', 'arctic_deep', 'seabed_4'],
+        desc: '需 Lv.9｜極寒表層 ＋ 冰窟中層 ＋ 極地深淵 ＋ 冰河古海床'
+      },
+      {
+        id: 5,
+        name: '第五區・海底火山熱泉區',
+        reqLevel: 13,
+        waterColor: 0xb45309,
+        skyColor: 0x451a03,
+        bgGrad: ['#f59e0b', '#9a3412', '#450a0a', '#180404'],
+        layers: ['volcano_top', 'volcano_mid', 'volcano_deep', 'seabed_5'],
+        desc: '需 Lv.13｜火山表層 ＋ 硫磺中層 ＋ 熔岩深層 ＋ 地熱噴口海床'
+      },
+      {
+        id: 6,
+        name: '第六區・亞特蘭提斯遺跡',
+        reqLevel: 17,
+        waterColor: 0x0d9488,
+        skyColor: 0x134e4a,
+        bgGrad: ['#2dd4bf', '#0f766e', '#1e1b4b', '#090d16'],
+        layers: ['ruin_top', 'ruin_mid', 'ruin_deep', 'seabed_6'],
+        desc: '需 Lv.17｜遺跡淺層 ＋ 沉沒神殿層 ＋ 秘寶深淵 ＋ 古代王座海床'
+      },
+      {
+        id: 7,
+        name: '第七區・星辰深淵禁區',
+        reqLevel: 22,
+        waterColor: 0x6d28d9,
+        skyColor: 0x1e1b4b,
+        bgGrad: ['#a855f7', '#4c1d95', '#1e1b4b', '#030014'],
+        layers: ['void_top', 'void_mid', 'void_deep', 'seabed_7'],
+        desc: '需 Lv.22｜星塵表層 ＋ 異界深海 ＋ 虛空海溝 ＋ 地心核心海床'
       }
     ];
 
     const LAYER_INFO = {
-      shallow:  { name: '淺海層',       minRatio: 0.08, maxRatio: 0.55 },
-      mid:      { name: '中度深海',     minRatio: 0.35, maxRatio: 0.72 },
-      deep:     { name: '深海層',       minRatio: 0.52, maxRatio: 0.80 },
-      seabed_1: { name: '淺灣海床',     minRatio: 0.65, maxRatio: 0.94 },
-      seabed_2: { name: '大陸棚海底',   minRatio: 0.74, maxRatio: 0.94 },
-      seabed_3: { name: '海溝極限海底', minRatio: 0.82, maxRatio: 0.95 }
+      // 第一～三區水層
+      shallow:      { name: '淺海層 (0~100m)',          minRatio: 0.06, maxRatio: 0.50 },
+      mid:          { name: '中度深海 (100~500m)',      minRatio: 0.32, maxRatio: 0.68 },
+      deep:         { name: '深海層 (500~2000m)',       minRatio: 0.54, maxRatio: 0.79 },
+      seabed_1:     { name: '淺灣海床 (高產底層)',       minRatio: 0.65, maxRatio: 0.94 },
+      seabed_2:     { name: '大陸棚海底 (高產底層)',     minRatio: 0.72, maxRatio: 0.94 },
+      seabed_3:     { name: '海溝極限海底 (高產底層)',   minRatio: 0.80, maxRatio: 0.95 },
+
+      // 第四區：極光冰封海域
+      arctic_top:   { name: '極寒浮冰表層',             minRatio: 0.06, maxRatio: 0.30 },
+      arctic_mid:   { name: '冰窟幽藍中層',             minRatio: 0.31, maxRatio: 0.56 },
+      arctic_deep:  { name: '極地無光深淵',             minRatio: 0.57, maxRatio: 0.80 },
+      seabed_4:     { name: '冰河古海床 (高產底層)',     minRatio: 0.81, maxRatio: 0.95 },
+
+      // 第五區：海底火山熱泉區
+      volcano_top:  { name: '暖流火山表層',             minRatio: 0.06, maxRatio: 0.30 },
+      volcano_mid:  { name: '硫磺煙柱中層',             minRatio: 0.31, maxRatio: 0.56 },
+      volcano_deep: { name: '熔岩裂谷深層',             minRatio: 0.57, maxRatio: 0.80 },
+      seabed_5:     { name: '地熱噴口海床 (高產底層)',   minRatio: 0.81, maxRatio: 0.95 },
+
+      // 第六區：亞特蘭提斯遺跡
+      ruin_top:     { name: '珊瑚遺跡淺層',             minRatio: 0.06, maxRatio: 0.30 },
+      ruin_mid:     { name: '沉沒神殿迴廊',             minRatio: 0.31, maxRatio: 0.56 },
+      ruin_deep:    { name: '失落秘寶深淵',             minRatio: 0.57, maxRatio: 0.80 },
+      seabed_6:     { name: '古代王座海床 (高產底層)',   minRatio: 0.81, maxRatio: 0.95 },
+
+      // 第七區：星辰深淵禁區
+      void_top:     { name: '星塵微光表層',             minRatio: 0.06, maxRatio: 0.30 },
+      void_mid:     { name: '異界重力中層',             minRatio: 0.31, maxRatio: 0.56 },
+      void_deep:    { name: '虛空萬丈海溝',             minRatio: 0.57, maxRatio: 0.80 },
+      seabed_7:     { name: '地心核心海床 (終極底層)',   minRatio: 0.81, maxRatio: 0.95 }
     };
 
     const FISH_SPECIES = [
-      { id: 'f01', name: '條紋雀鯛',         grade: 'E', layer: 'shallow',  pricePerKg: 18,  minW: 0.5, maxW: 2.2,  icon: '🐠', speed: 1.1 },
-      { id: 'f02', name: '銀鱗沙丁魚',       grade: 'E', layer: 'shallow',  pricePerKg: 22,  minW: 0.4, maxW: 1.8,  icon: '🐟', speed: 1.4 },
-      { id: 'f03', name: '青花鯖魚',         grade: 'D', layer: 'shallow',  pricePerKg: 35,  minW: 1.2, maxW: 4.5,  icon: '🐟', speed: 1.5 },
-      { id: 'f04', name: '紅斑石斑魚',       grade: 'C', layer: 'shallow',  pricePerKg: 62,  minW: 2.5, maxW: 8.0,  icon: '🐡', speed: 1.3 },
-      { id: 'f05', name: '黃金鰺魚王',       grade: 'B', layer: 'shallow',  pricePerKg: 110, minW: 5.0, maxW: 15.0, icon: '🐠', speed: 1.8 },
-      { id: 'f06', name: '七彩珊瑚龍王鯛',   grade: 'A', layer: 'shallow',  pricePerKg: 210, minW: 8.0, maxW: 22.0, icon: '🐡', speed: 2.0 },
+      // === 第一～三區魚種 ===
+      { id: 'f01', name: '條紋雀鯛',           grade: 'E', layer: 'shallow',      pricePerKg: 18,   minW: 0.5,  maxW: 2.2,   icon: '🐠', speed: 1.1 },
+      { id: 'f02', name: '銀鱗沙丁魚',         grade: 'E', layer: 'shallow',      pricePerKg: 22,   minW: 0.4,  maxW: 1.8,   icon: '🐟', speed: 1.4 },
+      { id: 'f03', name: '青花鯖魚',           grade: 'D', layer: 'shallow',      pricePerKg: 35,   minW: 1.2,  maxW: 4.5,   icon: '🐟', speed: 1.5 },
+      { id: 'f04', name: '紅斑石斑魚',         grade: 'C', layer: 'shallow',      pricePerKg: 62,   minW: 2.5,  maxW: 8.0,   icon: '🐡', speed: 1.3 },
+      { id: 'f05', name: '黃金鰺魚王',         grade: 'B', layer: 'shallow',      pricePerKg: 110,  minW: 5.0,  maxW: 15.0,  icon: '🐠', speed: 1.8 },
+      { id: 'f06', name: '七彩珊瑚龍王鯛',     grade: 'A', layer: 'shallow',      pricePerKg: 210,  minW: 8.0,  maxW: 22.0,  icon: '🐡', speed: 2.0 },
 
-      { id: 'f07', name: '鎧甲海膽蟹',       grade: 'C', layer: 'seabed_1', pricePerKg: 95,  minW: 2.0, maxW: 6.5,  icon: '🦀', speed: 0.9 },
-      { id: 'f08', name: '珍珠巨型象拔蚌',   grade: 'B', layer: 'seabed_1', pricePerKg: 165, minW: 4.0, maxW: 12.0, icon: '🐚', speed: 0.7 },
-      { id: 'f09', name: '琉璃海床比目魚王', grade: 'A', layer: 'seabed_1', pricePerKg: 280, minW: 7.0, maxW: 20.0, icon: '🐟', speed: 1.2 },
+      { id: 'f07', name: '鎧甲海膽蟹',         grade: 'C', layer: 'seabed_1',     pricePerKg: 95,   minW: 2.0,  maxW: 6.5,   icon: '🦀', speed: 0.9 },
+      { id: 'f08', name: '珍珠巨型象拔蚌',     grade: 'B', layer: 'seabed_1',     pricePerKg: 165,  minW: 4.0,  maxW: 12.0,  icon: '🐚', speed: 0.7 },
+      { id: 'f09', name: '琉璃海床比目魚王',   grade: 'A', layer: 'seabed_1',     pricePerKg: 280,  minW: 7.0,  maxW: 20.0,  icon: '🐟', speed: 1.2 },
 
-      { id: 'f10', name: '深藍竹筴魚',       grade: 'D', layer: 'mid',      pricePerKg: 55,  minW: 2.0, maxW: 6.0,  icon: '🐟', speed: 1.6 },
-      { id: 'f11', name: '銀帶白帶魚',       grade: 'C', layer: 'mid',      pricePerKg: 98,  minW: 3.5, maxW: 11.0, icon: '🐍', speed: 1.9 },
-      { id: 'f12', name: '紫晶鮪魚',         grade: 'B', layer: 'mid',      pricePerKg: 175, minW: 12.0, maxW: 38.0, icon: '🐟', speed: 2.2 },
-      { id: 'f13', name: '白金旗魚',         grade: 'A', layer: 'mid',      pricePerKg: 295, minW: 18.0, maxW: 55.0, icon: '🗡️', speed: 2.5 },
+      { id: 'f10', name: '深藍竹筴魚',         grade: 'D', layer: 'mid',          pricePerKg: 55,   minW: 2.0,  maxW: 6.0,   icon: '🐟', speed: 1.6 },
+      { id: 'f11', name: '銀帶白帶魚',         grade: 'C', layer: 'mid',          pricePerKg: 98,   minW: 3.5,  maxW: 11.0,  icon: '🐍', speed: 1.9 },
+      { id: 'f12', name: '紫晶鮪魚',           grade: 'B', layer: 'mid',          pricePerKg: 175,  minW: 12.0, maxW: 38.0,  icon: '🐟', speed: 2.2 },
+      { id: 'f13', name: '白金旗魚',           grade: 'A', layer: 'mid',          pricePerKg: 295,  minW: 18.0, maxW: 55.0,  icon: '🗡️', speed: 2.5 },
 
-      { id: 'f14', name: '深潛帝王長腳蟹',   grade: 'B', layer: 'seabed_2', pricePerKg: 185, minW: 6.0, maxW: 18.0, icon: '🦀', speed: 1.0 },
-      { id: 'f15', name: '星紋鸚鵡螺',       grade: 'A', layer: 'seabed_2', pricePerKg: 310, minW: 8.0, maxW: 25.0, icon: '🐚', speed: 1.3 },
+      { id: 'f14', name: '深潛帝王長腳蟹',     grade: 'B', layer: 'seabed_2',     pricePerKg: 185,  minW: 6.0,  maxW: 18.0,  icon: '🦀', speed: 1.0 },
+      { id: 'f15', name: '星紋鸚鵡螺',         grade: 'A', layer: 'seabed_2',     pricePerKg: 310,  minW: 8.0,  maxW: 25.0,  icon: '🐚', speed: 1.3 },
 
-      { id: 'f16', name: '燈籠鮟鱇魚',       grade: 'C', layer: 'deep',     pricePerKg: 140, minW: 5.0, maxW: 16.0, icon: '🏮', speed: 1.5 },
-      { id: 'f17', name: '幽靈劍吻鯊',       grade: 'B', layer: 'deep',     pricePerKg: 245, minW: 20.0, maxW: 65.0, icon: '🦈', speed: 2.3 },
-      { id: 'f18', name: '皇帶深海龍王魚',   grade: 'A', layer: 'deep',     pricePerKg: 420, minW: 30.0, maxW: 90.0, icon: '🐉', speed: 2.5 },
+      { id: 'f16', name: '燈籠鮟鱇魚',         grade: 'C', layer: 'deep',         pricePerKg: 140,  minW: 5.0,  maxW: 16.0,  icon: '🏮', speed: 1.5 },
+      { id: 'f17', name: '幽靈劍吻鯊',         grade: 'B', layer: 'deep',         pricePerKg: 245,  minW: 20.0, maxW: 65.0,  icon: '🦈', speed: 2.3 },
+      { id: 'f18', name: '皇帶深海龍王魚',     grade: 'A', layer: 'deep',         pricePerKg: 420,  minW: 30.0, maxW: 90.0,  icon: '🐉', speed: 2.5 },
 
-      { id: 'f19', name: '盲眼太古腔棘魚',   grade: 'B', layer: 'seabed_3', pricePerKg: 260, minW: 15.0, maxW: 48.0, icon: '🐟', speed: 1.4 },
-      { id: 'f20', name: '深淵大王酸漿魷',   grade: 'A', layer: 'seabed_3', pricePerKg: 460, minW: 35.0, maxW: 110.0, icon: '🦑', speed: 2.1 }
+      { id: 'f19', name: '盲眼太古腔棘魚',     grade: 'B', layer: 'seabed_3',     pricePerKg: 260,  minW: 15.0, maxW: 48.0,  icon: '🐟', speed: 1.4 },
+      { id: 'f20', name: '深淵大王酸漿魷',     grade: 'A', layer: 'seabed_3',     pricePerKg: 460,  minW: 35.0, maxW: 110.0, icon: '🦑', speed: 2.1 },
+
+      // === 第四區：極光冰封海域 ===
+      { id: 'f21', name: '冰晶銀鱈魚',         grade: 'C', layer: 'arctic_top',   pricePerKg: 220,  minW: 8.0,  maxW: 24.0,  icon: '🐟', speed: 1.6 },
+      { id: 'f22', name: '極光蝶翼海天使',     grade: 'B', layer: 'arctic_top',   pricePerKg: 360,  minW: 4.0,  maxW: 12.0,  icon: '🦋', speed: 1.8 },
+      { id: 'f23', name: '寒霜一角鯨魚',       grade: 'B', layer: 'arctic_mid',   pricePerKg: 440,  minW: 28.0, maxW: 75.0,  icon: '🦄', speed: 2.1 },
+      { id: 'f24', name: '藍冰巨型鮭王',       grade: 'A', layer: 'arctic_mid',   pricePerKg: 580,  minW: 22.0, maxW: 60.0,  icon: '🐠', speed: 2.4 },
+      { id: 'f25', name: '格陵蘭太古睡鯊',     grade: 'A', layer: 'arctic_deep',  pricePerKg: 690,  minW: 45.0, maxW: 130.0, icon: '🦈', speed: 1.7 },
+      { id: 'f26', name: '永凍冰魄帝王蟹',     grade: 'S', layer: 'seabed_4',     pricePerKg: 850,  minW: 25.0, maxW: 70.0,  icon: '🦀', speed: 1.2 },
+
+      // === 第五區：海底火山熱泉區 ===
+      { id: 'f27', name: '赤焰蝴蝶魚',         grade: 'C', layer: 'volcano_top',  pricePerKg: 390,  minW: 6.0,  maxW: 18.0,  icon: '🐠', speed: 1.9 },
+      { id: 'f28', name: '熔金旗魚王',         grade: 'B', layer: 'volcano_top',  pricePerKg: 550,  minW: 25.0, maxW: 68.0,  icon: '🗡️', speed: 2.5 },
+      { id: 'f29', name: '硫磺裝甲電鰻',       grade: 'B', layer: 'volcano_mid',  pricePerKg: 680,  minW: 18.0, maxW: 52.0,  icon: '⚡', speed: 2.2 },
+      { id: 'f30', name: '黑曜石巨齒石斑',     grade: 'A', layer: 'volcano_mid',  pricePerKg: 890,  minW: 35.0, maxW: 95.0,  icon: '🐡', speed: 1.8 },
+      { id: 'f31', name: '地火雙髻狂鯊',       grade: 'A', layer: 'volcano_deep', pricePerKg: 1080, minW: 50.0, maxW: 145.0, icon: '🦈', speed: 2.6 },
+      { id: 'f32', name: '炎獄熔岩巨螯蝦',     grade: 'S', layer: 'seabed_5',     pricePerKg: 1320, minW: 30.0, maxW: 85.0,  icon: '🦞', speed: 1.4 },
+
+      // === 第六區：亞特蘭提斯遺跡 ===
+      { id: 'f33', name: '翡翠神殿神仙魚',     grade: 'B', layer: 'ruin_top',     pricePerKg: 760,  minW: 10.0, maxW: 28.0,  icon: '🐠', speed: 2.0 },
+      { id: 'f34', name: '秘銀聖光鱸王',       grade: 'A', layer: 'ruin_top',     pricePerKg: 980,  minW: 24.0, maxW: 65.0,  icon: '🐟', speed: 2.3 },
+      { id: 'f35', name: '黃金聖甲蟲海龜',     grade: 'A', layer: 'ruin_mid',     pricePerKg: 1250, minW: 45.0, maxW: 120.0, icon: '🐢', speed: 1.5 },
+      { id: 'f36', name: '海神三叉戟劍魚',     grade: 'S', layer: 'ruin_mid',     pricePerKg: 1520, minW: 40.0, maxW: 110.0, icon: '🔱', speed: 2.7 },
+      { id: 'f37', name: '深海守護者海蛇龍',   grade: 'S', layer: 'ruin_deep',    pricePerKg: 1850, minW: 65.0, maxW: 180.0, icon: '🐉', speed: 2.4 },
+      { id: 'f38', name: '亞特蘭提斯皇冠章魚', grade: 'S', layer: 'seabed_6',     pricePerKg: 2150, minW: 55.0, maxW: 150.0, icon: '🐙', speed: 1.9 },
+
+      // === 第七區：星辰深淵禁區 ===
+      { id: 'f39', name: '星雲幻彩水母皇',     grade: 'A', layer: 'void_top',     pricePerKg: 1450, minW: 18.0, maxW: 50.0,  icon: '🎐', speed: 1.7 },
+      { id: 'f40', name: '銀河光帶皇龍魚',     grade: 'S', layer: 'void_mid',     pricePerKg: 1980, minW: 50.0, maxW: 140.0, icon: '✨', speed: 2.6 },
+      { id: 'f41', name: '黑洞吞噬者巨鯨',     grade: 'S', layer: 'void_deep',    pricePerKg: 2560, minW: 90.0, maxW: 240.0, icon: '🐋', speed: 2.2 },
+      { id: 'f42', name: '地心創世神話海龍',   grade: 'SS', layer: 'seabed_7',    pricePerKg: 3200, minW: 85.0, maxW: 220.0, icon: '🐲', speed: 2.5 }
     ];
 
     const GIANT_SPECIES = [
-      { id: 'g01', name: '太古巨齒鯊皇',   grade: 'S+',  pricePerKg: 320, minW: 180, maxW: 420, mult: 3.5, icon: '🦈' },
-      { id: 'g02', name: '黃金帝王鯨鯊',   grade: 'S+',  pricePerKg: 380, minW: 260, maxW: 550, mult: 5.0, icon: '🐋' },
-      { id: 'g03', name: '深淵利維坦海龍', grade: 'SSS', pricePerKg: 450, minW: 350, maxW: 780, mult: 8.0, icon: '🐉' }
+      { id: 'g01', name: '太古巨齒鯊皇',       grade: 'S+',  pricePerKg: 350,  minW: 180, maxW: 420,  mult: 3.5, icon: '🦈' },
+      { id: 'g02', name: '黃金帝王鯨鯊',       grade: 'S+',  pricePerKg: 420,  minW: 260, maxW: 550,  mult: 5.0, icon: '🐋' },
+      { id: 'g03', name: '深淵利維坦海龍',     grade: 'SSS', pricePerKg: 520,  minW: 350, maxW: 780,  mult: 8.0, icon: '🐉' },
+      { id: 'g04', name: '極光霜巨人冰鯨',     grade: 'SSS', pricePerKg: 680,  minW: 400, maxW: 850,  mult: 9.0, icon: '❄️' },
+      { id: 'g05', name: '滅世熔岩塵世巨蟒',   grade: 'SSS', pricePerKg: 880,  minW: 480, maxW: 980,  mult: 10.0, icon: '🌋' },
+      { id: 'g06', name: '星界無限克蘇魯巨神', grade: 'EX',  pricePerKg: 1200, minW: 600, maxW: 1200, mult: 12.0, icon: '🌌' }
     ];
 
     // ==================== 3. 存檔與真實 Firebase Firestore 同步 ====================
@@ -751,7 +853,7 @@
 
         const spotGeo = new THREE.RingGeometry(1.0, 2.0, 24);
         spotGeo.rotateX(-Math.PI / 2);
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 16; i++) {
           const mat = new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
           const mesh = new THREE.Mesh(spotGeo, mat);
           mesh.position.set((Math.random() - 0.5) * 100, 0.1, (Math.random() - 0.5) * 100);
@@ -914,8 +1016,8 @@
         if (!giantActiveInWorld) {
           giantEventCooldown -= dt;
           if (giantEventCooldown <= 0) {
-            giantEventCooldown = 150;
-            if (Math.random() < 0.25) triggerGiantAppearance();
+            giantEventCooldown = 140;
+            if (Math.random() < 0.28) triggerGiantAppearance();
           }
         } else if (webglReady) {
           giantSwirlMesh.rotation.y += dt * 2.2;
@@ -1020,7 +1122,8 @@
       const h = c2d.height;
 
       if (isChasingGiant) {
-        const giant = GIANT_SPECIES[Math.floor(Math.random() * GIANT_SPECIES.length)];
+        const giantPool = GIANT_SPECIES.slice(0, Math.min(GIANT_SPECIES.length, 2 + state.currentZone));
+        const giant = giantPool[Math.floor(Math.random() * giantPool.length)];
         underwaterFishes.push({
           species: giant,
           isGiant: true,
@@ -1028,25 +1131,28 @@
           y: h * 0.65,
           vx: 2.4,
           radius: 54,
-          layerName: '深海巨影漩渦'
+          layerName: `${zone.name}・深海巨影漩渦`
         });
         return;
       }
 
       const pool = FISH_SPECIES.filter(f => zone.layers.includes(f.layer));
-      const count = 14 + state.luckLevel;
+      const count = 16 + state.luckLevel;
 
       for (let i = 0; i < count; i++) {
         let candidate = pool[Math.floor(Math.random() * pool.length)];
         if (Math.random() < state.luckLevel * 0.06) {
-          const rarePool = pool.filter(f => f.grade === 'A' || f.grade === 'B' || f.layer.startsWith('seabed'));
+          const rarePool = pool.filter(f => ['A', 'S', 'SS'].includes(f.grade) || f.layer.startsWith('seabed'));
           if (rarePool.length > 0) candidate = rarePool[Math.floor(Math.random() * rarePool.length)];
         }
 
         const lInfo = LAYER_INFO[candidate.layer];
         const ratio = lInfo.minRatio + Math.random() * (lInfo.maxRatio - lInfo.minRatio);
         const y = 135 + ratio * (h - 210);
-        const sizeScale = candidate.grade === 'A' ? 30 : candidate.grade === 'B' ? 25 : candidate.grade === 'C' ? 21 : 18;
+        const sizeScale = ['S', 'SS'].includes(candidate.grade) ? 34
+          : candidate.grade === 'A' ? 29
+          : candidate.grade === 'B' ? 24
+          : candidate.grade === 'C' ? 20 : 17;
 
         underwaterFishes.push({
           species: candidate,
@@ -1105,10 +1211,10 @@
       const zone = ZONES.find(z => z.id === state.currentZone) || ZONES[0];
 
       const grad = ctx2d.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, '#38bdf8');
-      grad.addColorStop(0.14, '#0284c7');
-      grad.addColorStop(0.55, zone.id === 1 ? '#0c4a6e' : zone.id === 2 ? '#082f49' : '#090d16');
-      grad.addColorStop(1, '#020617');
+      grad.addColorStop(0, zone.bgGrad[0]);
+      grad.addColorStop(0.16, zone.bgGrad[1]);
+      grad.addColorStop(0.60, zone.bgGrad[2]);
+      grad.addColorStop(1, zone.bgGrad[3]);
       ctx2d.fillStyle = grad;
       ctx2d.fillRect(0, 0, w, h);
 
@@ -1116,13 +1222,13 @@
         const info = LAYER_INFO[layerKey];
         const lineY = 135 + info.minRatio * (h - 210);
         ctx2d.save();
-        ctx2d.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+        ctx2d.strokeStyle = 'rgba(186, 230, 253, 0.25)';
         ctx2d.setLineDash([8, 8]);
         ctx2d.beginPath();
         ctx2d.moveTo(0, lineY);
         ctx2d.lineTo(w, lineY);
         ctx2d.stroke();
-        ctx2d.fillStyle = 'rgba(186, 230, 253, 0.7)';
+        ctx2d.fillStyle = 'rgba(224, 242, 254, 0.85)';
         ctx2d.font = 'bold 12px "Noto Sans TC"';
         ctx2d.fillText(`▼ ${info.name}`, 16, lineY + 16);
         ctx2d.restore();
@@ -1179,7 +1285,7 @@
         ctx2d.arc(hook.x, hook.y, 8, 0, Math.PI * 2);
         ctx2d.fill();
 
-        document.getElementById('status-banner').textContent = '🎣 左右滑動螢幕控制魚鉤，撞擊未知「？」黑影！';
+        document.getElementById('status-banner').textContent = `🎣 【${zone.name}】左右滑動控制魚鉤，下潛撞擊深海黑影！`;
 
         for (const f of underwaterFishes) {
           if (Math.hypot(hook.x - f.x, hook.y - f.y) < f.radius + 10) {
@@ -1198,8 +1304,8 @@
         }
       } else if (mode === '2d_fight' && hookedFish) {
         const resistance = hookedFish.isGiant
-          ? Math.max(7, 20 - state.rodLevel * 1.4)
-          : Math.max(4, (hookedFish.species.grade === 'A' ? 14 : 9) - state.rodLevel * 1.1);
+          ? Math.max(7, 21 - state.rodLevel * 1.4)
+          : Math.max(4, (['A', 'S', 'SS'].includes(hookedFish.species.grade) ? 15 : 9) - state.rodLevel * 1.1);
 
         fightProgress = Math.max(0, fightProgress - resistance * dt);
         fightTension = Math.max(0, fightTension - (20 + state.rodLevel * 1.6) * dt);
@@ -1295,13 +1401,13 @@
         badge.className = 'inline-block px-3 py-1 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-xs font-black tracking-widest mb-2';
         bonusRow.classList.remove('hidden');
         document.getElementById('catch-mult').textContent = `x${mult.toFixed(1)} 巨額懸賞`;
-        spawnCoinExplosion(110);
+        spawnCoinExplosion(120);
         playJackpotSound();
       } else {
         badge.textContent = `✨ 盲釣揭曉・${sp.grade} 級魚獲！`;
         badge.className = 'inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-black tracking-widest mb-2';
         bonusRow.classList.add('hidden');
-        if (sp.grade === 'A') spawnCoinExplosion(45);
+        if (['A', 'S', 'SS'].includes(sp.grade)) spawnCoinExplosion(55);
         playTone(784, 'triangle', 0.25, 0.15);
       }
 
@@ -1309,7 +1415,7 @@
       document.getElementById('catch-name').textContent = sp.name;
       document.getElementById('catch-meta').textContent = `等級 ${sp.grade} ｜ ${caught.layerName}`;
       document.getElementById('catch-weight').textContent = `${weight} kg`;
-      document.getElementById('catch-unit-price').textContent = `$${sp.pricePerKg} / kg`;
+      document.getElementById('catch-unit-price').textContent = `$${sp.pricePerKg.toLocaleString()} / kg`;
       document.getElementById('catch-total').textContent = `+$${totalEarned.toLocaleString()}`;
 
       const modal = document.getElementById('catch-modal');
@@ -1366,11 +1472,11 @@
     }
 
     // ==================== 10. 升等、海域切換與強化 UI ====================
-    function getLevelUpCost() { return Math.round(450 * Math.pow(1.55, state.level - 1)); }
-    function getShipUpCost()  { return Math.round(600 * Math.pow(1.6, state.shipLevel - 1)); }
+    function getLevelUpCost() { return Math.round(450 * Math.pow(1.52, state.level - 1)); }
+    function getShipUpCost()  { return Math.round(600 * Math.pow(1.58, state.shipLevel - 1)); }
     function getSpeedUpCost() { return Math.round(350 * Math.pow(1.5, state.speedLevel - 1)); }
-    function getLuckUpCost()  { return Math.round(400 * Math.pow(1.55, state.luckLevel - 1)); }
-    function getRodUpCost()   { return Math.round(380 * Math.pow(1.5, state.rodLevel - 1)); }
+    function getLuckUpCost()  { return Math.round(400 * Math.pow(1.52, state.luckLevel - 1)); }
+    function getRodUpCost()   { return Math.round(380 * Math.pow(1.48, state.rodLevel - 1)); }
 
     function renderZones() {
       const list = document.getElementById('zone-list');
@@ -1383,7 +1489,7 @@
           isCurrent
             ? 'bg-cyan-500/25 border-cyan-400 text-white'
             : unlocked
-            ? 'bg-slate-900/80 border-slate-700 text-slate-200'
+            ? 'bg-slate-900/80 border-slate-700 text-slate-200 hover:border-cyan-500/50'
             : 'bg-slate-950/75 border-slate-800 text-slate-500'
         }`;
 
@@ -1422,12 +1528,17 @@
       if (activeTab === 'level') {
         const cost = getLevelUpCost();
         const nextMaxCasts = 10 + state.level;
+        const nextZone = ZONES.find(z => z.reqLevel > state.level);
+        const nextUnlockText = nextZone
+          ? `達 <span class="text-amber-300 font-bold">Lv.${nextZone.reqLevel}</span> 解鎖「${nextZone.name}」`
+          : `<span class="text-emerald-400 font-bold">已解鎖全部 7 大傳說海域！</span>`;
+
         container.innerHTML = `
           <div class="bg-slate-900/85 rounded-xl p-3 border border-cyan-500/30">
             <div class="font-black text-cyan-300 mb-1">船長等級 Lv.${state.level} → Lv.${state.level + 1}</div>
             <p class="text-xs text-slate-300 leading-relaxed mb-3">
               • 每日免費釣魚上限提升至 <span class="text-emerald-400 font-bold">${nextMaxCasts} 次</span>（立即 +1 次）<br/>
-              • 達 <span class="text-amber-300 font-bold">Lv.3</span> 解鎖第二區、達 <span class="text-amber-300 font-bold">Lv.6</span> 解鎖第三區！
+              • 下一里程碑：${nextUnlockText}
             </p>
             <button id="act-level-up" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-xs cursor-pointer">
               ⬆️ 支付 $${cost.toLocaleString()} 升級船長等級
@@ -1455,7 +1566,7 @@
           <div class="bg-slate-900/85 rounded-xl p-3 border border-amber-500/30">
             <div class="font-black text-amber-300 mb-1">漁船等級 Lv.${state.shipLevel} → Lv.${state.shipLevel + 1}</div>
             <p class="text-xs text-slate-300 leading-relaxed mb-3">
-              強化船體結構與遠洋穩定度，同步提升航速與抗浪能力。
+              強化船體結構與遠洋抗壓裝甲，征服深海海溝、極光冰海與火山熱泉區。
             </p>
             <button id="act-ship-up" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer">
               🚢 支付 $${cost.toLocaleString()} 升級船隻等級
@@ -1467,7 +1578,7 @@
           state.money -= cost;
           state.shipLevel += 1;
           if (webglReady && hullMesh) {
-            hullMesh.scale.set(1 + state.shipLevel * 0.05, 1 + state.shipLevel * 0.04, 1 + state.shipLevel * 0.05);
+            hullMesh.scale.set(1 + state.shipLevel * 0.04, 1 + state.shipLevel * 0.03, 1 + state.shipLevel * 0.04);
           }
           saveState();
           updateAllUI();
@@ -1477,8 +1588,8 @@
       } else if (activeTab === 'gear') {
         const items = [
           { title: `⚡ 船隻航速 Lv.${state.speedLevel}`, desc: '加快海面巡航尋找黑影的速度。', cost: getSpeedUpCost(), onBuy: () => { state.speedLevel++; } },
-          { title: `🍀 幸運值 Lv.${state.luckLevel}`, desc: '提高稀有 A/B 級魚種與海底生物出現機率。', cost: getLuckUpCost(), onBuy: () => { state.luckLevel++; } },
-          { title: `🎣 釣竿拉力 Lv.${state.rodLevel}`, desc: '加快下潛並大幅提升拉鋸戰收線力道。', cost: getRodUpCost(), onBuy: () => { state.rodLevel++; } }
+          { title: `🍀 幸運值 Lv.${state.luckLevel}`, desc: '提高稀有 A/S/SS 級魚種與海底生物出現機率。', cost: getLuckUpCost(), onBuy: () => { state.luckLevel++; } },
+          { title: `🎣 釣竿拉力 Lv.${state.rodLevel}`, desc: '加快下潛並大幅提升深海巨物拉鋸戰收線力道。', cost: getRodUpCost(), onBuy: () => { state.rodLevel++; } }
         ];
         items.forEach(item => {
           const card = document.createElement('div');
@@ -1501,7 +1612,14 @@
           container.appendChild(card);
         });
       } else if (activeTab === 'dex') {
-        [...FISH_SPECIES, ...GIANT_SPECIES].forEach(sp => {
+        const allSpecies = [...FISH_SPECIES, ...GIANT_SPECIES];
+        const unlockedCount = allSpecies.filter(s => (state.caughtDex[s.id] || 0) > 0).length;
+        const header = document.createElement('div');
+        header.className = 'text-xs font-bold text-cyan-300 px-1 pb-1';
+        header.textContent = `📖 圖鑑收集進度：${unlockedCount} / ${allSpecies.length} 種`;
+        container.appendChild(header);
+
+        allSpecies.forEach(sp => {
           const count = state.caughtDex[sp.id] || 0;
           const unlocked = count > 0;
           const lName = sp.layer ? LAYER_INFO[sp.layer].name : '稀有巨魚漩渦';
@@ -1517,12 +1635,12 @@
                   ${unlocked ? sp.name : '？？？ (未知品種)'}
                 </div>
                 <div class="text-[10px] text-slate-400">
-                  ${unlocked ? `${lName} ｜ $${sp.pricePerKg}/kg` : `${lName} ｜ 尚未釣獲`}
+                  ${unlocked ? `${lName} ｜ $${sp.pricePerKg.toLocaleString()}/kg` : `${lName} ｜ 尚未釣獲`}
                 </div>
               </div>
             </div>
             <span class="px-2 py-0.5 rounded bg-slate-800 font-black ${
-              !unlocked ? 'text-slate-600' : sp.grade.includes('S') ? 'text-amber-400' : 'text-cyan-300'
+              !unlocked ? 'text-slate-600' : (sp.grade.includes('S') || sp.grade === 'EX') ? 'text-amber-400' : 'text-cyan-300'
             }">
               ${unlocked ? `${sp.grade}級 (${count})` : '?'}
             </span>
