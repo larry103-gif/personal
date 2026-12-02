@@ -6,7 +6,7 @@
     <title>拼豆工作室 Perler Beads Studio</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts --
+    <!-- 引入 Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- 引入 FontAwesome 圖示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -316,6 +316,10 @@
                     <button type="button" onclick="changeGridSize(64)" data-size="64" class="grid-size-btn px-2 py-1 rounded-lg text-xs font-bold text-[#4A3B32] hover:bg-[#F3E5D0]">64×64</button>
                     <div class="flex items-center gap-1 pl-1 border-l border-[#E5D5C0]">
                         <input type="number" id="customGridSizeInput" min="8" max="64" value="24" class="w-11 bg-white border border-[#E5D5C0] rounded-lg px-1.5 py-0.5 text-xs font-black text-center text-[#4A3B32] focus:outline-none focus:border-rose-400" title="輸入 8~64">
+                        <button type="button" onclick="applyCustomGridSize()" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white">套用</button>
+                    </div>
+                </div>
+
                 <!-- 臨摹 / 挑戰圖案選擇器 (分類篩選 + 1000款圖稿選單 + 圖鑑總覽) -->
                 <div id="templateControls" class="hidden flex items-center gap-1.5 flex-wrap">
                     <select id="templateCategoryFilter" onchange="populateTemplateSelect()" class="bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#4A3B32] focus:outline-none focus:border-sky-400">
@@ -596,6 +600,129 @@
     </div>
 
     <!-- ==================== 5. 雲端會員登入 / 註冊驗證碼彈窗 ==================== -->
+    <div id="authModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-6 max-w-md w-full shadow-2xl relative">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F3E5D0] text-[#4A3B32] font-black text-sm flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 bg-sky-100 text-sky-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
+                    <i class="fa-solid fa-cloud"></i>
+                </div>
+                <h3 class="font-black text-xl text-[#4A3B32]">雲端手作帳號</h3>
+                <p class="text-xs text-[#7A6558]">跨裝置保存你的每一幅拼豆作品與等級進度</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-[#F3E5D0] p-1 rounded-2xl mb-4">
+                <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl font-black text-xs sm:text-sm bg-white text-[#4A3B32] shadow-xs transition">帳號登入</button>
+                <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl font-black text-xs sm:text-sm text-[#7A6558] transition">新會員註冊</button>
+            </div>
+
+            <!-- 登入表單 -->
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">電子信箱</label>
+                    <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">密碼</label>
+                    <input type="password" id="loginPassword" required placeholder="請輸入密碼" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-500 bg-rose-50 p-2.5 rounded-xl"></p>
+                <button type="submit" id="loginSubmitBtn" class="w-full bead-btn bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-black text-sm">立即登入雲端</button>
+            </form>
+
+            <!-- 註冊表單 (含 EmailJS 驗證碼) -->
+            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">創作者暱稱</label>
+                    <input type="text" id="regNickname" required placeholder="例如：小豆子達人" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">電子信箱 (接收驗證碼)</label>
+                    <div class="flex gap-2">
+                        <input type="email" id="regEmail" required placeholder="name@example.com" class="flex-1 bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none">
+                        <button type="button" id="sendCodeBtn" onclick="sendVerificationCode()" class="bead-btn bg-amber-400 hover:bg-amber-500 text-[#4A3B32] px-3 py-2 rounded-xl font-black text-xs shrink-0">寄送驗證碼</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">6 位數信箱驗證碼</label>
+                    <input type="text" id="regCode" maxlength="6" required placeholder="請輸入信件中的 6 位數字" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-mono font-black tracking-widest focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3B32] mb-1">設定登入密碼 (至少 6 碼)</label>
+                    <input type="password" id="regPassword" minlength="6" required placeholder="請設定密碼" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
+                </div>
+                <p id="regErrorMsg" class="hidden text-xs font-bold text-rose-500 bg-rose-50 p-2.5 rounded-xl"></p>
+                <button type="submit" id="regSubmitBtn" class="w-full bead-btn bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-black text-sm">驗證並完成註冊</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 6. 雲端存檔命名彈窗 ==================== -->
+    <div id="saveCloudModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 class="font-black text-lg text-[#4A3B32] mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up text-sky-500"></i> 儲存作品至雲端
+            </h3>
+            <p class="text-xs text-[#7A6558] mb-4">為這幅拼豆作品取一個名字吧！</p>
+            <input type="text" id="cloudWorkTitle" maxlength="30" placeholder="輸入作品名稱..." class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-bold mb-4 focus:outline-none">
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeSaveCloudModal()" class="bead-btn bg-[#F3E5D0] text-[#4A3B32] py-2.5 rounded-xl font-bold text-sm">取消</button>
+                <button type="button" id="confirmSaveCloudBtn" onclick="saveCurrentWorkToCloud()" class="bead-btn bg-sky-500 text-white py-2.5 rounded-xl font-black text-sm">確認上傳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 7. 雲端作品庫彈窗 ==================== -->
+    <div id="cloudGalleryModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5D5C0]">
+                <div>
+                    <h3 class="font-black text-xl text-[#4A3B32] flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-amber-500"></i> 我的雲端作品庫
+                    </h3>
+                    <p id="galleryUserSubtitle" class="text-xs font-bold text-[#7A6558]">創作者</p>
+                </div>
+                <button type="button" onclick="closeCloudGalleryModal()" class="w-8 h-8 rounded-full bg-[#F3E5D0] text-[#4A3B32] font-black text-sm flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="cloudWorksList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto py-4 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 8. 核心拼豆遊戲邏輯腳本 ==================== -->
+    <script>
+        /* -------------------- 24 色精選拼豆色票 -------------------- */
+        const BEAD_PALETTE = [
+            { name: '櫻花粉', hex: '#FF5E7E' },
+            { name: '正紅色', hex: '#EF4444' },
+            { name: '活力橘', hex: '#F97316' },
+            { name: '向日葵黃', hex: '#FACC15' },
+            { name: '奶油淡黃', hex: '#FEF08A' },
+            { name: '嫩芽萊姆', hex: '#84CC16' },
+            { name: '森林翠綠', hex: '#16A34A' },
+            { name: '薄荷青綠', hex: '#2DD4BF' },
+            { name: '晴空藍', hex: '#38BDF8' },
+            { name: '深海寶藍', hex: '#2563EB' },
+            { name: '夢幻薰衣草', hex: '#A855F7' },
+            { name: '莓果紫紅', hex: '#DB2777' },
+            { name: '純淨白', hex: '#FFFFFF' },
+            { name: '雲朵淺灰', hex: '#CBD5E1' },
+            { name: '岩石中灰', hex: '#64748B' },
+            { name: '曜石黑', hex: '#1E293B' },
+            { name: '蜜桃膚色', hex: '#FDBA74' },
+            { name: '焦糖琥珀', hex: '#D97706' },
+            { name: '可可深棕', hex: '#78350F' },
+            { name: '冰晶淺藍', hex: '#BAE6FD' },
+            { name: '淡紫丁香', hex: '#E9D5FF' },
+            { name: '西瓜淺綠', hex: '#BBF7D0' },
+            { name: '珊瑚粉橘', hex: '#FB7185' },
+            { name: '古銅金黃', hex: '#CA8A04' }
+        ];
+
         /* -------------------- 創作者等級稱號與經驗值曲線 (支援 LV.1 ~ LV.100) -------------------- */
         const MAX_CREATOR_LEVEL = 100;
         const TOTAL_TEMPLATES_COUNT = 1000;
@@ -698,7 +825,7 @@
                 const cEye = '#1E293B';
                 const rows = [];
 
-                const shapeStyle = idx % 4; // 4 種多樣化外輪廓變化
+                const shapeStyle = idx % 4;
                 for (let r = 0; r < 12; r++) {
                     const leftHalf = [];
                     const distY = Math.abs(r - 5.5);
@@ -896,7 +1023,6 @@
             subtitle.textContent = `目前等級 LV.${state.playerLevel} · 已解鎖 ${unlockedTotal} / ${TEMPLATES.length} 款 (每升 1 級解鎖 10 款)`;
 
             pageSelect.innerHTML = '';
-            // 分成 20 個區間，每頁顯示 50 款 (涵蓋 5 個等級)
             for (let p = 0; p < 20; p++) {
                 const startIdx = p * 50 + 1;
                 const endIdx = (p + 1) * 50;
@@ -1972,7 +2098,6 @@
             return thumbCanvas.toDataURL('image/png', 0.85);
         }
 
-        // 明確掛載全域函式確保在任何環境下按鈕都能穩定觸發
         window.startGame = startGame;
         window.returnToMenu = returnToMenu;
         window.changeGridSize = changeGridSize;
