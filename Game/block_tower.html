@@ -25,7 +25,7 @@
   }
   #game-card {
     width: 100%;
-    max-width: 840px;
+    max-width: 920px;
     background: #1b1f2e;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 14px;
@@ -63,32 +63,62 @@
 
   #bottom-bar {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
+    flex-direction: column;
     padding: 12px 16px;
     background: #212638;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     gap: 10px;
   }
-  .tower-select {
+  .control-row {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
+    gap: 8px;
+  }
+  #tower-info-bar {
+    font-size: 13px;
+    color: #c8d6e5;
+    background: #181c28;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .tower-select {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
     gap: 6px;
+    width: 100%;
+  }
+  @media (max-width: 720px) {
+    .tower-select {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
   .tower-btn {
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 4px;
     background: #2c3246;
     border: 2px solid transparent;
     color: #fff;
-    padding: 7px 10px;
-    border-radius: 8px;
+    padding: 6px 8px;
+    border-radius: 7px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     transition: all 0.15s;
+  }
+  .tower-btn .left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .tower-btn .price {
+    color: #feca57;
+    font-size: 11px;
   }
   .tower-btn:hover:not(.locked) {
     background: #384058;
@@ -96,7 +126,7 @@
   .tower-btn.active {
     border-color: #feca57;
     background: #353b48;
-    box-shadow: 0 0 12px rgba(254, 202, 87, 0.3);
+    box-shadow: 0 0 10px rgba(254, 202, 87, 0.3);
   }
   .tower-btn.disabled {
     opacity: 0.45;
@@ -106,15 +136,17 @@
     display: none;
   }
   .dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
     display: inline-block;
+    flex-shrink: 0;
   }
   .wave-controls {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-left: auto;
   }
   .speed-slider-box {
     display: flex;
@@ -197,6 +229,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s;
+    z-index: 10;
   }
 
   #overlay {
@@ -209,6 +242,7 @@
     justify-content: center;
     text-align: center;
     padding: 20px;
+    z-index: 20;
   }
   #overlay h1 {
     font-size: 36px;
@@ -257,9 +291,8 @@
     <div id="overlay">
       <h1 id="overlay-title">方塊塔防</h1>
       <p id="overlay-desc">
-        初始擁有 <b>$500</b> 資金！在道路旁建造防禦塔阻止敵人（共 <b>100 波</b>）！<br>
-        累積金幣達到門檻會自動解鎖<b>高階特殊砲塔</b>：<br>
-        <b>迫擊砲</b>（$450解鎖，範圍爆炸）｜ <b>電磁塔</b>（$750解鎖，連鎖閃電）<br>
+        初始擁有 <b>$500</b> 資金！共 <b>15 種防禦塔</b>與 <b>100 波</b>敵軍！<br>
+        隨著累積金幣提升，將陸續自動解鎖各類高階特殊砲塔（如毒霧、火焰、核彈、黑洞、軌道砲等）！<br>
         點擊已建砲塔可 <b>升級</b>（最高 Lv.3），右鍵可拆除退還 70% 金幣。
       </p>
       <button id="start-btn">開始防禦</button>
@@ -267,35 +300,22 @@
   </div>
 
   <div id="bottom-bar">
-    <div class="tower-select">
-      <button class="tower-btn active" data-type="basic">
-        <span class="dot" style="background:#feca57;"></span> 機槍塔 ($50)
-      </button>
-      <button class="tower-btn" data-type="ice">
-        <span class="dot" style="background:#48dbfb;"></span> 冰凍塔 ($75)
-      </button>
-      <button class="tower-btn" data-type="sniper">
-        <span class="dot" style="background:#ff9ff3;"></span> 雷射塔 ($110)
-      </button>
-      <button class="tower-btn" data-type="mortar">
-        <span class="dot" style="background:#ff9f43;"></span> 迫擊砲 ($180)
-      </button>
-      <button class="tower-btn locked" data-type="tesla">
-        <span class="dot" style="background:#a29bfe;"></span> 電磁塔 ($280)
-      </button>
-    </div>
-    <div class="wave-controls">
-      <div class="speed-slider-box" title="拖曳調整遊戲速度 (1.0x ~ 20.0x)">
-        <label for="speed-slider">倍速</label>
-        <input type="range" id="speed-slider" min="1" max="20" step="0.5" value="1">
-        <span id="speed-val">1.0x</span>
+    <div class="control-row">
+      <div id="tower-info-bar">選中：<b>機槍塔 ($50)</b> — 射速穩定、造價低廉的基礎防禦塔</div>
+      <div class="wave-controls">
+        <div class="speed-slider-box" title="拖曳調整遊戲速度 (1.0x ~ 20.0x)">
+          <label for="speed-slider">倍速</label>
+          <input type="range" id="speed-slider" min="1" max="20" step="0.5" value="1">
+          <span id="speed-val">1.0x</span>
+        </div>
+        <button id="auto-btn">待機自動: 關</button>
+        <button id="wave-btn">派出第 1 波</button>
       </div>
-      <button id="auto-btn">待機自動: 關</button>
-      <button id="wave-btn">派出第 1 波</button>
     </div>
+    <div class="tower-select" id="tower-select"></div>
   </div>
 </div>
-<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 拖曳倍速滑桿可自由調整 1.0x ～ 20.0x</div>
+<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 累積金幣自動解鎖全部 15 種砲塔</div>
 
 <script>
 const canvas = document.getElementById('gameCanvas');
@@ -312,7 +332,8 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayDesc = document.getElementById('overlay-desc');
 const startBtn = document.getElementById('start-btn');
-const towerBtns = document.querySelectorAll('.tower-btn');
+const towerSelectEl = document.getElementById('tower-select');
+const towerInfoBar = document.getElementById('tower-info-bar');
 const unlockToast = document.getElementById('unlock-toast');
 
 const TILE = 40;
@@ -342,16 +363,26 @@ for (let i = 0; i < WAYPOINTS.length - 1; i++) {
   }
 }
 
+// 15 種不同機制與解鎖門檻的砲塔
 const TOWER_TYPES = {
-  basic:  { name: '機槍塔', cost: 50,  unlockGold: 0,   color: '#feca57', range: 115, damage: 15, cooldown: 26, slow: 0,    splash: 0,  chain: 0 },
-  ice:    { name: '冰凍塔', cost: 75,  unlockGold: 0,   color: '#48dbfb', range: 105, damage: 7,  cooldown: 42, slow: 0.45, splash: 0,  chain: 0 },
-  sniper: { name: '雷射塔', cost: 110, unlockGold: 0,   color: '#ff9ff3', range: 190, damage: 60, cooldown: 72, slow: 0,    splash: 0,  chain: 0 },
-  mortar: { name: '迫擊砲', cost: 180, unlockGold: 450, color: '#ff9f43', range: 165, damage: 45, cooldown: 68, slow: 0,    splash: 65, chain: 0 },
-  tesla:  { name: '電磁塔', cost: 280, unlockGold: 750, color: '#a29bfe', range: 140, damage: 38, cooldown: 36, slow: 0.2,  splash: 0,  chain: 3 }
+  basic:    { name: '機槍塔',   cost: 50,   unlockGold: 0,     color: '#feca57', range: 115, damage: 15,  cooldown: 26, slow: 0,    splash: 0,   chain: 0, desc: '射速穩定、造價低廉的基礎防禦塔' },
+  ice:      { name: '冰凍塔',   cost: 75,   unlockGold: 0,     color: '#48dbfb', range: 105, damage: 7,   cooldown: 42, slow: 0.45, splash: 0,   chain: 0, desc: '發射寒冰彈，大幅減緩敵人移動速度' },
+  sniper:   { name: '雷射塔',   cost: 110,  unlockGold: 0,     color: '#ff9ff3', range: 195, damage: 62,  cooldown: 70, slow: 0,    splash: 0,   chain: 0, desc: '超遠射程與高單體傷害，適合精準狙殺' },
+  shotgun:  { name: '散彈塔',   cost: 140,  unlockGold: 350,   color: '#ff793f', range: 95,  damage: 14,  cooldown: 44, slow: 0,    splash: 0,   chain: 0, pellets: 5, desc: '近距離一次噴射 5 發散彈，清群效率極佳' },
+  mortar:   { name: '迫擊砲',   cost: 180,  unlockGold: 450,   color: '#ff9f43', range: 165, damage: 46,  cooldown: 68, slow: 0,    splash: 65,  chain: 0, desc: '發射高爆砲彈，對落點範圍內敵軍造成濺射傷害' },
+  poison:   { name: '毒霧塔',   cost: 220,  unlockGold: 600,   color: '#2ed573', range: 120, damage: 12,  cooldown: 38, slow: 0.15, splash: 45,  chain: 0, dot: 14, desc: '使敵人中毒持續掉血，無視高血量消耗敵軍' },
+  tesla:    { name: '電磁塔',   cost: 280,  unlockGold: 750,   color: '#a29bfe', range: 140, damage: 38,  cooldown: 36, slow: 0.2,  splash: 0,   chain: 3, desc: '釋放高壓閃電，在 3 名敵人之間連鎖跳躍' },
+  flame:    { name: '火焰塔',   cost: 340,  unlockGold: 1000,  color: '#ff4757', range: 92,  damage: 11,  cooldown: 9,  slow: 0,    splash: 35,  chain: 0, desc: '極高頻率噴射烈焰，近距離持續灼燒成群方塊' },
+  bank:     { name: '金礦塔',   cost: 400,  unlockGold: 1300,  color: '#ffd32a', range: 70,  damage: 0,   cooldown: 180,slow: 0,    splash: 0,   chain: 0, income: 18, desc: '非攻擊型經濟建築，週期性自動產出額外金幣' },
+  missile:  { name: '飛彈井',   cost: 500,  unlockGold: 1700,  color: '#eb4d4b', range: 235, damage: 115, cooldown: 62, slow: 0,    splash: 55,  chain: 0, desc: '超遠程追蹤飛彈，兼具高爆發與小範圍爆炸' },
+  blizzard: { name: '極寒光環', cost: 620,  unlockGold: 2200,  color: '#7ed6df', range: 130, damage: 18,  cooldown: 30, slow: 0.65, splash: 130, chain: 0, isNova: true, desc: '釋放全周圍極寒衝擊波，範圍內全部敵人大幅緩速' },
+  railgun:  { name: '電磁軌道砲',cost: 780, unlockGold: 2900,  color: '#00d2d3', range: 260, damage: 290, cooldown: 85, slow: 0,    splash: 0,   chain: 0, pierce: true, desc: '發射超高速貫穿光束，直接穿透並重創整條直線敵軍' },
+  vortex:   { name: '重力黑洞', cost: 950,  unlockGold: 3800,  color: '#be2edd', range: 150, damage: 42,  cooldown: 45, slow: 0.5,  splash: 85,  chain: 0, pull: 14, desc: '產生重力奇點，將周邊敵人往中心拉扯並造成空間撕裂' },
+  prism:    { name: '稜鏡光塔', cost: 1200, unlockGold: 5000,  color: '#ff6b81', range: 175, damage: 95,  cooldown: 28, slow: 0.25, splash: 0,   chain: 5, desc: '高能光束折射，同時連鎖貫穿高達 5 個目標' },
+  nuke:     { name: '戰術核彈井',cost: 1600,unlockGold: 7000,  color: '#f0932b', range: 280, damage: 650, cooldown: 115,slow: 0.3,  splash: 125, chain: 0, desc: '終極毀滅兵器，發射微型核彈造成超大範圍毀滅性打擊' }
 };
 
 let gameSpeed = 1.0;
-
 let gameState = 'MENU';
 let gold = 500;
 let lives = 20;
@@ -359,7 +390,7 @@ let wave = 0;
 const MAX_WAVES = 100;
 let selectedType = 'basic';
 let hoverCell = null;
-let unlockedTowers = new Set(['basic', 'ice', 'sniper', 'mortar']);
+let unlockedTowers = new Set();
 let autoWave = false;
 let autoDelayTimer = 0;
 
@@ -367,14 +398,41 @@ let towers = [];
 let enemies = [];
 let projectiles = [];
 let lightningBeams = [];
+let shockwaves = [];
 let particles = [];
 let spawnQueue = [];
 let spawnTimer = 0;
 let waveActive = false;
 let toastTimer = null;
 
+// 動態建立 15 種砲塔按鈕
+const towerBtnMap = {};
+for (const [key, cfg] of Object.entries(TOWER_TYPES)) {
+  const btn = document.createElement('button');
+  btn.className = 'tower-btn' + (key === 'basic' ? ' active' : '');
+  btn.dataset.type = key;
+  btn.innerHTML = `
+    <span class="left"><span class="dot" style="background:${cfg.color};"></span>${cfg.name}</span>
+    <span class="price">$${cfg.cost}</span>
+  `;
+  btn.addEventListener('click', () => {
+    if (!unlockedTowers.has(key)) return;
+    Object.values(towerBtnMap).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedType = key;
+    updateSelectedInfo();
+  });
+  towerSelectEl.appendChild(btn);
+  towerBtnMap[key] = btn;
+}
+
+function updateSelectedInfo() {
+  const cfg = TOWER_TYPES[selectedType];
+  towerInfoBar.innerHTML = `選中：<b style="color:${cfg.color}">${cfg.name} ($${cfg.cost})</b> — ${cfg.desc}`;
+}
+
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playSound(freq, dur, type = 'sine', vol = 0.05) {
+function playSound(freq, dur, type = 'sine', vol = 0.04) {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -397,12 +455,14 @@ function showUnlockToast(msg) {
   }, 3000);
 }
 
-function checkUnlocks() {
+function checkUnlocks(silent = false) {
   for (const [key, cfg] of Object.entries(TOWER_TYPES)) {
     if (!unlockedTowers.has(key) && gold >= cfg.unlockGold) {
       unlockedTowers.add(key);
-      playSound(880, 0.35, 'triangle', 0.08);
-      showUnlockToast(`🔓 金幣達 $${cfg.unlockGold}！解鎖【${cfg.name}】`);
+      if (!silent) {
+        playSound(880, 0.35, 'triangle', 0.08);
+        showUnlockToast(`🔓 金幣達 $${cfg.unlockGold}！解鎖【${cfg.name}】`);
+      }
     }
   }
 }
@@ -420,6 +480,9 @@ class Enemy {
     this.size = isBoss ? 26 : 18;
     this.slowTimer = 0;
     this.slowFactor = 1;
+    this.poisonTimer = 0;
+    this.poisonDmg = 0;
+    this.poisonTick = 0;
   }
 
   update(dt) {
@@ -429,10 +492,21 @@ class Enemy {
       this.slowFactor = 1;
     }
 
+    if (this.poisonTimer > 0) {
+      this.poisonTimer -= dt;
+      this.poisonTick += dt;
+      if (this.poisonTick >= 20) {
+        this.poisonTick -= 20;
+        this.hp -= this.poisonDmg;
+        spawnParticles(this.x, this.y, '#2ed573', 2);
+        if (this.hp <= 0) return 'DEAD';
+      }
+    }
+
     let remainingDist = this.baseSpeed * this.slowFactor * dt;
     while (remainingDist > 0) {
       const targetWp = WAYPOINTS[this.wpIndex + 1];
-      if (!targetWp) return true;
+      if (!targetWp) return 'END';
 
       const tx = OFFSET_X + targetWp.c * TILE + TILE / 2;
       const ty = targetWp.r * TILE + TILE / 2;
@@ -445,19 +519,23 @@ class Enemy {
         this.y = ty;
         remainingDist -= dist;
         this.wpIndex++;
-        if (this.wpIndex >= WAYPOINTS.length - 1) return true;
+        if (this.wpIndex >= WAYPOINTS.length - 1) return 'END';
       } else {
         this.x += (dx / dist) * remainingDist;
         this.y += (dy / dist) * remainingDist;
         remainingDist = 0;
       }
     }
-    return false;
+    return 'ALIVE';
   }
 
   draw() {
     ctx.save();
-    ctx.fillStyle = this.slowTimer > 0 ? '#74b9ff' : (this.isBoss ? '#ee5253' : '#ff6b6b');
+    let fill = this.isBoss ? '#ee5253' : '#ff6b6b';
+    if (this.slowTimer > 0) fill = '#74b9ff';
+    if (this.poisonTimer > 0) fill = '#2ed573';
+
+    ctx.fillStyle = fill;
     ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
     ctx.strokeStyle = '#161822';
     ctx.lineWidth = 2;
@@ -485,9 +563,16 @@ class Tower {
     this.range = cfg.range;
     this.damage = cfg.damage;
     this.maxCooldown = cfg.cooldown;
-    this.slow = cfg.slow;
-    this.splash = cfg.splash;
-    this.chain = cfg.chain;
+    this.slow = cfg.slow || 0;
+    this.splash = cfg.splash || 0;
+    this.chain = cfg.chain || 0;
+    this.pellets = cfg.pellets || 0;
+    this.dot = cfg.dot || 0;
+    this.income = cfg.income || 0;
+    this.isNova = cfg.isNova || false;
+    this.pierce = cfg.pierce || false;
+    this.pull = cfg.pull || 0;
+
     this.level = 1;
     this.totalInvested = cfg.cost;
     this.cooldown = 0;
@@ -506,11 +591,16 @@ class Tower {
     this.totalInvested += cost;
     this.level++;
     this.damage = Math.round(this.damage * 1.55);
-    this.range += 15;
-    this.maxCooldown = Math.max(10, Math.round(this.maxCooldown * 0.88));
-    if (this.slow > 0) this.slow = Math.min(0.7, this.slow + 0.1);
-    if (this.splash > 0) this.splash += 15;
+    this.range += 14;
+    this.maxCooldown = Math.max(6, Math.round(this.maxCooldown * 0.88));
+    if (this.slow > 0) this.slow = Math.min(0.78, this.slow + 0.08);
+    if (this.splash > 0) this.splash += 14;
     if (this.chain > 0) this.chain += 1;
+    if (this.pellets > 0) this.pellets += 2;
+    if (this.dot > 0) this.dot = Math.round(this.dot * 1.5);
+    if (this.income > 0) this.income = Math.round(this.income * 1.6);
+    if (this.pull > 0) this.pull += 5;
+
     playSound(720, 0.12, 'triangle');
     spawnParticles(this.x, this.y, '#feca57', 12);
     updateUI();
@@ -519,6 +609,17 @@ class Tower {
 
   update(dt) {
     if (this.cooldown > 0) this.cooldown -= dt;
+
+    // 金礦塔：在波次進行中週期性產錢
+    if (this.typeKey === 'bank') {
+      if (waveActive && this.cooldown <= 0) {
+        gold += this.income;
+        this.cooldown += this.maxCooldown;
+        spawnParticles(this.x, this.y, '#ffd32a', 8);
+        updateUI();
+      }
+      return;
+    }
 
     let target = null;
     let bestProgress = -1;
@@ -549,12 +650,13 @@ class Tower {
   }
 
   shoot(target) {
-    if (this.typeKey === 'tesla') {
+    // 連鎖閃電 / 稜鏡光塔
+    if (this.chain > 0) {
       let hitList = [target];
       let current = target;
       for (let i = 1; i < this.chain; i++) {
         let nextTarget = null;
-        let minDist = 110;
+        let minDist = 125;
         for (let e of enemies) {
           if (hitList.includes(e)) continue;
           const d = Math.hypot(e.x - current.x, e.y - current.y);
@@ -574,57 +676,143 @@ class Tower {
       const points = [{ x: this.x, y: this.y }];
       hitList.forEach(e => {
         points.push({ x: e.x, y: e.y });
-        damageEnemy(e, this.damage, this.slow, this.color);
+        damageEnemy(e, this.damage, this.slow, this.color, this.dot);
       });
       lightningBeams.push({ points, life: 10, color: this.color });
       playSound(640, 0.08, 'sawtooth', 0.03);
       return;
     }
 
+    // 極寒光環：自身周圍全範圍衝擊波
+    if (this.isNova) {
+      shockwaves.push({ x: this.x, y: this.y, maxR: this.range, r: 10, life: 14, color: this.color });
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j];
+        if (Math.hypot(e.x - this.x, e.y - this.y) <= this.range) {
+          damageEnemy(e, this.damage, this.slow, this.color, this.dot);
+        }
+      }
+      playSound(520, 0.12, 'sine', 0.03);
+      return;
+    }
+
+    // 電磁軌道砲：直線貫穿光束
+    if (this.pierce) {
+      const endX = this.x + Math.cos(this.angle) * this.range;
+      const endY = this.y + Math.sin(this.angle) * this.range;
+      lightningBeams.push({ points: [{ x: this.x, y: this.y }, { x: endX, y: endY }], life: 12, color: this.color, thick: true });
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j];
+        if (pointToSegmentDist(e.x, e.y, this.x, this.y, endX, endY) <= 18) {
+          damageEnemy(e, this.damage, this.slow, this.color, this.dot);
+        }
+      }
+      playSound(920, 0.12, 'sawtooth', 0.04);
+      return;
+    }
+
+    // 散彈塔：扇形多發子彈
+    if (this.pellets > 0) {
+      const spread = 0.45;
+      for (let i = 0; i < this.pellets; i++) {
+        const ang = this.angle - spread / 2 + (spread / (this.pellets - 1)) * i;
+        projectiles.push({
+          x: this.x,
+          y: this.y,
+          vx: Math.cos(ang) * 9.5,
+          vy: Math.sin(ang) * 9.5,
+          life: 14,
+          damage: this.damage,
+          color: this.color,
+          slow: this.slow,
+          splash: 0,
+          dot: 0,
+          pull: 0,
+          radius: 3
+        });
+      }
+      playSound(320, 0.06, 'square', 0.03);
+      return;
+    }
+
+    // 一般追蹤投射物（含迫擊砲、毒霧、火焰、飛彈、黑洞、核彈）
+    let speed = 8.5;
+    let radius = 3.5;
+    if (this.typeKey === 'sniper') { speed = 16; radius = 4.5; }
+    else if (this.typeKey === 'mortar') { speed = 6.5; radius = 6; }
+    else if (this.typeKey === 'flame') { speed = 7.5; radius = 5.5; }
+    else if (this.typeKey === 'missile') { speed = 10.5; radius = 5; }
+    else if (this.typeKey === 'vortex') { speed = 7; radius = 6.5; }
+    else if (this.typeKey === 'nuke') { speed = 5.8; radius = 8; }
+
     projectiles.push({
       x: this.x,
       y: this.y,
       target: target,
-      speed: this.typeKey === 'sniper' ? 15 : (this.typeKey === 'mortar' ? 6.5 : 8.5),
+      speed,
       damage: this.damage,
       color: this.color,
       slow: this.slow,
       splash: this.splash,
-      isLaser: this.typeKey === 'sniper',
-      isMortar: this.typeKey === 'mortar'
+      dot: this.dot,
+      pull: this.pull,
+      radius
     });
-    playSound(this.typeKey === 'sniper' ? 880 : 420, 0.05, 'square', 0.03);
+    playSound(this.typeKey === 'nuke' ? 220 : 450, 0.05, 'square', 0.025);
   }
 
   draw() {
     ctx.save();
     ctx.translate(this.x, this.y);
 
+    // 底座
     ctx.fillStyle = '#2f3542';
     ctx.fillRect(-15, -15, 30, 30);
     ctx.strokeStyle = this.color;
     ctx.lineWidth = 2;
     ctx.strokeRect(-15, -15, 30, 30);
 
+    // 等級點
     ctx.fillStyle = '#fff';
     for (let i = 0; i < this.level; i++) {
       ctx.fillRect(-10 + i * 8, 10, 4, 4);
     }
 
+    // 特殊建築外觀
+    if (this.typeKey === 'bank') {
+      ctx.fillStyle = this.color;
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$', 0, -1);
+      ctx.restore();
+      return;
+    }
+
+    if (this.isNova || this.typeKey === 'vortex') {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(0, -1, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
     ctx.rotate(this.angle);
     ctx.fillStyle = this.color;
-    if (this.typeKey === 'mortar') {
+    if (this.splash > 0) {
       ctx.beginPath();
       ctx.arc(0, 0, 9, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillRect(2, -5, 11, 10);
-    } else if (this.typeKey === 'tesla') {
+    } else if (this.pierce || this.chain > 0) {
       ctx.beginPath();
       ctx.arc(0, 0, 8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(-5, -5, 10, 10);
+      ctx.fillRect(4, -2, 13, 4);
     } else {
       ctx.fillRect(-6, -6, 12, 12);
       ctx.fillRect(4, -3, 12, 6);
@@ -634,19 +822,31 @@ class Tower {
   }
 }
 
-function damageEnemy(enemy, dmg, slow, color) {
+function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+}
+
+function damageEnemy(enemy, dmg, slow, color, dot = 0) {
   enemy.hp -= dmg;
   if (slow > 0) {
     enemy.slowTimer = 90;
     enemy.slowFactor = Math.min(enemy.slowFactor, 1 - slow);
   }
-  spawnParticles(enemy.x, enemy.y, color, 4);
+  if (dot > 0) {
+    enemy.poisonTimer = 100;
+    enemy.poisonDmg = Math.max(enemy.poisonDmg, dot);
+  }
+  spawnParticles(enemy.x, enemy.y, color, 3);
 
   if (enemy.hp <= 0) {
     const idx = enemies.indexOf(enemy);
     if (idx !== -1) {
       gold += enemy.reward;
-      spawnParticles(enemy.x, enemy.y, '#ff6b6b', 10);
+      spawnParticles(enemy.x, enemy.y, '#ff6b6b', 9);
       enemies.splice(idx, 1);
       updateUI();
     }
@@ -654,6 +854,7 @@ function damageEnemy(enemy, dmg, slow, color) {
 }
 
 function spawnParticles(x, y, color, count = 8) {
+  if (particles.length > 260) return; // 防止 20 倍速粒子過多卡頓
   for (let i = 0; i < count; i++) {
     const ang = Math.random() * Math.PI * 2;
     const spd = 1 + Math.random() * 2.5;
@@ -661,7 +862,7 @@ function spawnParticles(x, y, color, count = 8) {
       x, y,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd,
-      life: 20 + Math.random() * 10,
+      life: 18 + Math.random() * 10,
       color
     });
   }
@@ -676,18 +877,18 @@ function startNextWave() {
   waveBtn.textContent = `第 ${wave} 波進攻中...`;
   updateUI();
 
-  const count = Math.min(80, 7 + wave * 2);
-  const baseHp = Math.round(45 * Math.pow(1.09, wave - 1) + wave * 12);
-  const baseSpeed = Math.min(3.4, 1.2 + wave * 0.022);
+  const count = Math.min(85, 7 + wave * 2);
+  const baseHp = Math.round(45 * Math.pow(1.092, wave - 1) + wave * 12);
+  const baseSpeed = Math.min(3.5, 1.2 + wave * 0.022);
   const reward = 10 + Math.floor(wave / 2);
 
   for (let i = 0; i < count; i++) {
     spawnQueue.push({ hp: baseHp, speed: baseSpeed, reward, isBoss: false });
   }
   if (wave % 5 === 0) {
-    const bossCount = 1 + Math.floor(wave / 25);
+    const bossCount = 1 + Math.floor(wave / 20);
     for (let b = 0; b < bossCount; b++) {
-      spawnQueue.push({ hp: Math.round(baseHp * 5.5), speed: baseSpeed * 0.75, reward: reward * 5, isBoss: true });
+      spawnQueue.push({ hp: Math.round(baseHp * 5.8), speed: baseSpeed * 0.75, reward: reward * 5, isBoss: true });
     }
   }
   spawnTimer = 0;
@@ -699,13 +900,12 @@ function updateUI() {
   goldTxt.textContent = gold;
   livesTxt.textContent = lives;
 
-  towerBtns.forEach(btn => {
-    const type = btn.dataset.type;
-    const cfg = TOWER_TYPES[type];
-    const isUnlocked = unlockedTowers.has(type);
+  for (const [key, cfg] of Object.entries(TOWER_TYPES)) {
+    const btn = towerBtnMap[key];
+    const isUnlocked = unlockedTowers.has(key);
     btn.classList.toggle('locked', !isUnlocked);
     btn.classList.toggle('disabled', gold < cfg.cost);
-  });
+  }
 }
 
 function drawGridAndPath() {
@@ -770,12 +970,13 @@ function drawHoverPreview() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(22, 24, 34, 0.88)';
-    ctx.fillRect(cx - 48, cy - 38, 96, 22);
+    ctx.fillStyle = 'rgba(22, 24, 34, 0.9)';
+    ctx.fillRect(cx - 56, cy - 38, 112, 22);
     ctx.fillStyle = '#feca57';
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    const label = existingTower.level >= 3 ? '已達最高等級' : `升級 $${existingTower.getUpgradeCost()}`;
+    const name = TOWER_TYPES[existingTower.typeKey].name;
+    const label = existingTower.level >= 3 ? `${name} (滿級)` : `${name} 升級 $${existingTower.getUpgradeCost()}`;
     ctx.fillText(label, cx, cy - 23);
     return;
   }
@@ -810,6 +1011,27 @@ function endGame(victory) {
   overlay.style.display = 'flex';
 }
 
+function triggerSplashOrHit(p, hitX, hitY) {
+  if (p.splash > 0) {
+    shockwaves.push({ x: hitX, y: hitY, maxR: p.splash, r: 8, life: 12, color: p.color });
+    spawnParticles(hitX, hitY, p.color, 10);
+    for (let j = enemies.length - 1; j >= 0; j--) {
+      const e = enemies[j];
+      if (Math.hypot(e.x - hitX, e.y - hitY) <= p.splash) {
+        if (p.pull > 0) {
+          // 黑洞拉扯效果
+          const ang = Math.atan2(hitY - e.y, hitX - e.x);
+          e.x += Math.cos(ang) * p.pull;
+          e.y += Math.sin(ang) * p.pull;
+        }
+        damageEnemy(e, p.damage, p.slow, p.color, p.dot);
+      }
+    }
+  } else if (p.target) {
+    damageEnemy(p.target, p.damage, p.slow, p.color, p.dot);
+  }
+}
+
 function stepSimulation(dt) {
   if (spawnQueue.length > 0) {
     spawnTimer += dt;
@@ -841,7 +1063,13 @@ function stepSimulation(dt) {
 
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
-    if (e.update(dt)) {
+    const status = e.update(dt);
+    if (status === 'DEAD') {
+      gold += e.reward;
+      spawnParticles(e.x, e.y, '#2ed573', 8);
+      enemies.splice(i, 1);
+      updateUI();
+    } else if (status === 'END') {
       enemies.splice(i, 1);
       lives -= e.isBoss ? 5 : 1;
       playSound(160, 0.25, 'sawtooth');
@@ -861,6 +1089,26 @@ function stepSimulation(dt) {
 
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
+
+    // 自由飛行子彈（散彈）
+    if (p.vx !== undefined) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      let hit = false;
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j];
+        if (Math.hypot(e.x - p.x, e.y - p.y) <= e.size * 0.7 + p.radius) {
+          damageEnemy(e, p.damage, p.slow, p.color, p.dot);
+          hit = true;
+          break;
+        }
+      }
+      if (hit || p.life <= 0) projectiles.splice(i, 1);
+      continue;
+    }
+
+    // 追蹤投射物
     if (!enemies.includes(p.target)) {
       projectiles.splice(i, 1);
       continue;
@@ -871,20 +1119,7 @@ function stepSimulation(dt) {
     const step = p.speed * dt;
 
     if (dist <= step) {
-      if (p.splash > 0) {
-        const hitX = p.target.x;
-        const hitY = p.target.y;
-        spawnParticles(hitX, hitY, p.color, 14);
-        playSound(180, 0.15, 'sawtooth', 0.04);
-        for (let j = enemies.length - 1; j >= 0; j--) {
-          const e = enemies[j];
-          if (Math.hypot(e.x - hitX, e.y - hitY) <= p.splash) {
-            damageEnemy(e, p.damage, p.slow, p.color);
-          }
-        }
-      } else {
-        damageEnemy(p.target, p.damage, p.slow, p.color);
-      }
+      triggerSplashOrHit(p, p.target.x, p.target.y);
       projectiles.splice(i, 1);
     } else {
       p.x += (dx / dist) * step;
@@ -895,6 +1130,13 @@ function stepSimulation(dt) {
   for (let i = lightningBeams.length - 1; i >= 0; i--) {
     lightningBeams[i].life -= dt;
     if (lightningBeams[i].life <= 0) lightningBeams.splice(i, 1);
+  }
+
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.r += ((sw.maxR - sw.r) * 0.25) * Math.min(2, dt);
+    sw.life -= dt;
+    if (sw.life <= 0) shockwaves.splice(i, 1);
   }
 
   for (let i = particles.length - 1; i >= 0; i--) {
@@ -911,7 +1153,6 @@ function stepSimulation(dt) {
 function loop() {
   if (gameState !== 'PLAYING') return;
 
-  // 拆分為多個子步進，確保 20 倍速下子彈命中與砲塔冷卻精準無誤差
   const subSteps = Math.ceil(gameSpeed / 2);
   const subDt = gameSpeed / subSteps;
   for (let s = 0; s < subSteps; s++) {
@@ -923,30 +1164,46 @@ function loop() {
   for (let t of towers) t.draw();
   for (let e of enemies) e.draw();
 
+  // 衝擊波效果
+  for (let sw of shockwaves) {
+    ctx.save();
+    ctx.strokeStyle = sw.color;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = Math.max(0, sw.life / 14);
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 閃電與軌道砲光束
   for (let beam of lightningBeams) {
     ctx.save();
     ctx.strokeStyle = beam.color;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = beam.thick ? 5 : 3;
     ctx.globalAlpha = Math.max(0, beam.life / 10);
     ctx.beginPath();
     beam.points.forEach((pt, idx) => {
       if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else if (beam.thick) ctx.lineTo(pt.x, pt.y);
       else ctx.lineTo(pt.x + (Math.random() - 0.5) * 10, pt.y + (Math.random() - 0.5) * 10);
     });
     ctx.stroke();
     ctx.restore();
   }
 
+  // 子彈
   for (let p of projectiles) {
     ctx.fillStyle = p.color;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.isMortar ? 6 : (p.isLaser ? 4.5 : 3.5), 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.radius || 3.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
+  // 粒子
   for (let pt of particles) {
     ctx.fillStyle = pt.color;
-    ctx.globalAlpha = Math.max(0, pt.life / 30);
+    ctx.globalAlpha = Math.max(0, pt.life / 28);
     ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
   }
   ctx.globalAlpha = 1;
@@ -1012,16 +1269,6 @@ canvas.addEventListener('contextmenu', (e) => {
   }
 });
 
-towerBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const type = btn.dataset.type;
-    if (!unlockedTowers.has(type)) return;
-    towerBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedType = type;
-  });
-});
-
 speedSlider.addEventListener('input', (e) => {
   gameSpeed = parseFloat(e.target.value);
   speedVal.textContent = `${gameSpeed.toFixed(1)}x`;
@@ -1046,13 +1293,17 @@ startBtn.addEventListener('click', () => {
   enemies = [];
   projectiles = [];
   lightningBeams = [];
+  shockwaves = [];
   particles = [];
   spawnQueue = [];
   waveActive = false;
   autoDelayTimer = 0;
-  unlockedTowers = new Set(['basic', 'ice', 'sniper', 'mortar']);
+  unlockedTowers = new Set();
+  checkUnlocks(true);
+
   selectedType = 'basic';
-  towerBtns.forEach(b => b.classList.toggle('active', b.dataset.type === 'basic'));
+  Object.entries(towerBtnMap).forEach(([k, b]) => b.classList.toggle('active', k === 'basic'));
+  updateSelectedInfo();
 
   waveBtn.disabled = false;
   waveBtn.textContent = '派出第 1 波';
@@ -1063,6 +1314,9 @@ startBtn.addEventListener('click', () => {
   loop();
 });
 
+// 初始化預設解鎖列表與畫面
+checkUnlocks(true);
+updateUI();
 drawGridAndPath();
 </script>
 </body>
