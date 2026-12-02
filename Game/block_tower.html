@@ -283,7 +283,7 @@
     </div>
   </div>
 </div>
-<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 點擊速度按鈕可切換 1.0x / 1.5x / 2.0x / 2.5x</div>
+<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 點擊速度按鈕可切換 1.0x / 2.0x / 3.0x / 5.0x</div>
 
 <script>
 const canvas = document.getElementById('gameCanvas');
@@ -337,7 +337,7 @@ const TOWER_TYPES = {
   tesla:  { name: '電磁塔', cost: 280, unlockGold: 750, color: '#a29bfe', range: 140, damage: 38, cooldown: 36, slow: 0.2,  splash: 0,  chain: 3 }
 };
 
-const SPEED_LEVELS = [1.0, 1.5, 2.0, 2.5];
+const SPEED_LEVELS = [1.0, 2.0, 3.0, 5.0];
 let speedIdx = 0;
 let gameSpeed = 1.0;
 
