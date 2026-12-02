@@ -188,7 +188,7 @@
 
 <div id="top-bar">
   <div class="stat">波次: <span class="wave" id="wave-txt">0 / 20</span></div>
-  <div class="stat">金幣: <span class="gold" id="gold-txt">300</span></div>
+  <div class="stat">金幣: <span class="gold" id="gold-txt">500</span></div>
   <div class="stat">基地生命: <span class="lives" id="lives-txt">20</span></div>
 </div>
 
@@ -198,9 +198,9 @@
   <div id="overlay">
     <h1 id="overlay-title">方塊塔防</h1>
     <p id="overlay-desc">
-      初始擁有 <b>$300</b> 資金！在道路旁建造防禦塔阻止敵人！<br>
+      初始擁有 <b>$500</b> 資金！在道路旁建造防禦塔阻止敵人！<br>
       累積金幣達到門檻會自動解鎖<b>高階特殊砲塔</b>：<br>
-      <b>迫擊砲</b>（$450解鎖，範圍爆炸）｜ <b>特斯拉電塔</b>（$750解鎖，連鎖閃電）<br>
+      <b>迫擊砲</b>（$450解鎖，範圍爆炸）｜ <b>電磁塔</b>（$750解鎖，連鎖閃電）<br>
       點擊已建砲塔可 <b>升級</b>（最高 Lv.3），右鍵可拆除退還 70% 金幣。
     </p>
     <button id="start-btn">開始防禦</button>
@@ -218,7 +218,7 @@
     <button class="tower-btn" data-type="sniper">
       <span class="dot" style="background:#ff9ff3;"></span> 雷射塔 ($110)
     </button>
-    <button class="tower-btn locked" data-type="mortar">
+    <button class="tower-btn" data-type="mortar">
       <span class="dot" style="background:#ff9f43;"></span> 迫擊砲 ($180)
     </button>
     <button class="tower-btn locked" data-type="tesla">
@@ -244,8 +244,6 @@ const startBtn = document.getElementById('start-btn');
 const towerBtns = document.querySelectorAll('.tower-btn');
 const unlockToast = document.getElementById('unlock-toast');
 
-// 網格設定 (19.5 -> 20 x 12, 每格 39px 方便對齊 780x480 -> 改為 19x12 格，每格 40px，寬度760，微調為 20x12 每格 39px 或是維持 40px 調整路徑)
-// 780 / 39 = 20 cols, 480 / 40 = 12 rows -> 統一使用 TILE = 40, COLS = 19 (760px) 置中偏移 10px
 const TILE = 40;
 const OFFSET_X = 10;
 const COLS = 19;
@@ -282,13 +280,13 @@ const TOWER_TYPES = {
 };
 
 let gameState = 'MENU';
-let gold = 300;
+let gold = 500;
 let lives = 20;
 let wave = 0;
 const MAX_WAVES = 20;
 let selectedType = 'basic';
 let hoverCell = null;
-let unlockedTowers = new Set(['basic', 'ice', 'sniper']);
+let unlockedTowers = new Set(['basic', 'ice', 'sniper', 'mortar']);
 
 let towers = [];
 let enemies = [];
@@ -300,7 +298,6 @@ let spawnTimer = 0;
 let waveActive = false;
 let toastTimer = null;
 
-// 音效
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playSound(freq, dur, type = 'sine', vol = 0.05) {
   if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -471,7 +468,6 @@ class Tower {
   }
 
   shoot(target) {
-    // 電磁塔：即時連鎖閃電攻擊
     if (this.typeKey === 'tesla') {
       let hitList = [target];
       let current = target;
@@ -523,20 +519,17 @@ class Tower {
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    // 底座
     ctx.fillStyle = '#2f3542';
     ctx.fillRect(-15, -15, 30, 30);
     ctx.strokeStyle = this.color;
     ctx.lineWidth = 2;
     ctx.strokeRect(-15, -15, 30, 30);
 
-    // 等級標記點
     ctx.fillStyle = '#fff';
     for (let i = 0; i < this.level; i++) {
       ctx.fillRect(-10 + i * 8, 10, 4, 4);
     }
 
-    // 砲塔造型區分
     ctx.rotate(this.angle);
     ctx.fillStyle = this.color;
     if (this.typeKey === 'mortar') {
@@ -787,7 +780,6 @@ function loop() {
 
     if (dist <= p.speed) {
       if (p.splash > 0) {
-        // 迫擊砲範圍傷害
         const hitX = p.target.x;
         const hitY = p.target.y;
         spawnParticles(hitX, hitY, p.color, 14);
@@ -826,7 +818,6 @@ function loop() {
   for (let t of towers) t.draw();
   for (let e of enemies) e.draw();
 
-  // 繪製閃電光束
   for (let beam of lightningBeams) {
     ctx.save();
     ctx.strokeStyle = beam.color;
@@ -841,7 +832,6 @@ function loop() {
     ctx.restore();
   }
 
-  // 繪製子彈
   for (let p of projectiles) {
     ctx.fillStyle = p.color;
     ctx.beginPath();
@@ -849,7 +839,6 @@ function loop() {
     ctx.fill();
   }
 
-  // 繪製粒子
   for (let pt of particles) {
     ctx.fillStyle = pt.color;
     ctx.globalAlpha = pt.life / 30;
@@ -923,7 +912,7 @@ towerBtns.forEach(btn => {
 waveBtn.addEventListener('click', startNextWave);
 
 startBtn.addEventListener('click', () => {
-  gold = 300;
+  gold = 500;
   lives = 20;
   wave = 0;
   towers = [];
@@ -933,7 +922,7 @@ startBtn.addEventListener('click', () => {
   particles = [];
   spawnQueue = [];
   waveActive = false;
-  unlockedTowers = new Set(['basic', 'ice', 'sniper']);
+  unlockedTowers = new Set(['basic', 'ice', 'sniper', 'mortar']);
   selectedType = 'basic';
   towerBtns.forEach(b => b.classList.toggle('active', b.dataset.type === 'basic'));
 
@@ -948,4 +937,4 @@ startBtn.addEventListener('click', () => {
 drawGridAndPath();
 </script>
 </body>
-     </html>
+ </html>
