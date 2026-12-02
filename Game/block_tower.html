@@ -25,7 +25,7 @@
   }
   #game-card {
     width: 100%;
-    max-width: 820px;
+    max-width: 840px;
     background: #1b1f2e;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 14px;
@@ -69,7 +69,7 @@
     padding: 12px 16px;
     background: #212638;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    gap: 8px;
+    gap: 10px;
   }
   .tower-select {
     display: flex;
@@ -114,25 +114,33 @@
   .wave-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
-  #speed-btn {
+  .speed-slider-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     background: #2c3246;
-    color: #feca57;
-    border: 2px solid #434c66;
-    padding: 8px 11px;
+    border: 1px solid #434c66;
+    padding: 6px 11px;
+    border-radius: 8px;
+  }
+  .speed-slider-box label {
+    font-size: 12px;
+    color: #a4b0be;
+    font-weight: 700;
+  }
+  #speed-slider {
+    width: 88px;
+    accent-color: #feca57;
+    cursor: pointer;
+  }
+  #speed-val {
     font-size: 13px;
     font-weight: 800;
-    border-radius: 8px;
-    cursor: pointer;
-    white-space: nowrap;
-    min-width: 66px;
-    transition: all 0.15s;
-  }
-  #speed-btn.fast {
-    background: rgba(254, 202, 87, 0.16);
-    border-color: #feca57;
-    box-shadow: 0 0 12px rgba(254, 202, 87, 0.25);
+    color: #feca57;
+    min-width: 38px;
+    text-align: right;
   }
   #auto-btn {
     background: #2c3246;
@@ -277,13 +285,17 @@
       </button>
     </div>
     <div class="wave-controls">
-      <button id="speed-btn" title="切換遊戲速度">1.0x</button>
+      <div class="speed-slider-box" title="拖曳調整遊戲速度 (1.0x ~ 10.0x)">
+        <label for="speed-slider">倍速</label>
+        <input type="range" id="speed-slider" min="1" max="10" step="0.5" value="1">
+        <span id="speed-val">1.0x</span>
+      </div>
       <button id="auto-btn">待機自動: 關</button>
       <button id="wave-btn">派出第 1 波</button>
     </div>
   </div>
 </div>
-<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 點擊速度按鈕可切換 1.0x / 2.0x / 3.0x / 5.0x</div>
+<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 拖曳倍速滑桿可自由調整 1.0x ～ 10.0x</div>
 
 <script>
 const canvas = document.getElementById('gameCanvas');
@@ -294,7 +306,8 @@ const goldTxt = document.getElementById('gold-txt');
 const livesTxt = document.getElementById('lives-txt');
 const waveBtn = document.getElementById('wave-btn');
 const autoBtn = document.getElementById('auto-btn');
-const speedBtn = document.getElementById('speed-btn');
+const speedSlider = document.getElementById('speed-slider');
+const speedVal = document.getElementById('speed-val');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayDesc = document.getElementById('overlay-desc');
@@ -337,8 +350,6 @@ const TOWER_TYPES = {
   tesla:  { name: '電磁塔', cost: 280, unlockGold: 750, color: '#a29bfe', range: 140, damage: 38, cooldown: 36, slow: 0.2,  splash: 0,  chain: 3 }
 };
 
-const SPEED_LEVELS = [1.0, 2.0, 3.0, 5.0];
-let speedIdx = 0;
 let gameSpeed = 1.0;
 
 let gameState = 'MENU';
@@ -799,11 +810,7 @@ function endGame(victory) {
   overlay.style.display = 'flex';
 }
 
-function loop() {
-  if (gameState !== 'PLAYING') return;
-
-  const dt = gameSpeed;
-
+function stepSimulation(dt) {
   if (spawnQueue.length > 0) {
     spawnTimer += dt;
     const currentInterval = Math.max(12, 35 - Math.floor(wave / 4));
@@ -819,7 +826,7 @@ function loop() {
     updateUI();
     if (wave >= MAX_WAVES) {
       endGame(true);
-      return;
+      return false;
     }
     waveBtn.disabled = false;
     waveBtn.textContent = `派出第 ${wave + 1} 波`;
@@ -843,7 +850,7 @@ function loop() {
         lives = 0;
         updateUI();
         endGame(false);
-        return;
+        return false;
       }
     }
   }
@@ -896,6 +903,19 @@ function loop() {
     pt.y += pt.vy * dt;
     pt.life -= dt;
     if (pt.life <= 0) particles.splice(i, 1);
+  }
+
+  return true;
+}
+
+function loop() {
+  if (gameState !== 'PLAYING') return;
+
+  // 高倍速下拆分為多個子步進，確保 10 倍速時子彈命中與砲塔冷卻精準無誤差
+  const subSteps = Math.ceil(gameSpeed / 2);
+  const subDt = gameSpeed / subSteps;
+  for (let s = 0; s < subSteps; s++) {
+    if (!stepSimulation(subDt)) return;
   }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1002,11 +1022,9 @@ towerBtns.forEach(btn => {
   });
 });
 
-speedBtn.addEventListener('click', () => {
-  speedIdx = (speedIdx + 1) % SPEED_LEVELS.length;
-  gameSpeed = SPEED_LEVELS[speedIdx];
-  speedBtn.textContent = `${gameSpeed.toFixed(1)}x`;
-  speedBtn.classList.toggle('fast', gameSpeed > 1.0);
+speedSlider.addEventListener('input', (e) => {
+  gameSpeed = parseFloat(e.target.value);
+  speedVal.textContent = `${gameSpeed.toFixed(1)}x`;
 });
 
 autoBtn.addEventListener('click', () => {
@@ -1048,4 +1066,4 @@ startBtn.addEventListener('click', () => {
 drawGridAndPath();
 </script>
 </body>
- </html>
+</html>
