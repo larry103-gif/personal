@@ -2,35 +2,38 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>深海傳奇：3D 航海與釣魚大亨</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
-    * { box-sizing: border-box; user-select: none; }
-    body {
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0; padding: 0; overflow: hidden;
+      width: 100%; height: 100dvh;
       font-family: 'Noto Sans TC', sans-serif;
-      background: #020b18; color: #f8fafc;
+      background: #075985; color: #f8fafc;
     }
     #canvas-3d, #canvas-2d, #fx-canvas {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      position: fixed; inset: 0;
+      width: 100vw; height: 100dvh;
+      touch-action: none;
     }
     #canvas-3d { z-index: 1; }
-    #canvas-2d { z-index: 2; display: none; }
-    #fx-canvas { z-index: 60; pointer-events: none; }
+    #canvas-2d { z-index: 5; display: none; }
+    #fx-canvas { z-index: 120; pointer-events: none; }
 
     .glass-panel {
-      background: rgba(8, 22, 42, 0.84);
+      background: rgba(8, 22, 42, 0.88);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
-    /* 釣魚時自動收起右側強化面板 */
     #upgrade-panel {
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.3s ease, opacity 0.25s ease;
     }
     #upgrade-panel.fishing-hidden {
       transform: translateX(120%);
@@ -44,17 +47,16 @@
     }
     .btn-start-glow { animation: pulseGlow 2.2s infinite ease-in-out; }
 
-    @keyframes cardReveal {
-      0% { transform: scale(0.3) rotateY(90deg); opacity: 0; filter: brightness(3); }
-      60% { transform: scale(1.08) rotateY(0deg); opacity: 1; filter: brightness(1.4); }
-      100% { transform: scale(1) rotateY(0deg); opacity: 1; filter: brightness(1); }
+    @keyframes cardPop {
+      0% { transform: scale(0.82); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
     }
-    .reveal-anim { animation: cardReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .pop-anim { animation: cardPop 0.35s ease-out forwards; }
 
-    /* 自訂捲軸 */
-    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar { width: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
-    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
   </style>
 </head>
 <body>
@@ -66,81 +68,86 @@
 
   <!-- 啟動覆蓋畫面 -->
   <div id="start-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-sm px-4">
-    <div class="glass-panel max-w-xl w-full rounded-3xl p-8 text-center border-cyan-400/40">
-      <div class="inline-block px-4 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-widest mb-3">
-        3D 航海探索 × 2D 水下盲釣 × 真實時鐘生態
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center border-cyan-400/40">
+      <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-wider mb-3">
+        3D 航海探索 × 2D 水下盲釣 × 真實時鐘
       </div>
-      <h1 class="text-4xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent mb-3">
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent mb-3">
         深海傳奇：釣魚大亨
       </h1>
-      <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-6">
-        駕船巡航三大等級海域，尋找未知水下黑影！放下釣竿切換至 2D 深海剖面閃避下潛，憑拉力手感盲釣 E～A 級珍稀魚種與傳說巨魚。
+      <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
+        駕船巡航三大等級海域，尋找未知水下黑影！放下釣竿切換至 2D 深海剖面撞擊黑影並連點收線，盲釣 E～A 級珍稀魚種與傳說巨魚。
       </p>
-      <div class="grid grid-cols-3 gap-2 text-xs text-slate-300 bg-slate-900/70 rounded-2xl p-3 mb-7 border border-slate-700/60">
-        <div><span class="text-cyan-400 font-bold block">WASD / 點擊海面</span>駕船探索魚群</div>
-        <div><span class="text-amber-400 font-bold block">空白鍵 / 放釣竿</span>切換 2D 盲釣</div>
+      <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 bg-slate-900/80 rounded-2xl p-3 mb-6 border border-slate-700/60">
+        <div><span class="text-cyan-400 font-bold block">滑動 / WASD</span>駕船探索海域</div>
+        <div><span class="text-amber-400 font-bold block">放釣竿 / 連點</span>下潛撞黑影收線</div>
         <div><span class="text-emerald-400 font-bold block">升等解鎖海域</span>全區皆有高產海底</div>
       </div>
-      <button id="btn-start-game" class="btn-start-glow w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white font-black text-xl tracking-wider shadow-xl cursor-pointer transition">
+      <button id="btn-start-game" class="btn-start-glow w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 text-white font-black text-lg sm:text-xl tracking-wider shadow-xl cursor-pointer">
         ⛵ 立即出航！開始釣魚
       </button>
     </div>
   </div>
 
   <!-- 頂部狀態列 -->
-  <header id="hud-top" class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-    <!-- 左側：金錢、等級、每日次數 -->
-    <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-4 pointer-events-auto">
+  <header id="hud-top" class="fixed top-2 left-2 right-2 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-3 pointer-events-auto">
       <div>
-        <div class="text-[11px] text-slate-400">持有資金</div>
-        <div class="text-lg font-black text-amber-400">$<span id="ui-money">500</span></div>
+        <div class="text-[10px] text-slate-400">持有資金</div>
+        <div class="text-sm sm:text-lg font-black text-amber-400">$<span id="ui-money">500</span></div>
       </div>
-      <div class="h-7 w-px bg-slate-700"></div>
+      <div class="h-6 w-px bg-slate-700"></div>
       <div>
-        <div class="text-[11px] text-slate-400">船長等級</div>
-        <div class="text-lg font-black text-cyan-300">Lv.<span id="ui-level">1</span></div>
+        <div class="text-[10px] text-slate-400">等級</div>
+        <div class="text-sm sm:text-lg font-black text-cyan-300">Lv.<span id="ui-level">1</span></div>
       </div>
-      <div class="h-7 w-px bg-slate-700"></div>
+      <div class="h-6 w-px bg-slate-700"></div>
       <div>
-        <div class="text-[11px] text-slate-400">今日剩餘釣魚次數</div>
-        <div class="text-lg font-black text-emerald-400"><span id="ui-casts">10</span> / <span id="ui-max-casts">10</span> 次</div>
-      </div>
-      <div class="h-7 w-px bg-slate-700 hidden sm:block"></div>
-      <div class="hidden sm:block">
-        <div class="text-[11px] text-slate-400">船隻與釣具</div>
-        <div class="text-xs font-bold text-slate-200">
-          船Lv.<span id="ui-ship-lv">1</span> ｜ 速<span id="ui-speed">1.0</span>x ｜ 運<span id="ui-luck">1</span> ｜ 拉力<span id="ui-rod">1</span>
-        </div>
+        <div class="text-[10px] text-slate-400">今日次數</div>
+        <div class="text-sm sm:text-lg font-black text-emerald-400"><span id="ui-casts">10</span>/<span id="ui-max-casts">10</span></div>
       </div>
     </div>
 
-    <!-- 右側：真實世界時間與跳過一天 -->
-    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+    <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2 pointer-events-auto">
       <div class="text-right">
-        <div id="ui-real-date" class="text-[11px] text-cyan-300 font-medium">2026/12/02 (真實時間)</div>
-        <div id="ui-real-clock" class="text-base font-black tracking-wider text-white">15:03:00</div>
+        <div id="ui-real-date" class="text-[10px] text-cyan-300 font-medium">2026/12/02</div>
+        <div id="ui-real-clock" class="text-xs sm:text-sm font-black tracking-wider text-white">15:14:00</div>
       </div>
-      <button id="btn-skip-day" class="px-3 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-xs font-bold text-white transition cursor-pointer text-left">
+      <button id="btn-skip-day" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-bold text-white cursor-pointer text-left">
         <div>⏭️ 跳過一天</div>
-        <div class="text-[10px] text-amber-300">花費 $<span id="ui-skip-cost">1000</span></div>
+        <div class="text-[10px] text-amber-300">$<span id="ui-skip-cost">1000</span></div>
       </button>
     </div>
   </header>
 
-  <!-- 左側：三大海域區域切換面板（3D模式顯示） -->
-  <aside id="zone-panel" class="fixed top-24 left-3 z-20 w-72 glass-panel rounded-2xl p-3.5 transition-all">
+  <!-- 手機與桌面共用的面板展開按鈕列（3D 模式下顯示） -->
+  <div id="panel-toggles" class="fixed top-16 left-2 right-2 z-20 flex justify-between pointer-events-none sm:hidden">
+    <button id="toggle-zone-mobile" class="pointer-events-auto px-3 py-1.5 rounded-xl glass-panel text-xs font-bold text-cyan-300">
+      🗺️ 切換海域
+    </button>
+    <button id="toggle-upgrade-mobile" class="pointer-events-auto px-3 py-1.5 rounded-xl glass-panel text-xs font-bold text-amber-300">
+      ⚙️ 升等 / 圖鑑
+    </button>
+  </div>
+
+  <!-- 左側：三大海域區域切換面板 -->
+  <aside id="zone-panel" class="hidden sm:block fixed top-24 sm:top-20 left-2 z-30 w-72 max-w-[calc(100vw-16px)] glass-panel rounded-2xl p-3.5 transition-all">
     <div class="flex items-center justify-between mb-2">
       <span class="text-xs font-bold text-cyan-300 tracking-wider">🗺️ 海域區域選擇（需升等解鎖）</span>
+      <button id="close-zone-mobile" class="sm:hidden text-xs text-slate-400 px-2 py-0.5">✕</button>
     </div>
     <div id="zone-list" class="space-y-2"></div>
-    <div class="mt-2.5 pt-2 border-t border-slate-700/70 text-[11px] text-slate-400 leading-relaxed">
-      💡 所有區域皆包含高產值「海底層」（與中度深海同級收益，品種完全不同）。
+    <div class="mt-2 pt-2 border-t border-slate-700/70 text-[11px] text-slate-400">
+      💡 所有區域皆含高產值「海底層」（與中度深海同級收益，品種不同）。
     </div>
   </aside>
 
   <!-- 右側：升等與船隻強化四分頁面板（釣魚時自動收起） -->
-  <aside id="upgrade-panel" class="fixed top-24 right-3 z-20 w-80 max-h-[calc(100vh-180px)] glass-panel rounded-2xl p-3.5 flex flex-col">
-    <!-- 四個分頁按鈕 -->
+  <aside id="upgrade-panel" class="hidden sm:flex fixed top-24 sm:top-20 right-2 z-30 w-80 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-170px)] glass-panel rounded-2xl p-3.5 flex-col">
+    <div class="flex items-center justify-between mb-2 sm:hidden">
+      <span class="text-xs font-bold text-amber-300">⚙️ 船長升等與圖鑑</span>
+      <button id="close-upgrade-mobile" class="text-xs text-slate-400 px-2 py-0.5">✕</button>
+    </div>
     <div class="grid grid-cols-4 gap-1 bg-slate-900/80 p-1 rounded-xl mb-3 text-xs font-bold">
       <button data-tab="level" class="tab-btn py-1.5 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer">升等</button>
       <button data-tab="ship" class="tab-btn py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">船隻</button>
@@ -151,85 +158,85 @@
   </aside>
 
   <!-- 底部中央操作列 -->
-  <div id="bottom-controls" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
-    <div id="status-banner" class="px-4 py-1.5 rounded-full bg-slate-900/85 border border-cyan-500/30 text-xs text-cyan-200 font-medium shadow-lg">
-      🧭 駕船靠近海面魚群陰影，按下「放釣竿」開始 2D 盲釣！
+  <div id="bottom-controls" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 w-[94vw] max-w-md flex flex-col items-center gap-2">
+    <div id="status-banner" class="w-full text-center px-3 py-1.5 rounded-full bg-slate-900/90 border border-cyan-500/30 text-[11px] sm:text-xs text-cyan-200 font-medium shadow-lg">
+      🧭 點擊或滑動海面開船，按下「放釣竿」下潛盲釣！
     </div>
-    <div class="flex items-center gap-3">
-      <button id="btn-cast" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-lg shadow-xl shadow-emerald-950/50 transition cursor-pointer">
-        🎣 放釣竿 (Space)
+    <div class="flex items-center justify-center gap-2.5 w-full">
+      <button id="btn-cast" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-base sm:text-lg shadow-xl cursor-pointer">
+        🎣 放釣竿
       </button>
-      <button id="btn-reel" class="hidden px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg shadow-xl transition cursor-pointer">
-        ⚡ 用力收線 / 提竿 (Space)
+      <button id="btn-reel" class="hidden flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-base sm:text-lg shadow-xl cursor-pointer">
+        ⚡ 用力收線 / 加速
       </button>
-      <button id="btn-cancel-fish" class="hidden px-4 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm transition cursor-pointer">
-        收竿返回
+      <button id="btn-cancel-fish" class="hidden px-4 py-3.5 rounded-2xl bg-slate-800/95 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm cursor-pointer">
+        收竿
       </button>
     </div>
   </div>
 
   <!-- 突發巨魚事件彈窗 -->
-  <div id="giant-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm px-4">
-    <div class="glass-panel max-w-md w-full rounded-3xl p-6 border-rose-500/60 text-center shadow-2xl shadow-rose-950/60">
+  <div id="giant-modal" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm px-4">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 border-rose-500/60 text-center shadow-2xl">
       <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-black tracking-widest mb-2">
         ⚠️ 稀有突發事件・深海巨影警報
       </div>
-      <h2 class="text-2xl font-black text-white mb-2">海面出現巨型未知黑影！</h2>
-      <p class="text-slate-300 text-sm leading-relaxed mb-4">
-        雷達偵測到體型極其龐大的神秘巨物正在前方翻攪海浪！<br/>
+      <h2 class="text-xl sm:text-2xl font-black text-white mb-2">海面出現巨型未知黑影！</h2>
+      <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+        雷達偵測到體型極其龐大的神秘巨物！<br/>
         <span class="text-amber-300 font-bold">追擊成功：</span>獲得數萬至數十萬超高額懸賞獎金！<br/>
-        <span class="text-rose-400 font-bold">追擊失敗：</span>船隻將被巨浪打翻，需等待真實 24 小時（一天）自動恢復或花高價買船！
+        <span class="text-rose-400 font-bold">追擊失敗：</span>船隻翻覆，需等待真實 24 小時（一天）或花高價買船！
       </p>
       <div class="grid grid-cols-2 gap-3">
-        <button id="btn-giant-ignore" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm cursor-pointer transition">
+        <button id="btn-giant-ignore" class="py-3 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm cursor-pointer">
           謹慎避開
         </button>
-        <button id="btn-giant-chase" class="py-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-black text-sm shadow-lg cursor-pointer transition">
-          🔥 全速追擊巨魚！
+        <button id="btn-giant-chase" class="py-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-sm shadow-lg cursor-pointer">
+          🔥 全速追擊！
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 盲釣揭曉與結算彈窗 -->
-  <div id="catch-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm px-4">
-    <div id="catch-card" class="glass-panel max-w-md w-full rounded-3xl p-6 text-center border-amber-400/50 reveal-anim">
+  <!-- 盲釣揭曉與結算彈窗（確保最高層級 z-[100] 且立即顯示） -->
+  <div id="catch-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm px-4">
+    <div id="catch-card" class="glass-panel max-w-md w-full rounded-3xl p-6 text-center border-amber-400/60 pop-anim">
       <div id="catch-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black tracking-widest mb-2">
         ✨ 盲釣揭曉！
       </div>
       <div id="catch-icon" class="text-6xl my-2">🐟</div>
       <h2 id="catch-name" class="text-2xl font-black text-white mb-1">品種名稱</h2>
       <div id="catch-meta" class="text-xs text-cyan-300 font-bold mb-4">等級 A ｜ 淺海層</div>
-      <div class="bg-slate-900/80 rounded-2xl p-4 mb-5 space-y-2 text-sm border border-slate-700/70">
+      <div class="bg-slate-900/90 rounded-2xl p-4 mb-5 space-y-2 text-sm border border-slate-700/70">
         <div class="flex justify-between"><span class="text-slate-400">魚獲重量</span><span id="catch-weight" class="font-bold text-white">12.5 kg</span></div>
         <div class="flex justify-between"><span class="text-slate-400">每公斤單價</span><span id="catch-unit-price" class="font-bold text-cyan-300">$45 / kg</span></div>
         <div id="catch-bonus-row" class="hidden flex justify-between"><span class="text-amber-300">巨魚懸賞倍率</span><span id="catch-mult" class="font-black text-amber-400">x5.0</span></div>
         <div class="h-px bg-slate-700 my-1"></div>
         <div class="flex justify-between text-base"><span class="text-slate-300 font-bold">總計入帳金額</span><span id="catch-total" class="font-black text-amber-400 text-xl">+$562</span></div>
       </div>
-      <button id="btn-catch-confirm" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white font-black text-base cursor-pointer transition">
+      <button id="btn-catch-confirm" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-black text-base cursor-pointer shadow-lg">
         收下魚獲並繼續航行
       </button>
     </div>
   </div>
 
   <!-- 翻船恢復彈窗 -->
-  <div id="capsize-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md px-4">
+  <div id="capsize-modal" class="hidden fixed inset-0 z-[105] flex items-center justify-center bg-slate-950/90 backdrop-blur-md px-4">
     <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center border-rose-500/60">
       <div class="text-5xl mb-2">🌊⛵💥</div>
       <h2 class="text-2xl font-black text-rose-400 mb-2">船隻翻覆！無法出海</h2>
-      <p class="text-slate-300 text-sm leading-relaxed mb-4">
-        巨魚的狂暴力量掀翻了你的漁船！你必須等待<span class="text-cyan-300 font-bold">真實世界整整一天（24 小時）</span>救援修復，或直接花費高額資金緊急購置新船。
+      <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+        巨魚掀翻了你的漁船！需等待<span class="text-cyan-300 font-bold">真實世界整整一天（24 小時）</span>自動修復，或花費高額資金緊急買船。
       </p>
       <div class="bg-slate-900/90 rounded-2xl p-4 mb-5 border border-rose-500/30">
         <div class="text-xs text-slate-400 mb-1">距離自動修復剩餘真實時間</div>
         <div id="capsize-timer" class="text-2xl font-black text-amber-300 tracking-wider">23:59:59</div>
       </div>
       <div class="space-y-2.5">
-        <button id="btn-buy-new-boat" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm cursor-pointer transition">
+        <button id="btn-buy-new-boat" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">
           💰 緊急購置新船立即出航 ($<span id="ui-rescue-cost">3500</span>)
         </button>
-        <button id="btn-capsize-skip-day" class="w-full py-2.5 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-white font-bold text-xs cursor-pointer transition">
+        <button id="btn-capsize-skip-day" class="w-full py-2.5 rounded-xl bg-indigo-600/90 text-white font-bold text-xs cursor-pointer">
           ⏭️ 花錢跳過一天立即修復 ($<span id="ui-capsize-skip-cost">1000</span>)
         </button>
       </div>
@@ -237,17 +244,17 @@
   </div>
 
   <!-- 輕量提示吐司 -->
-  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none space-y-2"></div>
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-[110] pointer-events-none space-y-2 w-[90vw] max-w-sm flex flex-col items-center"></div>
 
   <script>
-    // ==================== 1. 遊戲資料庫：區域、深度與魚種 ====================
+    // ==================== 1. 資料庫：區域、深度與魚種 ====================
     const ZONES = [
       {
         id: 1,
         name: '第一區・碧海淺灣',
         reqLevel: 1,
         waterColor: 0x0ea5e9,
-        fogColor: 0x082f49,
+        skyColor: 0x0c4a6e,
         maxDepth: 120,
         layers: ['shallow', 'seabed_1'],
         desc: 'Lv.1 開放｜淺海 ＋ 淺灣海床（高產海底層）'
@@ -257,7 +264,7 @@
         name: '第二區・蔚藍大陸棚',
         reqLevel: 3,
         waterColor: 0x0284c7,
-        fogColor: 0x06203a,
+        skyColor: 0x082f49,
         maxDepth: 220,
         layers: ['shallow', 'mid', 'seabed_2'],
         desc: '需 Lv.3 解鎖｜淺海 ＋ 中度深海 ＋ 大陸棚海底'
@@ -266,8 +273,8 @@
         id: 3,
         name: '第三區・無盡深淵海溝',
         reqLevel: 6,
-        waterColor: 0x1e1b4b,
-        fogColor: 0x030712,
+        waterColor: 0x1d4ed8,
+        skyColor: 0x0f172a,
         maxDepth: 340,
         layers: ['shallow', 'mid', 'deep', 'seabed_3'],
         desc: '需 Lv.6 解鎖｜淺海 ＋ 中度深海 ＋ 深海 ＋ 海溝海底'
@@ -275,54 +282,46 @@
     ];
 
     const LAYER_INFO = {
-      shallow:  { name: '淺海層',     minRatio: 0.08, maxRatio: 0.55, bgTop: '#0369a1', bgBot: '#075985' },
-      mid:      { name: '中度深海',   minRatio: 0.35, maxRatio: 0.72, bgTop: '#075985', bgBot: '#0c4a6e' },
-      deep:     { name: '深海層',     minRatio: 0.52, maxRatio: 0.80, bgTop: '#1e1b4b', bgBot: '#0f172a' },
-      seabed_1: { name: '淺灣海床',   minRatio: 0.65, maxRatio: 0.96, bgTop: '#0f172a', bgBot: '#1c1917' },
-      seabed_2: { name: '大陸棚海底', minRatio: 0.74, maxRatio: 0.96, bgTop: '#0f172a', bgBot: '#1e1b4b' },
-      seabed_3: { name: '海溝極限海底', minRatio: 0.82, maxRatio: 0.97, bgTop: '#090d16', bgBot: '#18181b' }
+      shallow:  { name: '淺海層',       minRatio: 0.08, maxRatio: 0.55 },
+      mid:      { name: '中度深海',     minRatio: 0.35, maxRatio: 0.72 },
+      deep:     { name: '深海層',       minRatio: 0.52, maxRatio: 0.80 },
+      seabed_1: { name: '淺灣海床',     minRatio: 0.65, maxRatio: 0.94 },
+      seabed_2: { name: '大陸棚海底',   minRatio: 0.74, maxRatio: 0.94 },
+      seabed_3: { name: '海溝極限海底', minRatio: 0.82, maxRatio: 0.95 }
     };
 
-    // E ~ A 等級每公斤單價差異，且海底與中度深海同為高產值但品種不同
     const FISH_SPECIES = [
-      // 淺海層 (E ~ A)
-      { id: 'f01', name: '條紋雀鯛',       grade: 'E', layer: 'shallow',  pricePerKg: 18,  minW: 0.5, maxW: 2.2,  icon: '🐠', speed: 1.2 },
-      { id: 'f02', name: '銀鱗沙丁魚',     grade: 'E', layer: 'shallow',  pricePerKg: 22,  minW: 0.4, maxW: 1.8,  icon: '🐟', speed: 1.5 },
-      { id: 'f03', name: '青花鯖魚',       grade: 'D', layer: 'shallow',  pricePerKg: 35,  minW: 1.2, maxW: 4.5,  icon: '🐟', speed: 1.7 },
-      { id: 'f04', name: '紅斑石斑魚',     grade: 'C', layer: 'shallow',  pricePerKg: 62,  minW: 2.5, maxW: 8.0,  icon: '🐡', speed: 1.4 },
-      { id: 'f05', name: '黃金鰺魚王',     grade: 'B', layer: 'shallow',  pricePerKg: 110, minW: 5.0, maxW: 15.0, icon: '🐠', speed: 2.0 },
-      { id: 'f06', name: '七彩珊瑚龍王鯛', grade: 'A', layer: 'shallow',  pricePerKg: 210, minW: 8.0, maxW: 22.0, icon: '🐡', speed: 2.3 },
+      { id: 'f01', name: '條紋雀鯛',         grade: 'E', layer: 'shallow',  pricePerKg: 18,  minW: 0.5, maxW: 2.2,  icon: '🐠', speed: 1.1 },
+      { id: 'f02', name: '銀鱗沙丁魚',       grade: 'E', layer: 'shallow',  pricePerKg: 22,  minW: 0.4, maxW: 1.8,  icon: '🐟', speed: 1.4 },
+      { id: 'f03', name: '青花鯖魚',         grade: 'D', layer: 'shallow',  pricePerKg: 35,  minW: 1.2, maxW: 4.5,  icon: '🐟', speed: 1.5 },
+      { id: 'f04', name: '紅斑石斑魚',       grade: 'C', layer: 'shallow',  pricePerKg: 62,  minW: 2.5, maxW: 8.0,  icon: '🐡', speed: 1.3 },
+      { id: 'f05', name: '黃金鰺魚王',       grade: 'B', layer: 'shallow',  pricePerKg: 110, minW: 5.0, maxW: 15.0, icon: '🐠', speed: 1.8 },
+      { id: 'f06', name: '七彩珊瑚龍王鯛',   grade: 'A', layer: 'shallow',  pricePerKg: 210, minW: 8.0, maxW: 22.0, icon: '🐡', speed: 2.0 },
 
-      // 第一區專屬海床（高產值，與中度深海同級但品種獨特）
-      { id: 'f07', name: '鎧甲海膽蟹',     grade: 'C', layer: 'seabed_1', pricePerKg: 95,  minW: 2.0, maxW: 6.5,  icon: '🦀', speed: 0.9 },
-      { id: 'f08', name: '珍珠巨型象拔蚌', grade: 'B', layer: 'seabed_1', pricePerKg: 165, minW: 4.0, maxW: 12.0, icon: '🐚', speed: 0.7 },
-      { id: 'f09', name: '琉璃海床比目魚王', grade: 'A', layer: 'seabed_1', pricePerKg: 280, minW: 7.0, maxW: 20.0, icon: '🐟', speed: 1.3 },
+      { id: 'f07', name: '鎧甲海膽蟹',       grade: 'C', layer: 'seabed_1', pricePerKg: 95,  minW: 2.0, maxW: 6.5,  icon: '🦀', speed: 0.9 },
+      { id: 'f08', name: '珍珠巨型象拔蚌',   grade: 'B', layer: 'seabed_1', pricePerKg: 165, minW: 4.0, maxW: 12.0, icon: '🐚', speed: 0.7 },
+      { id: 'f09', name: '琉璃海床比目魚王', grade: 'A', layer: 'seabed_1', pricePerKg: 280, minW: 7.0, maxW: 20.0, icon: '🐟', speed: 1.2 },
 
-      // 中度深海（第二、三區）
-      { id: 'f10', name: '深藍竹筴魚',     grade: 'D', layer: 'mid',      pricePerKg: 55,  minW: 2.0, maxW: 6.0,  icon: '🐟', speed: 1.8 },
-      { id: 'f11', name: '銀帶白帶魚',     grade: 'C', layer: 'mid',      pricePerKg: 98,  minW: 3.5, maxW: 11.0, icon: '🐍', speed: 2.1 },
-      { id: 'f12', name: '紫晶鮪魚',       grade: 'B', layer: 'mid',      pricePerKg: 175, minW: 12.0, maxW: 38.0, icon: '🐟', speed: 2.5 },
-      { id: 'f13', name: '白金旗魚',       grade: 'A', layer: 'mid',      pricePerKg: 295, minW: 18.0, maxW: 55.0, icon: '🗡️', speed: 2.9 },
+      { id: 'f10', name: '深藍竹筴魚',       grade: 'D', layer: 'mid',      pricePerKg: 55,  minW: 2.0, maxW: 6.0,  icon: '🐟', speed: 1.6 },
+      { id: 'f11', name: '銀帶白帶魚',       grade: 'C', layer: 'mid',      pricePerKg: 98,  minW: 3.5, maxW: 11.0, icon: '🐍', speed: 1.9 },
+      { id: 'f12', name: '紫晶鮪魚',         grade: 'B', layer: 'mid',      pricePerKg: 175, minW: 12.0, maxW: 38.0, icon: '🐟', speed: 2.2 },
+      { id: 'f13', name: '白金旗魚',         grade: 'A', layer: 'mid',      pricePerKg: 295, minW: 18.0, maxW: 55.0, icon: '🗡️', speed: 2.5 },
 
-      // 第二區大陸棚海底（與中度深海同為高產區，不同品種）
-      { id: 'f14', name: '深潛帝王長腳蟹', grade: 'B', layer: 'seabed_2', pricePerKg: 185, minW: 6.0, maxW: 18.0, icon: '🦀', speed: 1.1 },
-      { id: 'f15', name: '星紋鸚鵡螺',     grade: 'A', layer: 'seabed_2', pricePerKg: 310, minW: 8.0, maxW: 25.0, icon: '🐚', speed: 1.4 },
+      { id: 'f14', name: '深潛帝王長腳蟹',   grade: 'B', layer: 'seabed_2', pricePerKg: 185, minW: 6.0, maxW: 18.0, icon: '🦀', speed: 1.0 },
+      { id: 'f15', name: '星紋鸚鵡螺',       grade: 'A', layer: 'seabed_2', pricePerKg: 310, minW: 8.0, maxW: 25.0, icon: '🐚', speed: 1.3 },
 
-      // 第三區深海層
-      { id: 'f16', name: '燈籠鮟鱇魚',     grade: 'C', layer: 'deep',     pricePerKg: 140, minW: 5.0, maxW: 16.0, icon: '🏮', speed: 1.6 },
-      { id: 'f17', name: '幽靈劍吻鯊',     grade: 'B', layer: 'deep',     pricePerKg: 245, minW: 20.0, maxW: 65.0, icon: '🦈', speed: 2.6 },
-      { id: 'f18', name: '皇帶深海龍王魚', grade: 'A', layer: 'deep',     pricePerKg: 420, minW: 30.0, maxW: 90.0, icon: '🐉', speed: 2.8 },
+      { id: 'f16', name: '燈籠鮟鱇魚',       grade: 'C', layer: 'deep',     pricePerKg: 140, minW: 5.0, maxW: 16.0, icon: '🏮', speed: 1.5 },
+      { id: 'f17', name: '幽靈劍吻鯊',       grade: 'B', layer: 'deep',     pricePerKg: 245, minW: 20.0, maxW: 65.0, icon: '🦈', speed: 2.3 },
+      { id: 'f18', name: '皇帶深海龍王魚',   grade: 'A', layer: 'deep',     pricePerKg: 420, minW: 30.0, maxW: 90.0, icon: '🐉', speed: 2.5 },
 
-      // 第三區海溝極限海底（高產值獨特品種）
-      { id: 'f19', name: '盲眼太古腔棘魚', grade: 'B', layer: 'seabed_3', pricePerKg: 260, minW: 15.0, maxW: 48.0, icon: '🐟', speed: 1.5 },
-      { id: 'f20', name: '深淵大王酸漿魷', grade: 'A', layer: 'seabed_3', pricePerKg: 460, minW: 35.0, maxW: 110.0, icon: '🦑', speed: 2.4 }
+      { id: 'f19', name: '盲眼太古腔棘魚',   grade: 'B', layer: 'seabed_3', pricePerKg: 260, minW: 15.0, maxW: 48.0, icon: '🐟', speed: 1.4 },
+      { id: 'f20', name: '深淵大王酸漿魷',   grade: 'A', layer: 'seabed_3', pricePerKg: 460, minW: 35.0, maxW: 110.0, icon: '🦑', speed: 2.1 }
     ];
 
-    // 稀有突發巨魚（超高重量 + 單價 + 懸賞倍率 = 數萬至數十萬）
     const GIANT_SPECIES = [
-      { id: 'g01', name: '太古巨齒鯊皇',     grade: 'S+', pricePerKg: 320, minW: 180, maxW: 420, mult: 3.5, icon: '🦈' },
-      { id: 'g02', name: '黃金帝王鯨鯊',     grade: 'S+', pricePerKg: 380, minW: 260, maxW: 550, mult: 5.0, icon: '🐋' },
-      { id: 'g03', name: '深淵利維坦海龍',   grade: 'SSS', pricePerKg: 450, minW: 350, maxW: 780, mult: 8.0, icon: '🐉' }
+      { id: 'g01', name: '太古巨齒鯊皇',   grade: 'S+',  pricePerKg: 320, minW: 180, maxW: 420, mult: 3.5, icon: '🦈' },
+      { id: 'g02', name: '黃金帝王鯨鯊',   grade: 'S+',  pricePerKg: 380, minW: 260, maxW: 550, mult: 5.0, icon: '🐋' },
+      { id: 'g03', name: '深淵利維坦海龍', grade: 'SSS', pricePerKg: 450, minW: 350, maxW: 780, mult: 8.0, icon: '🐉' }
     ];
 
     // ==================== 2. 遊戲存檔狀態 ====================
@@ -337,14 +336,15 @@
       castsLeft: 10,
       lastDateStr: '',
       skipCount: 0,
-      capsizedUntil: 0, // timestamp (ms)
-      caughtDex: {}     // { fishId: count }
+      capsizedUntil: 0,
+      caughtDex: {}
     };
 
     let state = loadState();
     let activeTab = 'level';
     let mode = '3d'; // '3d' | '2d_drop' | '2d_fight' | 'modal'
-    let giantEventCooldown = 90; // 開局先有 90 秒保護期，之後每 150 秒冷卻 + 低機率稀有觸發
+    let isResolvingCatch = false; // 防止 100% 重複觸發鎖
+    let giantEventCooldown = 90;
     let giantActiveInWorld = false;
     let isChasingGiant = false;
 
@@ -354,17 +354,13 @@
     }
 
     function getMaxDailyCasts() {
-      // 基礎 10 次，每升 1 等增加 1 次（Lv.2 = 11次，Lv.3 = 12次...）
       return 10 + (state.level - 1);
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem('deep_sea_legend_save_v1');
-        if (raw) {
-          const parsed = Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
-          return parsed;
-        }
+        const raw = localStorage.getItem('deep_sea_legend_save_v2');
+        if (raw) return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
       } catch (e) {}
       const fresh = Object.assign({}, DEFAULT_STATE);
       fresh.lastDateStr = getRealDateKey();
@@ -373,11 +369,10 @@
 
     function saveState() {
       try {
-        localStorage.setItem('deep_sea_legend_save_v1', JSON.stringify(state));
+        localStorage.setItem('deep_sea_legend_save_v2', JSON.stringify(state));
       } catch (e) {}
     }
 
-    // 檢查真實世界跨日重置
     function checkRealDayReset() {
       const today = getRealDateKey();
       if (state.lastDateStr !== today) {
@@ -389,7 +384,7 @@
     }
     checkRealDayReset();
 
-    // ==================== 3. 音效合成器 (Web Audio API) ====================
+    // ==================== 3. 音效合成器 ====================
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
     function playTone(freq, type = 'sine', duration = 0.15, vol = 0.12) {
@@ -410,41 +405,33 @@
     }
 
     function playJackpotSound() {
-      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-      notes.forEach((n, idx) => {
+      [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((n, idx) => {
         setTimeout(() => playTone(n, 'triangle', 0.35, 0.18), idx * 90);
       });
     }
 
-    // ==================== 4. 粒子特效畫布（金幣噴發） ====================
+    // ==================== 4. 粒子特效畫布 ====================
     const fxCanvas = document.getElementById('fx-canvas');
     const fxCtx = fxCanvas.getContext('2d');
+    const c2d = document.getElementById('canvas-2d');
+    const ctx2d = c2d.getContext('2d');
+    const c3d = document.getElementById('canvas-3d');
     let particles = [];
 
-    function resizeAllCanvases() {
-      fxCanvas.width = window.innerWidth;
-      fxCanvas.height = window.innerHeight;
-      c2d.width = window.innerWidth;
-      c2d.height = window.innerHeight;
-      if (renderer && camera) {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }
-    }
-
-    function spawnCoinExplosion(count = 90) {
+    function spawnCoinExplosion(count = 80) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 4 + Math.random() * 14;
+        const speed = 4 + Math.random() * 13;
         particles.push({
-          x: window.innerWidth / 2,
-          y: window.innerHeight / 2,
+          x: cx,
+          y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 6,
-          size: 6 + Math.random() * 7,
+          size: 6 + Math.random() * 6,
           life: 1.0,
-          decay: 0.012 + Math.random() * 0.015,
+          decay: 0.014 + Math.random() * 0.015,
           color: Math.random() > 0.3 ? '#fbbf24' : '#38bdf8'
         });
       }
@@ -472,110 +459,111 @@
       }
     }
 
-    // ==================== 5. 3D 航海世界 (Three.js) ====================
-    const c3d = document.getElementById('canvas-3d');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x082f49, 0.015);
-
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
-    const renderer = new THREE.WebGLRenderer({ canvas: c3d, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // 光源
-    const ambientLight = new THREE.AmbientLight(0xbae6fd, 0.75);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    dirLight.position.set(25, 45, 20);
-    scene.add(dirLight);
-
-    // 海面網格
-    const seaGeo = new THREE.PlaneGeometry(240, 240, 48, 48);
-    seaGeo.rotateX(-Math.PI / 2);
-    const seaMat = new THREE.MeshStandardMaterial({
-      color: 0x0ea5e9,
-      roughness: 0.25,
-      metalness: 0.15,
-      flatShading: true
-    });
-    const seaMesh = new THREE.Mesh(seaGeo, seaMat);
-    scene.add(seaMesh);
-
-    // 玩家船隻群組
-    const boatGroup = new THREE.Group();
-    const hullGeo = new THREE.BoxGeometry(2.2, 0.9, 4.4);
-    const hullMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4 });
-    const hullMesh = new THREE.Mesh(hullGeo, hullMat);
-    hullMesh.position.y = 0.35;
-    boatGroup.add(hullMesh);
-
-    const cabinGeo = new THREE.BoxGeometry(1.5, 1.0, 1.8);
-    const cabinMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
-    const cabinMesh = new THREE.Mesh(cabinGeo, cabinMat);
-    cabinMesh.position.set(0, 1.1, -0.4);
-    boatGroup.add(cabinMesh);
-
-    const mastGeo = new THREE.CylinderGeometry(0.08, 0.08, 3.2);
-    const mastMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
-    const mastMesh = new THREE.Mesh(mastGeo, mastMat);
-    mastMesh.position.set(0, 2.0, 0.8);
-    boatGroup.add(mastMesh);
-
-    scene.add(boatGroup);
-
-    // 3D 海面未知魚群黑影與巨魚紅光漩渦
+    // ==================== 5. 3D 航海世界（含手機防黑屏雙重防護） ====================
+    let scene, camera, renderer, seaGeo, seaMat, boatGroup, hullMesh, giantSwirlMesh;
+    let webglReady = false;
     const fishSpots = [];
-    const spotGeo = new THREE.RingGeometry(0.9, 1.8, 24);
-    spotGeo.rotateX(-Math.PI / 2);
 
-    function spawn3DFishSpots() {
-      fishSpots.forEach(s => scene.remove(s.mesh));
-      fishSpots.length = 0;
-      for (let i = 0; i < 14; i++) {
-        const mat = new THREE.MeshBasicMaterial({
-          color: 0x020617,
-          transparent: true,
-          opacity: 0.65,
-          side: THREE.DoubleSide
+    function init3DEngine() {
+      try {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0c4a6e);
+        scene.fog = new THREE.FogExp2(0x0c4a6e, 0.012);
+
+        camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
+        renderer = new THREE.WebGLRenderer({ canvas: c3d, antialias: true, alpha: false, powerPreference: 'default' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const ambientLight = new THREE.AmbientLight(0xe0f2fe, 0.95);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(25, 45, 20);
+        scene.add(dirLight);
+
+        seaGeo = new THREE.PlaneGeometry(240, 240, 40, 40);
+        seaGeo.rotateX(-Math.PI / 2);
+        seaMat = new THREE.MeshStandardMaterial({
+          color: 0x0ea5e9,
+          roughness: 0.3,
+          metalness: 0.1,
+          flatShading: true
         });
-        const mesh = new THREE.Mesh(spotGeo, mat);
-        mesh.position.set((Math.random() - 0.5) * 110, 0.08, (Math.random() - 0.5) * 110);
-        scene.add(mesh);
-        fishSpots.push({
-          mesh,
-          vx: (Math.random() - 0.5) * 0.04,
-          vz: (Math.random() - 0.5) * 0.04,
-          isGiant: false
-        });
+        const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+        scene.add(seaMesh);
+
+        boatGroup = new THREE.Group();
+        const hullGeo = new THREE.BoxGeometry(2.2, 0.9, 4.4);
+        const hullMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 });
+        hullMesh = new THREE.Mesh(hullGeo, hullMat);
+        hullMesh.position.y = 0.35;
+        boatGroup.add(hullMesh);
+
+        const cabinGeo = new THREE.BoxGeometry(1.5, 1.0, 1.8);
+        const cabinMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+        const cabinMesh = new THREE.Mesh(cabinGeo, cabinMat);
+        cabinMesh.position.set(0, 1.1, -0.4);
+        boatGroup.add(cabinMesh);
+
+        const mastGeo = new THREE.CylinderGeometry(0.08, 0.08, 3.2);
+        const mastMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+        const mastMesh = new THREE.Mesh(mastGeo, mastMat);
+        mastMesh.position.set(0, 2.0, 0.8);
+        boatGroup.add(mastMesh);
+
+        scene.add(boatGroup);
+
+        const spotGeo = new THREE.RingGeometry(1.0, 2.0, 24);
+        spotGeo.rotateX(-Math.PI / 2);
+        for (let i = 0; i < 14; i++) {
+          const mat = new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+          const mesh = new THREE.Mesh(spotGeo, mat);
+          mesh.position.set((Math.random() - 0.5) * 100, 0.1, (Math.random() - 0.5) * 100);
+          scene.add(mesh);
+          fishSpots.push({ mesh, vx: (Math.random() - 0.5) * 0.04, vz: (Math.random() - 0.5) * 0.04 });
+        }
+
+        const giantRingGeo = new THREE.RingGeometry(2.2, 4.2, 32);
+        giantRingGeo.rotateX(-Math.PI / 2);
+        const giantRingMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+        giantSwirlMesh = new THREE.Mesh(giantRingGeo, giantRingMat);
+        giantSwirlMesh.visible = false;
+        scene.add(giantSwirlMesh);
+
+        webglReady = true;
+      } catch (err) {
+        webglReady = false;
       }
     }
-    spawn3DFishSpots();
+    init3DEngine();
 
-    // 3D 巨魚紅光漩渦
-    const giantRingGeo = new THREE.RingGeometry(2.2, 4.2, 32);
-    giantRingGeo.rotateX(-Math.PI / 2);
-    const giantRingMat = new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.85,
-      side: THREE.DoubleSide
-    });
-    const giantSwirlMesh = new THREE.Mesh(giantRingGeo, giantRingMat);
-    giantSwirlMesh.visible = false;
-    scene.add(giantSwirlMesh);
+    function resizeAllCanvases() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      fxCanvas.width = w;
+      fxCanvas.height = h;
+      c2d.width = w;
+      c2d.height = h;
+      if (webglReady && renderer && camera) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
 
-    // 3D 航行控制（WASD / 方向鍵 / 點擊海面 / 滑鼠拖曳旋轉鏡頭）
+    // 航行控制（支援手機觸控點擊/拖曳與鍵盤）
     const keys = {};
+    let boat2DFallback = { x: 0, z: 0, rot: 0 };
     let targetMovePos = null;
     let camYaw = 0;
     let isDraggingCam = false;
-    let prevMouseX = 0;
+    let prevPointerX = 0;
 
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
       if (e.code === 'Space') {
         e.preventDefault();
-        if (mode === '3d') startFishing();
+        if (mode === '3d') startFishing(false);
         else if (mode === '2d_drop' || mode === '2d_fight') handleReelInput();
       }
     });
@@ -583,48 +571,45 @@
 
     c3d.addEventListener('pointerdown', e => {
       isDraggingCam = false;
-      prevMouseX = e.clientX;
+      prevPointerX = e.clientX;
       c3d.dataset.downX = e.clientX;
-      c3d.dataset.downY = e.clientY;
     });
     c3d.addEventListener('pointermove', e => {
-      if (e.buttons === 1) {
-        const dx = e.clientX - prevMouseX;
-        if (Math.abs(e.clientX - Number(c3d.dataset.downX)) > 6) isDraggingCam = true;
+      if (e.buttons === 1 || e.pointerType === 'touch') {
+        const dx = e.clientX - prevPointerX;
+        if (Math.abs(e.clientX - Number(c3d.dataset.downX || 0)) > 8) isDraggingCam = true;
         camYaw -= dx * 0.006;
-        prevMouseX = e.clientX;
+        prevPointerX = e.clientX;
       }
     });
     c3d.addEventListener('pointerup', e => {
       if (!isDraggingCam && mode === '3d' && !isCapsized()) {
-        // Raycast 點擊海面移動
-        const mouse = new THREE.Vector2(
-          (e.clientX / window.innerWidth) * 2 - 1,
-          -(e.clientY / window.innerHeight) * 2 + 1
-        );
-        const raycaster = new THREE.Raycaster();
-        raycaster.setFromCamera(mouse, camera);
-        const hits = raycaster.intersectObject(seaMesh);
-        if (hits.length > 0) {
-          targetMovePos = hits[0].point.clone();
-          targetMovePos.y = 0;
-        }
+        // 點擊海面朝該方向航行
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        const curPos = webglReady ? boatGroup.position : boat2DFallback;
+        targetMovePos = {
+          x: Math.max(-90, Math.min(90, curPos.x + nx * 24)),
+          z: Math.max(-90, Math.min(90, curPos.z + ny * 24))
+        };
       }
     });
 
     function update3DWorld(dt, elapsed) {
-      // 海浪起伏動畫
-      const pos = seaGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const z = pos.getZ(i);
-        pos.setY(i, Math.sin(x * 0.15 + elapsed * 1.8) * 0.18 + Math.cos(z * 0.15 + elapsed * 1.5) * 0.18);
-      }
-      pos.needsUpdate = true;
+      const posObj = webglReady ? boatGroup.position : boat2DFallback;
 
-      // 移動船隻
+      if (webglReady) {
+        const pos = seaGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const z = pos.getZ(i);
+          pos.setY(i, Math.sin(x * 0.15 + elapsed * 1.8) * 0.18 + Math.cos(z * 0.15 + elapsed * 1.5) * 0.18);
+        }
+        pos.needsUpdate = true;
+      }
+
       if (mode === '3d' && !isCapsized()) {
-        const moveSpeed = (0.16 + (state.speedLevel - 1) * 0.045);
+        const moveSpeed = 0.18 + (state.speedLevel - 1) * 0.045;
         let forward = 0;
         let turn = 0;
         if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
@@ -634,122 +619,113 @@
 
         if (forward !== 0 || turn !== 0) {
           targetMovePos = null;
-          boatGroup.rotation.y += turn * 0.04;
-          boatGroup.position.x += Math.sin(boatGroup.rotation.y) * forward * moveSpeed;
-          boatGroup.position.z += Math.cos(boatGroup.rotation.y) * forward * moveSpeed;
+          if (webglReady) {
+            boatGroup.rotation.y += turn * 0.04;
+            boatGroup.position.x += Math.sin(boatGroup.rotation.y) * forward * moveSpeed;
+            boatGroup.position.z += Math.cos(boatGroup.rotation.y) * forward * moveSpeed;
+          } else {
+            boat2DFallback.rot += turn * 0.04;
+            boat2DFallback.x += Math.sin(boat2DFallback.rot) * forward * moveSpeed;
+            boat2DFallback.z += Math.cos(boat2DFallback.rot) * forward * moveSpeed;
+          }
         } else if (targetMovePos) {
-          const dx = targetMovePos.x - boatGroup.position.x;
-          const dz = targetMovePos.z - boatGroup.position.z;
+          const dx = targetMovePos.x - posObj.x;
+          const dz = targetMovePos.z - posObj.z;
           const dist = Math.hypot(dx, dz);
           if (dist > 0.6) {
             const targetAngle = Math.atan2(dx, dz);
-            boatGroup.rotation.y = targetAngle;
-            boatGroup.position.x += Math.sin(targetAngle) * moveSpeed;
-            boatGroup.position.z += Math.cos(targetAngle) * moveSpeed;
+            if (webglReady) boatGroup.rotation.y = targetAngle;
+            else boat2DFallback.rot = targetAngle;
+            posObj.x += Math.sin(targetAngle) * moveSpeed;
+            posObj.z += Math.cos(targetAngle) * moveSpeed;
           } else {
             targetMovePos = null;
           }
         }
-
-        // 限制海域邊界
-        boatGroup.position.x = Math.max(-95, Math.min(95, boatGroup.position.x));
-        boatGroup.position.z = Math.max(-95, Math.min(95, boatGroup.position.z));
+        posObj.x = Math.max(-90, Math.min(90, posObj.x));
+        posObj.z = Math.max(-90, Math.min(90, posObj.z));
       }
 
-      // 船身隨海浪搖晃
-      boatGroup.position.y = Math.sin(elapsed * 2.5) * 0.08;
-      boatGroup.rotation.z = Math.sin(elapsed * 2.0) * 0.04;
+      if (webglReady) {
+        boatGroup.position.y = Math.sin(elapsed * 2.5) * 0.08;
+        boatGroup.rotation.z = Math.sin(elapsed * 2.0) * 0.04;
 
-      // 更新 3D 魚群陰影
-      let nearSpot = false;
-      fishSpots.forEach(s => {
-        s.mesh.position.x += s.vx;
-        s.mesh.position.z += s.vz;
-        if (Math.abs(s.mesh.position.x) > 85) s.vx *= -1;
-        if (Math.abs(s.mesh.position.z) > 85) s.vz *= -1;
-        const d = boatGroup.position.distanceTo(s.mesh.position);
-        if (d < 6.5) nearSpot = true;
-      });
+        fishSpots.forEach(s => {
+          s.mesh.position.x += s.vx;
+          s.mesh.position.z += s.vz;
+          if (Math.abs(s.mesh.position.x) > 85) s.vx *= -1;
+          if (Math.abs(s.mesh.position.z) > 85) s.vz *= -1;
+        });
 
-      // 稀有突發巨魚事件計時（冷卻 150 秒 + 每次低機率檢定）
+        const camDist = 16;
+        const camHeight = 10.5;
+        const desiredX = boatGroup.position.x - Math.sin(boatGroup.rotation.y + camYaw) * camDist;
+        const desiredZ = boatGroup.position.z - Math.cos(boatGroup.rotation.y + camYaw) * camDist;
+        camera.position.lerp(new THREE.Vector3(desiredX, camHeight, desiredZ), 0.1);
+        camera.lookAt(boatGroup.position.x, 1.2, boatGroup.position.z);
+        renderer.render(scene, camera);
+      }
+
+      // 稀有突發巨魚事件計時
       if (mode === '3d' && !isCapsized() && document.getElementById('start-overlay').classList.contains('hidden')) {
         if (!giantActiveInWorld) {
           giantEventCooldown -= dt;
           if (giantEventCooldown <= 0) {
-            giantEventCooldown = 150; // 重設 2.5 分鐘冷卻
-            if (Math.random() < 0.25) { // 稀有觸發
-              triggerGiantAppearance();
-            }
+            giantEventCooldown = 150;
+            if (Math.random() < 0.25) triggerGiantAppearance();
           }
-        } else {
+        } else if (webglReady) {
           giantSwirlMesh.rotation.y += dt * 2.2;
-          const scalePulse = 1 + Math.sin(elapsed * 5) * 0.15;
-          giantSwirlMesh.scale.set(scalePulse, 1, scalePulse);
-          if (boatGroup.position.distanceTo(giantSwirlMesh.position) < 7.5) {
+          const distToGiant = boatGroup.position.distanceTo(giantSwirlMesh.position);
+          if (distToGiant < 7.5) {
             giantActiveInWorld = false;
             giantSwirlMesh.visible = false;
             document.getElementById('giant-modal').classList.remove('hidden');
           }
         }
       }
-
-      // 提示列狀態
-      if (mode === '3d') {
-        const banner = document.getElementById('status-banner');
-        if (giantActiveInWorld) {
-          banner.textContent = '🚨 警報！海面出現紅光巨魚漩渦！駛近可觸發稀有突發追擊！';
-          banner.className = 'px-4 py-1.5 rounded-full bg-rose-950/90 border border-rose-500 text-xs text-rose-200 font-bold shadow-lg';
-        } else if (nearSpot) {
-          banner.textContent = '✨ 偵測到水下神秘黑影！魚群密集度高，快按「放釣竿」！';
-          banner.className = 'px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-400 text-xs text-emerald-200 font-bold shadow-lg';
-        } else {
-          banner.textContent = '🧭 駕船探索海域尋找黑影，或隨時按下「放釣竿」下潛盲釣！';
-          banner.className = 'px-4 py-1.5 rounded-full bg-slate-900/85 border border-cyan-500/30 text-xs text-cyan-200 font-medium shadow-lg';
-        }
-      }
-
-      // 第三人稱跟隨攝影機
-      const camDist = 16;
-      const camHeight = 10.5;
-      const desiredX = boatGroup.position.x - Math.sin(boatGroup.rotation.y + camYaw) * camDist;
-      const desiredZ = boatGroup.position.z - Math.cos(boatGroup.rotation.y + camYaw) * camDist;
-      camera.position.lerp(new THREE.Vector3(desiredX, camHeight, desiredZ), 0.08);
-      camera.lookAt(boatGroup.position.x, 1.2, boatGroup.position.z);
     }
 
     function triggerGiantAppearance() {
       giantActiveInWorld = true;
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 24 + Math.random() * 22;
-      giantSwirlMesh.position.set(
-        Math.max(-80, Math.min(80, boatGroup.position.x + Math.sin(angle) * dist)),
-        0.15,
-        Math.max(-80, Math.min(80, boatGroup.position.z + Math.cos(angle) * dist))
-      );
-      giantSwirlMesh.visible = true;
+      if (webglReady) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 22 + Math.random() * 18;
+        giantSwirlMesh.position.set(
+          Math.max(-80, Math.min(80, boatGroup.position.x + Math.sin(angle) * dist)),
+          0.15,
+          Math.max(-80, Math.min(80, boatGroup.position.z + Math.cos(angle) * dist))
+        );
+        giantSwirlMesh.visible = true;
+      }
       playTone(220, 'sawtooth', 0.4, 0.15);
       showToast('⚠️ 海域遠處出現稀有巨魚紅光漩渦！', 'rose');
     }
 
     // ==================== 6. 2D 水下剖面盲釣系統 ====================
-    const c2d = document.getElementById('canvas-2d');
-    const ctx2d = c2d.getContext('2d');
-
-    let hook = { x: 0, y: 90, vy: 2.8, targetX: 0 };
+    let hook = { x: 0, y: 110, vy: 2.5, targetX: 0 };
     let underwaterFishes = [];
     let hookedFish = null;
-    let fightProgress = 35; // 0 ~ 100
-    let fightTension = 30;  // 0 ~ 100 (>100斷線或翻船)
+    let fightProgress = 35;
+    let fightTension = 28;
 
     function setFishingUIHidden(hide) {
       const upPanel = document.getElementById('upgrade-panel');
       const zPanel = document.getElementById('zone-panel');
+      const mobileToggles = document.getElementById('panel-toggles');
       if (hide) {
         upPanel.classList.add('fishing-hidden');
-        zPanel.classList.add('opacity-0', 'pointer-events-none');
+        upPanel.classList.add('hidden');
+        zPanel.classList.add('hidden');
+        mobileToggles.classList.add('hidden');
       } else {
         upPanel.classList.remove('fishing-hidden');
-        zPanel.classList.remove('opacity-0', 'pointer-events-none');
+        // 桌面版自動恢復顯示，手機版保持可透過按鈕開啟
+        if (window.innerWidth >= 640) {
+          upPanel.classList.remove('hidden');
+          zPanel.classList.remove('hidden');
+        }
+        mobileToggles.classList.remove('hidden');
       }
     }
 
@@ -770,11 +746,16 @@
         updateTopHUD();
       }
 
+      isResolvingCatch = false;
       isChasingGiant = chaseGiant;
+      hookedFish = null;
       mode = '2d_drop';
-      setFishingUIHidden(true); // 釣魚時自動收起右側升等四分頁面板
+      setFishingUIHidden(true);
 
+      c2d.width = window.innerWidth;
+      c2d.height = window.innerHeight;
       c2d.style.display = 'block';
+
       document.getElementById('btn-cast').classList.add('hidden');
       document.getElementById('btn-reel').classList.remove('hidden');
       document.getElementById('btn-cancel-fish').classList.remove('hidden');
@@ -802,20 +783,18 @@
           species: giant,
           isGiant: true,
           x: w * 0.5,
-          y: h * 0.68,
-          vx: 2.6,
-          radius: 56,
+          y: h * 0.65,
+          vx: 2.4,
+          radius: 54,
           layerName: '深海巨影漩渦'
         });
         return;
       }
 
-      // 依當前區域允許的深度層生成未知魚群剪影
       const pool = FISH_SPECIES.filter(f => zone.layers.includes(f.layer));
-      const count = 13 + state.luckLevel;
+      const count = 14 + state.luckLevel;
 
       for (let i = 0; i < count; i++) {
-        // 幸運值提升高階魚（B/A級與海底層）權重
         let candidate = pool[Math.floor(Math.random() * pool.length)];
         if (Math.random() < state.luckLevel * 0.06) {
           const rarePool = pool.filter(f => f.grade === 'A' || f.grade === 'B' || f.layer.startsWith('seabed'));
@@ -824,15 +803,15 @@
 
         const lInfo = LAYER_INFO[candidate.layer];
         const ratio = lInfo.minRatio + Math.random() * (lInfo.maxRatio - lInfo.minRatio);
-        const y = 130 + ratio * (h - 170);
-        const sizeScale = candidate.grade === 'A' ? 30 : candidate.grade === 'B' ? 25 : candidate.grade === 'C' ? 21 : 17;
+        const y = 135 + ratio * (h - 210);
+        const sizeScale = candidate.grade === 'A' ? 30 : candidate.grade === 'B' ? 25 : candidate.grade === 'C' ? 21 : 18;
 
         underwaterFishes.push({
           species: candidate,
           isGiant: false,
-          x: 60 + Math.random() * (w - 120),
+          x: 50 + Math.random() * (w - 100),
           y,
-          vx: (Math.random() > 0.5 ? 1 : -1) * (candidate.speed * (0.8 + Math.random() * 0.5)),
+          vx: (Math.random() > 0.5 ? 1 : -1) * (candidate.speed * (0.8 + Math.random() * 0.45)),
           radius: sizeScale,
           layerName: lInfo.name
         });
@@ -840,9 +819,7 @@
     }
 
     c2d.addEventListener('pointermove', e => {
-      if (mode === '2d_drop') {
-        hook.targetX = e.clientX;
-      }
+      if (mode === '2d_drop') hook.targetX = e.clientX;
     });
     c2d.addEventListener('pointerdown', e => {
       if (mode === '2d_drop') hook.targetX = e.clientX;
@@ -850,35 +827,42 @@
     });
 
     function handleReelInput() {
+      if (isResolvingCatch) return;
       if (mode === '2d_drop') {
-        // 加速下潛或提前提竿
         hook.vy += 2.2;
         playTone(520, 'sine', 0.08, 0.08);
-      } else if (mode === '2d_fight') {
-        const pullPower = 11 + state.rodLevel * 2.2;
+      } else if (mode === '2d_fight' && hookedFish) {
+        const pullPower = 12 + state.rodLevel * 2.4;
         fightProgress = Math.min(100, fightProgress + pullPower);
-        fightTension = Math.min(115, fightTension + (hookedFish.isGiant ? 16 : 11));
+        fightTension = Math.min(115, fightTension + (hookedFish.isGiant ? 15 : 10));
         playTone(320 + fightProgress * 3, 'triangle', 0.1, 0.1);
+
+        // 達 100% 立即觸發結算，不等待下一幀延遲
+        if (fightProgress >= 100) {
+          resolveCatchSuccess(hookedFish);
+        }
       }
     }
 
     function exitFishingTo3D() {
       mode = '3d';
       isChasingGiant = false;
+      isResolvingCatch = false;
       hookedFish = null;
       c2d.style.display = 'none';
-      setFishingUIHidden(false); // 恢復顯示右側升等四分頁面板
+      setFishingUIHidden(false);
       document.getElementById('btn-cast').classList.remove('hidden');
       document.getElementById('btn-reel').classList.add('hidden');
       document.getElementById('btn-cancel-fish').classList.add('hidden');
+      document.getElementById('status-banner').textContent = '🧭 點擊或滑動海面開船，按下「放釣竿」下潛盲釣！';
     }
 
     function update2DFishing(dt) {
+      if (isResolvingCatch) return;
       const w = c2d.width;
       const h = c2d.height;
       const zone = ZONES.find(z => z.id === state.currentZone) || ZONES[0];
 
-      // 繪製水下深度漸層背景
       const grad = ctx2d.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, '#38bdf8');
       grad.addColorStop(0.14, '#0284c7');
@@ -887,10 +871,9 @@
       ctx2d.fillStyle = grad;
       ctx2d.fillRect(0, 0, w, h);
 
-      // 繪製深度分層虛線與標示（不顯示魚種，只顯示水層名稱）
       zone.layers.forEach(layerKey => {
         const info = LAYER_INFO[layerKey];
-        const lineY = 130 + info.minRatio * (h - 170);
+        const lineY = 135 + info.minRatio * (h - 210);
         ctx2d.save();
         ctx2d.strokeStyle = 'rgba(125, 211, 252, 0.22)';
         ctx2d.setLineDash([8, 8]);
@@ -898,35 +881,28 @@
         ctx2d.moveTo(0, lineY);
         ctx2d.lineTo(w, lineY);
         ctx2d.stroke();
-        ctx2d.fillStyle = 'rgba(186, 230, 253, 0.65)';
-        ctx2d.font = 'bold 13px "Noto Sans TC"';
-        ctx2d.fillText(`▼ ${info.name}`, 20, lineY + 18);
+        ctx2d.fillStyle = 'rgba(186, 230, 253, 0.7)';
+        ctx2d.font = 'bold 12px "Noto Sans TC"';
+        ctx2d.fillText(`▼ ${info.name}`, 16, lineY + 16);
         ctx2d.restore();
       });
 
-      // 頂部海面船影
       ctx2d.fillStyle = '#0f172a';
-      ctx2d.fillRect(w / 2 - 45, 72, 90, 22);
+      ctx2d.fillRect(w / 2 - 42, 74, 84, 20);
 
-      // 更新並繪製未知水下黑影剪影（全盲釣：不顯示名稱與等級，僅顯示黑影＋「？」）
       underwaterFishes.forEach(f => {
         if (mode === '2d_drop') {
           f.x += f.vx;
-          if (f.x < 40 || f.x > w - 40) f.vx *= -1;
+          if (f.x < 35 || f.x > w - 35) f.vx *= -1;
         }
         ctx2d.save();
         ctx2d.translate(f.x, f.y);
         if (f.vx < 0) ctx2d.scale(-1, 1);
 
-        // 神秘黑影輪廓
-        ctx2d.fillStyle = f.isGiant ? 'rgba(127, 29, 29, 0.92)' : 'rgba(2, 6, 23, 0.86)';
-        ctx2d.shadowColor = f.isGiant ? '#f43f5e' : 'rgba(56, 189, 248, 0.35)';
-        ctx2d.shadowBlur = f.isGiant ? 22 : 10;
-
+        ctx2d.fillStyle = f.isGiant ? 'rgba(127, 29, 29, 0.92)' : 'rgba(2, 6, 23, 0.88)';
         ctx2d.beginPath();
         ctx2d.ellipse(0, 0, f.radius, f.radius * 0.52, 0, 0, Math.PI * 2);
         ctx2d.fill();
-        // 魚尾剪影
         ctx2d.beginPath();
         ctx2d.moveTo(-f.radius * 0.85, 0);
         ctx2d.lineTo(-f.radius * 1.45, -f.radius * 0.45);
@@ -934,10 +910,9 @@
         ctx2d.closePath();
         ctx2d.fill();
 
-        // 翻轉回來畫問號
         if (f.vx < 0) ctx2d.scale(-1, 1);
         ctx2d.fillStyle = f.isGiant ? '#fda4af' : '#7dd3fc';
-        ctx2d.font = `900 ${f.isGiant ? 22 : 14}px "Noto Sans TC"`;
+        ctx2d.font = `900 ${f.isGiant ? 20 : 14}px "Noto Sans TC"`;
         ctx2d.textAlign = 'center';
         ctx2d.textBaseline = 'middle';
         ctx2d.fillText(f.isGiant ? '？！' : '？', 0, 0);
@@ -945,66 +920,59 @@
       });
 
       if (mode === '2d_drop') {
-        // 鍵盤左右移動魚鉤閃避/瞄準黑影
         if (keys['KeyA'] || keys['ArrowLeft']) hook.targetX -= 7;
         if (keys['KeyD'] || keys['ArrowRight']) hook.targetX += 7;
-        hook.targetX = Math.max(30, Math.min(w - 30, hook.targetX));
-        hook.x += (hook.targetX - hook.x) * 0.16;
+        hook.targetX = Math.max(28, Math.min(w - 28, hook.targetX));
+        hook.x += (hook.targetX - hook.x) * 0.18;
         hook.y += hook.vy;
 
-        // 繪製釣線與魚鉤
         ctx2d.strokeStyle = '#e2e8f0';
         ctx2d.lineWidth = 2;
         ctx2d.beginPath();
-        ctx2d.moveTo(w / 2, 92);
+        ctx2d.moveTo(w / 2, 94);
         ctx2d.lineTo(hook.x, hook.y);
         ctx2d.stroke();
 
         ctx2d.fillStyle = '#fbbf24';
         ctx2d.beginPath();
-        ctx2d.arc(hook.x, hook.y, 7, 0, Math.PI * 2);
+        ctx2d.arc(hook.x, hook.y, 8, 0, Math.PI * 2);
         ctx2d.fill();
 
-        document.getElementById('status-banner').textContent = '🎣 移動滑鼠或 A/D 鍵控制魚鉤瞄準未知黑影（空白鍵加速下潛）！';
+        document.getElementById('status-banner').textContent = '🎣 左右滑動螢幕控制魚鉤，撞擊未知「？」黑影！';
 
-        // 碰撞偵測勾魚
         for (const f of underwaterFishes) {
-          if (Math.hypot(hook.x - f.x, hook.y - f.y) < f.radius + 8) {
+          if (Math.hypot(hook.x - f.x, hook.y - f.y) < f.radius + 10) {
             hookedFish = f;
             mode = '2d_fight';
-            fightProgress = 35;
-            fightTension = 28;
+            fightProgress = 36;
+            fightTension = 25;
             playTone(660, 'square', 0.2, 0.14);
             break;
           }
         }
 
-        // 觸底未勾中則自動收竿
-        if (hook.y > h - 25) {
+        if (hook.y > h - 75) {
           showToast('魚鉤觸底空竿返回！', 'slate');
           exitFishingTo3D();
         }
       } else if (mode === '2d_fight' && hookedFish) {
-        // 拉鋸戰邏輯（不透露魚名，只提示拉力強弱）
         const resistance = hookedFish.isGiant
-          ? Math.max(8, 22 - state.rodLevel * 1.4)
-          : Math.max(5, (hookedFish.species.grade === 'A' ? 16 : 11) - state.rodLevel * 1.1);
+          ? Math.max(7, 20 - state.rodLevel * 1.4)
+          : Math.max(4, (hookedFish.species.grade === 'A' ? 14 : 9) - state.rodLevel * 1.1);
 
-        fightProgress -= resistance * dt;
-        fightTension = Math.max(0, fightTension - (18 + state.rodLevel * 1.5) * dt);
+        fightProgress = Math.max(0, fightProgress - resistance * dt);
+        fightTension = Math.max(0, fightTension - (20 + state.rodLevel * 1.6) * dt);
 
-        // 魚在鉤上掙扎晃動
-        hook.x = w / 2 + Math.sin(performance.now() * 0.015) * 35;
-        hook.y = 130 + (1 - fightProgress / 100) * (h - 220);
+        hook.x = w / 2 + Math.sin(performance.now() * 0.015) * 30;
+        hook.y = 140 + (1 - fightProgress / 100) * (h - 240);
 
         ctx2d.strokeStyle = fightTension > 75 ? '#f43f5e' : '#38bdf8';
         ctx2d.lineWidth = 3;
         ctx2d.beginPath();
-        ctx2d.moveTo(w / 2, 92);
+        ctx2d.moveTo(w / 2, 94);
         ctx2d.lineTo(hook.x, hook.y);
         ctx2d.stroke();
 
-        // 畫掙扎中的未知黑影
         ctx2d.save();
         ctx2d.translate(hook.x, hook.y);
         ctx2d.fillStyle = hookedFish.isGiant ? '#881337' : '#020617';
@@ -1017,38 +985,32 @@
         ctx2d.fillText('？？？', 0, 6);
         ctx2d.restore();
 
-        // 繪製中央拉鋸戰進度條與張力條
-        const barW = Math.min(420, w - 60);
+        const barW = Math.min(380, w - 48);
         const bx = (w - barW) / 2;
-        const by = 115;
+        const by = 110;
 
-        ctx2d.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx2d.fillRect(bx - 12, by - 12, barW + 24, 92);
+        ctx2d.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx2d.fillRect(bx - 10, by - 10, barW + 20, 88);
 
-        const pullHint = hookedFish.isGiant
-          ? '🔥 恐怖級巨物拉力！連續點擊收線（注意張力勿爆表）！'
-          : hookedFish.species.grade === 'A' || hookedFish.species.grade === 'B'
-          ? '⚡ 強烈沉重拉力！疑似高價值大魚，快點擊收線！'
-          : '🎣 穩定拉力！點擊「用力收線」或空白鍵拉起！';
-
-        document.getElementById('status-banner').textContent = pullHint;
+        document.getElementById('status-banner').textContent = hookedFish.isGiant
+          ? '🔥 巨物拉力！連點「用力收線」拉滿 100%（注意張力）！'
+          : '⚡ 魚上鉤了！連點螢幕或「用力收線」拉滿 100%！';
 
         ctx2d.fillStyle = '#e2e8f0';
         ctx2d.font = 'bold 13px "Noto Sans TC"';
-        ctx2d.fillText(`拉起進度：${Math.round(fightProgress)}%`, bx, by + 10);
+        ctx2d.fillText(`拉起進度：${Math.min(100, Math.round(fightProgress))}%`, bx, by + 10);
         ctx2d.fillStyle = '#1e293b';
         ctx2d.fillRect(bx, by + 16, barW, 14);
         ctx2d.fillStyle = '#10b981';
-        ctx2d.fillRect(bx, by + 16, barW * (fightProgress / 100), 14);
+        ctx2d.fillRect(bx, by + 16, barW * (Math.min(100, fightProgress) / 100), 14);
 
         ctx2d.fillStyle = fightTension > 75 ? '#fda4af' : '#bae6fd';
-        ctx2d.fillText(`釣線張力（達 100% 危險）：${Math.round(fightTension)}%`, bx, by + 48);
+        ctx2d.fillText(`釣線張力（100%斷線）：${Math.round(fightTension)}%`, bx, by + 46);
         ctx2d.fillStyle = '#1e293b';
-        ctx2d.fillRect(bx, by + 54, barW, 14);
+        ctx2d.fillRect(bx, by + 52, barW, 14);
         ctx2d.fillStyle = fightTension > 75 ? '#f43f5e' : '#f59e0b';
-        ctx2d.fillRect(bx, by + 54, barW * (Math.min(100, fightTension) / 100), 14);
+        ctx2d.fillRect(bx, by + 52, barW * (Math.min(100, fightTension) / 100), 14);
 
-        // 勝利條件：拉出水面揭曉！
         if (fightProgress >= 100) {
           resolveCatchSuccess(hookedFish);
         } else if (fightTension >= 100 || fightProgress <= 0) {
@@ -1063,8 +1025,12 @@
       }
     }
 
-    // ==================== 7. 盲釣揭曉結算與巨魚暴富 ====================
+    // ==================== 7. 盲釣揭曉結算（徹底修復 100% 無反應問題） ====================
     function resolveCatchSuccess(caught) {
+      if (isResolvingCatch || !caught) return;
+      isResolvingCatch = true;
+      mode = 'modal';
+
       const sp = caught.species;
       const weight = Number((sp.minW + Math.random() * (sp.maxW - sp.minW)).toFixed(2));
       const baseValue = Math.round(weight * sp.pricePerKg);
@@ -1075,14 +1041,10 @@
       state.caughtDex[sp.id] = (state.caughtDex[sp.id] || 0) + 1;
       saveState();
 
-      // 關閉 2D 畫面但保持彈窗模式
+      // 立即隱藏 2D 畫布與收線按鈕
       c2d.style.display = 'none';
-      mode = 'modal';
-
-      const card = document.getElementById('catch-card');
-      card.classList.remove('reveal-anim');
-      void card.offsetWidth;
-      card.classList.add('reveal-anim');
+      document.getElementById('btn-reel').classList.add('hidden');
+      document.getElementById('btn-cancel-fish').classList.add('hidden');
 
       const badge = document.getElementById('catch-badge');
       const bonusRow = document.getElementById('catch-bonus-row');
@@ -1092,7 +1054,7 @@
         badge.className = 'inline-block px-3 py-1 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-xs font-black tracking-widest mb-2';
         bonusRow.classList.remove('hidden');
         document.getElementById('catch-mult').textContent = `x${mult.toFixed(1)} 巨額懸賞`;
-        spawnCoinExplosion(130);
+        spawnCoinExplosion(110);
         playJackpotSound();
       } else {
         badge.textContent = `✨ 盲釣揭曉・${sp.grade} 級魚獲！`;
@@ -1109,7 +1071,11 @@
       document.getElementById('catch-unit-price').textContent = `$${sp.pricePerKg} / kg`;
       document.getElementById('catch-total').textContent = `+$${totalEarned.toLocaleString()}`;
 
-      document.getElementById('catch-modal').classList.remove('hidden');
+      // 強制顯示結算視窗
+      const modal = document.getElementById('catch-modal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+
       updateAllUI();
     }
 
@@ -1119,7 +1085,6 @@
     }
 
     function triggerCapsize() {
-      // 真實世界 24 小時 (86,400,000 毫秒)
       state.capsizedUntil = Date.now() + 24 * 60 * 60 * 1000;
       saveState();
       exitFishingTo3D();
@@ -1132,7 +1097,6 @@
     }
 
     function getSkipDayCost() {
-      // 跳過一天花費越來越貴（指數 + 階梯遞增）
       return Math.round(1000 * Math.pow(1.65, state.skipCount));
     }
 
@@ -1151,7 +1115,6 @@
       state.money -= cost;
       state.skipCount += 1;
       state.castsLeft = getMaxDailyCasts();
-      // 若處於翻船倒數，跳過一天即代表經過 24 小時自動修復
       if (isCapsized()) {
         state.capsizedUntil = 0;
         document.getElementById('capsize-modal').classList.add('hidden');
@@ -1159,10 +1122,10 @@
       saveState();
       updateAllUI();
       playTone(600, 'triangle', 0.25);
-      showToast(`⏭️ 已花費 $${cost.toLocaleString()} 跳過一天！釣魚次數已補滿！`, 'cyan');
+      showToast(`⏭️ 已花費 $${cost.toLocaleString()} 跳過一天！次數已補滿！`, 'cyan');
     }
 
-    // ==================== 9. 升等、海域切換與強化 UI 渲染 ====================
+    // ==================== 9. 升等、海域切換與強化 UI ====================
     function getLevelUpCost() { return Math.round(450 * Math.pow(1.55, state.level - 1)); }
     function getShipUpCost()  { return Math.round(600 * Math.pow(1.6, state.shipLevel - 1)); }
     function getSpeedUpCost() { return Math.round(350 * Math.pow(1.5, state.speedLevel - 1)); }
@@ -1180,8 +1143,8 @@
           isCurrent
             ? 'bg-cyan-500/25 border-cyan-400 text-white'
             : unlocked
-            ? 'bg-slate-900/75 hover:bg-slate-800 border-slate-700 text-slate-200'
-            : 'bg-slate-950/70 border-slate-800 text-slate-500'
+            ? 'bg-slate-900/80 border-slate-700 text-slate-200'
+            : 'bg-slate-950/75 border-slate-800 text-slate-500'
         }`;
 
         btn.innerHTML = `
@@ -1201,11 +1164,14 @@
           }
           if (isCurrent) return;
           state.currentZone = z.id;
-          seaMat.color.setHex(z.waterColor);
-          scene.fog.color.setHex(z.fogColor);
-          spawn3DFishSpots();
+          if (webglReady) {
+            seaMat.color.setHex(z.waterColor);
+            scene.background.setHex(z.skyColor);
+            scene.fog.color.setHex(z.skyColor);
+          }
           saveState();
           renderZones();
+          if (window.innerWidth < 640) document.getElementById('zone-panel').classList.add('hidden');
           playTone(540, 'sine', 0.2);
           showToast(`⛵ 已航向「${z.name}」！`, 'cyan');
         };
@@ -1221,15 +1187,13 @@
         const cost = getLevelUpCost();
         const nextMaxCasts = 10 + state.level;
         container.innerHTML = `
-          <div class="bg-slate-900/80 rounded-xl p-3 border border-cyan-500/30">
-            <div class="flex justify-between items-center mb-1">
-              <span class="font-black text-cyan-300">船長等級 Lv.${state.level} → Lv.${state.level + 1}</span>
-            </div>
+          <div class="bg-slate-900/85 rounded-xl p-3 border border-cyan-500/30">
+            <div class="font-black text-cyan-300 mb-1">船長等級 Lv.${state.level} → Lv.${state.level + 1}</div>
             <p class="text-xs text-slate-300 leading-relaxed mb-3">
               • 每日免費釣魚上限提升至 <span class="text-emerald-400 font-bold">${nextMaxCasts} 次</span>（立即 +1 次）<br/>
               • 達 <span class="text-amber-300 font-bold">Lv.3</span> 解鎖第二區、達 <span class="text-amber-300 font-bold">Lv.6</span> 解鎖第三區！
             </p>
-            <button id="act-level-up" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-black text-xs cursor-pointer transition">
+            <button id="act-level-up" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-xs cursor-pointer">
               ⬆️ 支付 $${cost.toLocaleString()} 升級船長等級
             </button>
           </div>
@@ -1252,12 +1216,12 @@
       } else if (activeTab === 'ship') {
         const cost = getShipUpCost();
         container.innerHTML = `
-          <div class="bg-slate-900/80 rounded-xl p-3 border border-amber-500/30">
+          <div class="bg-slate-900/85 rounded-xl p-3 border border-amber-500/30">
             <div class="font-black text-amber-300 mb-1">漁船等級 Lv.${state.shipLevel} → Lv.${state.shipLevel + 1}</div>
             <p class="text-xs text-slate-300 leading-relaxed mb-3">
-              強化船體結構與遠洋穩定度，同步小幅提升航速與抗浪能力。
+              強化船體結構與遠洋穩定度，同步提升航速與抗浪能力。
             </p>
-            <button id="act-ship-up" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer transition">
+            <button id="act-ship-up" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer">
               🚢 支付 $${cost.toLocaleString()} 升級船隻等級
             </button>
           </div>
@@ -1266,7 +1230,9 @@
           if (state.money < cost) return showToast('資金不足！', 'rose');
           state.money -= cost;
           state.shipLevel += 1;
-          hullMesh.scale.set(1 + state.shipLevel * 0.05, 1 + state.shipLevel * 0.04, 1 + state.shipLevel * 0.05);
+          if (webglReady && hullMesh) {
+            hullMesh.scale.set(1 + state.shipLevel * 0.05, 1 + state.shipLevel * 0.04, 1 + state.shipLevel * 0.05);
+          }
           saveState();
           updateAllUI();
           playTone(580, 'triangle', 0.2);
@@ -1274,32 +1240,17 @@
         };
       } else if (activeTab === 'gear') {
         const items = [
-          {
-            title: `⚡ 船隻航速 Lv.${state.speedLevel}`,
-            desc: '加快 3D 海面巡航尋找黑影的速度。',
-            cost: getSpeedUpCost(),
-            onBuy: () => { state.speedLevel++; }
-          },
-          {
-            title: `🍀 幸運值 Lv.${state.luckLevel}`,
-            desc: '提高稀有 A/B 級魚種與高產海底生物出現機率。',
-            cost: getLuckUpCost(),
-            onBuy: () => { state.luckLevel++; }
-          },
-          {
-            title: `🎣 釣竿拉力 Lv.${state.rodLevel}`,
-            desc: '加快下潛並大幅提升拉鋸戰收線力道。',
-            cost: getRodUpCost(),
-            onBuy: () => { state.rodLevel++; }
-          }
+          { title: `⚡ 船隻航速 Lv.${state.speedLevel}`, desc: '加快海面巡航尋找黑影的速度。', cost: getSpeedUpCost(), onBuy: () => { state.speedLevel++; } },
+          { title: `🍀 幸運值 Lv.${state.luckLevel}`, desc: '提高稀有 A/B 級魚種與海底生物出現機率。', cost: getLuckUpCost(), onBuy: () => { state.luckLevel++; } },
+          { title: `🎣 釣竿拉力 Lv.${state.rodLevel}`, desc: '加快下潛並大幅提升拉鋸戰收線力道。', cost: getRodUpCost(), onBuy: () => { state.rodLevel++; } }
         ];
         items.forEach(item => {
           const card = document.createElement('div');
-          card.className = 'bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/80';
+          card.className = 'bg-slate-900/85 rounded-xl p-2.5 border border-slate-700/80';
           card.innerHTML = `
             <div class="font-bold text-cyan-200 text-xs mb-0.5">${item.title}</div>
             <div class="text-[11px] text-slate-400 mb-2">${item.desc}</div>
-            <button class="w-full py-2 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 font-bold text-xs border border-cyan-500/30 cursor-pointer transition">
+            <button class="w-full py-2 rounded-lg bg-slate-800 text-cyan-300 font-bold text-xs border border-cyan-500/30 cursor-pointer">
               升級 ($${item.cost.toLocaleString()})
             </button>
           `;
@@ -1314,15 +1265,13 @@
           container.appendChild(card);
         });
       } else if (activeTab === 'dex') {
-        // 未釣過的品種以「？？？」剪影隱藏，已釣過的顯示完整品種與每公斤單價
-        const allList = [...FISH_SPECIES, ...GIANT_SPECIES];
-        allList.forEach(sp => {
+        [...FISH_SPECIES, ...GIANT_SPECIES].forEach(sp => {
           const count = state.caughtDex[sp.id] || 0;
           const unlocked = count > 0;
           const lName = sp.layer ? LAYER_INFO[sp.layer].name : '稀有巨魚漩渦';
           const row = document.createElement('div');
           row.className = `p-2 rounded-xl border flex items-center justify-between text-xs ${
-            unlocked ? 'bg-slate-900/85 border-cyan-500/30' : 'bg-slate-950/70 border-slate-800 opacity-70'
+            unlocked ? 'bg-slate-900/85 border-cyan-500/30' : 'bg-slate-950/75 border-slate-800 opacity-75'
           }`;
           row.innerHTML = `
             <div class="flex items-center gap-2">
@@ -1352,10 +1301,6 @@
       document.getElementById('ui-level').textContent = state.level;
       document.getElementById('ui-casts').textContent = state.castsLeft;
       document.getElementById('ui-max-casts').textContent = getMaxDailyCasts();
-      document.getElementById('ui-ship-lv').textContent = state.shipLevel;
-      document.getElementById('ui-speed').textContent = (1 + (state.speedLevel - 1) * 0.25).toFixed(2);
-      document.getElementById('ui-luck').textContent = state.luckLevel;
-      document.getElementById('ui-rod').textContent = state.rodLevel;
       document.getElementById('ui-skip-cost').textContent = getSkipDayCost().toLocaleString();
     }
 
@@ -1365,13 +1310,13 @@
       renderUpgradeTab();
     }
 
-    // ==================== 10. 真實世界時鐘與翻船倒數計時 ====================
+    // ==================== 10. 真實世界時鐘與翻船倒數 ====================
     function updateRealClock() {
       checkRealDayReset();
       const now = new Date();
       const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-      document.getElementById('ui-real-date').textContent = `${dateStr} (真實世界時間)`;
+      document.getElementById('ui-real-date').textContent = dateStr;
       document.getElementById('ui-real-clock').textContent = timeStr;
 
       if (isCapsized()) {
@@ -1388,7 +1333,7 @@
     }
     setInterval(updateRealClock, 1000);
 
-    // ==================== 11. 提示吐司與事件綁定 ====================
+    // ==================== 11. 事件綁定 ====================
     function showToast(msg, color = 'cyan') {
       const box = document.getElementById('toast-box');
       const el = document.createElement('div');
@@ -1399,13 +1344,10 @@
         emerald: 'border-emerald-400/60 text-emerald-200',
         slate: 'border-slate-500/60 text-slate-200'
       };
-      el.className = `px-4 py-2 rounded-xl bg-slate-900/95 border ${colorMap[color] || colorMap.cyan} text-xs font-bold shadow-xl transition-opacity duration-300`;
+      el.className = `px-4 py-2 rounded-xl bg-slate-900/95 border ${colorMap[color] || colorMap.cyan} text-xs font-bold shadow-xl text-center`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 320);
-      }, 2800);
+      setTimeout(() => el.remove(), 2600);
     }
 
     document.getElementById('btn-start-game').onclick = () => {
@@ -1446,9 +1388,28 @@
       startFishing(true);
     };
 
+    // 點擊「收下魚獲並繼續航行」按鈕關閉結算並返回 3D 海面
     document.getElementById('btn-catch-confirm').onclick = () => {
-      document.getElementById('catch-modal').classList.add('hidden');
+      const modal = document.getElementById('catch-modal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
       exitFishingTo3D();
+    };
+
+    // 手機抽屜展開/收合
+    document.getElementById('toggle-zone-mobile').onclick = () => {
+      document.getElementById('zone-panel').classList.toggle('hidden');
+      document.getElementById('upgrade-panel').classList.add('hidden');
+    };
+    document.getElementById('close-zone-mobile').onclick = () => {
+      document.getElementById('zone-panel').classList.add('hidden');
+    };
+    document.getElementById('toggle-upgrade-mobile').onclick = () => {
+      document.getElementById('upgrade-panel').classList.toggle('hidden');
+      document.getElementById('zone-panel').classList.add('hidden');
+    };
+    document.getElementById('close-upgrade-mobile').onclick = () => {
+      document.getElementById('upgrade-panel').classList.add('hidden');
     };
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1476,7 +1437,6 @@
       const elapsed = now / 1000;
 
       update3DWorld(dt, elapsed);
-      renderer.render(scene, camera);
 
       if (mode === '2d_drop' || mode === '2d_fight') {
         update2DFishing(dt);
@@ -1488,4 +1448,4 @@
     requestAnimationFrame(animate);
   </script>
 </body>
-</html>
+  </html>
