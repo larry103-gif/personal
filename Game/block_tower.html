@@ -131,7 +131,7 @@
     font-weight: 700;
   }
   #speed-slider {
-    width: 88px;
+    width: 96px;
     accent-color: #feca57;
     cursor: pointer;
   }
@@ -139,7 +139,7 @@
     font-size: 13px;
     font-weight: 800;
     color: #feca57;
-    min-width: 38px;
+    min-width: 44px;
     text-align: right;
   }
   #auto-btn {
@@ -285,9 +285,9 @@
       </button>
     </div>
     <div class="wave-controls">
-      <div class="speed-slider-box" title="拖曳調整遊戲速度 (1.0x ~ 10.0x)">
+      <div class="speed-slider-box" title="拖曳調整遊戲速度 (1.0x ~ 20.0x)">
         <label for="speed-slider">倍速</label>
-        <input type="range" id="speed-slider" min="1" max="10" step="0.5" value="1">
+        <input type="range" id="speed-slider" min="1" max="20" step="0.5" value="1">
         <span id="speed-val">1.0x</span>
       </div>
       <button id="auto-btn">待機自動: 關</button>
@@ -295,7 +295,7 @@
     </div>
   </div>
 </div>
-<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 拖曳倍速滑桿可自由調整 1.0x ～ 10.0x</div>
+<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 拖曳倍速滑桿可自由調整 1.0x ～ 20.0x</div>
 
 <script>
 const canvas = document.getElementById('gameCanvas');
@@ -911,7 +911,7 @@ function stepSimulation(dt) {
 function loop() {
   if (gameState !== 'PLAYING') return;
 
-  // 高倍速下拆分為多個子步進，確保 10 倍速時子彈命中與砲塔冷卻精準無誤差
+  // 拆分為多個子步進，確保 20 倍速下子彈命中與砲塔冷卻精準無誤差
   const subSteps = Math.ceil(gameSpeed / 2);
   const subDt = gameSpeed / subSteps;
   for (let s = 0; s < subSteps; s++) {
