@@ -12,12 +12,7 @@
     user-select: none;
   }
   body {
-    background-color: #0b0d14;
-    background-image: 
-      radial-gradient(circle at 50% 35%, #192136 0%, #0b0d14 75%),
-      linear-gradient(rgba(72, 219, 251, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(72, 219, 251, 0.03) 1px, transparent 1px);
-    background-size: 100% 100%, 40px 40px, 40px 40px;
+    background: radial-gradient(circle at center, #1f2436 0%, #0d0f17 100%);
     color: #f1f2f6;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
@@ -25,28 +20,29 @@
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    overflow: hidden;
+    padding: 16px;
+    overflow-x: auto;
   }
-  #game-shell {
-    border-radius: 14px;
+  #game-card {
+    width: 100%;
+    max-width: 780px;
+    background: #1b1f2e;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(72, 219, 251, 0.06);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     overflow: hidden;
-    background: #181b28;
   }
   #top-bar {
-    width: 780px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 13px 22px;
-    background: linear-gradient(180deg, #222638 0%, #1b1e2d 100%);
+    padding: 12px 20px;
+    background: #212638;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
   .stat {
     font-size: 16px;
     font-weight: 700;
-    letter-spacing: 0.5px;
   }
   .gold { color: #feca57; }
   .lives { color: #ff6b6b; }
@@ -54,38 +50,40 @@
 
   #game-wrapper {
     position: relative;
-    width: 780px;
-    height: 480px;
+    width: 100%;
+    aspect-ratio: 780 / 480;
   }
   canvas {
     display: block;
-    background-color: #161925;
+    width: 100%;
+    height: 100%;
+    background-color: #181c28;
     cursor: crosshair;
   }
 
   #bottom-bar {
-    width: 780px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 18px;
-    background: linear-gradient(180deg, #1b1e2d 0%, #151824 100%);
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    background: #212638;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     gap: 8px;
   }
   .tower-select {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
   }
   .tower-btn {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #262b3d;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #2c3246;
+    border: 2px solid transparent;
     color: #fff;
-    padding: 7px 12px;
+    padding: 7px 10px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 13px;
@@ -93,16 +91,15 @@
     transition: all 0.15s;
   }
   .tower-btn:hover:not(.locked) {
-    background: #32384f;
-    transform: translateY(-1px);
+    background: #384058;
   }
   .tower-btn.active {
     border-color: #feca57;
-    background: #2f354a;
-    box-shadow: 0 0 14px rgba(254, 202, 87, 0.25);
+    background: #353b48;
+    box-shadow: 0 0 12px rgba(254, 202, 87, 0.3);
   }
   .tower-btn.disabled {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   .tower-btn.locked {
@@ -114,27 +111,48 @@
     border-radius: 3px;
     display: inline-block;
   }
+  .wave-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #auto-btn {
+    background: #2c3246;
+    color: #c8d6e5;
+    border: 2px solid #434c66;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  #auto-btn.on {
+    background: rgba(72, 219, 251, 0.16);
+    border-color: #48dbfb;
+    color: #48dbfb;
+    box-shadow: 0 0 12px rgba(72, 219, 251, 0.25);
+  }
   #wave-btn {
-    background: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
-    color: #0b0d14;
+    background: #1dd1a1;
+    color: #161822;
     border: none;
-    padding: 10px 20px;
+    padding: 9px 16px;
     font-size: 14px;
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 4px 15px rgba(29, 209, 161, 0.25);
-    transition: transform 0.1s, filter 0.2s;
+    transition: transform 0.1s, background 0.2s;
   }
   #wave-btn:hover:not(:disabled) {
-    filter: brightness(1.08);
-    transform: translateY(-1px);
+    background: #10ac84;
+    transform: scale(1.03);
   }
   #wave-btn:disabled {
-    background: #2f3542;
-    color: #8395a7;
-    box-shadow: none;
+    background: #434c66;
+    color: #a4b0be;
     cursor: default;
   }
 
@@ -158,8 +176,7 @@
   #overlay {
     position: absolute;
     inset: 0;
-    background: rgba(14, 17, 26, 0.9);
-    backdrop-filter: blur(4px);
+    background: rgba(18, 21, 32, 0.92);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -171,7 +188,6 @@
     font-size: 36px;
     color: #48dbfb;
     margin-bottom: 12px;
-    text-shadow: 0 0 20px rgba(72, 219, 251, 0.35);
   }
   #overlay p {
     font-size: 15px;
@@ -180,29 +196,29 @@
     margin-bottom: 24px;
   }
   #start-btn {
-    background: linear-gradient(135deg, #48dbfb 0%, #0abde3 100%);
-    color: #0b0d14;
+    background: #48dbfb;
+    color: #161822;
     border: none;
-    padding: 12px 34px;
+    padding: 12px 32px;
     font-size: 18px;
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(72, 219, 251, 0.3);
   }
   #start-btn:hover {
-    filter: brightness(1.08);
+    background: #0abde3;
   }
   .hint {
-    margin-top: 14px;
+    margin-top: 10px;
     font-size: 13px;
-    color: #636e88;
+    color: #8395a7;
+    text-align: center;
   }
 </style>
 </head>
 <body>
 
-<div id="game-shell">
+<div id="game-card">
   <div id="top-bar">
     <div class="stat">波次: <span class="wave" id="wave-txt">0 / 100</span></div>
     <div class="stat">金幣: <span class="gold" id="gold-txt">500</span></div>
@@ -242,10 +258,13 @@
         <span class="dot" style="background:#a29bfe;"></span> 電磁塔 ($280)
       </button>
     </div>
-    <button id="wave-btn">派出第 1 波</button>
+    <div class="wave-controls">
+      <button id="auto-btn">待機自動: 關</button>
+      <button id="wave-btn">派出第 1 波</button>
+    </div>
   </div>
 </div>
-<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 累積金幣自動解鎖高階砲塔</div>
+<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 開啟「待機自動」可自動連續派兵</div>
 
 <script>
 const canvas = document.getElementById('gameCanvas');
@@ -255,6 +274,7 @@ const waveTxt = document.getElementById('wave-txt');
 const goldTxt = document.getElementById('gold-txt');
 const livesTxt = document.getElementById('lives-txt');
 const waveBtn = document.getElementById('wave-btn');
+const autoBtn = document.getElementById('auto-btn');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayDesc = document.getElementById('overlay-desc');
@@ -305,6 +325,8 @@ const MAX_WAVES = 100;
 let selectedType = 'basic';
 let hoverCell = null;
 let unlockedTowers = new Set(['basic', 'ice', 'sniper', 'mortar']);
+let autoWave = false;
+let autoDelayTimer = 0;
 
 let towers = [];
 let enemies = [];
@@ -398,13 +420,13 @@ class Enemy {
     ctx.save();
     ctx.fillStyle = this.slowTimer > 0 ? '#74b9ff' : (this.isBoss ? '#ee5253' : '#ff6b6b');
     ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
-    ctx.strokeStyle = '#0b0d14';
+    ctx.strokeStyle = '#161822';
     ctx.lineWidth = 2;
     ctx.strokeRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
 
     const barW = this.size + 6;
     const hpRatio = Math.max(0, this.hp / this.maxHp);
-    ctx.fillStyle = '#262b3d';
+    ctx.fillStyle = '#2f3542';
     ctx.fillRect(this.x - barW / 2, this.y - this.size / 2 - 8, barW, 4);
     ctx.fillStyle = '#1dd1a1';
     ctx.fillRect(this.x - barW / 2, this.y - this.size / 2 - 8, barW * hpRatio, 4);
@@ -537,7 +559,7 @@ class Tower {
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    ctx.fillStyle = '#252a3d';
+    ctx.fillStyle = '#2f3542';
     ctx.fillRect(-15, -15, 30, 30);
     ctx.strokeStyle = this.color;
     ctx.lineWidth = 2;
@@ -608,6 +630,7 @@ function startNextWave() {
   if (waveActive || wave >= MAX_WAVES) return;
   wave++;
   waveActive = true;
+  autoDelayTimer = 0;
   waveBtn.disabled = true;
   waveBtn.textContent = `第 ${wave} 波進攻中...`;
   updateUI();
@@ -645,20 +668,31 @@ function updateUI() {
 }
 
 function drawGridAndPath() {
-  // 棋盤背景微明暗交錯，讓格線更有質感
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let c = 0; c <= COLS; c++) {
+    ctx.beginPath();
+    ctx.moveTo(OFFSET_X + c * TILE, 0);
+    ctx.lineTo(OFFSET_X + c * TILE, canvas.height);
+    ctx.stroke();
+  }
+  for (let r = 0; r <= ROWS; r++) {
+    ctx.beginPath();
+    ctx.moveTo(OFFSET_X, r * TILE);
+    ctx.lineTo(OFFSET_X + COLS * TILE, r * TILE);
+    ctx.stroke();
+  }
+
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       if (pathGrid[r][c]) {
-        ctx.fillStyle = '#252b3d';
-      } else {
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#181c29' : '#151824';
+        ctx.fillStyle = '#282e42';
+        ctx.fillRect(OFFSET_X + c * TILE, r * TILE, TILE, TILE);
       }
-      ctx.fillRect(OFFSET_X + c * TILE, r * TILE, TILE, TILE);
     }
   }
 
-  // 路徑中心指引線
-  ctx.strokeStyle = 'rgba(72, 219, 251, 0.12)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.lineWidth = 4;
   ctx.beginPath();
   WAYPOINTS.forEach((wp, idx) => {
@@ -669,7 +703,6 @@ function drawGridAndPath() {
   });
   ctx.stroke();
 
-  // 起點與終點
   const start = WAYPOINTS[0];
   const end = WAYPOINTS[WAYPOINTS.length - 1];
   ctx.fillStyle = '#ff6b6b';
@@ -696,7 +729,7 @@ function drawHoverPreview() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(11, 13, 20, 0.9)';
+    ctx.fillStyle = 'rgba(22, 24, 34, 0.88)';
     ctx.fillRect(cx - 48, cy - 38, 96, 22);
     ctx.fillStyle = '#feca57';
     ctx.font = 'bold 12px sans-serif';
@@ -758,6 +791,13 @@ function loop() {
     }
     waveBtn.disabled = false;
     waveBtn.textContent = `派出第 ${wave + 1} 波`;
+    autoDelayTimer = 45; // 待機模式波次間隔緩衝（約 0.75 秒）
+  } else if (!waveActive && autoWave && wave < MAX_WAVES) {
+    if (autoDelayTimer > 0) {
+      autoDelayTimer--;
+    } else {
+      startNextWave();
+    }
   }
 
   for (let i = enemies.length - 1; i >= 0; i--) {
@@ -862,20 +902,29 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-canvas.addEventListener('mousemove', (e) => {
+// 換算縮放後的滑鼠座標，確保任何視窗寬度下點擊精準
+function getGridCellFromEvent(e) {
   const rect = canvas.getBoundingClientRect();
-  const c = Math.floor((e.clientX - rect.left - OFFSET_X) / TILE);
-  const r = Math.floor((e.clientY - rect.top) / TILE);
-  hoverCell = { c, r };
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const canvasX = (e.clientX - rect.left) * scaleX;
+  const canvasY = (e.clientY - rect.top) * scaleY;
+  const c = Math.floor((canvasX - OFFSET_X) / TILE);
+  const r = Math.floor(canvasY / TILE);
+  return { c, r };
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  hoverCell = getGridCellFromEvent(e);
 });
 
 canvas.addEventListener('mouseleave', () => {
   hoverCell = null;
 });
 
-canvas.addEventListener('click', () => {
-  if (gameState !== 'PLAYING' || !hoverCell) return;
-  const { c, r } = hoverCell;
+canvas.addEventListener('click', (e) => {
+  if (gameState !== 'PLAYING') return;
+  const { c, r } = getGridCellFromEvent(e);
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
 
   const existing = towers.find(t => t.c === c && t.r === r);
@@ -898,8 +947,8 @@ canvas.addEventListener('click', () => {
 
 canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  if (gameState !== 'PLAYING' || !hoverCell) return;
-  const { c, r } = hoverCell;
+  if (gameState !== 'PLAYING') return;
+  const { c, r } = getGridCellFromEvent(e);
   const idx = towers.findIndex(t => t.c === c && t.r === r);
   if (idx !== -1) {
     const t = towers[idx];
@@ -921,6 +970,15 @@ towerBtns.forEach(btn => {
   });
 });
 
+autoBtn.addEventListener('click', () => {
+  autoWave = !autoWave;
+  autoBtn.textContent = autoWave ? '待機自動: 開' : '待機自動: 關';
+  autoBtn.classList.toggle('on', autoWave);
+  if (autoWave && gameState === 'PLAYING' && !waveActive && wave < MAX_WAVES) {
+    startNextWave();
+  }
+});
+
 waveBtn.addEventListener('click', startNextWave);
 
 startBtn.addEventListener('click', () => {
@@ -934,6 +992,7 @@ startBtn.addEventListener('click', () => {
   particles = [];
   spawnQueue = [];
   waveActive = false;
+  autoDelayTimer = 0;
   unlockedTowers = new Set(['basic', 'ice', 'sniper', 'mortar']);
   selectedType = 'basic';
   towerBtns.forEach(b => b.classList.toggle('active', b.dataset.type === 'basic'));
@@ -943,6 +1002,7 @@ startBtn.addEventListener('click', () => {
   overlay.style.display = 'none';
   gameState = 'PLAYING';
   updateUI();
+  if (autoWave) startNextWave();
   loop();
 });
 
