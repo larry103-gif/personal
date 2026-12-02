@@ -65,6 +65,7 @@
        ===================================================================== -->
   <script>
     const APP_CONFIG = {
+      appName: '深海傳奇：釣魚大亨',
       emailjs: {
         publicKey: 'w944FFd1_403jmOVb',
         serviceId: 'service_f6dcdhq',
@@ -174,7 +175,7 @@
       </button>
       <div class="text-right hidden sm:block">
         <div id="ui-real-date" class="text-[10px] text-cyan-300 font-medium">2026/12/02</div>
-        <div id="ui-real-clock" class="text-xs font-black tracking-wider text-white">19:10:00</div>
+        <div id="ui-real-clock" class="text-xs font-black tracking-wider text-white">19:17:00</div>
       </div>
       <button id="btn-skip-day" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-bold text-white cursor-pointer text-left">
         <div>⏭️ 跳過一天</div>
@@ -564,6 +565,7 @@
           APP_CONFIG.emailjs.serviceId,
           APP_CONFIG.emailjs.templateId,
           {
+            app_name: APP_CONFIG.appName,
             to_email: email,
             to_name: name,
             passcode: code
