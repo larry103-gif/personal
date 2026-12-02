@@ -6,7 +6,7 @@
     <title>拼豆工作室 Perler Beads Studio</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts -->
+    <!-- 引入 Google Fonts --
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- 引入 FontAwesome 圖示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -159,7 +159,7 @@
                 </div>
                 <div class="hidden sm:flex flex-col items-end border-l border-[#E5D5C0] pl-3">
                     <span class="text-[10px] font-bold text-[#7A6558]">已解鎖圖稿</span>
-                    <span id="unlockedCountText" class="text-xs font-black text-sky-600">30 / 250 款</span>
+                    <span id="unlockedCountText" class="text-xs font-black text-sky-600">10 / 1000 款</span>
                 </div>
             </div>
 
@@ -187,7 +187,7 @@
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
             <div class="inline-flex items-center gap-2 bg-amber-100 border-2 border-amber-300 text-amber-900 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-4 shadow-sm">
                 <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
-                <span>手作像素工藝模擬器 · 250 款圖稿解鎖與最大 64×64 釘板</span>
+                <span>手作像素工藝模擬器 · 1000 款圖稿與 LV.100 升等解鎖系統</span>
             </div>
             
             <div class="flex items-center justify-center gap-3 sm:gap-4 mb-3">
@@ -242,7 +242,7 @@
                     <span class="inline-block bg-sky-100 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">選項二 · 療癒手作</span>
                     <h2 class="text-2xl sm:text-3xl font-black text-[#4A3B32] mb-2">圖案臨摹</h2>
                     <p class="text-sm text-[#7A6558] leading-relaxed">
-                        多達 250 款可愛像素圖稿！完成作品與升等可持續解鎖全新主題圖庫，享受療癒拼豆樂趣。
+                        收錄高達 1,000 款可愛像素圖稿！每升 1 級自動解鎖 10 款新圖案，一路挑戰至 LV.100 宗師殿堂。
                     </p>
                 </div>
                 <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-sky-600 font-bold text-sm pointer-events-none">
@@ -316,14 +316,10 @@
                     <button type="button" onclick="changeGridSize(64)" data-size="64" class="grid-size-btn px-2 py-1 rounded-lg text-xs font-bold text-[#4A3B32] hover:bg-[#F3E5D0]">64×64</button>
                     <div class="flex items-center gap-1 pl-1 border-l border-[#E5D5C0]">
                         <input type="number" id="customGridSizeInput" min="8" max="64" value="24" class="w-11 bg-white border border-[#E5D5C0] rounded-lg px-1.5 py-0.5 text-xs font-black text-center text-[#4A3B32] focus:outline-none focus:border-rose-400" title="輸入 8~64">
-                        <button type="button" onclick="applyCustomGridSize()" class="px-2 py-1 rounded-lg text-[11px] font-black bg-rose-500 hover:bg-rose-600 text-white">套用</button>
-                    </div>
-                </div>
-
-                <!-- 臨摹 / 挑戰圖案選擇器 (分類篩選 + 250款圖稿選單) -->
+                <!-- 臨摹 / 挑戰圖案選擇器 (分類篩選 + 1000款圖稿選單 + 圖鑑總覽) -->
                 <div id="templateControls" class="hidden flex items-center gap-1.5 flex-wrap">
                     <select id="templateCategoryFilter" onchange="populateTemplateSelect()" class="bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#4A3B32] focus:outline-none focus:border-sky-400">
-                        <option value="all">全部圖庫 (250)</option>
+                        <option value="all">全部圖庫 (1000)</option>
                         <option value="unlocked">已解鎖圖稿</option>
                         <option value="classic">經典手作</option>
                         <option value="animal">萌寵動物</option>
@@ -332,8 +328,12 @@
                         <option value="space">太空奇幻</option>
                         <option value="item">生活寶物</option>
                     </select>
-                    <select id="templateSelect" onchange="selectTemplate(this.value)" class="bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#4A3B32] max-w-[210px] sm:max-w-[260px] focus:outline-none focus:border-sky-400">
+                    <select id="templateSelect" onchange="selectTemplate(this.value)" class="bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#4A3B32] max-w-[200px] sm:max-w-[240px] focus:outline-none focus:border-sky-400">
                     </select>
+                    <button type="button" onclick="openTemplateCatalogModal()" class="bead-btn bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1" title="查看全部 1000 款圖案解鎖進度">
+                        <i class="fa-solid fa-grid-2"></i>
+                        <span>圖鑑總覽</span>
+                    </button>
                 </div>
 
                 <!-- 限時挑戰計時器與完成結算按鈕 -->
@@ -562,9 +562,9 @@
             </div>
             <span class="inline-block bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full mb-2">恭喜創作者升等！</span>
             <h3 id="levelUpHeading" class="font-black text-2xl sm:text-3xl text-[#4A3B32] mb-1">晉升為 LV.2 巧手學徒！</h3>
-            <p id="levelUpSubtext" class="text-xs sm:text-sm text-[#7A6558] mb-4">已為您解鎖全新一批像素圖稿！快去圖案臨摹與限時挑戰體驗吧！</p>
+            <p id="levelUpSubtext" class="text-xs sm:text-sm text-[#7A6558] mb-4">已為您新解鎖 10 款專屬像素圖稿！快去圖案臨摹與限時挑戰體驗吧！</p>
             <div class="bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-2xl p-3 mb-5 text-xs font-bold text-[#4A3B32]">
-                目前可用圖稿總數：<span id="levelUpUnlockedTotal" class="text-sky-600 font-black text-base">55 / 250 款</span>
+                目前可用圖稿總數：<span id="levelUpUnlockedTotal" class="text-sky-600 font-black text-base">20 / 1000 款</span>
             </div>
             <button type="button" onclick="document.getElementById('levelUpModal').classList.add('hidden')" class="w-full bead-btn bg-gradient-to-r from-amber-500 to-rose-500 text-white py-3 rounded-2xl font-black text-sm">
                 太棒了，繼續創作！
@@ -572,780 +572,186 @@
         </div>
     </div>
 
-    <!-- ==================== 5. 雲端會員登入 / 註冊驗證碼彈窗 ==================== -->
-    <div id="authModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-6 max-w-md w-full shadow-2xl relative">
-            <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F3E5D0] text-[#4A3B32] font-black text-sm flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="text-center mb-4">
-                <div class="w-12 h-12 bg-sky-100 text-sky-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-2">
-                    <i class="fa-solid fa-cloud"></i>
-                </div>
-                <h3 class="font-black text-xl text-[#4A3B32]">雲端手作帳號</h3>
-                <p class="text-xs text-[#7A6558]">跨裝置保存你的每一幅拼豆作品、等級與解鎖進度</p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5 bg-[#F3E5D0] p-1 rounded-2xl mb-4">
-                <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl font-black text-xs sm:text-sm bg-white text-[#4A3B32] shadow-xs transition">帳號登入</button>
-                <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl font-black text-xs sm:text-sm text-[#7A6558] transition">新會員註冊</button>
-            </div>
-
-            <!-- 登入表單 -->
-            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-black text-[#4A3B32] mb-1">電子信箱</label>
-                    <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-black text-[#4A3B32] mb-1">密碼</label>
-                    <input type="password" id="loginPassword" required placeholder="請輸入密碼" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
-                </div>
-                <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-500 bg-rose-50 p-2.5 rounded-xl"></p>
-                <button type="submit" id="loginSubmitBtn" class="w-full bead-btn bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-black text-sm">立即登入雲端</button>
-            </form>
-
-            <!-- 註冊表單 (含 EmailJS 驗證碼) -->
-            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3">
-                <div>
-                    <label class="block text-xs font-black text-[#4A3B32] mb-1">創作者暱稱</label>
-                    <input type="text" id="regNickname" required placeholder="例如：小豆子達人" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-black text-[#4A3B32] mb-1">電子信箱 (接收驗證碼)</label>
-                    <div class="flex gap-2">
-                        <input type="email" id="regEmail" required placeholder="name@example.com" class="flex-1 bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none">
-                        <button type="button" id="sendCodeBtn" onclick="sendVerificationCode()" class="bead-btn bg-amber-400 hover:bg-amber-500 text-[#4A3B32] px-3 py-2 rounded-xl font-black text-xs shrink-0">寄送驗證碼</button>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-black text-[#4A3B32] mb-1">6 位數信箱驗證碼</label>
-                    <input type="text" id="regCode" maxlength="6" required placeholder="請輸入信件中的 6 位數字" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-mono font-black tracking-widest focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-black text-[#4A3B32] mb-1">設定登入密碼 (至少 6 碼)</label>
-                    <input type="password" id="regPassword" minlength="6" required placeholder="請設定密碼" class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none">
-                </div>
-                <p id="regErrorMsg" class="hidden text-xs font-bold text-rose-500 bg-rose-50 p-2.5 rounded-xl"></p>
-                <button type="submit" id="regSubmitBtn" class="w-full bead-btn bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-black text-sm">驗證並完成註冊</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== 6. 雲端存檔命名彈窗 ==================== -->
-    <div id="saveCloudModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-6 max-w-sm w-full shadow-2xl">
-            <h3 class="font-black text-lg text-[#4A3B32] mb-1 flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up text-sky-500"></i> 儲存作品至雲端
-            </h3>
-            <p class="text-xs text-[#7A6558] mb-4">為這幅拼豆作品取一個名字吧！</p>
-            <input type="text" id="cloudWorkTitle" maxlength="30" placeholder="輸入作品名稱..." class="w-full bg-[#FDF8F2] border-2 border-[#E5D5C0] focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-bold mb-4 focus:outline-none">
-            <div class="grid grid-cols-2 gap-3">
-                <button type="button" onclick="closeSaveCloudModal()" class="bead-btn bg-[#F3E5D0] text-[#4A3B32] py-2.5 rounded-xl font-bold text-sm">取消</button>
-                <button type="button" id="confirmSaveCloudBtn" onclick="saveCurrentWorkToCloud()" class="bead-btn bg-sky-500 text-white py-2.5 rounded-xl font-black text-sm">確認上傳</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 7. 雲端作品庫彈窗 ==================== -->
-    <div id="cloudGalleryModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
-            <div class="flex items-center justify-between pb-3 border-b border-[#E5D5C0]">
+    <!-- ==================== 4.8 1000款圖案圖鑑總覽彈窗 ==================== -->
+    <div id="templateCatalogModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-[#E5D5C0] rounded-3xl p-5 sm:p-6 max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E5D5C0]">
                 <div>
                     <h3 class="font-black text-xl text-[#4A3B32] flex items-center gap-2">
-                        <i class="fa-solid fa-folder-open text-amber-500"></i> 我的雲端作品庫
+                        <i class="fa-solid fa-book-open text-sky-500"></i> 1,000 款像素圖鑑總覽 (LV.1 ~ LV.100)
                     </h3>
-                    <p id="galleryUserSubtitle" class="text-xs font-bold text-[#7A6558]">創作者</p>
+                    <p id="catalogProgressSubtitle" class="text-xs font-bold text-[#7A6558]">目前等級 LV.1 · 每升 1 級解鎖 10 款新圖稿</p>
                 </div>
-                <button type="button" onclick="closeCloudGalleryModal()" class="w-8 h-8 rounded-full bg-[#F3E5D0] text-[#4A3B32] font-black text-sm flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <select id="catalogPageSelect" onchange="renderTemplateCatalogGrid(Number(this.value))" class="bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-xl px-3 py-1.5 text-xs font-black text-[#4A3B32] focus:outline-none focus:border-sky-400">
+                    </select>
+                    <button type="button" onclick="closeTemplateCatalogModal()" class="w-8 h-8 rounded-full bg-[#F3E5D0] text-[#4A3B32] font-black text-sm flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
-            <div id="cloudWorksList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto py-4 pr-1"></div>
+            <div id="catalogGridContainer" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 overflow-y-auto py-4 pr-1">
+            </div>
         </div>
     </div>
 
-    <!-- ==================== 8. 核心拼豆遊戲邏輯腳本 ==================== -->
-    <script>
-        /* -------------------- 24 色精選拼豆色票 -------------------- */
-        const BEAD_PALETTE = [
-            { name: '櫻花粉', hex: '#FF5E7E' },
-            { name: '正紅色', hex: '#EF4444' },
-            { name: '活力橘', hex: '#F97316' },
-            { name: '向日葵黃', hex: '#FACC15' },
-            { name: '奶油淡黃', hex: '#FEF08A' },
-            { name: '嫩芽萊姆', hex: '#84CC16' },
-            { name: '森林翠綠', hex: '#16A34A' },
-            { name: '薄荷青綠', hex: '#2DD4BF' },
-            { name: '晴空藍', hex: '#38BDF8' },
-            { name: '深海寶藍', hex: '#2563EB' },
-            { name: '夢幻薰衣草', hex: '#A855F7' },
-            { name: '莓果紫紅', hex: '#DB2777' },
-            { name: '純淨白', hex: '#FFFFFF' },
-            { name: '雲朵淺灰', hex: '#CBD5E1' },
-            { name: '岩石中灰', hex: '#64748B' },
-            { name: '曜石黑', hex: '#1E293B' },
-            { name: '蜜桃膚色', hex: '#FDBA74' },
-            { name: '焦糖琥珀', hex: '#D97706' },
-            { name: '可可深棕', hex: '#78350F' },
-            { name: '冰晶淺藍', hex: '#BAE6FD' },
-            { name: '淡紫丁香', hex: '#E9D5FF' },
-            { name: '西瓜淺綠', hex: '#BBF7D0' },
-            { name: '珊瑚粉橘', hex: '#FB7185' },
-            { name: '古銅金黃', hex: '#CA8A04' }
+    <!-- ==================== 5. 雲端會員登入 / 註冊驗證碼彈窗 ==================== -->
+        /* -------------------- 創作者等級稱號與經驗值曲線 (支援 LV.1 ~ LV.100) -------------------- */
+        const MAX_CREATOR_LEVEL = 100;
+        const TOTAL_TEMPLATES_COUNT = 1000;
+
+        const LEVEL_TIER_TITLES = [
+            '見習拼豆師',     // LV.1 - 10
+            '巧手學徒',       // LV.11 - 20
+            '色彩搭配師',     // LV.21 - 30
+            '像素設計師',     // LV.31 - 40
+            '手作達人',       // LV.41 - 50
+            '立體工藝師',     // LV.51 - 60
+            '創意大師',       // LV.61 - 70
+            '像素藝術家',     // LV.71 - 80
+            '傳奇匠師',       // LV.81 - 90
+            '殿堂級大宗師'    // LV.91 - 100
         ];
 
-        /* -------------------- 32 款手工精繪基礎圖案 + 自動擴充至 250 款多主題完整圖庫 -------------------- */
-        const BASE_TEMPLATES = [
-            {
-                id: 'heart', category: 'classic', name: '經典愛心 (簡單)', size: 12,
-                rows: [
-                    '............',
-                    '..RR....RR..',
-                    '.RRRR..RRRR.',
-                    'RRRRRRRRRRRR',
-                    'RRRRRRRRRRRR',
-                    'RRRRRRRRRRRR',
-                    '.RRRRRRRRRR.',
-                    '..RRRRRRRR..',
-                    '...RRRRRR...',
-                    '....RRRR....',
-                    '.....RR.....',
-                    '............'
-                ],
-                map: { 'R': '#EF4444' }
-            },
-            {
-                id: 'watermelon', category: 'food', name: '多汁西瓜片 (簡單)', size: 12,
-                rows: [
-                    '............',
-                    '............',
-                    '.GGGGGGGGGG.',
-                    '.GWWWWWWWWG.',
-                    '..GRRRRRRG..',
-                    '..GRKRRKRG..',
-                    '...GRRRRG...',
-                    '...GRKRRG...',
-                    '....GRRG....',
-                    '.....GG.....',
-                    '............',
-                    '............'
-                ],
-                map: { 'G': '#16A34A', 'W': '#BBF7D0', 'R': '#EF4444', 'K': '#1E293B' }
-            },
-            {
-                id: 'star', category: 'space', name: '閃亮許願星 (簡單)', size: 12,
-                rows: [
-                    '.....YY.....',
-                    '.....YY.....',
-                    '....YYYY....',
-                    '.YYYYYYYYYY.',
-                    '..YYYYYYYY..',
-                    '...YYKYYK...',
-                    '...YYYYYY...',
-                    '..YYYYYYYY..',
-                    '..YYY..YYY..',
-                    '.YYY....YYY.',
-                    '.YY......YY.',
-                    '............'
-                ],
-                map: { 'Y': '#FACC15', 'K': '#1E293B' }
-            },
-            {
-                id: 'icecream', category: 'food', name: '雙球甜筒冰淇淋 (簡單)', size: 12,
-                rows: [
-                    '....PPPP....',
-                    '...PPPPPP...',
-                    '...PPPPPP...',
-                    '...MMMMMM...',
-                    '..MMMMMMMM..',
-                    '..MMMMMMMM..',
-                    '...OOOOOO...',
-                    '....OOOO....',
-                    '....OOOO....',
-                    '.....OO.....',
-                    '.....OO.....',
-                    '............'
-                ],
-                map: { 'P': '#FF5E7E', 'M': '#2DD4BF', 'O': '#D97706' }
-            },
-            {
-                id: 'chick', category: 'animal', name: '呆萌小黃雞 (中等)', size: 12,
-                rows: [
-                    '....YYYY....',
-                    '...YYYYYY...',
-                    '..YYYYYYYY..',
-                    '..YEYYYYEY..',
-                    '..YYYOYYYY..',
-                    '..YYYYYYYY..',
-                    '.WYYYYYYYYW.',
-                    '.WYYYYYYYYW.',
-                    '..YYYYYYYY..',
-                    '...YYYYYY...',
-                    '....O..O....',
-                    '...OO..OO...'
-                ],
-                map: { 'Y': '#FACC15', 'E': '#1E293B', 'O': '#F97316', 'W': '#FEF08A' }
-            },
-            {
-                id: 'cat', category: 'animal', name: '粉耳小黑貓 (中等)', size: 12,
-                rows: [
-                    '..K......K..',
-                    '.KPK....KPK.',
-                    '.KKK....KKK.',
-                    '.KKKKKKKKKK.',
-                    'KKKKKKKKKKKK',
-                    'KKYKKKKKKYKK',
-                    'KKKKKKKKKKKK',
-                    'KKKKKPKKKKKK',
-                    '.KKKKKKKKKK.',
-                    '..KKKKKKKK..',
-                    '...KKKKKK...',
-                    '............'
-                ],
-                map: { 'K': '#1E293B', 'P': '#FF5E7E', 'Y': '#FACC15' }
-            },
-            {
-                id: 'ghost', category: 'space', name: '俏皮小幽靈 (中等)', size: 12,
-                rows: [
-                    '....WWWW....',
-                    '...WWWWWW...',
-                    '..WWWWWWWW..',
-                    '.WWWWWWWWWW.',
-                    '.WWKWWWWKWW.',
-                    '.WWKWWWWKWW.',
-                    '.WWPWWWWPWW.',
-                    '.WWWWWWWWWW.',
-                    '.WWWWWWWWWW.',
-                    '.WWWWWWWWWW.',
-                    '.WW.WWWW.WW.',
-                    '.W...WW...W.'
-                ],
-                map: { 'W': '#FFFFFF', 'K': '#1E293B', 'P': '#FF5E7E' }
-            },
-            {
-                id: 'cactus', category: 'nature', name: '盆栽小仙人掌 (中等)', size: 12,
-                rows: [
-                    '.....PP.....',
-                    '....GGGG....',
-                    '..G.GGGG.G..',
-                    '..GGGGGGGG..',
-                    '..GGGGGGGG..',
-                    '....GGGG....',
-                    '....GGGG....',
-                    '...OOOOOO...',
-                    '...OOOOOO...',
-                    '....OOOO....',
-                    '....OOOO....',
-                    '............'
-                ],
-                map: { 'P': '#FF5E7E', 'G': '#16A34A', 'O': '#D97706' }
-            },
-            {
-                id: 'mushroom', category: 'nature', name: '紅白小蘑菇 (困難)', size: 12,
-                rows: [
-                    '....RRRR....',
-                    '..RRRRRRRR..',
-                    '.RRWWRRWWRR.',
-                    'RRWWWWRWWWWR',
-                    'RRWWWWRWWWWR',
-                    'RRRRRRRRRRRR',
-                    '.RRRRRRRRRR.',
-                    '...SSSSSS...',
-                    '...SEESES...',
-                    '...SSSSSS...',
-                    '....SSSS....',
-                    '............'
-                ],
-                map: { 'R': '#EF4444', 'W': '#FFFFFF', 'S': '#FDBA74', 'E': '#1E293B' }
-            },
-            {
-                id: 'strawberry', category: 'food', name: '香甜大草莓 (困難)', size: 12,
-                rows: [
-                    '.....GG.....',
-                    '...GGGGGG...',
-                    '..GGGGGGGG..',
-                    '.RRRRRRRRRR.',
-                    'RRYRRRRRRYRR',
-                    'RRRRRYRRRRRR',
-                    'RRYRRRRRRYRR',
-                    '.RRRRRYRRRR.',
-                    '..RRYRRRYR..',
-                    '...RRRRRR...',
-                    '....RRRR....',
-                    '.....RR.....'
-                ],
-                map: { 'G': '#16A34A', 'R': '#FF5E7E', 'Y': '#FEF08A' }
-            },
-            {
-                id: 'penguin', category: 'animal', name: '圓滾滾企鵝 (困難)', size: 12,
-                rows: [
-                    '....BBBB....',
-                    '...BBBBBB...',
-                    '..BBBBBBBB..',
-                    '..BWWWWWWB..',
-                    '..BWKWWKWB..',
-                    '..BWWOOOWB..',
-                    '.BBWWWWWWBB.',
-                    '.BBWWWWWWBB.',
-                    '..BWWWWWWB..',
-                    '...BBBBBB...',
-                    '...OO..OO...',
-                    '............'
-                ],
-                map: { 'B': '#38BDF8', 'W': '#FFFFFF', 'K': '#1E293B', 'O': '#F97316' }
-            },
-            {
-                id: 'whale', category: 'animal', name: '噴水小藍鯨 (困難)', size: 12,
-                rows: [
-                    '....C..C....',
-                    '...C.CC.C...',
-                    '.....CC.....',
-                    '...BBBBBB...',
-                    '..BBBBBBBB..',
-                    '.BBBBBBBBBBB',
-                    '.BBKBBBBBBKB',
-                    '.BWWWWWWWWB.',
-                    '..BWWWWWWB..',
-                    '...BBBBBB...',
-                    '............',
-                    '............'
-                ],
-                map: { 'C': '#BAE6FD', 'B': '#2563EB', 'K': '#1E293B', 'W': '#FFFFFF' }
-            },
-            {
-                id: 'cherry', category: 'food', name: '雙子紅櫻桃 (簡單)', size: 12,
-                rows: [
-                    '.....GG.....',
-                    '....GGGG....',
-                    '...GG..GG...',
-                    '..GG....GG..',
-                    '..GG....GG..',
-                    '.RRR....RRR.',
-                    'RRWRR..RRWRR',
-                    'RRRRR..RRRRR',
-                    '.RRR....RRR.',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'G': '#16A34A', 'R': '#EF4444', 'W': '#FFFFFF' }
-            },
-            {
-                id: 'sunflower', category: 'nature', name: '陽光向日葵 (簡單)', size: 12,
-                rows: [
-                    '....YYYY....',
-                    '..YYYYYYYY..',
-                    '.YYYBBBBYYY.',
-                    'YYYBBBBBBYYY',
-                    'YYYBBBBBBYYY',
-                    '.YYYBBBBYYY.',
-                    '..YYYYYYYY..',
-                    '....YGGY....',
-                    '.....GG.....',
-                    '...GGGGGG...',
-                    '.....GG.....',
-                    '............'
-                ],
-                map: { 'Y': '#FACC15', 'B': '#78350F', 'G': '#16A34A' }
-            },
-            {
-                id: 'apple', category: 'food', name: '脆甜紅蘋果 (簡單)', size: 12,
-                rows: [
-                    '.....BB.....',
-                    '.....BGG....',
-                    '...RRRRRR...',
-                    '..RRRRRRRR..',
-                    '.RRWRRRRRRR.',
-                    '.RRWRRRRRRR.',
-                    '.RRRRRRRRRR.',
-                    '.RRRRRRRRRR.',
-                    '..RRRRRRRR..',
-                    '...RR..RR...',
-                    '............',
-                    '............'
-                ],
-                map: { 'B': '#78350F', 'G': '#16A34A', 'R': '#EF4444', 'W': '#FFFFFF' }
-            },
-            {
-                id: 'lemon', category: 'food', name: '酸甜黃檸檬 (簡單)', size: 12,
-                rows: [
-                    '......GG....',
-                    '.....GG.....',
-                    '...YYYYYY...',
-                    '..YYYYYYYY..',
-                    '.YYYYWYYYYY.',
-                    'YYYYYWYYYYYY',
-                    'YYYYYYYYYYYY',
-                    '.YYYYYYYYYY.',
-                    '..YYYYYYYY..',
-                    '...YYYYYY...',
-                    '............',
-                    '............'
-                ],
-                map: { 'G': '#16A34A', 'Y': '#FACC15', 'W': '#FEF08A' }
-            },
-            {
-                id: 'cloud', category: 'nature', name: '微笑軟綿雲 (簡單)', size: 12,
-                rows: [
-                    '............',
-                    '....CCCC....',
-                    '..CCCCCCCC..',
-                    '.CCCCCCCCCC.',
-                    'CCCCCCCCCCCC',
-                    'CCKCCCCCCKCC',
-                    'CCCPCCCCPCCC',
-                    '.CCCCCCCCCC.',
-                    '..CCCCCCCC..',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'C': '#BAE6FD', 'K': '#1E293B', 'P': '#FF5E7E' }
-            },
-            {
-                id: 'tulip', category: 'nature', name: '粉紅鬱金香 (簡單)', size: 12,
-                rows: [
-                    '..P..PP..P..',
-                    '..PPPPPPPP..',
-                    '..PPPPPPPP..',
-                    '...PPPPPP...',
-                    '....PPPP....',
-                    '.....GG.....',
-                    '...GGGGGG...',
-                    '..GGG..GGG..',
-                    '.....GG.....',
-                    '.....GG.....',
-                    '............',
-                    '............'
-                ],
-                map: { 'P': '#FF5E7E', 'G': '#16A34A' }
-            },
-            {
-                id: 'bunny', category: 'animal', name: '長耳小白兔 (中等)', size: 12,
-                rows: [
-                    '...WW..WW...',
-                    '...WP..PW...',
-                    '...WP..PW...',
-                    '...WW..WW...',
-                    '..WWWWWWWW..',
-                    '.WWWWWWWWWW.',
-                    '.WWKWWWWKWW.',
-                    '.WWWWPWWWWW.',
-                    '..WWWWWWWW..',
-                    '...WWWWWW...',
-                    '............',
-                    '............'
-                ],
-                map: { 'W': '#FFFFFF', 'P': '#FF5E7E', 'K': '#1E293B' }
-            },
-            {
-                id: 'frog', category: 'animal', name: '大眼小青蛙 (中等)', size: 12,
-                rows: [
-                    '..GG....GG..',
-                    '.GWWG..GWWG.',
-                    '.GWKG..GWKG.',
-                    '..GGGGGGGG..',
-                    '.GGGGGGGGGG.',
-                    'GGGGGGGGGGGG',
-                    'GGPGGGGGGPGG',
-                    '.GGGGGGGGGG.',
-                    '..GGGGGGGG..',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'G': '#84CC16', 'W': '#FFFFFF', 'K': '#1E293B', 'P': '#FF5E7E' }
-            },
-            {
-                id: 'bear', category: 'animal', name: '焦糖泰迪熊 (中等)', size: 12,
-                rows: [
-                    '..BB....BB..',
-                    '.BSSB..BSSB.',
-                    '..BBBBBBBB..',
-                    '.BBBBBBBBBB.',
-                    '.BBKBBBBKBB.',
-                    '.BBBBSSBBBB.',
-                    '.BBBBKKBBBB.',
-                    '..BBBBBBBB..',
-                    '...BBBBBB...',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'B': '#D97706', 'S': '#FDBA74', 'K': '#1E293B' }
-            },
-            {
-                id: 'piggy', category: 'animal', name: '粉嫩小豬豬 (中等)', size: 12,
-                rows: [
-                    '..PP....PP..',
-                    '.PPPP..PPPP.',
-                    '..PPPPPPPP..',
-                    '.PPPPPPPPPP.',
-                    '.PPKPPPPKPP.',
-                    '.PPPPMMMPPP.',
-                    '.PPPPMMMPPP.',
-                    '..PPPPPPPP..',
-                    '...PPPPPP...',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'P': '#FF5E7E', 'K': '#1E293B', 'M': '#DB2777' }
-            },
-            {
-                id: 'donut', category: 'food', name: '草莓糖霜甜甜圈 (中等)', size: 12,
-                rows: [
-                    '....PPPP....',
-                    '..PPPPPPPP..',
-                    '.PPWPPPPYPP.',
-                    'PPPP....PPPP',
-                    'PPBP....PPWP',
-                    'PPPP....PPPP',
-                    '.OOPPPPPPOO.',
-                    '..OOOOOOOO..',
-                    '....OOOO....',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'P': '#FF5E7E', 'W': '#FFFFFF', 'Y': '#FACC15', 'B': '#38BDF8', 'O': '#FDBA74' }
-            },
-            {
-                id: 'cupcake', category: 'food', name: '櫻桃杯子蛋糕 (中等)', size: 12,
-                rows: [
-                    '.....RR.....',
-                    '....WWWW....',
-                    '..WWWWWWWW..',
-                    '.WWWWWWWWWW.',
-                    '..PPPPPPPP..',
-                    '..PBPBPBPB..',
-                    '...PPPPPP...',
-                    '...PPPPPP...',
-                    '....PPPP....',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'R': '#EF4444', 'W': '#FFFFFF', 'P': '#FF5E7E', 'B': '#BAE6FD' }
-            },
-            {
-                id: 'bee', category: 'animal', name: '勤勞小蜜蜂 (中等)', size: 12,
-                rows: [
-                    '...CC..CC...',
-                    '..CCCCCCCCC.',
-                    '...CC..CC...',
-                    '..YYYYYYYY..',
-                    '.YYKYYYYKYY.',
-                    'YYYYKKKKYYYY',
-                    'YYYYYYYYYYYY',
-                    '.YYYKKKKYYY.',
-                    '..YYYYYYYY..',
-                    '.....KK.....',
-                    '............',
-                    '............'
-                ],
-                map: { 'C': '#BAE6FD', 'Y': '#FACC15', 'K': '#1E293B' }
-            },
-            {
-                id: 'ufo', category: 'space', name: '外星飛碟 UFO (困難)', size: 12,
-                rows: [
-                    '....CCCC....',
-                    '...CCCCCC...',
-                    '...CCCCCC...',
-                    '..SSSSSSSS..',
-                    '.SSYSSYSSYS.',
-                    'SSSSSSSSSSSS',
-                    '.SSSSSSSSSS.',
-                    '...YY..YY...',
-                    '..YY....YY..',
-                    '.YY......YY.',
-                    '............',
-                    '............'
-                ],
-                map: { 'C': '#BAE6FD', 'S': '#64748B', 'Y': '#FACC15' }
-            },
-            {
-                id: 'rocket', category: 'space', name: '太空探險火箭 (困難)', size: 12,
-                rows: [
-                    '.....RR.....',
-                    '....RRRR....',
-                    '....WWWW....',
-                    '...WWBBWW...',
-                    '...WWBBWW...',
-                    '...WWWWWW...',
-                    '..RWWWWWWWR.',
-                    '.RRWWWWWWWRR',
-                    'RR..OOOO..RR',
-                    '....OYYO....',
-                    '.....YY.....',
-                    '............'
-                ],
-                map: { 'R': '#EF4444', 'W': '#FFFFFF', 'B': '#38BDF8', 'O': '#F97316', 'Y': '#FACC15' }
-            },
-            {
-                id: 'panda', category: 'animal', name: '竹葉小熊貓 (困難)', size: 12,
-                rows: [
-                    '..KK....KK..',
-                    '.KKKK..KKKK.',
-                    '..WWWWWWWW..',
-                    '.WWWWWWWWWW.',
-                    '.WKKWWWWKKW.',
-                    '.WKWKWWKWKW.',
-                    '.WWWWKKWWWW.',
-                    '..WWWWWWWW..',
-                    '...WWGGWW...',
-                    '..GGGGGGGG..',
-                    '............',
-                    '............'
-                ],
-                map: { 'K': '#1E293B', 'W': '#FFFFFF', 'G': '#16A34A' }
-            },
-            {
-                id: 'fox', category: 'animal', name: '森林小赤狐 (困難)', size: 12,
-                rows: [
-                    '.OO......OO.',
-                    'OSSO....OSSO',
-                    'OOOO....OOOO',
-                    'OOOOOOOOOOOO',
-                    'OOKOOOOOOKOO',
-                    'WOOOOOOOOOOW',
-                    'WWOOOKKOOOWW',
-                    '.WWWWWWWWWW.',
-                    '..WWWWWWWW..',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'O': '#F97316', 'S': '#FDBA74', 'K': '#1E293B', 'W': '#FFFFFF' }
-            },
-            {
-                id: 'owl', category: 'animal', name: '智慧貓頭鷹 (困難)', size: 12,
-                rows: [
-                    '..PP....PP..',
-                    '.PPPPPPPPPP.',
-                    'PPWWPPPPWWPP',
-                    'PPWKPPPPWKPP',
-                    'PPPPPOOPPPPP',
-                    'PPSSSSSSSSPP',
-                    'PPSPSPSPSPPP',
-                    '.PPSSSSSSPP.',
-                    '..PPPPPPPP..',
-                    '...OO..OO...',
-                    '............',
-                    '............'
-                ],
-                map: { 'P': '#A855F7', 'W': '#FFFFFF', 'K': '#1E293B', 'O': '#F97316', 'S': '#E9D5FF' }
-            },
-            {
-                id: 'pizza', category: 'food', name: '起司臘腸披薩 (困難)', size: 12,
-                rows: [
-                    '.....OO.....',
-                    '....OOOO....',
-                    '....YYYY....',
-                    '...YYRYYY...',
-                    '...YYYYYY...',
-                    '..YYYYYRYY..',
-                    '..YYGYYYYY..',
-                    '.YYYYRYYYYY.',
-                    '.YYYYYYGYYY.',
-                    'YYYYYYYYYYYY',
-                    '............',
-                    '............'
-                ],
-                map: { 'O': '#D97706', 'Y': '#FACC15', 'R': '#EF4444', 'G': '#16A34A' }
-            },
-            {
-                id: 'crown', category: 'item', name: '寶石黃金皇冠 (困難)', size: 12,
-                rows: [
-                    '.....YY.....',
-                    '.Y...YY...Y.',
-                    'YY..YYYY..YY',
-                    'YYY.YYYY.YYY',
-                    'YYYYYYYYYYYY',
-                    'YYRYYBYYGYYY',
-                    'YYYYYYYYYYYY',
-                    'YYYYYYYYYYYY',
-                    '.OOOOOOOOOO.',
-                    '............',
-                    '............',
-                    '............'
-                ],
-                map: { 'Y': '#FACC15', 'R': '#EF4444', 'B': '#2563EB', 'G': '#16A34A', 'O': '#CA8A04' }
-            }
+        function getRankTitleForLevel(lv) {
+            const tierIdx = Math.min(LEVEL_TIER_TITLES.length - 1, Math.floor((lv - 1) / 10));
+            return LEVEL_TIER_TITLES[tierIdx];
+        }
+
+        function getRequiredExpForLevel(lv) {
+            return 100 + (lv - 1) * 25;
+        }
+
+        function getUnlockedTemplateCount(lv) {
+            return Math.min(TOTAL_TEMPLATES_COUNT, lv * 10);
+        }
+
+        /* -------------------- 32 款手工精繪像素圖稿 (基礎圖庫) -------------------- */
+        const HANDCRAFTED_TEMPLATES = [
+            { id: 'heart', name: '經典愛心', category: 'classic', size: 12, rows: ['............','..RR....RR..','.RRRR..RRRR.','RRRRRRRRRRRR','RRRRRRRRRRRR','RRRRRRRRRRRR','.RRRRRRRRRR.','..RRRRRRRR..','...RRRRRR...','....RRRR....','.....RR.....','............'], map: { 'R': '#EF4444' } },
+            { id: 'watermelon', name: '多汁西瓜片', category: 'food', size: 12, rows: ['............','............','.GGGGGGGGGG.','.GWWWWWWWWG.','..GRRRRRRG..','..GRKRRKRG..','...GRRRRG...','...GRKRRG...','....GRRG....','.....GG.....','............','............'], map: { 'G': '#16A34A', 'W': '#BBF7D0', 'R': '#EF4444', 'K': '#1E293B' } },
+            { id: 'star', name: '閃亮許願星', category: 'space', size: 12, rows: ['.....YY.....','.....YY.....','....YYYY....','.YYYYYYYYYY.','..YYYYYYYY..','...YYKYYK...','...YYYYYY...','..YYYYYYYY..','..YYY..YYY..','.YYY....YYY.','.YY......YY.','............'], map: { 'Y': '#FACC15', 'K': '#1E293B' } },
+            { id: 'icecream', name: '雙球甜筒冰淇淋', category: 'food', size: 12, rows: ['....PPPP....','...PPPPPP...','...PPPPPP...','...MMMMMM...','..MMMMMMMM..','..MMMMMMMM..','...OOOOOO...','....OOOO....','....OOOO....','.....OO.....','.....OO.....','............'], map: { 'P': '#FF5E7E', 'M': '#2DD4BF', 'O': '#D97706' } },
+            { id: 'chick', name: '呆萌小黃雞', category: 'animal', size: 12, rows: ['....YYYY....','...YYYYYY...','..YYYYYYYY..','..YEYYYYEY..','..YYYOYYYY..','..YYYYYYYY..','.WYYYYYYYYW.','.WYYYYYYYYW.','..YYYYYYYY..','...YYYYYY...','....O..O....','...OO..OO...'], map: { 'Y': '#FACC15', 'E': '#1E293B', 'O': '#F97316', 'W': '#FEF08A' } },
+            { id: 'cat', name: '粉耳小黑貓', category: 'animal', size: 12, rows: ['..K......K..','.KPK....KPK.','.KKK....KKK.','.KKKKKKKKKK.','KKKKKKKKKKKK','KKYKKKKKKYKK','KKKKKKKKKKKK','KKKKKPKKKKKK','.KKKKKKKKKK.','..KKKKKKKK..','...KKKKKK...','............'], map: { 'K': '#1E293B', 'P': '#FF5E7E', 'Y': '#FACC15' } },
+            { id: 'ghost', name: '俏皮小幽靈', category: 'space', size: 12, rows: ['....WWWW....','...WWWWWW...','..WWWWWWWW..','.WWWWWWWWWW.','.WWKWWWWKWW.','.WWKWWWWKWW.','.WWPWWWWPWW.','.WWWWWWWWWW.','.WWWWWWWWWW.','.WWWWWWWWWW.','.WW.WWWW.WW.','.W...WW...W.'], map: { 'W': '#FFFFFF', 'K': '#1E293B', 'P': '#FF5E7E' } },
+            { id: 'cactus', name: '盆栽小仙人掌', category: 'nature', size: 12, rows: ['.....PP.....','....GGGG....','..G.GGGG.G..','..GGGGGGGG..','..GGGGGGGG..','....GGGG....','....GGGG....','...OOOOOO...','...OOOOOO...','....OOOO....','....OOOO....','............'], map: { 'P': '#FF5E7E', 'G': '#16A34A', 'O': '#D97706' } },
+            { id: 'mushroom', name: '紅白小蘑菇', category: 'nature', size: 12, rows: ['....RRRR....','..RRRRRRRR..','.RRWWRRWWRR.','RRWWWWRWWWWR','RRWWWWRWWWWR','RRRRRRRRRRRR','.RRRRRRRRRR.','...SSSSSS...','...SEESES...','...SSSSSS...','....SSSS....','............'], map: { 'R': '#EF4444', 'W': '#FFFFFF', 'S': '#FDBA74', 'E': '#1E293B' } },
+            { id: 'strawberry', name: '香甜大草莓', category: 'food', size: 12, rows: ['.....GG.....','...GGGGGG...','..GGGGGGGG..','.RRRRRRRRRR.','RRYRRRRRRYRR','RRRRRYRRRRRR','RRYRRRRRRYRR','.RRRRRYRRRR.','..RRYRRRYR..','...RRRRRR...','....RRRR....','.....RR.....'], map: { 'G': '#16A34A', 'R': '#FF5E7E', 'Y': '#FEF08A' } },
+            { id: 'penguin', name: '圓滾滾企鵝', category: 'animal', size: 12, rows: ['....BBBB....','...BBBBBB...','..BBBBBBBB..','..BWWWWWWB..','..BWKWWKWB..','..BWWOOOWB..','.BBWWWWWWBB.','.BBWWWWWWBB.','..BWWWWWWB..','...BBBBBB...','...OO..OO...','............'], map: { 'B': '#38BDF8', 'W': '#FFFFFF', 'K': '#1E293B', 'O': '#F97316' } },
+            { id: 'whale', name: '噴水小藍鯨', category: 'animal', size: 12, rows: ['....C..C....','...C.CC.C...','.....CC.....','...BBBBBB...','..BBBBBBBB..','.BBBBBBBBBBB','.BBKBBBBBBKB','.BWWWWWWWWB.','..BWWWWWWB..','...BBBBBB...','............','............'], map: { 'C': '#BAE6FD', 'B': '#2563EB', 'K': '#1E293B', 'W': '#FFFFFF' } },
+            { id: 'cherry', name: '雙子紅櫻桃', category: 'food', size: 12, rows: ['.....GG.....','....GGGG....','...GG..GG...','..GG....GG..','..GG....GG..','.RRR....RRR.','RRWRR..RRWRR','RRRRR..RRRRR','.RRR....RRR.','............','............','............'], map: { 'G': '#16A34A', 'R': '#EF4444', 'W': '#FFFFFF' } },
+            { id: 'sunflower', name: '陽光向日葵', category: 'nature', size: 12, rows: ['....YYYY....','..YYYYYYYY..','.YYYBBBBYYY.','YYYBBBBBBYYY','YYYBBBBBBYYY','.YYYBBBBYYY.','..YYYYYYYY..','....YGGY....','.....GG.....','...GGGGGG...','.....GG.....','............'], map: { 'Y': '#FACC15', 'B': '#78350F', 'G': '#16A34A' } },
+            { id: 'apple', name: '脆甜紅蘋果', category: 'food', size: 12, rows: ['.....BB.....','.....BGG....','...RRRRRR...','..RRRRRRRR..','.RRWRRRRRRR.','.RRWRRRRRRR.','.RRRRRRRRRR.','.RRRRRRRRRR.','..RRRRRRRR..','...RR..RR...','............','............'], map: { 'B': '#78350F', 'G': '#16A34A', 'R': '#EF4444', 'W': '#FFFFFF' } },
+            { id: 'lemon', name: '酸甜黃檸檬', category: 'food', size: 12, rows: ['......GG....','.....GG.....','...YYYYYY...','..YYYYYYYY..','.YYYYWYYYYY.','YYYYYWYYYYYY','YYYYYYYYYYYY','.YYYYYYYYYY.','..YYYYYYYY..','...YYYYYY...','............','............'], map: { 'G': '#16A34A', 'Y': '#FACC15', 'W': '#FEF08A' } },
+            { id: 'cloud', name: '微笑軟綿雲', category: 'nature', size: 12, rows: ['............','....CCCC....','..CCCCCCCC..','.CCCCCCCCCC.','CCCCCCCCCCCC','CCKCCCCCCKCC','CCCPCCCCPCCC','.CCCCCCCCCC.','..CCCCCCCC..','............','............','............'], map: { 'C': '#BAE6FD', 'K': '#1E293B', 'P': '#FF5E7E' } },
+            { id: 'tulip', name: '粉紅鬱金香', category: 'nature', size: 12, rows: ['..P..PP..P..','..PPPPPPPP..','..PPPPPPPP..','...PPPPPP...','....PPPP....','.....GG.....','...GGGGGG...','..GGG..GGG..','.....GG.....','.....GG.....','............','............'], map: { 'P': '#FF5E7E', 'G': '#16A34A' } },
+            { id: 'bunny', name: '長耳小白兔', category: 'animal', size: 12, rows: ['...WW..WW...','...WP..PW...','...WP..PW...','...WW..WW...','..WWWWWWWW..','.WWWWWWWWWW.','.WWKWWWWKWW.','.WWWWPWWWWW.','..WWWWWWWW..','...WWWWWW...','............','............'], map: { 'W': '#FFFFFF', 'P': '#FF5E7E', 'K': '#1E293B' } },
+            { id: 'frog', name: '大眼小青蛙', category: 'animal', size: 12, rows: ['..GG....GG..','.GWWG..GWWG.','.GWKG..GWKG.','..GGGGGGGG..','.GGGGGGGGGG.','GGGGGGGGGGGG','GGPGGGGGGPGG','.GGGGGGGGGG.','..GGGGGGGG..','............','............','............'], map: { 'G': '#84CC16', 'W': '#FFFFFF', 'K': '#1E293B', 'P': '#FF5E7E' } },
+            { id: 'bear', name: '焦糖泰迪熊', category: 'animal', size: 12, rows: ['..BB....BB..','.BSSB..BSSB.','..BBBBBBBB..','.BBBBBBBBBB.','.BBKBBBBKBB.','.BBBBSSBBBB.','.BBBBKKBBBB.','..BBBBBBBB..','...BBBBBB...','............','............','............'], map: { 'B': '#D97706', 'S': '#FDBA74', 'K': '#1E293B' } },
+            { id: 'piggy', name: '粉嫩小豬豬', category: 'animal', size: 12, rows: ['..PP....PP..','.PPPP..PPPP.','..PPPPPPPP..','.PPPPPPPPPP.','.PPKPPPPKPP.','.PPPPMMMPPP.','.PPPPMMMPPP.','..PPPPPPPP..','...PPPPPP...','............','............','............'], map: { 'P': '#FF5E7E', 'K': '#1E293B', 'M': '#DB2777' } },
+            { id: 'donut', name: '草莓糖霜甜甜圈', category: 'food', size: 12, rows: ['....PPPP....','..PPPPPPPP..','.PPWPPPPYPP.','PPPP....PPPP','PPBP....PPWP','PPPP....PPPP','.OOPPPPPPOO.','..OOOOOOOO..','....OOOO....','............','............','............'], map: { 'P': '#FF5E7E', 'W': '#FFFFFF', 'Y': '#FACC15', 'B': '#38BDF8', 'O': '#FDBA74' } },
+            { id: 'cupcake', name: '櫻桃杯子蛋糕', category: 'food', size: 12, rows: ['.....RR.....','....WWWW....','..WWWWWWWW..','.WWWWWWWWWW.','..PPPPPPPP..','..PBPBPBPB..','...PPPPPP...','...PPPPPP...','....PPPP....','............','............','............'], map: { 'R': '#EF4444', 'W': '#FFFFFF', 'P': '#FF5E7E', 'B': '#BAE6FD' } },
+            { id: 'bee', name: '勤勞小蜜蜂', category: 'animal', size: 12, rows: ['...CC..CC...','..CCCCCCCCC.','...CC..CC...','..YYYYYYYY..','.YYKYYYYKYY.','YYYYKKKKYYYY','YYYYYYYYYYYY','.YYYKKKKYYY.','..YYYYYYYY..','.....KK.....','............','............'], map: { 'C': '#BAE6FD', 'Y': '#FACC15', 'K': '#1E293B' } },
+            { id: 'ufo', name: '外星飛碟 UFO', category: 'space', size: 12, rows: ['....CCCC....','...CCCCCC...','...CCCCCC...','..SSSSSSSS..','.SSYSSYSSYS.','SSSSSSSSSSSS','.SSSSSSSSSS.','...YY..YY...','..YY....YY..','.YY......YY.','............','............'], map: { 'C': '#BAE6FD', 'S': '#64748B', 'Y': '#FACC15' } },
+            { id: 'rocket', name: '太空探險火箭', category: 'space', size: 12, rows: ['.....RR.....','....RRRR....','....WWWW....','...WWBBWW...','...WWBBWW...','...WWWWWW...','..RWWWWWWWR.','.RRWWWWWWWRR','RR..OOOO..RR','....OYYO....','.....YY.....','............'], map: { 'R': '#EF4444', 'W': '#FFFFFF', 'B': '#38BDF8', 'O': '#F97316', 'Y': '#FACC15' } },
+            { id: 'panda', name: '竹葉小熊貓', category: 'animal', size: 12, rows: ['..KK....KK..','.KKKK..KKKK.','..WWWWWWWW..','.WWWWWWWWWW.','.WKKWWWWKKW.','.WKWKWWKWKW.','.WWWWKKWWWW.','..WWWWWWWW..','...WWGGWW...','..GGGGGGGG..','............','............'], map: { 'K': '#1E293B', 'W': '#FFFFFF', 'G': '#16A34A' } },
+            { id: 'fox', name: '森林小赤狐', category: 'animal', size: 12, rows: ['.OO......OO.','OSSO....OSSO','OOOO....OOOO','OOOOOOOOOOOO','OOKOOOOOOKOO','WOOOOOOOOOOW','WWOOOKKOOOWW','.WWWWWWWWWW.','..WWWWWWWW..','............','............','............'], map: { 'O': '#F97316', 'S': '#FDBA74', 'K': '#1E293B', 'W': '#FFFFFF' } },
+            { id: 'owl', name: '智慧貓頭鷹', category: 'animal', size: 12, rows: ['..PP....PP..','.PPPPPPPPPP.','PPWWPPPPWWPP','PPWKPPPPWKPP','PPPPPOOPPPPP','PPSSSSSSSSPP','PPSPSPSPSPPP','.PPSSSSSSPP.','..PPPPPPPP..','...OO..OO...','............','............'], map: { 'P': '#A855F7', 'W': '#FFFFFF', 'K': '#1E293B', 'O': '#F97316', 'S': '#E9D5FF' } },
+            { id: 'pizza', name: '起司臘腸披薩', category: 'food', size: 12, rows: ['.....OO.....','....OOOO....','....YYYY....','...YYRYYY...','...YYYYYY...','..YYYYYRYY..','..YYGYYYYY..','.YYYYRYYYYY.','.YYYYYYGYYY.','YYYYYYYYYYYY','............','............'], map: { 'O': '#D97706', 'Y': '#FACC15', 'R': '#EF4444', 'G': '#16A34A' } },
+            { id: 'crown', name: '寶石黃金皇冠', category: 'item', size: 12, rows: ['.....YY.....','.Y...YY...Y.','YY..YYYY..YY','YYY.YYYY.YYY','YYYYYYYYYYYY','YYRYYBYYGYYY','YYYYYYYYYYYY','YYYYYYYYYYYY','.OOOOOOOOOO.','............','............','............'], map: { 'Y': '#FACC15', 'R': '#EF4444', 'B': '#2563EB', 'G': '#16A34A', 'O': '#CA8A04' } }
         ];
 
-        /* -------------------- 程序化生成 250 款多主題像素圖庫 -------------------- */
-        function build250Templates() {
-            const list = BASE_TEMPLATES.map((t, i) => ({
-                ...t,
-                unlockLevel: i < 30 ? 1 : Math.floor((i - 30) / 22) + 2
+        /* -------------------- 程序化擴充生成完整 1,000 款對稱像素圖案庫 (每級解鎖 10 款，共 100 級) -------------------- */
+        function buildFull1000Templates() {
+            const list = HANDCRAFTED_TEMPLATES.map((tpl, i) => ({
+                ...tpl,
+                unlockLevel: Math.floor(i / 10) + 1
             }));
 
             const themes = [
-                { cat: 'classic', prefix: ['糖果愛心', '雙色蝴蝶結', '幸運四葉草', '音符旋律', '彩虹橋', '像素鑽石', '魔法鑰匙', '復古遊戲機', '相機快門', '笑臉徽章'], colors: ['#FF5E7E', '#38BDF8', '#FACC15', '#A855F7', '#16A34A'] },
-                { cat: 'animal', prefix: ['海豹寶寶', '小柴犬', '三花貓咪', '無尾熊', '小海龜', '獨角獸', '小刺蝟', '長頸鹿', '小河馬', '粉紅火鶴'], colors: ['#F97316', '#38BDF8', '#FF5E7E', '#84CC16', '#D97706'] },
-                { cat: 'food', prefix: ['珍珠奶茶', '草莓大福', '抹茶聖代', '黃金可頌', '馬卡龍', '雙層漢堡', '太陽蛋吐司', '葡萄汽水', '布丁聖代', '章魚燒'], colors: ['#EF4444', '#FACC15', '#2DD4BF', '#D97706', '#DB2777'] },
-                { cat: 'nature', prefix: ['櫻花花瓣', '小楓葉', '四葉幸運草', '藍鈴花', '小松樹', '多肉植物', '彩虹蘑菇', '小雛菊', '海洋貝殼', '珊瑚礁'], colors: ['#16A34A', '#FF5E7E', '#38BDF8', '#F97316', '#A855F7'] },
-                { cat: 'space', prefix: ['土星光環', '弦月精靈', '流星雨', '小機器人', '太空頭盔', '銀河水晶', '太陽公公', '彗星尾巴', '星際衛星', '彩虹獨角星'], colors: ['#2563EB', '#A855F7', '#FACC15', '#2DD4BF', '#EF4444'] },
-                { cat: 'item', prefix: ['魔法藥水', '愛心鎖頭', '小皇冠', '禮物盒', '派對氣球', '太陽眼鏡', '小帆船', '熱氣球', '寶藏箱', '魔法書'], colors: ['#DB2777', '#CA8A04', '#38BDF8', '#EF4444', '#16A34A'] }
+                { cat: 'classic', label: '經典手作', prefixes: ['幸運四葉草', '蝴蝶結髮夾', '復古遊戲機', '彩虹愛心徽章', '迷你小相機', '魔法愛心杖', '雙色棒棒糖', '笑臉小太陽', '音樂小音符', '鑽石小戒指', '像素小愛心', '蝴蝶結領結', '小皇冠徽章', '幸運馬蹄鐵', '幾何萬花筒'], colors: ['#FF5E7E', '#EF4444', '#FACC15', '#38BDF8', '#A855F7', '#2DD4BF'] },
+                { cat: 'animal', label: '萌寵動物', prefixes: ['海豹寶寶', '無尾熊', '小柴犬', '長頸鹿', '粉紅紅鶴', '小刺蝟', '羊駝寶寶', '小海豚', '小章魚', '水獺君', '小河馬', '樹懶寶寶', '小浣熊', '梅花鹿', '小海龜'], colors: ['#F97316', '#38BDF8', '#FDBA74', '#FF5E7E', '#CBD5E1', '#84CC16'] },
+                { cat: 'food', label: '美味甜點', prefixes: ['抹茶聖代', '馬卡龍塔', '黃金可頌', '珍珠奶茶', '日式飯糰', '起司蛋糕', '蜂蜜鬆餅', '糖果罐', '蘇打汽水', '布丁聖代', '草莓大福', '巧克力派', '水果三明治', '蘋果派', '藍莓塔'], colors: ['#16A34A', '#FACC15', '#D97706', '#FF5E7E', '#2DD4BF', '#DB2777'] },
+                { cat: 'nature', label: '自然花草', prefixes: ['櫻花花瓣', '森林松樹', '三色堇', '多肉植物', '楓葉標本', '藍風鈴花', '幸運銀杏', '蓮花池', '小瓢蟲', '蝴蝶飛舞', '鈴蘭花束', '蒲公英', '海洋貝殼', '珊瑚礁', '彩虹雨滴'], colors: ['#FF5E7E', '#16A34A', '#84CC16', '#38BDF8', '#F97316', '#E9D5FF'] },
+                { cat: 'space', label: '太空奇幻', prefixes: ['土星光環', '新月彎彎', '流星雨', '太空人頭盔', '銀河系', '水晶球', '獨角獸角', '精靈翅膀', '小行星', '極光夜空', '魔法陣', '星雲漩渦', '時間沙漏', '飛天掃帚', '精靈王冠'], colors: ['#A855F7', '#2563EB', '#FACC15', '#38BDF8', '#E9D5FF', '#DB2777'] },
+                { cat: 'item', label: '生活寶物', prefixes: ['魔法鑰匙', '愛心信封', '小書包', '禮物盒', '小獎盃', '小帆船', '熱氣球', '小雨傘', '咖啡杯', '懷錶時計', '音樂盒', '小提琴', '畫家調色盤', '望遠鏡', '藏寶箱'], colors: ['#CA8A04', '#EF4444', '#38BDF8', '#2DD4BF', '#DB2777', '#D97706'] }
             ];
 
             let idx = list.length;
-            while (list.length < 250) {
-                const seed = idx * 137 + 29;
-                const theme = themes[idx % themes.length];
-                const baseName = theme.prefix[Math.floor(idx / themes.length) % theme.prefix.length];
-                const variantNo = Math.floor(idx / (themes.length * theme.prefix.length)) + 1;
-                const unlockLevel = Math.min(10, Math.floor((list.length - 30) / 22) + 2);
-                const diffLabel = unlockLevel <= 3 ? '入門' : (unlockLevel <= 6 ? '進階' : '大師');
+            while (list.length < TOTAL_TEMPLATES_COUNT) {
+                const serial = idx - HANDCRAFTED_TEMPLATES.length;
+                const theme = themes[serial % themes.length];
+                const prefix = theme.prefixes[Math.floor(serial / themes.length) % theme.prefixes.length];
+                const variantNum = Math.floor(serial / (themes.length * theme.prefixes.length)) + 1;
+                const unlockLv = Math.min(MAX_CREATOR_LEVEL, Math.floor(list.length / 10) + 1);
 
-                const c1 = theme.colors[seed % theme.colors.length];
-                const c2 = theme.colors[(seed + 2) % theme.colors.length];
-                const c3 = '#1E293B';
-                const c4 = '#FFFFFF';
+                let seed = (idx + 29) * 2654435761;
+                const nextRand = () => {
+                    seed = (seed ^ (seed >>> 15)) * 2246822519;
+                    return ((seed >>> 0) % 1000) / 1000;
+                };
 
-                const gridRows = Array.from({ length: 12 }, () => Array(12).fill('.'));
-                const topPad = (seed % 2) + 1;
-                const botPad = 10 - ((seed >> 2) % 2);
+                const c1 = theme.colors[idx % theme.colors.length];
+                const c2 = theme.colors[(idx + 2) % theme.colors.length];
+                const c3 = theme.colors[(idx + 4) % theme.colors.length];
+                const cEye = '#1E293B';
+                const rows = [];
 
-                for (let r = topPad; r <= botPad; r++) {
-                    const distCenter = Math.abs(r - 5.5);
-                    const maxHalfW = Math.max(2, Math.min(5, Math.round(5.6 - distCenter * 0.65 + (((seed >> r) & 1) ? 1 : 0))));
-                    for (let offset = 0; offset < maxHalfW; offset++) {
-                        const leftC = 5 - offset;
-                        const rightC = 6 + offset;
-                        let ch = 'A';
-                        if (offset === maxHalfW - 1 || r === topPad || r === botPad) {
-                            ch = 'B';
-                        } else if (r === 4 && offset === 2) {
-                            ch = 'E';
-                        } else if ((r + offset) % 3 === 0) {
-                            ch = 'W';
+                const shapeStyle = idx % 4; // 4 種多樣化外輪廓變化
+                for (let r = 0; r < 12; r++) {
+                    const leftHalf = [];
+                    const distY = Math.abs(r - 5.5);
+                    for (let c = 0; c < 6; c++) {
+                        const distX = 5.5 - c;
+                        const radiusDist = shapeStyle === 0
+                            ? Math.sqrt(distX * distX + distY * distY)
+                            : shapeStyle === 1
+                                ? (distX + distY) * 0.78
+                                : shapeStyle === 2
+                                    ? Math.max(distX, distY)
+                                    : Math.sqrt(distX * distX * 1.15 + distY * distY * 0.85);
+
+                        if (r === 0 || r === 11 || radiusDist > 5.4) {
+                            leftHalf.push('.');
+                        } else if (radiusDist > 4.2) {
+                            leftHalf.push(nextRand() > 0.38 ? 'A' : '.');
+                        } else {
+                            const roll = nextRand();
+                            if (r === 5 && c === 3 && (theme.cat === 'animal' || idx % 3 === 0)) {
+                                leftHalf.push('K');
+                            } else if (roll < 0.48) {
+                                leftHalf.push('A');
+                            } else if (roll < 0.78) {
+                                leftHalf.push('B');
+                            } else if (roll < 0.90) {
+                                leftHalf.push('C');
+                            } else {
+                                leftHalf.push('.');
+                            }
                         }
-                        gridRows[r][leftC] = ch;
-                        gridRows[r][rightC] = ch;
                     }
+                    const fullRow = leftHalf.join('') + leftHalf.slice().reverse().join('');
+                    rows.push(fullRow);
                 }
 
                 list.push({
-                    id: `auto_tpl_${idx + 1}`,
+                    id: `gen_${idx}`,
+                    name: `${prefix} #${variantNum}`,
                     category: theme.cat,
-                    name: `${baseName} #${variantNo} (${diffLabel})`,
+                    unlockLevel: unlockLv,
                     size: 12,
-                    unlockLevel: unlockLevel,
-                    rows: gridRows.map(r => r.join('')),
-                    map: { 'A': c1, 'B': c2, 'E': c3, 'W': c4 }
+                    rows: rows,
+                    map: { 'A': c1, 'B': c2, 'C': c3, 'K': cEye }
                 });
                 idx++;
             }
             return list;
         }
 
-        const TEMPLATES = build250Templates();
+        const TEMPLATES = buildFull1000Templates();
 
-        /* -------------------- 遊戲全域狀態 (必須定義於任何呼叫前) -------------------- */
+        /* -------------------- 遊戲全域狀態 -------------------- */
         const state = {
             mode: 'free',
             gridSize: 12,
@@ -1356,6 +762,7 @@
             isDrawing: false,
             lastCell: null,
             isIroned: false,
+            ironRewardedThisBoard: false,
             history: [],
             redoStack: [],
             templateIndex: 0,
@@ -1364,30 +771,33 @@
             challengeCompleted: false,
             currentUser: null,
             playerLevel: 1,
-            playerExp: 0,
-            ironRewardedThisBoard: false
+            playerExp: 0
         };
+        window.state = state;
 
-        /* -------------------- 創作者等級稱號與經驗值系統 -------------------- */
-        const LEVEL_TITLES = [
-            '見習拼豆師', '巧手學徒', '創意工匠', '色彩設計師', '像素藝術家',
-            '手作達人', '精準大師', '夢幻造物主', '傳奇拼豆師', '殿堂級宗師'
-        ];
-
-        function getRequiredExpForLevel(lv) {
-            return lv * 100;
+        /* -------------------- 本地與雲端等級進度讀取/儲存 -------------------- */
+        function loadLocalProgress() {
+            try {
+                const savedLv = parseInt(localStorage.getItem('pbs_playerLevel') || '1', 10);
+                const savedExp = parseInt(localStorage.getItem('pbs_playerExp') || '0', 10);
+                if (!isNaN(savedLv) && savedLv >= 1) state.playerLevel = Math.min(MAX_CREATOR_LEVEL, savedLv);
+                if (!isNaN(savedExp) && savedExp >= 0) state.playerExp = savedExp;
+            } catch (e) {}
         }
 
-        function getUnlockedTemplateCount(lv) {
-            return TEMPLATES.filter(t => t.unlockLevel <= lv).length;
+        function saveLocalProgress() {
+            try {
+                localStorage.setItem('pbs_playerLevel', String(state.playerLevel));
+                localStorage.setItem('pbs_playerExp', String(state.playerExp));
+            } catch (e) {}
         }
 
         function updateLevelUI() {
             const lv = state.playerLevel;
             const exp = state.playerExp;
             const req = getRequiredExpForLevel(lv);
-            const pct = Math.min(100, Math.round((exp / req) * 100));
-            const rankTitle = LEVEL_TITLES[Math.min(LEVEL_TITLES.length - 1, lv - 1)];
+            const pct = lv >= MAX_CREATOR_LEVEL ? 100 : Math.min(100, Math.round((exp / req) * 100));
+            const rankTitle = getRankTitleForLevel(lv);
             const unlockedTotal = getUnlockedTemplateCount(lv);
 
             const elLv = document.getElementById('playerLevelBadge');
@@ -1400,22 +810,32 @@
             if (elLv) elLv.textContent = lv;
             if (elHeaderLv) elHeaderLv.textContent = lv;
             if (elTitle) elTitle.textContent = rankTitle;
-            if (elExp) elExp.textContent = `${exp} / ${req} EXP`;
+            if (elExp) elExp.textContent = lv >= MAX_CREATOR_LEVEL ? 'MAX 滿級' : `${exp} / ${req} EXP`;
             if (elBar) elBar.style.width = `${pct}%`;
             if (elUnlocked) elUnlocked.textContent = `${unlockedTotal} / ${TEMPLATES.length} 款`;
         }
+        window.updateLevelUI = updateLevelUI;
 
         function addPlayerExp(amount, reason = '') {
             if (!amount || amount <= 0) return;
+            if (state.playerLevel >= MAX_CREATOR_LEVEL) {
+                if (reason) showToast(`${reason} (已達最高 LV.100 滿級！)`, 'fa-crown text-amber-300');
+                return;
+            }
             state.playerExp += amount;
             let leveledUp = false;
 
-            while (state.playerExp >= getRequiredExpForLevel(state.playerLevel) && state.playerLevel < 10) {
+            while (state.playerExp >= getRequiredExpForLevel(state.playerLevel) && state.playerLevel < MAX_CREATOR_LEVEL) {
                 state.playerExp -= getRequiredExpForLevel(state.playerLevel);
                 state.playerLevel++;
                 leveledUp = true;
             }
 
+            if (state.playerLevel >= MAX_CREATOR_LEVEL) {
+                state.playerExp = 0;
+            }
+
+            saveLocalProgress();
             updateLevelUI();
             populateTemplateSelect();
 
@@ -1425,7 +845,7 @@
 
             if (leveledUp) {
                 playBeadSound('win');
-                const rankTitle = LEVEL_TITLES[Math.min(LEVEL_TITLES.length - 1, state.playerLevel - 1)];
+                const rankTitle = getRankTitleForLevel(state.playerLevel);
                 const unlockedTotal = getUnlockedTemplateCount(state.playerLevel);
                 document.getElementById('levelUpHeading').textContent = `晉升為 LV.${state.playerLevel} ${rankTitle}！`;
                 document.getElementById('levelUpUnlockedTotal').textContent = `${unlockedTotal} / ${TEMPLATES.length} 款`;
@@ -1434,6 +854,112 @@
                 showToast(`${reason} (+${amount} EXP)`, 'fa-star text-amber-300');
             }
         }
+        window.addPlayerExp = addPlayerExp;
+
+        /* -------------------- 1000款圖案圖鑑總覽視窗邏輯 -------------------- */
+        function renderTemplateMiniPreviewDataUrl(tpl) {
+            const c = document.createElement('canvas');
+            const size = 72;
+            c.width = size;
+            c.height = size;
+            const g = c.getContext('2d');
+            g.fillStyle = '#FAF4EB';
+            g.fillRect(0, 0, size, size);
+            const n = tpl.size;
+            const pad = 4;
+            const cell = (size - pad * 2) / n;
+
+            for (let r = 0; r < n; r++) {
+                for (let col = 0; col < n; col++) {
+                    const ch = tpl.rows[r][col];
+                    const color = tpl.map[ch];
+                    const cx = pad + (col + 0.5) * cell;
+                    const cy = pad + (r + 0.5) * cell;
+                    if (color) {
+                        g.fillStyle = color;
+                        g.beginPath();
+                        g.arc(cx, cy, cell * 0.42, 0, Math.PI * 2);
+                        g.fill();
+                    }
+                }
+            }
+            return c.toDataURL('image/png', 0.8);
+        }
+
+        function openTemplateCatalogModal() {
+            const modal = document.getElementById('templateCatalogModal');
+            const pageSelect = document.getElementById('catalogPageSelect');
+            const subtitle = document.getElementById('catalogProgressSubtitle');
+            if (!modal || !pageSelect) return;
+
+            const unlockedTotal = getUnlockedTemplateCount(state.playerLevel);
+            subtitle.textContent = `目前等級 LV.${state.playerLevel} · 已解鎖 ${unlockedTotal} / ${TEMPLATES.length} 款 (每升 1 級解鎖 10 款)`;
+
+            pageSelect.innerHTML = '';
+            // 分成 20 個區間，每頁顯示 50 款 (涵蓋 5 個等級)
+            for (let p = 0; p < 20; p++) {
+                const startIdx = p * 50 + 1;
+                const endIdx = (p + 1) * 50;
+                const startLv = p * 5 + 1;
+                const endLv = (p + 1) * 5;
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = `#${startIdx}~#${endIdx} (LV.${startLv}~LV.${endLv})`;
+                pageSelect.appendChild(opt);
+            }
+
+            const defaultPage = Math.min(19, Math.floor(state.templateIndex / 50));
+            pageSelect.value = defaultPage;
+            renderTemplateCatalogGrid(defaultPage);
+            modal.classList.remove('hidden');
+        }
+
+        function closeTemplateCatalogModal() {
+            document.getElementById('templateCatalogModal').classList.add('hidden');
+        }
+
+        function renderTemplateCatalogGrid(pageIndex) {
+            const container = document.getElementById('catalogGridContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const start = pageIndex * 50;
+            const end = Math.min(TEMPLATES.length, start + 50);
+
+            for (let i = start; i < end; i++) {
+                const tpl = TEMPLATES[i];
+                const isLocked = tpl.unlockLevel > state.playerLevel;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = isLocked
+                    ? 'bg-stone-100 border-2 border-stone-200 rounded-2xl p-2.5 flex flex-col items-center text-center opacity-75 cursor-not-allowed'
+                    : `bead-btn bg-[#FDF8F2] hover:bg-sky-50 border-2 ${state.templateIndex === i ? 'border-sky-500 ring-2 ring-sky-200' : 'border-[#E5D5C0]'} rounded-2xl p-2.5 flex flex-col items-center text-center`;
+
+                const previewSrc = renderTemplateMiniPreviewDataUrl(tpl);
+                card.innerHTML = `
+                    <div class="relative w-16 h-16 mb-1.5 rounded-xl overflow-hidden border border-[#D4B483] bg-white flex items-center justify-center">
+                        <img src="${previewSrc}" alt="${tpl.name}" class="w-full h-full object-cover ${isLocked ? 'blur-[2px] grayscale opacity-50' : ''}">
+                        ${isLocked ? `<div class="absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-white font-black text-[10px]"><i class="fa-solid fa-lock text-xs mb-0.5"></i>LV.${tpl.unlockLevel}</div>` : ''}
+                    </div>
+                    <span class="text-[10px] font-black text-amber-700">LV.${tpl.unlockLevel} · #${i + 1}</span>
+                    <span class="text-xs font-black text-[#4A3B32] truncate w-full mt-0.5">${tpl.name}</span>
+                `;
+
+                card.onclick = () => {
+                    if (isLocked) {
+                        showToast(`需達到 LV.${tpl.unlockLevel} 才能解鎖「${tpl.name}」！`, 'fa-lock text-amber-300');
+                        return;
+                    }
+                    closeTemplateCatalogModal();
+                    selectTemplate(i);
+                };
+
+                container.appendChild(card);
+            }
+        }
+        window.openTemplateCatalogModal = openTemplateCatalogModal;
+        window.closeTemplateCatalogModal = closeTemplateCatalogModal;
+        window.renderTemplateCatalogGrid = renderTemplateCatalogGrid;
 
         /* -------------------- 音效合成器 (Web Audio API，含逼真熨斗蒸氣聲) -------------------- */
         let audioCtx = null;
@@ -1546,11 +1072,13 @@
                 box.classList.add('opacity-0', '-translate-y-4');
             }, 2600);
         }
+        window.showToast = showToast;
 
         /* -------------------- 初始化畫面與事件 -------------------- */
         function initApp() {
-            renderPalette();
+            loadLocalProgress();
             updateLevelUI();
+            renderPalette();
             populateTemplateSelect();
             setupCanvasEvents();
             window.addEventListener('resize', () => {
@@ -1674,8 +1202,8 @@
             const filterEl = document.getElementById('templateCategoryFilter');
             if (!select) return;
             const filterVal = filterEl ? filterEl.value : 'all';
-
             select.innerHTML = '';
+
             TEMPLATES.forEach((tpl, index) => {
                 const isLocked = tpl.unlockLevel > state.playerLevel;
                 if (filterVal === 'unlocked' && isLocked) return;
@@ -1684,15 +1212,19 @@
                 const opt = document.createElement('option');
                 opt.value = index;
                 opt.textContent = isLocked
-                    ? `🔒 [LV.${tpl.unlockLevel}解鎖] #${index + 1} ${tpl.name}`
-                    : `#${index + 1}：${tpl.name}`;
+                    ? `🔒 #${index + 1} ${tpl.name} (需 LV.${tpl.unlockLevel})`
+                    : `#${index + 1} ${tpl.name}`;
+                if (isLocked) opt.disabled = true;
                 select.appendChild(opt);
             });
 
             if (select.options.length > 0) {
-                const hasCurrent = Array.from(select.options).some(o => Number(o.value) === state.templateIndex);
-                if (hasCurrent) {
+                const currentOption = Array.from(select.options).find(o => parseInt(o.value) === state.templateIndex && !o.disabled);
+                if (currentOption) {
                     select.value = state.templateIndex;
+                } else {
+                    const firstEnabled = Array.from(select.options).find(o => !o.disabled);
+                    if (firstEnabled) select.value = firstEnabled.value;
                 }
             }
         }
@@ -1816,16 +1348,10 @@
         }
 
         function loadTemplateByIndex(idx) {
-            const targetIdx = parseInt(idx);
-            const tpl = TEMPLATES[targetIdx];
-            if (tpl.unlockLevel > state.playerLevel) {
-                showToast(`此圖稿需達到 LV.${tpl.unlockLevel} 才能解鎖喔！`, 'fa-lock text-amber-300');
-                document.getElementById('templateSelect').value = state.templateIndex;
-                return;
-            }
-
-            state.templateIndex = targetIdx;
-            document.getElementById('templateSelect').value = state.templateIndex;
+            state.templateIndex = parseInt(idx);
+            const tpl = TEMPLATES[state.templateIndex];
+            const selectEl = document.getElementById('templateSelect');
+            if (selectEl) selectEl.value = state.templateIndex;
 
             state.gridSize = tpl.size;
             state.targetGrid = Array.from({ length: tpl.size }, (_, r) =>
@@ -1900,7 +1426,7 @@
             }
         }
 
-        /* -------------------- 畫布渲染引擎 (Canvas 2D) -------------------- */
+        /* -------------------- 畫布渲染引擎 (Canvas 2D，支援 64x64 高密度優化) -------------------- */
         const canvas = document.getElementById('beadCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -1919,7 +1445,7 @@
             if (width === 0 || height === 0) return;
 
             const n = state.gridSize;
-            const padding = 10;
+            const padding = n > 32 ? 6 : 10;
             const boardSize = Math.min(width, height) - padding * 2;
             const cellSize = boardSize / n;
 
@@ -1930,8 +1456,8 @@
 
             const showGrid = document.getElementById('toggleGridLines').checked;
             if (showGrid && !state.isIroned) {
-                ctx.strokeStyle = n >= 48 ? 'rgba(212, 180, 131, 0.22)' : 'rgba(212, 180, 131, 0.35)';
-                ctx.lineWidth = n >= 48 ? 0.6 : 1;
+                ctx.strokeStyle = n > 32 ? 'rgba(212, 180, 131, 0.22)' : 'rgba(212, 180, 131, 0.35)';
+                ctx.lineWidth = n > 32 ? 0.5 : 1;
                 for (let i = 0; i <= n; i++) {
                     const pos = padding + i * cellSize;
                     ctx.beginPath();
@@ -1952,9 +1478,9 @@
                     const cx = padding + (c + 0.5) * cellSize;
                     const cy = padding + (r + 0.5) * cellSize;
 
-                    if (!state.isIroned && cellSize >= 6) {
+                    if (!state.isIroned && n <= 40) {
                         ctx.beginPath();
-                        ctx.arc(cx, cy, Math.max(1.1, cellSize * 0.11), 0, Math.PI * 2);
+                        ctx.arc(cx, cy, Math.max(1.2, cellSize * 0.11), 0, Math.PI * 2);
                         ctx.fillStyle = '#D8C3A5';
                         ctx.fill();
                     }
@@ -1976,21 +1502,21 @@
                     const color = state.grid[r][c];
                     if (color) {
                         if (state.isIroned) {
-                            drawIronedBead(cx, cy, cellSize, color, r, c);
+                            drawIronedBead(cx, cy, cellSize, color, n);
                         } else {
-                            drawRawBead(cx, cy, cellSize, color);
+                            drawRawBead(cx, cy, cellSize, color, n);
                         }
                     }
                 }
             }
         }
 
-        function drawRawBead(cx, cy, cellSize, color) {
-            const outerR = Math.max(1.5, cellSize * 0.44);
+        function drawRawBead(cx, cy, cellSize, color, n) {
+            const outerR = cellSize * 0.44;
             const innerR = cellSize * 0.15;
 
             ctx.save();
-            if (cellSize >= 8) {
+            if (n <= 32) {
                 ctx.beginPath();
                 ctx.arc(cx, cy + outerR * 0.12, outerR, 0, Math.PI * 2);
                 ctx.fillStyle = 'rgba(74, 59, 50, 0.22)';
@@ -2002,7 +1528,7 @@
             ctx.fillStyle = color;
             ctx.fill();
 
-            if (cellSize >= 10) {
+            if (n <= 32) {
                 ctx.beginPath();
                 ctx.arc(cx, cy, outerR * 0.86, -Math.PI * 0.8, -Math.PI * 0.15);
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
@@ -2011,17 +1537,15 @@
                 ctx.stroke();
             }
 
-            if (cellSize >= 7) {
-                ctx.beginPath();
-                ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-                ctx.fillStyle = '#FAF4EB';
-                ctx.fill();
-            }
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+            ctx.fillStyle = '#FAF4EB';
+            ctx.fill();
 
             ctx.restore();
         }
 
-        function drawIronedBead(cx, cy, cellSize, color, r, c) {
+        function drawIronedBead(cx, cy, cellSize, color, n) {
             const size = cellSize * 0.96;
             const half = size / 2;
             const radius = cellSize * 0.22;
@@ -2032,7 +1556,7 @@
             ctx.fillStyle = color;
             ctx.fill();
 
-            if (cellSize >= 8) {
+            if (n <= 32) {
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
                 ctx.lineWidth = 1;
                 ctx.stroke();
@@ -2055,7 +1579,7 @@
                 const x = clientX - rect.left;
                 const y = clientY - rect.top;
 
-                const padding = 10;
+                const padding = state.gridSize > 32 ? 6 : 10;
                 const boardSize = Math.min(rect.width, rect.height) - padding * 2;
                 const cellSize = boardSize / state.gridSize;
 
@@ -2255,7 +1779,22 @@
             document.getElementById('beadCountText').textContent = count;
         }
 
-        /* -------------------- 限時挑戰與圖案臨摹結算 -------------------- */
+        /* -------------------- 圖案臨摹驗收與限時挑戰手動結算 -------------------- */
+        function finishTemplateNow() {
+            if (state.mode !== 'template') return;
+            const metrics = calculateAccuracyMetrics();
+            if (metrics.accuracy < 60) {
+                showToast(`目前完成度 ${metrics.accuracy}%，至少需達 60% 才能驗收領取 EXP 喔！`, 'fa-circle-info text-sky-300');
+                return;
+            }
+            const expGain = metrics.isPerfect ? 65 : Math.max(25, Math.round(metrics.accuracy * 0.5));
+            addPlayerExp(expGain, `圖案臨摹驗收通過 (${metrics.accuracy}%)`);
+            if (!state.isIroned) {
+                state.ironRewardedThisBoard = true;
+                toggleIroning();
+            }
+        }
+
         function finishChallengeNow() {
             if (state.mode !== 'challenge' || state.challengeCompleted) return;
             state.challengeCompleted = true;
@@ -2264,23 +1803,7 @@
             showChallengeResult(metrics.isPerfect);
         }
 
-        function finishTemplateNow() {
-            if (state.mode !== 'template') return;
-            const metrics = calculateAccuracyMetrics();
-            if (metrics.accuracy < 60) {
-                showToast(`目前完成度 ${metrics.accuracy}%，至少達成 60% 即可驗收領取經驗值喔！`, 'fa-circle-info text-sky-300');
-                return;
-            }
-            const earnedExp = Math.max(25, Math.round(metrics.accuracy * 0.8));
-            if (!state.challengeCompleted) {
-                state.challengeCompleted = true;
-                addPlayerExp(earnedExp, `圖案臨摹驗收 (${metrics.accuracy}%)`);
-            } else {
-                showToast('此局已領取過經驗值，切換下一張圖稿繼續賺取 EXP 吧！');
-            }
-        }
-
-        /* -------------------- 熨斗加熱定型效果 (含蒸氣音效與經驗獎勵) -------------------- */
+        /* -------------------- 熨斗加熱定型效果 (含蒸氣音效與自由創作 EXP 獎勵) -------------------- */
         function toggleIroning() {
             let beadCount = 0;
             for (let r = 0; r < state.gridSize; r++) {
@@ -2314,10 +1837,11 @@
                 updateIronUI();
                 updateUndoRedoButtons();
                 renderCanvas();
-                if (!state.ironRewardedThisBoard && beadCount >= 8) {
+
+                if (state.mode === 'free' && !state.ironRewardedThisBoard && beadCount >= 10) {
                     state.ironRewardedThisBoard = true;
-                    const bonusExp = Math.min(60, Math.max(15, Math.floor(beadCount / 4)));
-                    addPlayerExp(bonusExp, '熨燙定型作品完成');
+                    const bonusExp = Math.min(80, 20 + Math.floor(beadCount / 8));
+                    addPlayerExp(bonusExp, '自由創作熨燙定型完成');
                 } else {
                     showToast('熨燙定型完成！拼豆已完美融化黏合 ✨', 'fa-fire text-amber-300');
                 }
@@ -2359,10 +1883,11 @@
                 statsDetail.textContent = `${metrics.matched}/${metrics.totalTargets} · 誤放 ${metrics.wrongOrExtra}`;
             }
 
-            const timeBonus = isWin ? Math.floor(state.timerSeconds * 0.6) : 0;
-            const earnedExp = Math.max(15, Math.round(metrics.accuracy * 1.1) + timeBonus);
-            if (expGainEl) expGainEl.textContent = `+${earnedExp} EXP`;
+            const earnedExp = isWin
+                ? (100 + Math.max(0, state.timerSeconds))
+                : Math.max(15, Math.round(metrics.accuracy * 0.7));
 
+            if (expGainEl) expGainEl.textContent = `+${earnedExp} EXP`;
             time.textContent = state.timerSeconds > 0 ? `剩餘 ${state.timerSeconds} 秒` : '時間到';
 
             if (isWin) {
@@ -2370,7 +1895,7 @@
                 badge.textContent = '限時挑戰滿分過關！';
                 badge.className = 'inline-block bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full mb-2';
                 title.textContent = '100% 完美零失誤還原！';
-                desc.textContent = '每一顆豆子的顏色都精準無誤，已為您結算高額經驗值！';
+                desc.textContent = '每一顆豆子的顏色都精準無誤，獲得高額速度加成經驗值！';
             } else {
                 icon.className = 'fa-solid fa-star-half-stroke';
                 badge.textContent = '挑戰結算完成';
@@ -2385,15 +1910,15 @@
 
         function closeResultModalAndIron() {
             document.getElementById('resultModal').classList.add('hidden');
+            state.ironRewardedThisBoard = true;
             if (!state.isIroned) toggleIroning();
         }
 
         function nextChallengeOrTemplate() {
             document.getElementById('resultModal').classList.add('hidden');
-            const unlockedList = TEMPLATES.map((t, idx) => ({ t, idx })).filter(item => item.t.unlockLevel <= state.playerLevel);
-            const curPos = unlockedList.findIndex(item => item.idx === state.templateIndex);
-            const nextObj = unlockedList[(curPos + 1) % unlockedList.length];
-            selectTemplate(nextObj ? nextObj.idx : 0);
+            const maxUnlocked = getUnlockedTemplateCount(state.playerLevel);
+            const nextIdx = (state.templateIndex + 1) % maxUnlocked;
+            selectTemplate(nextIdx);
         }
 
         function exportArtwork() {
@@ -2436,7 +1961,7 @@
                             tCtx.fillStyle = '#FAF4EB';
                             tCtx.fill();
                         }
-                    } else if (cell >= 3) {
+                    } else if (n <= 32) {
                         tCtx.beginPath();
                         tCtx.arc(cx, cy, Math.max(1, cell * 0.1), 0, Math.PI * 2);
                         tCtx.fillStyle = '#D8C3A5';
@@ -2446,6 +1971,30 @@
             }
             return thumbCanvas.toDataURL('image/png', 0.85);
         }
+
+        // 明確掛載全域函式確保在任何環境下按鈕都能穩定觸發
+        window.startGame = startGame;
+        window.returnToMenu = returnToMenu;
+        window.changeGridSize = changeGridSize;
+        window.applyCustomGridSize = applyCustomGridSize;
+        window.selectTemplate = selectTemplate;
+        window.populateTemplateSelect = populateTemplateSelect;
+        window.renderCanvas = renderCanvas;
+        window.setTool = setTool;
+        window.undo = undo;
+        window.redo = redo;
+        window.confirmClearBoard = confirmClearBoard;
+        window.closeClearModal = closeClearModal;
+        window.executeClearBoard = executeClearBoard;
+        window.finishChallengeNow = finishChallengeNow;
+        window.finishTemplateNow = finishTemplateNow;
+        window.toggleIroning = toggleIroning;
+        window.closeResultModalAndIron = closeResultModalAndIron;
+        window.nextChallengeOrTemplate = nextChallengeOrTemplate;
+        window.exportArtwork = exportArtwork;
+        window.onNativePickerChange = onNativePickerChange;
+        window.onHexTextInput = onHexTextInput;
+        window.onHueSliderChange = onHueSliderChange;
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initApp);
@@ -2491,13 +2040,25 @@
         const EMAILJS_SERVICE_ID  = "service_idwnyff";
         const EMAILJS_TEMPLATE_ID = "template_7fxx8xl";
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        let app = null;
+        let auth = null;
+        let db = null;
         const APP_CLOUD_ID = "perler-beads-studio";
 
-        if (window.emailjs) {
-            window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (initErr) {
+            console.warn('Firebase 初始化略過:', initErr);
+        }
+
+        try {
+            if (window.emailjs) {
+                window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+            }
+        } catch (ejErr) {
+            console.warn('EmailJS 初始化略過:', ejErr);
         }
 
         let pendingVerification = {
@@ -2507,56 +2068,59 @@
             cooldownTimer: null
         };
 
-        onAuthStateChanged(auth, async (user) => {
-            state.currentUser = user;
-            const guestBar = document.getElementById('menuGuestBar');
-            const userBar = document.getElementById('menuUserBar');
-            const userEmailEl = document.getElementById('menuUserEmail');
+        if (auth) {
+            onAuthStateChanged(auth, async (user) => {
+                state.currentUser = user;
+                const guestBar = document.getElementById('menuGuestBar');
+                const userBar = document.getElementById('menuUserBar');
+                const userEmailEl = document.getElementById('menuUserEmail');
 
-            if (user) {
-                guestBar.classList.add('hidden');
-                userBar.classList.remove('hidden');
-                userEmailEl.textContent = user.displayName || user.email;
-                await loadPlayerProgressFromCloud(user.uid);
-            } else {
-                guestBar.classList.remove('hidden');
-                userBar.classList.add('hidden');
-            }
-        });
+                if (user) {
+                    guestBar.classList.add('hidden');
+                    userBar.classList.remove('hidden');
+                    userEmailEl.textContent = user.displayName || user.email;
+                    await loadPlayerProgressFromCloud(user.uid);
+                } else {
+                    guestBar.classList.remove('hidden');
+                    userBar.classList.add('hidden');
+                }
+            });
+        }
 
         async function loadPlayerProgressFromCloud(uid) {
+            if (!db) return;
             try {
                 const profileRef = doc(db, 'artifacts', APP_CLOUD_ID, 'users', uid, 'profile', 'stats');
                 const snap = await getDoc(profileRef);
                 if (snap.exists()) {
                     const data = snap.data();
-                    if (typeof data.level === 'number') {
-                        state.playerLevel = Math.max(state.playerLevel, data.level);
+                    if (typeof data.playerLevel === 'number') {
+                        state.playerLevel = Math.max(state.playerLevel, Math.min(MAX_CREATOR_LEVEL, data.playerLevel));
                     }
-                    if (typeof data.exp === 'number') {
-                        state.playerExp = Math.max(state.playerExp, data.exp);
+                    if (typeof data.playerExp === 'number') {
+                        state.playerExp = Math.max(state.playerExp, data.playerExp);
                     }
-                    updateLevelUI();
-                    populateTemplateSelect();
+                    if (typeof window.updateLevelUI === 'function') window.updateLevelUI();
+                    if (typeof window.populateTemplateSelect === 'function') window.populateTemplateSelect();
                 } else {
                     await window.syncPlayerProgressToCloud();
                 }
             } catch (err) {
-                console.error('讀取等級進度失敗:', err);
+                console.warn('讀取等級進度略過:', err);
             }
         }
 
         window.syncPlayerProgressToCloud = async function() {
-            if (!state.currentUser) return;
+            if (!db || !state.currentUser) return;
             try {
                 const profileRef = doc(db, 'artifacts', APP_CLOUD_ID, 'users', state.currentUser.uid, 'profile', 'stats');
                 await setDoc(profileRef, {
-                    level: state.playerLevel,
-                    exp: state.playerExp,
+                    playerLevel: state.playerLevel,
+                    playerExp: state.playerExp,
                     updatedAt: serverTimestamp()
                 }, { merge: true });
             } catch (err) {
-                console.error('同步等級進度失敗:', err);
+                console.warn('同步等級進度略過:', err);
             }
         };
 
@@ -2616,6 +2180,7 @@
 
             try {
                 await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    app_name: '拼豆工作室 Perler Beads Studio',
                     to_email: email,
                     user_email: email,
                     email: email,
@@ -2652,6 +2217,10 @@
 
         window.handleRegisterSubmit = async function(e) {
             e.preventDefault();
+            if (!auth) {
+                showToast('雲端驗證服務目前無法連線', 'fa-circle-exclamation text-rose-300');
+                return;
+            }
             const nickname = document.getElementById('regNickname').value.trim();
             const email = document.getElementById('regEmail').value.trim().toLowerCase();
             const code = document.getElementById('regCode').value.trim();
@@ -2703,6 +2272,10 @@
 
         window.handleLoginSubmit = async function(e) {
             e.preventDefault();
+            if (!auth) {
+                showToast('雲端驗證服務目前無法連線', 'fa-circle-exclamation text-rose-300');
+                return;
+            }
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
             const errEl = document.getElementById('loginErrorMsg');
@@ -2730,6 +2303,7 @@
         };
 
         window.logoutUser = async function() {
+            if (!auth) return;
             await signOut(auth);
             showToast('已登出雲端帳號');
         };
@@ -2742,7 +2316,7 @@
             }
             const defaultName = state.mode === 'free'
                 ? `自由創作 (${state.gridSize}×${state.gridSize})`
-                : TEMPLATES[state.templateIndex].name.split(' ')[0];
+                : TEMPLATES[state.templateIndex].name;
             document.getElementById('cloudWorkTitle').value = defaultName;
             document.getElementById('saveCloudModal').classList.remove('hidden');
         };
@@ -2752,7 +2326,7 @@
         };
 
         window.saveCurrentWorkToCloud = async function() {
-            if (!state.currentUser) return;
+            if (!state.currentUser || !db) return;
             const title = document.getElementById('cloudWorkTitle').value.trim() || '未命名拼豆作品';
             const btn = document.getElementById('confirmSaveCloudBtn');
 
@@ -2771,8 +2345,8 @@
                     isIroned: state.isIroned,
                     templateIndex: state.templateIndex,
                     thumbnail: thumbnail,
-                    updatedAt: serverTimestamp(),
-                    createdAtMs: Date.now()
+                    createdAtMs: Date.now(),
+                    updatedAt: serverTimestamp()
                 });
 
                 closeSaveCloudModal();
@@ -2819,18 +2393,14 @@
                     return;
                 }
 
-                const works = [];
+                const items = [];
                 snapshot.forEach((docSnap) => {
-                    works.push({ id: docSnap.id, ...docSnap.data() });
+                    items.push({ id: docSnap.id, ...docSnap.data() });
                 });
-                works.sort((a, b) => {
-                    const timeA = a.createdAtMs || (a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0);
-                    const timeB = b.createdAtMs || (b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0);
-                    return timeB - timeA;
-                });
+                items.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
 
                 listEl.innerHTML = '';
-                works.forEach((data) => {
+                items.forEach((data) => {
                     const docId = data.id;
                     const card = document.createElement('div');
                     card.className = 'bg-[#FDF8F2] border-2 border-[#E5D5C0] rounded-2xl p-3 flex items-center gap-3 hover:border-sky-400 transition';
@@ -2890,6 +2460,7 @@
         }
 
         async function deleteCloudWork(docId, title) {
+            if (!db || !state.currentUser) return;
             try {
                 await deleteDoc(doc(db, 'artifacts', APP_CLOUD_ID, 'users', state.currentUser.uid, 'artworks', docId));
                 showToast(`已刪除「${title}」`);
