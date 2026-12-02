@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市交通指揮官 - Traffic Control</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+  body {
+    background-color: #1e272e;
+    color: #f5f6fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #ui-bar {
+    width: 640px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #2f3640;
+    border-radius: 10px 10px 0 0;
+    border-bottom: 2px solid #353b48;
+  }
+  .stat {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .stat span {
+    color: #00a8ff;
+  }
+  #game-container {
+    position: relative;
+    width: 640px;
+    height: 640px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  }
+  canvas {
+    display: block;
+    background-color: #2c3e50;
+    border-radius: 0 0 10px 10px;
+    cursor: pointer;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 39, 46, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0 0 10px 10px;
+    text-align: center;
+    padding: 20px;
+  }
+  #overlay h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+    color: #fbc531;
+  }
+  #overlay p {
+    font-size: 16px;
+    color: #dcdde1;
+    margin-bottom: 25px;
+    line-height: 1.6;
+  }
+  button {
+    background: #00a8ff;
+    color: #fff;
+    border: none;
+    padding: 12px 32px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+  }
+  button:hover {
+    background: #0097e6;
+    transform: scale(1.05);
+  }
+  button:active {
+    transform: scale(0.98);
+  }
+  .hint {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #7f8fa6;
+  }
+</style>
+</head>
+<body>
+
+<div id="ui-bar">
+  <div class="stat">通過車輛: <span id="score">0</span></div>
+  <div class="stat">車流速度: <span id="level">1.0x</span></div>
+  <div class="stat">排隊上限: <span id="queue-count">0</span> / 12</div>
+</div>
+
+<div id="game-container">
+  <canvas id="gameCanvas" width="640" height="640"></canvas>
+  <div id="overlay">
+    <h1 id="overlay-title">城市交通指揮官</h1>
+    <p id="overlay-desc">
+      點擊畫面中的<b>紅綠燈圓圈</b>（或按 <b>空白鍵</b>）切換通行方向。<br>
+      避免十字路口發生車禍，並別讓任何方向排隊塞車！
+    </p>
+    <button id="start-btn">開始指揮</button>
+  </div>
+</div>
+<div class="hint">操作提示：滑鼠點擊路口號誌 或 按空白鍵 (Space) 切換燈號</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const levelEl = document.getElementById('level');
+const queueEl = document.getElementById('queue-count');
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlay-title');
+const overlayDesc = document.getElementById('overlay-desc');
+const startBtn = document.getElementById('start-btn');
+
+// 遊戲參數
+const SIZE = 640;
+const CENTER = SIZE / 2;
+const ROAD_WIDTH = 120;
+const LANE_OFFSET = 30;
+const STOP_LINE = CENTER - ROAD_WIDTH / 2 - 12;
+
+let gameState = 'MENU'; // MENU, PLAYING, GAMEOVER
+let score = 0;
+let speedMultiplier = 1;
+let nsGreen = true; // true = 南北向綠燈, false = 東西向綠燈
+let cars = [];
+let spawnTimer = 0;
+let spawnInterval = 110; // frames
+let animId = null;
+
+// 音效合成 (Web Audio API)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playBeep(freq, duration, type = 'sine') {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+const CAR_COLORS = ['#e84118', '#00a8ff', '#fbc531', '#9c88ff', '#4cd137', '#ff9ff3'];
+
+class Car {
+  constructor(dir) {
+    // dir: 'N'(往南), 'S'(往北), 'E'(往東), 'W'(往西)
+    this.dir = dir;
+    this.width = 24;
+    this.length = 40;
+    this.baseSpeed = (2.1 + Math.random() * 0.5);
+    this.speed = this.baseSpeed;
+    this.color = CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
+    this.passedIntersection = false;
+
+    if (dir === 'N') { // 從上方進入，往下開 (右側通行，在中心偏左)
+      this.x = CENTER - LANE_OFFSET;
+      this.y = -50;
+      this.vx = 0;
+      this.vy = 1;
+    } else if (dir === 'S') { // 從下方進入，往上開
+      this.x = CENTER + LANE_OFFSET;
+      this.y = SIZE + 50;
+      this.vx = 0;
+      this.vy = -1;
+    } else if (dir === 'E') { // 從左方進入，往右開
+      this.x = -50;
+      this.y = CENTER + LANE_OFFSET;
+      this.vx = 1;
+      this.vy = 0;
+    } else if (dir === 'W') { // 從右方進入，往左開
+      this.x = SIZE + 50;
+      this.y = CENTER - LANE_OFFSET;
+      this.vx = -1;
+      this.vy = 0;
+    }
+  }
+
+  getFrontPos() {
+    if (this.dir === 'N') return this.y + this.length / 2;
+    if (this.dir === 'S') return this.y - this.length / 2;
+    if (this.dir === 'E') return this.x + this.length / 2;
+    if (this.dir === 'W') return this.x - this.length / 2;
+  }
+
+  shouldStopForLight() {
+    if (this.passedIntersection) return false;
+    const isNS = (this.dir === 'N' || this.dir === 'S');
+    const isGreen = isNS ? nsGreen : !nsGreen;
+    if (isGreen) return false;
+
+    const front = this.getFrontPos();
+    if (this.dir === 'N' && front >= STOP_LINE - 6 && front <= STOP_LINE + 4) return true;
+    if (this.dir === 'S' && front <= (SIZE - STOP_LINE) + 6 && front >= (SIZE - STOP_LINE) - 4) return true;
+    if (this.dir === 'E' && front >= STOP_LINE - 6 && front <= STOP_LINE + 4) return true;
+    if (this.dir === 'W' && front <= (SIZE - STOP_LINE) + 6 && front >= (SIZE - STOP_LINE) - 4) return true;
+    return false;
+  }
+
+  shouldStopForCarAhead(allCars) {
+    const safeDist = 52;
+    for (let other of allCars) {
+      if (other === this || other.dir !== this.dir) continue;
+      if (this.dir === 'N' && other.y > this.y && (other.y - this.y) < safeDist) return true;
+      if (this.dir === 'S' && other.y < this.y && (this.y - other.y) < safeDist) return true;
+      if (this.dir === 'E' && other.x > this.x && (other.x - this.x) < safeDist) return true;
+      if (this.dir === 'W' && other.x < this.x && (this.x - other.x) < safeDist) return true;
+    }
+    return false;
+  }
+
+  update(allCars) {
+    // 標記是否已進入路口
+    if (!this.passedIntersection) {
+      if (this.dir === 'N' && this.y > STOP_LINE) this.passedIntersection = true;
+      if (this.dir === 'S' && this.y < SIZE - STOP_LINE) this.passedIntersection = true;
+      if (this.dir === 'E' && this.x > STOP_LINE) this.passedIntersection = true;
+      if (this.dir === 'W' && this.x < SIZE - STOP_LINE) this.passedIntersection = true;
+    }
+
+    if (this.shouldStopForLight() || this.shouldStopForCarAhead(allCars)) {
+      this.speed = 0;
+    } else {
+      this.speed = this.baseSpeed * speedMultiplier;
+    }
+
+    this.x += this.vx * this.speed;
+    this.y += this.vy * this.speed;
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    if (this.dir === 'E' || this.dir === 'W') {
+      ctx.rotate(Math.PI / 2);
+    }
+    if (this.dir === 'S' || this.dir === 'W') {
+      ctx.rotate(Math.PI);
+    }
+
+    // 車身陰影
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(-this.width / 2 + 3, -this.length / 2 + 3, this.width, this.length);
+
+    // 車身本體
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.roundRect(-this.width / 2, -this.length / 2, this.width, this.length, 5);
+    ctx.fill();
+
+    // 擋風玻璃
+    ctx.fillStyle = '#2f3640';
+    ctx.fillRect(-this.width / 2 + 3, 2, this.width - 6, 9);
+    ctx.fillRect(-this.width / 2 + 4, -14, this.width - 8, 6);
+
+    // 車頭燈
+    ctx.fillStyle = '#fff200';
+    ctx.fillRect(-this.width / 2 + 3, this.length / 2 - 3, 5, 3);
+    ctx.fillRect(this.width / 2 - 8, this.length / 2 - 3, 5, 3);
+
+    // 煞車燈
+    if (this.speed === 0) {
+      ctx.fillStyle = '#ff3838';
+      ctx.fillRect(-this.width / 2 + 3, -this.length / 2, 6, 3);
+      ctx.fillRect(this.width / 2 - 9, -this.length / 2, 6, 3);
+    }
+
+    ctx.restore();
+  }
+
+  isOffScreen() {
+    return (
+      (this.dir === 'N' && this.y > SIZE + 60) ||
+      (this.dir === 'S' && this.y < -60) ||
+      (this.dir === 'E' && this.x > SIZE + 60) ||
+      (this.dir === 'W' && this.x < -60)
+    );
+  }
+}
+
+function toggleLights() {
+  if (gameState !== 'PLAYING') return;
+  nsGreen = !nsGreen;
+  playBeep(nsGreen ? 520 : 440, 0.08, 'triangle');
+}
+
+function spawnCar() {
+  const dirs = ['N', 'S', 'E', 'W'];
+  const dir = dirs[Math.floor(Math.random() * dirs.length)];
+  
+  // 避免生成重疊
+  for (let c of cars) {
+    if (c.dir === dir) {
+      if (dir === 'N' && c.y < 20) return;
+      if (dir === 'S' && c.y > SIZE - 20) return;
+      if (dir === 'E' && c.x < 20) return;
+      if (dir === 'W' && c.x > SIZE - 20) return;
+    }
+  }
+  cars.push(new Car(dir));
+}
+
+function checkCollisions() {
+  for (let i = 0; i < cars.length; i++) {
+    for (let j = i + 1; j < cars.length; j++) {
+      const a = cars[i];
+      const b = cars[j];
+      // 只檢查不同方向的車輛（垂直碰撞）
+      const aIsNS = (a.dir === 'N' || a.dir === 'S');
+      const bIsNS = (b.dir === 'N' || b.dir === 'S');
+      if (aIsNS === bIsNS) continue;
+
+      const dx = Math.abs(a.x - b.x);
+      const dy = Math.abs(a.y - b.y);
+      if (dx < 28 && dy < 28) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function drawMap() {
+  // 草地背景
+  ctx.fillStyle = '#27ae60';
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  // 街區裝飾
+  ctx.fillStyle = '#2ecc71';
+  const pad = 25;
+  const blockSize = CENTER - ROAD_WIDTH / 2 - pad * 2;
+  ctx.fillRect(pad, pad, blockSize, blockSize);
+  ctx.fillRect(CENTER + ROAD_WIDTH / 2 + pad, pad, blockSize, blockSize);
+  ctx.fillRect(pad, CENTER + ROAD_WIDTH / 2 + pad, blockSize, blockSize);
+  ctx.fillRect(CENTER + ROAD_WIDTH / 2 + pad, CENTER + ROAD_WIDTH / 2 + pad, blockSize, blockSize);
+
+  // 柏油路
+  ctx.fillStyle = '#34495e';
+  ctx.fillRect(CENTER - ROAD_WIDTH / 2, 0, ROAD_WIDTH, SIZE);
+  ctx.fillRect(0, CENTER - ROAD_WIDTH / 2, SIZE, ROAD_WIDTH);
+
+  // 道路邊線
+  ctx.strokeStyle = '#ecf0f1';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(CENTER - ROAD_WIDTH / 2, -5, ROAD_WIDTH, SIZE + 10);
+  ctx.strokeRect(-5, CENTER - ROAD_WIDTH / 2, SIZE + 10, ROAD_WIDTH);
+
+  // 路口中央覆蓋掉邊線
+  ctx.fillStyle = '#34495e';
+  ctx.fillRect(CENTER - ROAD_WIDTH / 2 + 2, CENTER - ROAD_WIDTH / 2 + 2, ROAD_WIDTH - 4, ROAD_WIDTH - 4);
+
+  // 雙黃線
+  ctx.strokeStyle = '#f1c40f';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(CENTER, 0); ctx.lineTo(CENTER, STOP_LINE - 10);
+  ctx.moveTo(CENTER, SIZE - STOP_LINE + 10); ctx.lineTo(CENTER, SIZE);
+  ctx.moveTo(0, CENTER); ctx.lineTo(STOP_LINE - 10, CENTER);
+  ctx.moveTo(SIZE - STOP_LINE + 10, CENTER); ctx.lineTo(SIZE, CENTER);
+  ctx.stroke();
+
+  // 停止線
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  // 北向停止線
+  ctx.moveTo(CENTER - ROAD_WIDTH / 2, STOP_LINE);
+  ctx.lineTo(CENTER, STOP_LINE);
+  // 南向停止線
+  ctx.moveTo(CENTER, SIZE - STOP_LINE);
+  ctx.lineTo(CENTER + ROAD_WIDTH / 2, SIZE - STOP_LINE);
+  // 東向停止線
+  ctx.moveTo(STOP_LINE, CENTER);
+  ctx.lineTo(STOP_LINE, CENTER + ROAD_WIDTH / 2);
+  // 西向停止線
+  ctx.moveTo(SIZE - STOP_LINE, CENTER - ROAD_WIDTH / 2);
+  ctx.lineTo(SIZE - STOP_LINE, CENTER);
+  ctx.stroke();
+
+  // 紅綠燈號誌指示器 (四個角落)
+  const lightOffset = ROAD_WIDTH / 2 + 22;
+  drawSignal(CENTER - lightOffset, CENTER - lightOffset, nsGreen); // 北向看
+  drawSignal(CENTER + lightOffset, CENTER + lightOffset, nsGreen); // 南向看
+  drawSignal(CENTER - lightOffset, CENTER + lightOffset, !nsGreen); // 東向看
+  drawSignal(CENTER + lightOffset, CENTER - lightOffset, !nsGreen); // 西向看
+}
+
+function drawSignal(x, y, isGreen) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, 16, 0, Math.PI * 2);
+  ctx.fillStyle = '#1e272e';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.fillStyle = isGreen ? '#2ed573' : '#ff4757';
+  ctx.shadowColor = isGreen ? '#2ed573' : '#ff4757';
+  ctx.shadowBlur = 12;
+  ctx.fill();
+  ctx.restore();
+}
+
+function gameOver(reason) {
+  gameState = 'GAMEOVER';
+  playBeep(150, 0.4, 'sawtooth');
+  overlayTitle.textContent = '交通癱瘓！';
+  overlayDesc.innerHTML = `${reason}<br><br>本次安全放行車輛：<b>${score}</b> 輛`;
+  startBtn.textContent = '重新挑戰';
+  overlay.style.display = 'flex';
+}
+
+function update() {
+  if (gameState !== 'PLAYING') return;
+
+  spawnTimer++;
+  if (spawnTimer >= spawnInterval) {
+    spawnCar();
+    spawnTimer = 0;
+  }
+
+  let stoppedCars = 0;
+  for (let i = cars.length - 1; i >= 0; i--) {
+    const car = cars[i];
+    car.update(cars);
+    if (car.speed === 0) stoppedCars++;
+
+    if (car.isOffScreen()) {
+      cars.splice(i, 1);
+      score++;
+      scoreEl.textContent = score;
+      playBeep(660, 0.05, 'sine');
+
+      // 每 10 輛車加速一次
+      if (score % 10 === 0) {
+        speedMultiplier = Math.min(2.2, +(speedMultiplier + 0.12).toFixed(2));
+        spawnInterval = Math.max(45, spawnInterval - 8);
+        levelEl.textContent = speedMultiplier.toFixed(1) + 'x';
+      }
+    }
+  }
+
+  queueEl.textContent = stoppedCars;
+  queueEl.style.color = stoppedCars >= 9 ? '#ff4757' : '#00a8ff';
+
+  if (checkCollisions()) {
+    draw();
+    gameOver('💥 路口發生了嚴重追撞車禍！');
+    return;
+  }
+
+  if (stoppedCars > 12) {
+    draw();
+    gameOver('🚨 排隊車輛超過 12 輛，全城大塞車！');
+    return;
+  }
+
+  draw();
+  animId = requestAnimationFrame(update);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  drawMap();
+  for (let car of cars) {
+    car.draw();
+  }
+}
+
+function startGame() {
+  score = 0;
+  speedMultiplier = 1.0;
+  spawnInterval = 110;
+  spawnTimer = 60;
+  nsGreen = true;
+  cars = [];
+
+  scoreEl.textContent = '0';
+  levelEl.textContent = '1.0x';
+  queueEl.textContent = '0';
+  overlay.style.display = 'none';
+  gameState = 'PLAYING';
+
+  if (animId) cancelAnimationFrame(animId);
+  update();
+}
+
+// 事件監聽
+startBtn.addEventListener('click', startGame);
+canvas.addEventListener('click', toggleLights);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (gameState === 'PLAYING') {
+      toggleLights();
+    } else {
+      startGame();
+    }
+  }
+});
+
+// 初始背景繪製
+drawMap();
+</script>
+</body>
+  </html>
