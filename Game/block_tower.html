@@ -187,7 +187,7 @@
 <body>
 
 <div id="top-bar">
-  <div class="stat">波次: <span class="wave" id="wave-txt">0 / 20</span></div>
+  <div class="stat">波次: <span class="wave" id="wave-txt">0 / 100</span></div>
   <div class="stat">金幣: <span class="gold" id="gold-txt">500</span></div>
   <div class="stat">基地生命: <span class="lives" id="lives-txt">20</span></div>
 </div>
@@ -198,7 +198,7 @@
   <div id="overlay">
     <h1 id="overlay-title">方塊塔防</h1>
     <p id="overlay-desc">
-      初始擁有 <b>$500</b> 資金！在道路旁建造防禦塔阻止敵人！<br>
+      初始擁有 <b>$500</b> 資金！在道路旁建造防禦塔阻止敵人（共 <b>100 波</b>）！<br>
       累積金幣達到門檻會自動解鎖<b>高階特殊砲塔</b>：<br>
       <b>迫擊砲</b>（$450解鎖，範圍爆炸）｜ <b>電磁塔</b>（$750解鎖，連鎖閃電）<br>
       點擊已建砲塔可 <b>升級</b>（最高 Lv.3），右鍵可拆除退還 70% 金幣。
@@ -283,7 +283,7 @@ let gameState = 'MENU';
 let gold = 500;
 let lives = 20;
 let wave = 0;
-const MAX_WAVES = 20;
+const MAX_WAVES = 100;
 let selectedType = 'basic';
 let hoverCell = null;
 let unlockedTowers = new Set(['basic', 'ice', 'sniper', 'mortar']);
@@ -594,16 +594,19 @@ function startNextWave() {
   waveBtn.textContent = `第 ${wave} 波進攻中...`;
   updateUI();
 
-  const count = 7 + wave * 2;
-  const baseHp = Math.round(45 * Math.pow(1.23, wave - 1));
-  const baseSpeed = Math.min(2.7, 1.2 + wave * 0.055);
+  const count = Math.min(80, 7 + wave * 2);
+  const baseHp = Math.round(45 * Math.pow(1.09, wave - 1) + wave * 12);
+  const baseSpeed = Math.min(3.4, 1.2 + wave * 0.022);
   const reward = 10 + Math.floor(wave / 2);
 
   for (let i = 0; i < count; i++) {
     spawnQueue.push({ hp: baseHp, speed: baseSpeed, reward, isBoss: false });
   }
   if (wave % 5 === 0) {
-    spawnQueue.push({ hp: baseHp * 5.5, speed: baseSpeed * 0.75, reward: reward * 5, isBoss: true });
+    const bossCount = 1 + Math.floor(wave / 25);
+    for (let b = 0; b < bossCount; b++) {
+      spawnQueue.push({ hp: Math.round(baseHp * 5.5), speed: baseSpeed * 0.75, reward: reward * 5, isBoss: true });
+    }
   }
   spawnTimer = 0;
 }
@@ -730,7 +733,8 @@ function loop() {
 
   if (spawnQueue.length > 0) {
     spawnTimer++;
-    if (spawnTimer >= 35) {
+    const currentInterval = Math.max(12, 35 - Math.floor(wave / 4));
+    if (spawnTimer >= currentInterval) {
       const data = spawnQueue.shift();
       enemies.push(new Enemy(data.hp, data.speed, data.reward, data.isBoss));
       spawnTimer = 0;
