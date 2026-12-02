@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>深海傳奇：3D 航海與釣魚大亨</title>
+  <title>深海傳奇：3D 航海與釣魚大亨（真實雲端版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- 真實 EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- 真實 Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    input { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0; padding: 0; overflow: hidden;
       width: 100%; height: 100dvh;
@@ -22,13 +28,13 @@
     }
     #canvas-3d { z-index: 1; }
     #canvas-2d { z-index: 5; display: none; }
-    #fx-canvas { z-index: 120; pointer-events: none; }
+    #fx-canvas { z-index: 10000; pointer-events: none; }
 
     .glass-panel {
-      background: rgba(8, 22, 42, 0.88);
+      background: rgba(8, 22, 42, 0.9);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.32);
+      border: 1px solid rgba(56, 189, 248, 0.34);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
@@ -43,16 +49,9 @@
 
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); transform: scale(1); }
-      50% { box-shadow: 0 0 34px rgba(56, 189, 248, 0.85); transform: scale(1.03); }
+      50% { box-shadow: 0 0 34px rgba(56, 189, 248, 0.85); transform: scale(1.02); }
     }
     .btn-start-glow { animation: pulseGlow 2.2s infinite ease-in-out; }
-
-    @keyframes cardPop {
-      0% { transform: scale(0.82); }
-      60% { transform: scale(1.04); }
-      100% { transform: scale(1); }
-    }
-    .pop-anim { animation: cardPop 0.35s ease-out forwards; }
 
     ::-webkit-scrollbar { width: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
@@ -61,37 +60,97 @@
 </head>
 <body>
 
+  <!-- =====================================================================
+       【已完整整合全新專案真實金鑰】EmailJS + Firebase Firestore (person-55494)
+       ===================================================================== -->
+  <script>
+    const APP_CONFIG = {
+      emailjs: {
+        publicKey: 'w944FFd1_403jmOVb',
+        serviceId: 'service_f6dcdhq',
+        templateId: 'template_l3or5gm'
+      },
+      firebase: {
+        apiKey: 'AIzaSyDIkBWG7kVbuHEjKxW9fP5a2OWq2A2Yn5E',
+        authDomain: 'person-55494.firebaseapp.com',
+        projectId: 'person-55494',
+        storageBucket: 'person-55494.firebasestorage.app',
+        messagingSenderId: '484546583796',
+        appId: '1:484546583796:web:1470cd95fc7e3e675792a1',
+        measurementId: 'G-TFECZE1LJY'
+      }
+    };
+  </script>
+
   <!-- 畫布層 -->
   <canvas id="canvas-3d"></canvas>
   <canvas id="canvas-2d"></canvas>
   <canvas id="fx-canvas"></canvas>
 
-  <!-- 啟動覆蓋畫面 -->
-  <div id="start-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-sm px-4">
-    <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center border-cyan-400/40">
-      <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-wider mb-3">
-        3D 航海探索 × 2D 水下盲釣 × 真實時鐘
+  <!-- 入口與登入大廳（免登入遊客模式 / 真實 EmailJS + Firebase 會員登入） -->
+  <div id="auth-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-md px-4 overflow-y-auto py-6">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-7 border-cyan-400/40">
+      <div class="text-center mb-5">
+        <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-wider mb-2">
+          3D 航海探索 × 2D 深海盲釣 × 雲端同步
+        </div>
+        <h1 class="text-3xl font-black bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent">
+          深海傳奇：釣魚大亨
+        </h1>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent mb-3">
-        深海傳奇：釣魚大亨
-      </h1>
-      <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
-        駕船巡航三大等級海域，尋找未知水下黑影！放下釣竿切換至 2D 深海剖面撞擊黑影並連點收線，盲釣 E～A 級珍稀魚種與傳說巨魚。
-      </p>
-      <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 bg-slate-900/80 rounded-2xl p-3 mb-6 border border-slate-700/60">
-        <div><span class="text-cyan-400 font-bold block">滑動 / WASD</span>駕船探索海域</div>
-        <div><span class="text-amber-400 font-bold block">放釣竿 / 連點</span>下潛撞黑影收線</div>
-        <div><span class="text-emerald-400 font-bold block">升等解鎖海域</span>全區皆有高產海底</div>
+
+      <!-- 模式切換分頁 -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-2xl mb-5 text-xs font-bold border border-slate-700/70">
+        <button id="tab-auth-guest" class="py-2 rounded-xl bg-cyan-500 text-slate-950 transition cursor-pointer">
+          🚀 免登入直接遊玩
+        </button>
+        <button id="tab-auth-email" class="py-2 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
+          📧 信箱驗證登入
+        </button>
       </div>
-      <button id="btn-start-game" class="btn-start-glow w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 text-white font-black text-lg sm:text-xl tracking-wider shadow-xl cursor-pointer">
-        ⛵ 立即出航！開始釣魚
-      </button>
+
+      <!-- 面板 A：免登入遊客模式 -->
+      <div id="panel-auth-guest" class="space-y-4 text-center">
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-700/60 text-xs text-slate-300 leading-relaxed">
+          無需註冊即可直接出海釣魚！遊戲進度儲存在本機瀏覽器中；若需跨裝置同步存檔，可隨時點選上方帳號切換至「信箱驗證登入」。
+        </div>
+        <button id="btn-play-guest" class="btn-start-glow w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-lg shadow-xl cursor-pointer">
+          ⛵ 以遊客身分立即出航
+        </button>
+      </div>
+
+      <!-- 面板 B：真實 EmailJS 寄信驗證 + 真實 Firebase 雲端存檔 -->
+      <div id="panel-auth-email" class="hidden space-y-3.5">
+        <div id="sdk-status-box" class="text-[11px] rounded-xl p-2.5 bg-emerald-950/80 border border-emerald-500/40 text-emerald-200">
+          ✅ EmailJS 與 Firebase Firestore (person-55494) 已連線就緒！
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 font-bold mb-1">船長暱稱</label>
+          <input id="input-captain-name" type="text" placeholder="請輸入船長名稱" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 font-bold mb-1">電子信箱（真實寄送 6 位數驗證碼）</label>
+          <div class="flex gap-2">
+            <input id="input-email" type="email" placeholder="name@example.com" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" />
+            <button id="btn-send-otp" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-xs whitespace-nowrap cursor-pointer">
+              寄送驗證碼
+            </button>
+          </div>
+        </div>
+        <div id="otp-verify-box" class="hidden space-y-2.5 pt-1">
+          <label class="block text-xs text-amber-300 font-bold">輸入信箱收到的 6 位數驗證碼（10 分鐘內有效）</label>
+          <input id="input-otp-code" type="text" maxlength="6" placeholder="輸入 6 位數字" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-amber-400/50 text-center tracking-[0.4em] font-black text-amber-300 text-base focus:outline-none" />
+          <button id="btn-verify-login" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-base shadow-lg cursor-pointer">
+            ✅ 驗證並同步 Firebase 雲端存檔
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- 頂部狀態列 -->
   <header id="hud-top" class="fixed top-2 left-2 right-2 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
-    <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-3 pointer-events-auto">
+    <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2.5 sm:gap-3 pointer-events-auto">
       <div>
         <div class="text-[10px] text-slate-400">持有資金</div>
         <div class="text-sm sm:text-lg font-black text-amber-400">$<span id="ui-money">500</span></div>
@@ -109,9 +168,13 @@
     </div>
 
     <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2 pointer-events-auto">
-      <div class="text-right">
+      <button id="btn-account-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-cyan-500/30 text-[11px] font-bold text-cyan-200 cursor-pointer text-left">
+        <div id="ui-user-name">👤 遊客模式</div>
+        <div id="ui-sync-status" class="text-[10px] text-slate-400">本機存檔</div>
+      </button>
+      <div class="text-right hidden sm:block">
         <div id="ui-real-date" class="text-[10px] text-cyan-300 font-medium">2026/12/02</div>
-        <div id="ui-real-clock" class="text-xs sm:text-sm font-black tracking-wider text-white">15:14:00</div>
+        <div id="ui-real-clock" class="text-xs font-black tracking-wider text-white">19:10:00</div>
       </div>
       <button id="btn-skip-day" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-bold text-white cursor-pointer text-left">
         <div>⏭️ 跳過一天</div>
@@ -120,7 +183,7 @@
     </div>
   </header>
 
-  <!-- 手機與桌面共用的面板展開按鈕列（3D 模式下顯示） -->
+  <!-- 手機版面板切換按鈕列（3D 模式下顯示） -->
   <div id="panel-toggles" class="fixed top-16 left-2 right-2 z-20 flex justify-between pointer-events-none sm:hidden">
     <button id="toggle-zone-mobile" class="pointer-events-auto px-3 py-1.5 rounded-xl glass-panel text-xs font-bold text-cyan-300">
       🗺️ 切換海域
@@ -176,7 +239,7 @@
   </div>
 
   <!-- 突發巨魚事件彈窗 -->
-  <div id="giant-modal" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm px-4">
+  <div id="giant-modal" class="hidden fixed inset-0 z-[9990] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm px-4">
     <div class="glass-panel max-w-md w-full rounded-3xl p-6 border-rose-500/60 text-center shadow-2xl">
       <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-black tracking-widest mb-2">
         ⚠️ 稀有突發事件・深海巨影警報
@@ -198,9 +261,9 @@
     </div>
   </div>
 
-  <!-- 盲釣揭曉與結算彈窗（確保最高層級 z-[100] 且立即顯示） -->
-  <div id="catch-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm px-4">
-    <div id="catch-card" class="glass-panel max-w-md w-full rounded-3xl p-6 text-center border-amber-400/60 pop-anim">
+  <!-- 盲釣揭曉與結算彈窗 -->
+  <div id="catch-modal" style="z-index: 9999;" class="hidden fixed inset-0 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm px-4">
+    <div id="catch-card" class="glass-panel max-w-md w-full rounded-3xl p-6 text-center border-amber-400/60 shadow-2xl">
       <div id="catch-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black tracking-widest mb-2">
         ✨ 盲釣揭曉！
       </div>
@@ -221,7 +284,7 @@
   </div>
 
   <!-- 翻船恢復彈窗 -->
-  <div id="capsize-modal" class="hidden fixed inset-0 z-[105] flex items-center justify-center bg-slate-950/90 backdrop-blur-md px-4">
+  <div id="capsize-modal" style="z-index: 9998;" class="hidden fixed inset-0 flex items-center justify-center bg-slate-950/90 backdrop-blur-md px-4">
     <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center border-rose-500/60">
       <div class="text-5xl mb-2">🌊⛵💥</div>
       <h2 class="text-2xl font-black text-rose-400 mb-2">船隻翻覆！無法出海</h2>
@@ -244,10 +307,41 @@
   </div>
 
   <!-- 輕量提示吐司 -->
-  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-[110] pointer-events-none space-y-2 w-[90vw] max-w-sm flex flex-col items-center"></div>
+  <div id="toast-box" style="z-index: 10001;" class="fixed top-20 left-1/2 -translate-x-1/2 pointer-events-none space-y-2 w-[90vw] max-w-sm flex flex-col items-center"></div>
 
   <script>
-    // ==================== 1. 資料庫：區域、深度與魚種 ====================
+    // ==================== 1. 真實 EmailJS & Firebase 初始化 ====================
+    let emailjsConfigured = false;
+    let firebaseConfigured = false;
+    let db = null;
+    let currentUser = null;
+    let generatedOtp = null;
+    let otpExpiresAt = 0;
+    let pendingEmail = '';
+    let pendingName = '';
+
+    function initRealCloudServices() {
+      const eCfg = APP_CONFIG.emailjs;
+      if (eCfg.publicKey && eCfg.serviceId && eCfg.templateId && window.emailjs) {
+        emailjs.init({ publicKey: eCfg.publicKey });
+        emailjsConfigured = true;
+      }
+
+      const fCfg = APP_CONFIG.firebase;
+      if (fCfg.apiKey && fCfg.projectId && window.firebase) {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(fCfg);
+          db = firebase.firestore();
+          firebaseConfigured = true;
+        } catch (err) {
+          console.error('Firebase 初始化失敗:', err);
+          firebaseConfigured = false;
+        }
+      }
+    }
+    initRealCloudServices();
+
+    // ==================== 2. 資料庫：區域、深度與魚種 ====================
     const ZONES = [
       {
         id: 1,
@@ -255,7 +349,6 @@
         reqLevel: 1,
         waterColor: 0x0ea5e9,
         skyColor: 0x0c4a6e,
-        maxDepth: 120,
         layers: ['shallow', 'seabed_1'],
         desc: 'Lv.1 開放｜淺海 ＋ 淺灣海床（高產海底層）'
       },
@@ -265,7 +358,6 @@
         reqLevel: 3,
         waterColor: 0x0284c7,
         skyColor: 0x082f49,
-        maxDepth: 220,
         layers: ['shallow', 'mid', 'seabed_2'],
         desc: '需 Lv.3 解鎖｜淺海 ＋ 中度深海 ＋ 大陸棚海底'
       },
@@ -275,7 +367,6 @@
         reqLevel: 6,
         waterColor: 0x1d4ed8,
         skyColor: 0x0f172a,
-        maxDepth: 340,
         layers: ['shallow', 'mid', 'deep', 'seabed_3'],
         desc: '需 Lv.6 解鎖｜淺海 ＋ 中度深海 ＋ 深海 ＋ 海溝海底'
       }
@@ -324,7 +415,7 @@
       { id: 'g03', name: '深淵利維坦海龍', grade: 'SSS', pricePerKg: 450, minW: 350, maxW: 780, mult: 8.0, icon: '🐉' }
     ];
 
-    // ==================== 2. 遊戲存檔狀態 ====================
+    // ==================== 3. 存檔與真實 Firebase Firestore 同步 ====================
     const DEFAULT_STATE = {
       money: 500,
       level: 1,
@@ -340,10 +431,10 @@
       caughtDex: {}
     };
 
-    let state = loadState();
+    let state = loadLocalGuestState();
     let activeTab = 'level';
-    let mode = '3d'; // '3d' | '2d_drop' | '2d_fight' | 'modal'
-    let isResolvingCatch = false; // 防止 100% 重複觸發鎖
+    let mode = '3d';
+    let isResolvingCatch = false;
     let giantEventCooldown = 90;
     let giantActiveInWorld = false;
     let isChasingGiant = false;
@@ -357,9 +448,9 @@
       return 10 + (state.level - 1);
     }
 
-    function loadState() {
+    function loadLocalGuestState() {
       try {
-        const raw = localStorage.getItem('deep_sea_legend_save_v2');
+        const raw = localStorage.getItem('deep_sea_legend_guest_v3');
         if (raw) return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
       } catch (e) {}
       const fresh = Object.assign({}, DEFAULT_STATE);
@@ -367,10 +458,51 @@
       return fresh;
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem('deep_sea_legend_save_v2', JSON.stringify(state));
-      } catch (e) {}
+    async function saveState() {
+      if (currentUser && firebaseConfigured && db) {
+        try {
+          document.getElementById('ui-sync-status').textContent = '☁️ 雲端同步中...';
+          await db.collection('captains').doc(currentUser.email).set({
+            name: currentUser.name,
+            email: currentUser.email,
+            gameState: state,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          document.getElementById('ui-sync-status').textContent = '☁️ 已同步至 Firebase';
+        } catch (err) {
+          console.error('Firebase 寫入失敗:', err);
+          document.getElementById('ui-sync-status').textContent = '⚠️ 雲端寫入失敗';
+          showToast('⚠️ Firebase 雲端存檔寫入失敗，請確認 Firestore 規則已發布！', 'rose');
+        }
+      } else {
+        try {
+          localStorage.setItem('deep_sea_legend_guest_v3', JSON.stringify(state));
+        } catch (e) {}
+      }
+    }
+
+    async function loadOrCreateCloudAccount(email, name) {
+      const docRef = db.collection('captains').doc(email);
+      const snap = await docRef.get();
+      if (snap.exists && snap.data().gameState) {
+        state = Object.assign({}, DEFAULT_STATE, snap.data().gameState);
+        if (snap.data().name) currentUser.name = snap.data().name;
+        showToast(`☁️ 歡迎回來，${currentUser.name}！已載入雲端存檔。`, 'emerald');
+      } else {
+        state = Object.assign({}, DEFAULT_STATE);
+        state.lastDateStr = getRealDateKey();
+        await docRef.set({
+          name,
+          email,
+          gameState: state,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast(`🎉 註冊成功！已建立 ${name} 的 Firebase 雲端存檔。`, 'cyan');
+      }
+      checkRealDayReset();
+      applyZoneVisuals(state.currentZone);
+      updateAllUI();
     }
 
     function checkRealDayReset() {
@@ -384,7 +516,110 @@
     }
     checkRealDayReset();
 
-    // ==================== 3. 音效合成器 ====================
+    // ==================== 4. 真實 EmailJS 寄信與驗證登入流程 ====================
+    document.getElementById('tab-auth-guest').onclick = () => {
+      document.getElementById('tab-auth-guest').className = 'py-2 rounded-xl bg-cyan-500 text-slate-950 transition cursor-pointer';
+      document.getElementById('tab-auth-email').className = 'py-2 rounded-xl text-slate-300 hover:text-white transition cursor-pointer';
+      document.getElementById('panel-auth-guest').classList.remove('hidden');
+      document.getElementById('panel-auth-email').classList.add('hidden');
+    };
+
+    document.getElementById('tab-auth-email').onclick = () => {
+      document.getElementById('tab-auth-email').className = 'py-2 rounded-xl bg-cyan-500 text-slate-950 transition cursor-pointer';
+      document.getElementById('tab-auth-guest').className = 'py-2 rounded-xl text-slate-300 hover:text-white transition cursor-pointer';
+      document.getElementById('panel-auth-email').classList.remove('hidden');
+      document.getElementById('panel-auth-guest').classList.add('hidden');
+    };
+
+    document.getElementById('btn-play-guest').onclick = () => {
+      currentUser = null;
+      state = loadLocalGuestState();
+      checkRealDayReset();
+      document.getElementById('ui-user-name').textContent = '👤 遊客模式';
+      document.getElementById('ui-sync-status').textContent = '本機存檔';
+      document.getElementById('auth-overlay').classList.add('hidden');
+      applyZoneVisuals(state.currentZone);
+      updateAllUI();
+      playTone(523.25, 'triangle', 0.25);
+      if (isCapsized()) openCapsizeModal();
+    };
+
+    document.getElementById('btn-send-otp').onclick = async () => {
+      if (!emailjsConfigured || !firebaseConfigured) {
+        showToast('連線初始化未完成，請重新整理網頁再試！', 'rose');
+        return;
+      }
+      const name = document.getElementById('input-captain-name').value.trim();
+      const email = document.getElementById('input-email').value.trim().toLowerCase();
+      if (!name) return showToast('請輸入船長暱稱！', 'amber');
+      if (!email || !email.includes('@')) return showToast('請輸入正確的電子信箱格式！', 'amber');
+
+      const btn = document.getElementById('btn-send-otp');
+      btn.disabled = true;
+      btn.textContent = '寄送中...';
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      try {
+        await emailjs.send(
+          APP_CONFIG.emailjs.serviceId,
+          APP_CONFIG.emailjs.templateId,
+          {
+            to_email: email,
+            to_name: name,
+            passcode: code
+          }
+        );
+        generatedOtp = code;
+        otpExpiresAt = Date.now() + 10 * 60 * 1000;
+        pendingEmail = email;
+        pendingName = name;
+        document.getElementById('otp-verify-box').classList.remove('hidden');
+        showToast(`📧 驗證碼已真實寄出至 ${email}，請查收信件！`, 'emerald');
+      } catch (err) {
+        console.error('EmailJS 寄信失敗:', err);
+        showToast(`❌ EmailJS 寄信失敗：${err?.text || '請檢查信箱或額度'}`, 'rose');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '重新寄送';
+      }
+    };
+
+    document.getElementById('btn-verify-login').onclick = async () => {
+      const inputCode = document.getElementById('input-otp-code').value.trim();
+      if (!generatedOtp || Date.now() > otpExpiresAt) {
+        return showToast('驗證碼已過期，請重新寄送驗證碼！', 'rose');
+      }
+      if (inputCode !== generatedOtp) {
+        return showToast('❌ 驗證碼錯誤，請檢查信箱內的 6 位數驗證碼！', 'rose');
+      }
+
+      const btn = document.getElementById('btn-verify-login');
+      btn.disabled = true;
+      btn.textContent = '正在讀取 Firebase 雲端存檔...';
+
+      try {
+        currentUser = { email: pendingEmail, name: pendingName };
+        await loadOrCreateCloudAccount(pendingEmail, pendingName);
+        document.getElementById('ui-user-name').textContent = `⚓ ${currentUser.name}`;
+        document.getElementById('ui-sync-status').textContent = '☁️ Firebase 雲端';
+        document.getElementById('auth-overlay').classList.add('hidden');
+        generatedOtp = null;
+        playJackpotSound();
+        if (isCapsized()) openCapsizeModal();
+      } catch (err) {
+        console.error('Firebase 登入同步失敗:', err);
+        showToast('❌ 連線 Firebase 資料庫失敗，請確認 Firestore 規則已設為允許讀寫！', 'rose');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ 驗證並同步 Firebase 雲端存檔';
+      }
+    };
+
+    document.getElementById('btn-account-badge').onclick = () => {
+      document.getElementById('auth-overlay').classList.remove('hidden');
+    };
+
+    // ==================== 5. 音效與粒子特效 ====================
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
     function playTone(freq, type = 'sine', duration = 0.15, vol = 0.12) {
@@ -410,7 +645,6 @@
       });
     }
 
-    // ==================== 4. 粒子特效畫布 ====================
     const fxCanvas = document.getElementById('fx-canvas');
     const fxCtx = fxCanvas.getContext('2d');
     const c2d = document.getElementById('canvas-2d');
@@ -459,7 +693,7 @@
       }
     }
 
-    // ==================== 5. 3D 航海世界（含手機防黑屏雙重防護） ====================
+    // ==================== 6. 3D 航海世界 ====================
     let scene, camera, renderer, seaGeo, seaMat, boatGroup, hullMesh, giantSwirlMesh;
     let webglReady = false;
     const fishSpots = [];
@@ -537,6 +771,15 @@
     }
     init3DEngine();
 
+    function applyZoneVisuals(zoneId) {
+      const z = ZONES.find(item => item.id === zoneId) || ZONES[0];
+      if (webglReady && seaMat && scene) {
+        seaMat.color.setHex(z.waterColor);
+        scene.background.setHex(z.skyColor);
+        scene.fog.color.setHex(z.skyColor);
+      }
+    }
+
     function resizeAllCanvases() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -551,7 +794,6 @@
       }
     }
 
-    // 航行控制（支援手機觸控點擊/拖曳與鍵盤）
     const keys = {};
     let boat2DFallback = { x: 0, z: 0, rot: 0 };
     let targetMovePos = null;
@@ -560,6 +802,7 @@
     let prevPointerX = 0;
 
     window.addEventListener('keydown', e => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       keys[e.code] = true;
       if (e.code === 'Space') {
         e.preventDefault();
@@ -584,7 +827,6 @@
     });
     c3d.addEventListener('pointerup', e => {
       if (!isDraggingCam && mode === '3d' && !isCapsized()) {
-        // 點擊海面朝該方向航行
         const nx = (e.clientX / window.innerWidth) * 2 - 1;
         const ny = (e.clientY / window.innerHeight) * 2 - 1;
         const curPos = webglReady ? boatGroup.position : boat2DFallback;
@@ -666,8 +908,7 @@
         renderer.render(scene, camera);
       }
 
-      // 稀有突發巨魚事件計時
-      if (mode === '3d' && !isCapsized() && document.getElementById('start-overlay').classList.contains('hidden')) {
+      if (mode === '3d' && !isCapsized() && document.getElementById('auth-overlay').classList.contains('hidden')) {
         if (!giantActiveInWorld) {
           giantEventCooldown -= dt;
           if (giantEventCooldown <= 0) {
@@ -702,7 +943,7 @@
       showToast('⚠️ 海域遠處出現稀有巨魚紅光漩渦！', 'rose');
     }
 
-    // ==================== 6. 2D 水下剖面盲釣系統 ====================
+    // ==================== 7. 2D 水下剖面盲釣系統 ====================
     let hook = { x: 0, y: 110, vy: 2.5, targetX: 0 };
     let underwaterFishes = [];
     let hookedFish = null;
@@ -720,7 +961,6 @@
         mobileToggles.classList.add('hidden');
       } else {
         upPanel.classList.remove('fishing-hidden');
-        // 桌面版自動恢復顯示，手機版保持可透過按鈕開啟
         if (window.innerWidth >= 640) {
           upPanel.classList.remove('hidden');
           zPanel.classList.remove('hidden');
@@ -837,8 +1077,7 @@
         fightTension = Math.min(115, fightTension + (hookedFish.isGiant ? 15 : 10));
         playTone(320 + fightProgress * 3, 'triangle', 0.1, 0.1);
 
-        // 達 100% 立即觸發結算，不等待下一幀延遲
-        if (fightProgress >= 100) {
+        if (fightProgress >= 99.5) {
           resolveCatchSuccess(hookedFish);
         }
       }
@@ -996,13 +1235,14 @@
           ? '🔥 巨物拉力！連點「用力收線」拉滿 100%（注意張力）！'
           : '⚡ 魚上鉤了！連點螢幕或「用力收線」拉滿 100%！';
 
+        const displayProgress = Math.min(100, Math.round(fightProgress));
         ctx2d.fillStyle = '#e2e8f0';
         ctx2d.font = 'bold 13px "Noto Sans TC"';
-        ctx2d.fillText(`拉起進度：${Math.min(100, Math.round(fightProgress))}%`, bx, by + 10);
+        ctx2d.fillText(`拉起進度：${displayProgress}%`, bx, by + 10);
         ctx2d.fillStyle = '#1e293b';
         ctx2d.fillRect(bx, by + 16, barW, 14);
         ctx2d.fillStyle = '#10b981';
-        ctx2d.fillRect(bx, by + 16, barW * (Math.min(100, fightProgress) / 100), 14);
+        ctx2d.fillRect(bx, by + 16, barW * (displayProgress / 100), 14);
 
         ctx2d.fillStyle = fightTension > 75 ? '#fda4af' : '#bae6fd';
         ctx2d.fillText(`釣線張力（100%斷線）：${Math.round(fightTension)}%`, bx, by + 46);
@@ -1011,7 +1251,7 @@
         ctx2d.fillStyle = fightTension > 75 ? '#f43f5e' : '#f59e0b';
         ctx2d.fillRect(bx, by + 52, barW * (Math.min(100, fightTension) / 100), 14);
 
-        if (fightProgress >= 100) {
+        if (fightProgress >= 99.5) {
           resolveCatchSuccess(hookedFish);
         } else if (fightTension >= 100 || fightProgress <= 0) {
           if (hookedFish.isGiant) {
@@ -1025,7 +1265,7 @@
       }
     }
 
-    // ==================== 7. 盲釣揭曉結算（徹底修復 100% 無反應問題） ====================
+    // ==================== 8. 盲釣揭曉結算 ====================
     function resolveCatchSuccess(caught) {
       if (isResolvingCatch || !caught) return;
       isResolvingCatch = true;
@@ -1041,7 +1281,6 @@
       state.caughtDex[sp.id] = (state.caughtDex[sp.id] || 0) + 1;
       saveState();
 
-      // 立即隱藏 2D 畫布與收線按鈕
       c2d.style.display = 'none';
       document.getElementById('btn-reel').classList.add('hidden');
       document.getElementById('btn-cancel-fish').classList.add('hidden');
@@ -1071,7 +1310,6 @@
       document.getElementById('catch-unit-price').textContent = `$${sp.pricePerKg} / kg`;
       document.getElementById('catch-total').textContent = `+$${totalEarned.toLocaleString()}`;
 
-      // 強制顯示結算視窗
       const modal = document.getElementById('catch-modal');
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
@@ -1079,7 +1317,7 @@
       updateAllUI();
     }
 
-    // ==================== 8. 翻船真實 24 小時恢復與跳過一天 ====================
+    // ==================== 9. 翻船真實 24 小時恢復與跳過一天 ====================
     function isCapsized() {
       return Date.now() < state.capsizedUntil;
     }
@@ -1125,7 +1363,7 @@
       showToast(`⏭️ 已花費 $${cost.toLocaleString()} 跳過一天！次數已補滿！`, 'cyan');
     }
 
-    // ==================== 9. 升等、海域切換與強化 UI ====================
+    // ==================== 10. 升等、海域切換與強化 UI ====================
     function getLevelUpCost() { return Math.round(450 * Math.pow(1.55, state.level - 1)); }
     function getShipUpCost()  { return Math.round(600 * Math.pow(1.6, state.shipLevel - 1)); }
     function getSpeedUpCost() { return Math.round(350 * Math.pow(1.5, state.speedLevel - 1)); }
@@ -1164,11 +1402,7 @@
           }
           if (isCurrent) return;
           state.currentZone = z.id;
-          if (webglReady) {
-            seaMat.color.setHex(z.waterColor);
-            scene.background.setHex(z.skyColor);
-            scene.fog.color.setHex(z.skyColor);
-          }
+          applyZoneVisuals(z.id);
           saveState();
           renderZones();
           if (window.innerWidth < 640) document.getElementById('zone-panel').classList.add('hidden');
@@ -1310,7 +1544,7 @@
       renderUpgradeTab();
     }
 
-    // ==================== 10. 真實世界時鐘與翻船倒數 ====================
+    // ==================== 11. 真實世界時鐘與翻船倒數 ====================
     function updateRealClock() {
       checkRealDayReset();
       const now = new Date();
@@ -1333,7 +1567,7 @@
     }
     setInterval(updateRealClock, 1000);
 
-    // ==================== 11. 事件綁定 ====================
+    // ==================== 12. 遊戲操作事件綁定 ====================
     function showToast(msg, color = 'cyan') {
       const box = document.getElementById('toast-box');
       const el = document.createElement('div');
@@ -1349,12 +1583,6 @@
       box.appendChild(el);
       setTimeout(() => el.remove(), 2600);
     }
-
-    document.getElementById('btn-start-game').onclick = () => {
-      document.getElementById('start-overlay').classList.add('hidden');
-      playTone(523.25, 'triangle', 0.25);
-      if (isCapsized()) openCapsizeModal();
-    };
 
     document.getElementById('btn-cast').onclick = () => startFishing(false);
     document.getElementById('btn-reel').onclick = () => handleReelInput();
@@ -1388,7 +1616,6 @@
       startFishing(true);
     };
 
-    // 點擊「收下魚獲並繼續航行」按鈕關閉結算並返回 3D 海面
     document.getElementById('btn-catch-confirm').onclick = () => {
       const modal = document.getElementById('catch-modal');
       modal.classList.add('hidden');
@@ -1396,7 +1623,6 @@
       exitFishingTo3D();
     };
 
-    // 手機抽屜展開/收合
     document.getElementById('toggle-zone-mobile').onclick = () => {
       document.getElementById('zone-panel').classList.toggle('hidden');
       document.getElementById('upgrade-panel').classList.add('hidden');
@@ -1429,7 +1655,7 @@
     updateAllUI();
     updateRealClock();
 
-    // ==================== 12. 主渲染迴圈 ====================
+    // ==================== 13. 主渲染迴圈 ====================
     let lastTime = performance.now();
     function animate(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -1448,4 +1674,4 @@
     requestAnimationFrame(animate);
   </script>
 </body>
-          </html>
+</html>
