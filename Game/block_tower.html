@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方塊塔防 - Block Tower Defense</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+  body {
+    background-color: #161822;
+    color: #f1f2f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  #top-bar {
+    width: 720px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #212433;
+    border-radius: 10px 10px 0 0;
+    border-bottom: 2px solid #2f3542;
+  }
+  .stat {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .gold { color: #feca57; }
+  .lives { color: #ff6b6b; }
+  .wave { color: #48dbfb; }
+
+  #game-wrapper {
+    position: relative;
+    width: 720px;
+    height: 480px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+  }
+  canvas {
+    display: block;
+    background-color: #1e2230;
+    cursor: crosshair;
+  }
+
+  #bottom-bar {
+    width: 720px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #212433;
+    border-radius: 0 0 10px 10px;
+    border-top: 2px solid #2f3542;
+    gap: 10px;
+  }
+  .tower-select {
+    display: flex;
+    gap: 10px;
+  }
+  .tower-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #2f3542;
+    border: 2px solid transparent;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .tower-btn:hover {
+    background: #3d4454;
+  }
+  .tower-btn.active {
+    border-color: #feca57;
+    background: #353b48;
+    box-shadow: 0 0 12px rgba(254, 202, 87, 0.3);
+  }
+  .tower-btn.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  #wave-btn {
+    background: #1dd1a1;
+    color: #161822;
+    border: none;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+  }
+  #wave-btn:hover:not(:disabled) {
+    background: #10ac84;
+    transform: scale(1.03);
+  }
+  #wave-btn:disabled {
+    background: #576574;
+    color: #c8d6e5;
+    cursor: default;
+  }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(22, 24, 34, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+  #overlay h1 {
+    font-size: 36px;
+    color: #48dbfb;
+    margin-bottom: 12px;
+  }
+  #overlay p {
+    font-size: 15px;
+    color: #c8d6e5;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  #start-btn {
+    background: #48dbfb;
+    color: #161822;
+    border: none;
+    padding: 12px 32px;
+    font-size: 18px;
+    font-weight: 800;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  #start-btn:hover {
+    background: #0abde3;
+  }
+  .hint {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #8395a7;
+  }
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <div class="stat">波次: <span class="wave" id="wave-txt">0 / 15</span></div>
+  <div class="stat">金幣: <span class="gold" id="gold-txt">120</span></div>
+  <div class="stat">基地生命: <span class="lives" id="lives-txt">20</span></div>
+</div>
+
+<div id="game-wrapper">
+  <canvas id="gameCanvas" width="720" height="480"></canvas>
+  <div id="overlay">
+    <h1 id="overlay-title">方塊塔防</h1>
+    <p id="overlay-desc">
+      在道路旁的空地建造防禦塔，阻止紅色方塊抵達終點！<br>
+      <b>機槍塔</b>：射速快、造價低 ｜ <b>冰凍塔</b>：範圍減速 ｜ <b>雷射塔</b>：高傷害狙擊<br>
+      點擊已建造的防禦塔可進行 <b>升級</b>（最高 Lv.3）。
+    </p>
+    <button id="start-btn">開始防禦</button>
+  </div>
+</div>
+
+<div id="bottom-bar">
+  <div class="tower-select">
+    <button class="tower-btn active" data-type="basic">
+      <span class="dot" style="background:#feca57;"></span> 機槍塔 ($50)
+    </button>
+    <button class="tower-btn" data-type="ice">
+      <span class="dot" style="background:#48dbfb;"></span> 冰凍塔 ($75)
+    </button>
+    <button class="tower-btn" data-type="sniper">
+      <span class="dot" style="background:#ff9ff3;"></span> 雷射塔 ($110)
+    </button>
+  </div>
+  <button id="wave-btn">派出第 1 波</button>
+</div>
+<div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除已建防禦塔（退還 70% 金幣）</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const waveTxt = document.getElementById('wave-txt');
+const goldTxt = document.getElementById('gold-txt');
+const livesTxt = document.getElementById('lives-txt');
+const waveBtn = document.getElementById('wave-btn');
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlay-title');
+const overlayDesc = document.getElementById('overlay-desc');
+const startBtn = document.getElementById('start-btn');
+const towerBtns = document.querySelectorAll('.tower-btn');
+
+// 網格設定 (18 x 12, 每格 40px)
+const TILE = 40;
+const COLS = 18;
+const ROWS = 12;
+
+// 路徑座標 (格子索引)
+const WAYPOINTS = [
+  { c: 0, r: 2 },
+  { c: 5, r: 2 },
+  { c: 5, r: 9 },
+  { c: 11, r: 9 },
+  { c: 11, r: 3 },
+  { c: 17, r: 3 }
+];
+
+// 標記路徑格子避免蓋塔
+const pathGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+  const a = WAYPOINTS[i];
+  const b = WAYPOINTS[i + 1];
+  const minC = Math.min(a.c, b.c), maxC = Math.max(a.c, b.c);
+  const minR = Math.min(a.r, b.r), maxR = Math.max(a.r, b.r);
+  for (let r = minR; r <= maxR; r++) {
+    for (let c = minC; c <= maxC; c++) {
+      pathGrid[r][c] = true;
+    }
+  }
+}
+
+const TOWER_TYPES = {
+  basic: { name: '機槍塔', cost: 50, color: '#feca57', range: 115, damage: 14, cooldown: 28, slow: 0 },
+  ice:   { name: '冰凍塔', cost: 75, color: '#48dbfb', range: 105, damage: 6,  cooldown: 45, slow: 0.45 },
+  sniper:{ name: '雷射塔', cost: 110, color: '#ff9ff3', range: 185, damage: 55, cooldown: 75, slow: 0 }
+};
+
+let gameState = 'MENU';
+let gold = 120;
+let lives = 20;
+let wave = 0;
+const MAX_WAVES = 15;
+let selectedType = 'basic';
+let hoverCell = null;
+
+let towers = [];
+let enemies = [];
+let projectiles = [];
+let particles = [];
+let spawnQueue = [];
+let spawnTimer = 0;
+let waveActive = false;
+
+// 簡易音效
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(freq, dur, type = 'sine', vol = 0.05) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
+class Enemy {
+  constructor(hp, speed, reward, isBoss = false) {
+    this.wpIndex = 0;
+    this.x = WAYPOINTS[0].c * TILE + TILE / 2;
+    this.y = WAYPOINTS[0].r * TILE + TILE / 2;
+    this.maxHp = hp;
+    this.hp = hp;
+    this.baseSpeed = speed;
+    this.reward = reward;
+    this.isBoss = isBoss;
+    this.size = isBoss ? 26 : 18;
+    this.slowTimer = 0;
+    this.slowFactor = 1;
+  }
+
+  update() {
+    if (this.slowTimer > 0) {
+      this.slowTimer--;
+    } else {
+      this.slowFactor = 1;
+    }
+
+    const targetWp = WAYPOINTS[this.wpIndex + 1];
+    if (!targetWp) return true; // 到達終點
+
+    const tx = targetWp.c * TILE + TILE / 2;
+    const ty = targetWp.r * TILE + TILE / 2;
+    const dx = tx - this.x;
+    const dy = ty - this.y;
+    const dist = Math.hypot(dx, dy);
+    const spd = this.baseSpeed * this.slowFactor;
+
+    if (dist <= spd) {
+      this.x = tx;
+      this.y = ty;
+      this.wpIndex++;
+      if (this.wpIndex >= WAYPOINTS.length - 1) return true;
+    } else {
+      this.x += (dx / dist) * spd;
+      this.y += (dy / dist) * spd;
+    }
+    return false;
+  }
+
+  draw() {
+    ctx.save();
+    ctx.fillStyle = this.slowTimer > 0 ? '#74b9ff' : (this.isBoss ? '#ee5253' : '#ff6b6b');
+    ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
+    ctx.strokeStyle = '#161822';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
+
+    // 血條
+    const barW = this.size + 6;
+    const hpRatio = Math.max(0, this.hp / this.maxHp);
+    ctx.fillStyle = '#2f3542';
+    ctx.fillRect(this.x - barW / 2, this.y - this.size / 2 - 8, barW, 4);
+    ctx.fillStyle = '#1dd1a1';
+    ctx.fillRect(this.x - barW / 2, this.y - this.size / 2 - 8, barW * hpRatio, 4);
+    ctx.restore();
+  }
+}
+
+class Tower {
+  constructor(c, r, typeKey) {
+    this.c = c;
+    this.r = r;
+    this.x = c * TILE + TILE / 2;
+    this.y = r * TILE + TILE / 2;
+    this.typeKey = typeKey;
+    const cfg = TOWER_TYPES[typeKey];
+    this.color = cfg.color;
+    this.range = cfg.range;
+    this.damage = cfg.damage;
+    this.maxCooldown = cfg.cooldown;
+    this.slow = cfg.slow;
+    this.level = 1;
+    this.totalInvested = cfg.cost;
+    this.cooldown = 0;
+    this.angle = 0;
+  }
+
+  getUpgradeCost() {
+    return Math.round(TOWER_TYPES[this.typeKey].cost * 0.85 * this.level);
+  }
+
+  upgrade() {
+    if (this.level >= 3) return false;
+    const cost = this.getUpgradeCost();
+    if (gold < cost) return false;
+    gold -= cost;
+    this.totalInvested += cost;
+    this.level++;
+    this.damage = Math.round(this.damage * 1.55);
+    this.range += 14;
+    this.maxCooldown = Math.max(10, Math.round(this.maxCooldown * 0.88));
+    if (this.slow > 0) this.slow = Math.min(0.7, this.slow + 0.1);
+    playSound(720, 0.12, 'triangle');
+    spawnParticles(this.x, this.y, '#feca57', 12);
+    updateUI();
+    return true;
+  }
+
+  update() {
+    if (this.cooldown > 0) this.cooldown--;
+
+    // 尋找射程內最接近終點的敵人
+    let target = null;
+    let bestProgress = -1;
+    for (let e of enemies) {
+      const dist = Math.hypot(e.x - this.x, e.y - this.y);
+      if (dist <= this.range) {
+        const progress = e.wpIndex * 1000 - Math.hypot(
+          WAYPOINTS[Math.min(e.wpIndex + 1, WAYPOINTS.length - 1)].c * TILE - e.x,
+          WAYPOINTS[Math.min(e.wpIndex + 1, WAYPOINTS.length - 1)].r * TILE - e.y
+        );
+        if (progress > bestProgress) {
+          bestProgress = progress;
+          target = e;
+        }
+      }
+    }
+
+    if (target) {
+      this.angle = Math.atan2(target.y - this.y, target.x - this.x);
+      if (this.cooldown <= 0) {
+        this.shoot(target);
+        this.cooldown = this.maxCooldown;
+      }
+    }
+  }
+
+  shoot(target) {
+    projectiles.push({
+      x: this.x,
+      y: this.y,
+      target: target,
+      speed: this.typeKey === 'sniper' ? 14 : 8,
+      damage: this.damage,
+      color: this.color,
+      slow: this.slow,
+      isLaser: this.typeKey === 'sniper'
+    });
+    playSound(this.typeKey === 'sniper' ? 880 : 420, 0.05, 'square', 0.03);
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // 底座
+    ctx.fillStyle = '#2f3542';
+    ctx.fillRect(-15, -15, 30, 30);
+    ctx.strokeStyle = this.color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-15, -15, 30, 30);
+
+    // 等級標記點
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < this.level; i++) {
+      ctx.fillRect(-10 + i * 8, 10, 4, 4);
+    }
+
+    // 旋轉砲管
+    ctx.rotate(this.angle);
+    ctx.fillStyle = this.color;
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.fillRect(4, -3, 12, 6);
+
+    ctx.restore();
+  }
+}
+
+function spawnParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 1 + Math.random() * 2.5;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 20 + Math.random() * 10,
+      color
+    });
+  }
+}
+
+function startNextWave() {
+  if (waveActive || wave >= MAX_WAVES) return;
+  wave++;
+  waveActive = true;
+  waveBtn.disabled = true;
+  waveBtn.textContent = `第 ${wave} 波進攻中...`;
+  updateUI();
+
+  const count = 6 + wave * 2;
+  const baseHp = Math.round(35 * Math.pow(1.24, wave - 1));
+  const baseSpeed = Math.min(2.6, 1.15 + wave * 0.06);
+  const reward = 8 + Math.floor(wave / 2);
+
+  for (let i = 0; i < count; i++) {
+    spawnQueue.push({ hp: baseHp, speed: baseSpeed, reward, isBoss: false });
+  }
+  // 每 5 波出現一隻強化方塊王
+  if (wave % 5 === 0) {
+    spawnQueue.push({ hp: baseHp * 5, speed: baseSpeed * 0.75, reward: reward * 4, isBoss: true });
+  }
+  spawnTimer = 0;
+}
+
+function updateUI() {
+  waveTxt.textContent = `${wave} / ${MAX_WAVES}`;
+  goldTxt.textContent = gold;
+  livesTxt.textContent = lives;
+
+  towerBtns.forEach(btn => {
+    const type = btn.dataset.type;
+    const cost = TOWER_TYPES[type].cost;
+    btn.classList.toggle('disabled', gold < cost);
+  });
+}
+
+function drawGridAndPath() {
+  // 格線
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let c = 0; c <= COLS; c++) {
+    ctx.beginPath();
+    ctx.moveTo(c * TILE, 0);
+    ctx.lineTo(c * TILE, canvas.height);
+    ctx.stroke();
+  }
+  for (let r = 0; r <= ROWS; r++) {
+    ctx.beginPath();
+    ctx.moveTo(0, r * TILE);
+    ctx.lineTo(canvas.width, r * TILE);
+    ctx.stroke();
+  }
+
+  // 路徑底色
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (pathGrid[r][c]) {
+        ctx.fillStyle = '#2c3246';
+        ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+      }
+    }
+  }
+
+  // 路徑中心指引線
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  WAYPOINTS.forEach((wp, idx) => {
+    const x = wp.c * TILE + TILE / 2;
+    const y = wp.r * TILE + TILE / 2;
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // 起點與終點標示
+  const start = WAYPOINTS[0];
+  const end = WAYPOINTS[WAYPOINTS.length - 1];
+  ctx.fillStyle = '#ff6b6b';
+  ctx.fillRect(start.c * TILE + 6, start.r * TILE + 6, TILE - 12, TILE - 12);
+  ctx.fillStyle = '#1dd1a1';
+  ctx.fillRect(end.c * TILE + 6, end.r * TILE + 6, TILE - 12, TILE - 12);
+}
+
+function drawHoverPreview() {
+  if (!hoverCell || gameState !== 'PLAYING') return;
+  const { c, r } = hoverCell;
+  if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+
+  const existingTower = towers.find(t => t.c === c && t.r === r);
+  const cx = c * TILE + TILE / 2;
+  const cy = r * TILE + TILE / 2;
+
+  if (existingTower) {
+    // 顯示現有塔射程與升級提示
+    ctx.beginPath();
+    ctx.arc(cx, cy, existingTower.range, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(22, 24, 34, 0.85)';
+    ctx.fillRect(cx - 46, cy - 38, 92, 22);
+    ctx.fillStyle = '#feca57';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    const label = existingTower.level >= 3 ? '已達最高等級' : `升級 $${existingTower.getUpgradeCost()}`;
+    ctx.fillText(label, cx, cy - 23);
+    return;
+  }
+
+  if (pathGrid[r][c]) return;
+
+  const cfg = TOWER_TYPES[selectedType];
+  const canAfford = gold >= cfg.cost;
+
+  // 顯示預覽射程圈
+  ctx.beginPath();
+  ctx.arc(cx, cy, cfg.range, 0, Math.PI * 2);
+  ctx.fillStyle = canAfford ? 'rgba(254, 202, 87, 0.1)' : 'rgba(255, 107, 107, 0.1)';
+  ctx.fill();
+  ctx.strokeStyle = canAfford ? 'rgba(254, 202, 87, 0.4)' : 'rgba(255, 107, 107, 0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // 預覽方塊
+  ctx.fillStyle = canAfford ? cfg.color : '#ff6b6b';
+  ctx.globalAlpha = 0.5;
+  ctx.fillRect(c * TILE + 6, r * TILE + 6, TILE - 12, TILE - 12);
+  ctx.globalAlpha = 1;
+}
+
+function endGame(victory) {
+  gameState = 'END';
+  overlayTitle.textContent = victory ? '防禦成功！' : '防線失守！';
+  overlayTitle.style.color = victory ? '#1dd1a1' : '#ff6b6b';
+  overlayDesc.innerHTML = victory
+    ? `你成功抵擋了全部 ${MAX_WAVES} 波方塊大軍！<br>剩餘生命：<b>${lives}</b> ｜ 剩餘金幣：<b>${gold}</b>`
+    : `基地生命歸零，你在第 <b>${wave}</b> 波倒下了。`;
+  startBtn.textContent = '再玩一次';
+  overlay.style.display = 'flex';
+}
+
+function loop() {
+  if (gameState !== 'PLAYING') return;
+
+  // 生成敵人
+  if (spawnQueue.length > 0) {
+    spawnTimer++;
+    if (spawnTimer >= 38) {
+      const data = spawnQueue.shift();
+      enemies.push(new Enemy(data.hp, data.speed, data.reward, data.isBoss));
+      spawnTimer = 0;
+    }
+  } else if (waveActive && enemies.length === 0) {
+    waveActive = false;
+    gold += 25 + wave * 3; // 波次獎勵
+    playSound(600, 0.2, 'sine');
+    updateUI();
+    if (wave >= MAX_WAVES) {
+      endGame(true);
+      return;
+    }
+    waveBtn.disabled = false;
+    waveBtn.textContent = `派出第 ${wave + 1} 波`;
+  }
+
+  // 更新敵人
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    const reachedEnd = e.update();
+    if (reachedEnd) {
+      enemies.splice(i, 1);
+      lives -= e.isBoss ? 5 : 1;
+      playSound(160, 0.25, 'sawtooth');
+      updateUI();
+      if (lives <= 0) {
+        lives = 0;
+        updateUI();
+        endGame(false);
+        return;
+      }
+    }
+  }
+
+  // 更新防禦塔
+  for (let t of towers) {
+    t.update();
+  }
+
+  // 更新子彈
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    if (!enemies.includes(p.target)) {
+      projectiles.splice(i, 1);
+      continue;
+    }
+    const dx = p.target.x - p.x;
+    const dy = p.target.y - p.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist <= p.speed) {
+      p.target.hp -= p.damage;
+      if (p.slow > 0) {
+        p.target.slowTimer = 90;
+        p.target.slowFactor = 1 - p.slow;
+      }
+      spawnParticles(p.target.x, p.target.y, p.color, 4);
+
+      if (p.target.hp <= 0) {
+        const idx = enemies.indexOf(p.target);
+        if (idx !== -1) {
+          gold += p.target.reward;
+          spawnParticles(p.target.x, p.target.y, '#ff6b6b', 10);
+          enemies.splice(idx, 1);
+          updateUI();
+        }
+      }
+      projectiles.splice(i, 1);
+    } else {
+      p.x += (dx / dist) * p.speed;
+      p.y += (dy / dist) * p.speed;
+    }
+  }
+
+  // 更新粒子
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.life--;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+
+  // 繪製畫面
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGridAndPath();
+  for (let t of towers) t.draw();
+  for (let e of enemies) e.draw();
+
+  // 繪製子彈
+  for (let p of projectiles) {
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.isLaser ? 4.5 : 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 繪製粒子
+  for (let pt of particles) {
+    ctx.fillStyle = pt.color;
+    ctx.globalAlpha = pt.life / 30;
+    ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  drawHoverPreview();
+  requestAnimationFrame(loop);
+}
+
+// 滑鼠互動
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const c = Math.floor((e.clientX - rect.left) / TILE);
+  const r = Math.floor((e.clientY - rect.top) / TILE);
+  hoverCell = { c, r };
+});
+
+canvas.addEventListener('mouseleave', () => {
+  hoverCell = null;
+});
+
+canvas.addEventListener('click', (e) => {
+  if (gameState !== 'PLAYING' || !hoverCell) return;
+  const { c, r } = hoverCell;
+  if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+
+  const existing = towers.find(t => t.c === c && t.r === r);
+  if (existing) {
+    existing.upgrade();
+    return;
+  }
+
+  if (pathGrid[r][c]) return;
+
+  const cfg = TOWER_TYPES[selectedType];
+  if (gold >= cfg.cost) {
+    gold -= cfg.cost;
+    towers.push(new Tower(c, r, selectedType));
+    playSound(520, 0.08, 'sine');
+    spawnParticles(c * TILE + TILE / 2, r * TILE + TILE / 2, cfg.color, 8);
+    updateUI();
+  }
+});
+
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if (gameState !== 'PLAYING' || !hoverCell) return;
+  const { c, r } = hoverCell;
+  const idx = towers.findIndex(t => t.c === c && t.r === r);
+  if (idx !== -1) {
+    const t = towers[idx];
+    gold += Math.round(t.totalInvested * 0.7);
+    spawnParticles(t.x, t.y, '#8395a7', 10);
+    towers.splice(idx, 1);
+    playSound(300, 0.1, 'triangle');
+    updateUI();
+  }
+});
+
+// 切換防禦塔按鈕
+towerBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    towerBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedType = btn.dataset.type;
+  });
+});
+
+waveBtn.addEventListener('click', startNextWave);
+
+startBtn.addEventListener('click', () => {
+  gold = 120;
+  lives = 20;
+  wave = 0;
+  towers = [];
+  enemies = [];
+  projectiles = [];
+  particles = [];
+  spawnQueue = [];
+  waveActive = false;
+  waveBtn.disabled = false;
+  waveBtn.textContent = '派出第 1 波';
+  overlay.style.display = 'none';
+  gameState = 'PLAYING';
+  updateUI();
+  loop();
+});
+
+// 初始地圖繪製
+drawGridAndPath();
+</script>
+</body>
+  </html>
