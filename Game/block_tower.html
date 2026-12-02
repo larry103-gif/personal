@@ -12,7 +12,12 @@
     user-select: none;
   }
   body {
-    background-color: #161822;
+    background-color: #0b0d14;
+    background-image: 
+      radial-gradient(circle at 50% 35%, #192136 0%, #0b0d14 75%),
+      linear-gradient(rgba(72, 219, 251, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(72, 219, 251, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
     color: #f1f2f6;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
@@ -22,19 +27,26 @@
     min-height: 100vh;
     overflow: hidden;
   }
+  #game-shell {
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(72, 219, 251, 0.06);
+    overflow: hidden;
+    background: #181b28;
+  }
   #top-bar {
     width: 780px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 20px;
-    background: #212433;
-    border-radius: 10px 10px 0 0;
-    border-bottom: 2px solid #2f3542;
+    padding: 13px 22px;
+    background: linear-gradient(180deg, #222638 0%, #1b1e2d 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
   .stat {
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
+    letter-spacing: 0.5px;
   }
   .gold { color: #feca57; }
   .lives { color: #ff6b6b; }
@@ -44,11 +56,10 @@
     position: relative;
     width: 780px;
     height: 480px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
   }
   canvas {
     display: block;
-    background-color: #1e2230;
+    background-color: #161925;
     cursor: crosshair;
   }
 
@@ -57,10 +68,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 16px;
-    background: #212433;
-    border-radius: 0 0 10px 10px;
-    border-top: 2px solid #2f3542;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, #1b1e2d 0%, #151824 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
     gap: 8px;
   }
   .tower-select {
@@ -72,10 +82,10 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #2f3542;
-    border: 2px solid transparent;
+    background: #262b3d;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     color: #fff;
-    padding: 7px 11px;
+    padding: 7px 12px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 13px;
@@ -83,45 +93,48 @@
     transition: all 0.15s;
   }
   .tower-btn:hover:not(.locked) {
-    background: #3d4454;
+    background: #32384f;
+    transform: translateY(-1px);
   }
   .tower-btn.active {
     border-color: #feca57;
-    background: #353b48;
-    box-shadow: 0 0 12px rgba(254, 202, 87, 0.3);
+    background: #2f354a;
+    box-shadow: 0 0 14px rgba(254, 202, 87, 0.25);
   }
   .tower-btn.disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
   }
   .tower-btn.locked {
     display: none;
   }
   .dot {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     border-radius: 3px;
     display: inline-block;
   }
   #wave-btn {
-    background: #1dd1a1;
-    color: #161822;
+    background: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
+    color: #0b0d14;
     border: none;
-    padding: 10px 18px;
+    padding: 10px 20px;
     font-size: 14px;
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
     white-space: nowrap;
-    transition: transform 0.1s, background 0.2s;
+    box-shadow: 0 4px 15px rgba(29, 209, 161, 0.25);
+    transition: transform 0.1s, filter 0.2s;
   }
   #wave-btn:hover:not(:disabled) {
-    background: #10ac84;
-    transform: scale(1.03);
+    filter: brightness(1.08);
+    transform: translateY(-1px);
   }
   #wave-btn:disabled {
-    background: #576574;
-    color: #c8d6e5;
+    background: #2f3542;
+    color: #8395a7;
+    box-shadow: none;
     cursor: default;
   }
 
@@ -145,7 +158,8 @@
   #overlay {
     position: absolute;
     inset: 0;
-    background: rgba(22, 24, 34, 0.92);
+    background: rgba(14, 17, 26, 0.9);
+    backdrop-filter: blur(4px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -157,6 +171,7 @@
     font-size: 36px;
     color: #48dbfb;
     margin-bottom: 12px;
+    text-shadow: 0 0 20px rgba(72, 219, 251, 0.35);
   }
   #overlay p {
     font-size: 15px;
@@ -165,67 +180,70 @@
     margin-bottom: 24px;
   }
   #start-btn {
-    background: #48dbfb;
-    color: #161822;
+    background: linear-gradient(135deg, #48dbfb 0%, #0abde3 100%);
+    color: #0b0d14;
     border: none;
-    padding: 12px 32px;
+    padding: 12px 34px;
     font-size: 18px;
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
+    box-shadow: 0 6px 20px rgba(72, 219, 251, 0.3);
   }
   #start-btn:hover {
-    background: #0abde3;
+    filter: brightness(1.08);
   }
   .hint {
-    margin-top: 10px;
+    margin-top: 14px;
     font-size: 13px;
-    color: #8395a7;
+    color: #636e88;
   }
 </style>
 </head>
 <body>
 
-<div id="top-bar">
-  <div class="stat">波次: <span class="wave" id="wave-txt">0 / 100</span></div>
-  <div class="stat">金幣: <span class="gold" id="gold-txt">500</span></div>
-  <div class="stat">基地生命: <span class="lives" id="lives-txt">20</span></div>
-</div>
-
-<div id="game-wrapper">
-  <canvas id="gameCanvas" width="780" height="480"></canvas>
-  <div id="unlock-toast">🔓 解鎖新防禦塔！</div>
-  <div id="overlay">
-    <h1 id="overlay-title">方塊塔防</h1>
-    <p id="overlay-desc">
-      初始擁有 <b>$500</b> 資金！在道路旁建造防禦塔阻止敵人（共 <b>100 波</b>）！<br>
-      累積金幣達到門檻會自動解鎖<b>高階特殊砲塔</b>：<br>
-      <b>迫擊砲</b>（$450解鎖，範圍爆炸）｜ <b>電磁塔</b>（$750解鎖，連鎖閃電）<br>
-      點擊已建砲塔可 <b>升級</b>（最高 Lv.3），右鍵可拆除退還 70% 金幣。
-    </p>
-    <button id="start-btn">開始防禦</button>
+<div id="game-shell">
+  <div id="top-bar">
+    <div class="stat">波次: <span class="wave" id="wave-txt">0 / 100</span></div>
+    <div class="stat">金幣: <span class="gold" id="gold-txt">500</span></div>
+    <div class="stat">基地生命: <span class="lives" id="lives-txt">20</span></div>
   </div>
-</div>
 
-<div id="bottom-bar">
-  <div class="tower-select">
-    <button class="tower-btn active" data-type="basic">
-      <span class="dot" style="background:#feca57;"></span> 機槍塔 ($50)
-    </button>
-    <button class="tower-btn" data-type="ice">
-      <span class="dot" style="background:#48dbfb;"></span> 冰凍塔 ($75)
-    </button>
-    <button class="tower-btn" data-type="sniper">
-      <span class="dot" style="background:#ff9ff3;"></span> 雷射塔 ($110)
-    </button>
-    <button class="tower-btn" data-type="mortar">
-      <span class="dot" style="background:#ff9f43;"></span> 迫擊砲 ($180)
-    </button>
-    <button class="tower-btn locked" data-type="tesla">
-      <span class="dot" style="background:#a29bfe;"></span> 電磁塔 ($280)
-    </button>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="780" height="480"></canvas>
+    <div id="unlock-toast">🔓 解鎖新防禦塔！</div>
+    <div id="overlay">
+      <h1 id="overlay-title">方塊塔防</h1>
+      <p id="overlay-desc">
+        初始擁有 <b>$500</b> 資金！在道路旁建造防禦塔阻止敵人（共 <b>100 波</b>）！<br>
+        累積金幣達到門檻會自動解鎖<b>高階特殊砲塔</b>：<br>
+        <b>迫擊砲</b>（$450解鎖，範圍爆炸）｜ <b>電磁塔</b>（$750解鎖，連鎖閃電）<br>
+        點擊已建砲塔可 <b>升級</b>（最高 Lv.3），右鍵可拆除退還 70% 金幣。
+      </p>
+      <button id="start-btn">開始防禦</button>
+    </div>
   </div>
-  <button id="wave-btn">派出第 1 波</button>
+
+  <div id="bottom-bar">
+    <div class="tower-select">
+      <button class="tower-btn active" data-type="basic">
+        <span class="dot" style="background:#feca57;"></span> 機槍塔 ($50)
+      </button>
+      <button class="tower-btn" data-type="ice">
+        <span class="dot" style="background:#48dbfb;"></span> 冰凍塔 ($75)
+      </button>
+      <button class="tower-btn" data-type="sniper">
+        <span class="dot" style="background:#ff9ff3;"></span> 雷射塔 ($110)
+      </button>
+      <button class="tower-btn" data-type="mortar">
+        <span class="dot" style="background:#ff9f43;"></span> 迫擊砲 ($180)
+      </button>
+      <button class="tower-btn locked" data-type="tesla">
+        <span class="dot" style="background:#a29bfe;"></span> 電磁塔 ($280)
+      </button>
+    </div>
+    <button id="wave-btn">派出第 1 波</button>
+  </div>
 </div>
 <div class="hint">操作提示：左鍵建造或升級防禦塔 ｜ 右鍵拆除防禦塔 ｜ 累積金幣自動解鎖高階砲塔</div>
 
@@ -380,13 +398,13 @@ class Enemy {
     ctx.save();
     ctx.fillStyle = this.slowTimer > 0 ? '#74b9ff' : (this.isBoss ? '#ee5253' : '#ff6b6b');
     ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
-    ctx.strokeStyle = '#161822';
+    ctx.strokeStyle = '#0b0d14';
     ctx.lineWidth = 2;
     ctx.strokeRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
 
     const barW = this.size + 6;
     const hpRatio = Math.max(0, this.hp / this.maxHp);
-    ctx.fillStyle = '#2f3542';
+    ctx.fillStyle = '#262b3d';
     ctx.fillRect(this.x - barW / 2, this.y - this.size / 2 - 8, barW, 4);
     ctx.fillStyle = '#1dd1a1';
     ctx.fillRect(this.x - barW / 2, this.y - this.size / 2 - 8, barW * hpRatio, 4);
@@ -519,7 +537,7 @@ class Tower {
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    ctx.fillStyle = '#2f3542';
+    ctx.fillStyle = '#252a3d';
     ctx.fillRect(-15, -15, 30, 30);
     ctx.strokeStyle = this.color;
     ctx.lineWidth = 2;
@@ -627,31 +645,20 @@ function updateUI() {
 }
 
 function drawGridAndPath() {
-  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-  ctx.lineWidth = 1;
-  for (let c = 0; c <= COLS; c++) {
-    ctx.beginPath();
-    ctx.moveTo(OFFSET_X + c * TILE, 0);
-    ctx.lineTo(OFFSET_X + c * TILE, canvas.height);
-    ctx.stroke();
-  }
-  for (let r = 0; r <= ROWS; r++) {
-    ctx.beginPath();
-    ctx.moveTo(OFFSET_X, r * TILE);
-    ctx.lineTo(OFFSET_X + COLS * TILE, r * TILE);
-    ctx.stroke();
-  }
-
+  // 棋盤背景微明暗交錯，讓格線更有質感
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       if (pathGrid[r][c]) {
-        ctx.fillStyle = '#2c3246';
-        ctx.fillRect(OFFSET_X + c * TILE, r * TILE, TILE, TILE);
+        ctx.fillStyle = '#252b3d';
+      } else {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#181c29' : '#151824';
       }
+      ctx.fillRect(OFFSET_X + c * TILE, r * TILE, TILE, TILE);
     }
   }
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  // 路徑中心指引線
+  ctx.strokeStyle = 'rgba(72, 219, 251, 0.12)';
   ctx.lineWidth = 4;
   ctx.beginPath();
   WAYPOINTS.forEach((wp, idx) => {
@@ -662,6 +669,7 @@ function drawGridAndPath() {
   });
   ctx.stroke();
 
+  // 起點與終點
   const start = WAYPOINTS[0];
   const end = WAYPOINTS[WAYPOINTS.length - 1];
   ctx.fillStyle = '#ff6b6b';
@@ -688,7 +696,7 @@ function drawHoverPreview() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(22, 24, 34, 0.88)';
+    ctx.fillStyle = 'rgba(11, 13, 20, 0.9)';
     ctx.fillRect(cx - 48, cy - 38, 96, 22);
     ctx.fillStyle = '#feca57';
     ctx.font = 'bold 12px sans-serif';
