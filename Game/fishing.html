@@ -196,10 +196,10 @@
         <div id="ui-sync-status" class="text-[10px] text-slate-400">本機存檔</div>
       </button>
       <div class="text-right hidden sm:block">
-        <div id="ui-real-date" class="text-[10px] text-cyan-300 font-medium">2026/12/02</div>
-        <div id="ui-real-clock" class="text-xs font-black tracking-wider text-white">20:13:00</div>
+        <div id="ui-real-date" class="text-[10px] text-cyan-300 font-medium">2026/12/03</div>
+        <div id="ui-real-clock" class="text-xs font-black tracking-wider text-white">19:15:00</div>
       </div>
-      <button id="btn-skip-day" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-bold text-white cursor-pointer text-left">
+      <button id="btn-skip-day" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-bold text-white cursor-pointer text-left" title="每日 00:00 自動重置回 $1,000">
         <div>⏭️ 跳過一天</div>
         <div class="text-[10px] text-amber-300">$<span id="ui-skip-cost">1000</span></div>
       </button>
@@ -699,8 +699,10 @@
       if (state.lastDateStr !== today) {
         state.lastDateStr = today;
         state.castsLeft = getMaxDailyCasts();
+        state.skipCount = 0; // 真實世界換日（00:00）同步重置「跳過一天」費用回 $1,000
         saveState();
-        showToast('🌅 新的一天到來！每日免費釣魚次數已重置！', 'cyan');
+        updateTopHUD();
+        showToast('🌅 新的一天到來！釣魚次數已補滿，跳過一天費用已重置為 $1,000！', 'cyan');
       }
     }
     checkRealDayReset();
@@ -1641,7 +1643,7 @@
       saveState();
       updateAllUI();
       playTone(600, 'triangle', 0.25);
-      showToast(`⏭️ 已花費 $${cost.toLocaleString()} 跳過一天！次數已補滿！`, 'cyan');
+      showToast(`⏭️ 已花費 $${cost.toLocaleString()} 跳過一天！次數已補滿（明日 00:00 費用重置回 $1,000）！`, 'cyan');
     }
 
     // ==================== 10. 升等、海域切換與強化 UI ====================
