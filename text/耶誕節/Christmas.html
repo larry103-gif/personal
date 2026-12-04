@@ -6,48 +6,48 @@
   <title>課文練習：1.《耶誕節》－康軒六上國語第十課</title>
   <style>
     :root {
-      --bg-page: #f4f6f9;
+      --bg-page: #f0f4f8;
       --bg-card: #ffffff;
       --primary: #1e3a5f;
       --primary-light: #2c5282;
-      --border: #d1d9e6;
-      --text-main: #1a202c;
-      --text-sub: #4a5568;
-      --success: #276749;
-      --success-bg: #e6fffa;
-      --danger: #9b2c2c;
-      --danger-bg: #fff5f5;
+      --border: #cbd5e1;
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     body { background: var(--bg-page); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
 
     header {
-      background: var(--primary);
+      background: linear-gradient(90deg, #162b49 0%, #1e3a5f 100%);
       color: #fff;
       padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 3px solid #c59b27;
+      border-bottom: 3px solid #d97706;
     }
     header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.5px; }
-    header .sub-badge { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; }
+    header .sub-badge { background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 4px; font-size: 0.85rem; }
 
-    .container { max-width: 1220px; width: 100%; margin: 16px auto; padding: 0 16px; flex: 1; }
+    .container { max-width: 1240px; width: 100%; margin: 16px auto; padding: 0 16px; flex: 1; }
 
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
       padding: 20px;
     }
 
-    /* 主選單（課文練習） */
-    #start-screen { max-width: 780px; margin: 24px auto; }
+    /* 主選單：課文練習 */
+    #start-screen { max-width: 800px; margin: 24px auto; }
     .course-header { border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 18px; }
-    .course-header .tag { display: inline-block; background: #ebf4ff; color: var(--primary); font-weight: 700; font-size: 0.88rem; padding: 4px 12px; border-radius: 4px; margin-bottom: 6px; }
+    .course-header .tag { display: inline-block; background: #dbeafe; color: var(--primary); font-weight: 700; font-size: 0.88rem; padding: 4px 12px; border-radius: 4px; margin-bottom: 6px; }
     .course-header h2 { font-size: 1.55rem; color: var(--primary); }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
@@ -60,7 +60,7 @@
       background: #f8fafc;
       border-left: 4px solid var(--primary);
       padding: 14px 18px;
-      border-radius: 4px;
+      border-radius: 6px;
       margin-bottom: 20px;
       font-size: 0.9rem;
       line-height: 1.68;
@@ -71,13 +71,13 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 10px 20px; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 700;
-      cursor: pointer; transition: background 0.15s;
+      padding: 10px 18px; border: none; border-radius: 6px; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-light); }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
-    .btn-outline:hover { background: #ebf4ff; }
+    .btn-outline:hover { background: #eff6ff; }
 
     /* 練習主畫面 */
     #practice-screen { display: none; }
@@ -88,47 +88,51 @@
       margin-bottom: 14px;
     }
     .stat-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
-      display: flex; flex-direction: column;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;
+      display: flex; flex-direction: column; box-shadow: 0 2px 4px rgba(0,0,0,0.03);
     }
     .stat-card .lbl { font-size: 0.78rem; color: var(--text-sub); font-weight: 700; }
-    .stat-card .val { font-size: 1.12rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .stat-card .val { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
 
-    .workspace { display: grid; grid-template-columns: 760px 1fr; gap: 16px; align-items: start; }
+    .workspace { display: grid; grid-template-columns: 780px 1fr; gap: 16px; align-items: start; }
     .canvas-wrap {
-      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-      display: flex; flex-direction: column; align-items: center;
+      background: #0f172a; border: 2px solid #1e293b; border-radius: 10px; padding: 10px;
+      display: flex; flex-direction: column; align-items: center; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
     }
-    canvas { background: #eef2f7; border: 1px solid #cbd5e0; border-radius: 4px; cursor: crosshair; display: block; }
+    canvas { background: #111827; border: 1px solid #334155; border-radius: 6px; cursor: pointer; display: block; }
 
     .toolbar-row {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
-      margin-top: 10px; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; gap: 8px; flex-wrap: wrap; color: #cbd5e1;
     }
+    .toolbar-row .btn-outline { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+    .toolbar-row .btn-outline:hover { background: #334155; }
 
-    .side-panel { display: flex; flex-direction: column; gap: 12px; max-height: 580px; }
-    .unit-list { overflow-y: auto; max-height: 350px; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .side-panel { display: flex; flex-direction: column; gap: 12px; }
+    .unit-list { overflow-y: auto; max-height: 360px; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; }
     .unit-item {
-      border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; background: #fff; font-size: 0.88rem;
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; background: #fff; font-size: 0.9rem;
+      transition: all 0.12s;
     }
-    .unit-item.active { border-color: var(--primary); background: #ebf4ff; font-weight: 700; }
-    .unit-item.locked { opacity: 0.55; cursor: not-allowed; background: #f7fafc; }
+    .unit-item:hover:not(.locked) { border-color: var(--primary); transform: translateX(2px); }
+    .unit-item.active { border: 2px solid var(--primary); background: #eff6ff; font-weight: 700; }
+    .unit-item.locked { opacity: 0.52; cursor: not-allowed; background: #f8fafc; }
 
     /* 隨堂測驗彈窗 */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
       display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
     }
     .modal-card {
       background: #fff; max-width: 660px; width: 100%; border-radius: 10px;
-      border-top: 5px solid var(--primary); padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      border-top: 5px solid var(--primary); padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.28);
     }
     .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.86rem; }
-    .diff-badge { padding: 3px 10px; border-radius: 999px; font-weight: 700; }
-    .diff-easy { background: #e6fffa; color: #234e52; }
-    .diff-med { background: #fefcbf; color: #744210; }
-    .diff-hard { background: #fed7d7; color: #742a2a; }
+    .diff-badge { padding: 4px 12px; border-radius: 999px; font-weight: 700; }
+    .diff-easy { background: #dcfce7; color: #166534; }
+    .diff-med { background: #fef3c7; color: #92400e; }
+    .diff-hard { background: #fee2e2; color: #991b1b; }
 
     .quiz-q { font-size: 1.1rem; font-weight: 700; line-height: 1.65; margin-bottom: 16px; color: var(--text-main); }
     .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
@@ -136,7 +140,7 @@
       text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px;
       background: #f8fafc; font-size: 0.96rem; cursor: pointer; transition: all 0.15s;
     }
-    .opt-btn:hover:not(:disabled) { background: #ebf4ff; border-color: var(--primary); }
+    .opt-btn:hover:not(:disabled) { background: #eff6ff; border-color: var(--primary); }
     .opt-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 700; }
     .opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 700; }
 
@@ -160,7 +164,7 @@
     .cert-name { font-size: 1.5rem; font-weight: 700; border-bottom: 2px solid #744210; padding: 0 16px; color: var(--primary); }
     .cert-stats {
       display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
-      background: #fefcbf; border: 1px solid #d69e2e; padding: 12px 24px; border-radius: 6px; margin-bottom: 24px;
+      background: #fef3c7; border: 1px solid #d69e2e; padding: 12px 24px; border-radius: 6px; margin-bottom: 24px;
     }
     .cert-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; font-size: 0.95rem; color: #4a5568; }
     .seal {
@@ -200,7 +204,7 @@
         <input type="text" id="student-name" placeholder="請輸入姓名，例如：陳小華" value="六年級 學生" />
       </div>
       <div class="form-group">
-        <label for="route-select">選擇練習路徑圖（共 10 組配置）</label>
+        <label for="route-select">選擇練習路徑圖（共 10 組精密網格配置）</label>
         <select id="route-select"></select>
       </div>
     </div>
@@ -209,14 +213,14 @@
       <h3>練習規則與計分辦法</h3>
       <ul>
         <li><strong>學習階段：</strong>共 <strong>100 階段</strong>，系統預設以 <strong>2 倍速（2x）</strong>運作（可切換 1x / 2x）。</li>
-        <li><strong>起始學習點數：</strong>起始金額為 <strong>150 元（點）</strong>，可於圖面網格配置或升級「課文守護單元」（最高 Lv.5）。</li>
-        <li><strong>隨堂測驗（每 2 階段 1 題）：</strong>題庫依據《耶誕節》（改寫自露依莎．奧爾柯特《小婦人》）編製 <strong>50 題（選擇題與是非題）</strong>，採不重複輪替抽題，作答後均附完整詳解：
-          <br>・<strong>基礎題（簡單）：</strong>答對 <strong>+20 元</strong> ／ 答錯 <strong>-60 元</strong>（基礎題答錯扣較多、答對加較少）
+        <li><strong>起始學習點數：</strong>起始金額為 <strong>150 元</strong>，滑鼠移至網格即可預覽可配置位置（綠框可配置、紅框為路徑），點擊已配置單元可升級（最高 Lv.5）。</li>
+        <li><strong>隨堂測驗（每 2 階段 1 題）：</strong>依據《耶誕節》（改寫自露依莎．奧爾柯特《小婦人》）編製 <strong>50 題（選擇題與是非題）</strong>，不重複輪替抽題並附完整詳解：
+          <br>・<strong>基礎題（簡單）：</strong>答對 <strong>+20 元</strong> ／ 答錯 <strong>-60 元</strong>
           <br>・<strong>進階題（中等）：</strong>答對 <strong>+45 元</strong> ／ 答錯 <strong>-40 元</strong>
-          <br>・<strong>挑戰題（困難）：</strong>答對 <strong>+80 元</strong> ／ 答錯 <strong>-20 元</strong>（高難度題答錯扣較少、答對加較多）
+          <br>・<strong>挑戰題（困難）：</strong>答對 <strong>+80 元</strong> ／ 答錯 <strong>-20 元</strong>
         </li>
-        <li><strong>防線扣款與重測機制：</strong>當干擾項突破終點使防線耐久度歸零時，將<strong>自動扣除 50 元</strong>以修復防線；若餘額不足（歸零以下），則須重新開始練習。</li>
-        <li><strong>結業獎狀：</strong>完成全部 100 階段後，可統計總答對題數並<strong>列印獎狀</strong>。</li>
+        <li><strong>防線扣款與重測機制：</strong>當干擾項突破終點使防線耐久度歸零時，將<strong>自動扣除 50 元</strong>以修復防線；若餘額不足（低於 0 元），則須重新開始練習。</li>
+        <li><strong>結業獎狀：</strong>完成全部 100 階段後，可檢視總答對題數並<strong>列印獎狀</strong>。</li>
       </ul>
     </div>
 
@@ -256,15 +260,16 @@
 
     <div class="workspace">
       <div class="canvas-wrap">
-        <canvas id="board" width="740" height="460"></canvas>
+        <!-- 760 x 480 完美對應 19 x 12 個 40px 正方形網格 -->
+        <canvas id="board" width="760" height="480"></canvas>
         <div class="toolbar-row">
           <div>
             <button class="btn btn-primary" id="btn-next-stage" onclick="launchNextStage()">啟動下一階段</button>
             <button class="btn btn-outline" id="btn-auto" onclick="toggleAuto()">自動推進：開啟</button>
             <button class="btn btn-outline" onclick="toggleSpeed()">切換倍速 (1x / 2x)</button>
           </div>
-          <div style="font-size: 0.85rem; color: var(--text-sub);">
-            操作說明：點擊空白網格配置單元，點擊已配置單元可升級（最高 Lv.5）。
+          <div style="font-size: 0.82rem; color: #94a3b8;">
+            綠框＝可配置｜點擊已建單元＝升級（最高 Lv.5）
           </div>
         </div>
       </div>
@@ -274,8 +279,8 @@
           課文理解守護單元（金額充足自動解鎖）
         </h3>
         <div class="unit-list" id="unit-list"></div>
-        <div id="selected-unit-detail" style="background: #f8fafc; padding: 10px; border-radius: 6px; font-size: 0.86rem; line-height: 1.5; border: 1px solid var(--border);">
-          請選擇左側或上方單元進行配置。
+        <div id="selected-unit-detail" style="background: #f8fafc; padding: 10px 12px; border-radius: 6px; font-size: 0.86rem; line-height: 1.55; border: 1px solid var(--border);">
+          已選擇：<strong>字音字形解析站</strong>（費用 50 元）<br>基礎單體檢核，穩定清除干擾項。
         </div>
         <button class="btn btn-outline" style="width: 100%;" onclick="returnToMenu()">返回課文練習主選單</button>
       </div>
@@ -341,13 +346,9 @@
 <script>
 // ============================================================================
 // 一、康軒六上國語 第十課《耶誕節》（改寫自《小婦人》）50 題完整題庫
-// 難度獎懲規則：
-//   easy   -> 基礎題：答對 +20 元，答錯 -60 元
-//   medium -> 進階題：答對 +45 元，答錯 -40 元
-//   hard   -> 挑戰題：答對 +80 元，答錯 -20 元
 // ============================================================================
 const QUESTION_BANK = [
-  // --- 基礎題（easy，18 題） ---
+  // --- 基礎題（easy，18 題：對 +20 / 錯 -60） ---
   {
     type: "mc", diff: "easy",
     q: "1. 康軒六上國語第十課《耶誕節》是改寫自哪一位美國作家的代表作？",
@@ -475,7 +476,7 @@ const QUESTION_BANK = [
     exp: "【詳解】正確。露依莎．奧爾柯特結合自己在美國南北戰爭期間的經歷寫成《小婦人》，父親從軍當牧師也是因為這場戰爭。"
   },
 
-  // --- 進階題（medium，17 題） ---
+  // --- 進階題（medium，17 題：對 +45 / 錯 -40） ---
   {
     type: "mc", diff: "medium",
     q: "19. 課文中，二姐喬說：「貧窮有什麼關係？有錢也不見得就會多幸福哇！」這句話在故事中有什麼作用？",
@@ -596,7 +597,7 @@ const QUESTION_BANK = [
     exp: "【詳解】「寒冷」與「溫暖」是反義詞；選項中只有「自私」與「體貼」是反義詞，其餘三組皆為近義詞。"
   },
 
-  // --- 挑戰題（hard，15 題） ---
+  // --- 挑戰題（hard，15 題：對 +80 / 錯 -20） ---
   {
     type: "mc", diff: "hard",
     q: "36. 為什麼父親在給家人的信中「不寫戰場上的危險和困難，也不寫感傷的心情」？下列推論何者最深刻且貼近課文？",
@@ -637,7 +638,7 @@ const QUESTION_BANK = [
     q: "41. 【是非題】本課標題定為《耶誕節》，但全文幾乎沒有描寫耶誕樹、耶誕老人或盛大派對，這是因為作者想帶領讀者超越表面形式，看見節日背後「愛、犧牲與感恩」的本質。",
     opts: ["○ 正確", "✕ 錯誤"],
     ans: 0,
-    exp: "【詳解】正確。不寫繁華排場，反而更能凸显在困頓環境中家人彼此扶持的真摯情感，這正是經典文學《小婦人》歷久彌新的原因。"
+    exp: "【詳解】正確。不寫繁華排場，反而更能凸顯在困頓環境中家人彼此扶持的真摯情感，這正是經典文學《小婦人》歷久彌新的原因。"
   },
   {
     type: "mc", diff: "hard",
@@ -705,33 +706,36 @@ const QUESTION_BANK = [
 ];
 
 // ============================================================================
-// 二、10 組練習路徑圖配置
+// 二、10 組「100% 網格中心對齊」路徑圖（所有座標皆為 20 + 40*n，絕不誤擋鄰近格子）
+// 畫布 760 x 480（19 列 x 12 行，每格 40x40，中心點為 20, 60, 100 ...）
 // ============================================================================
+const C = (col, row) => [col * 40 + 20, row * 40 + 20];
+
 const ROUTES = [
-  { name: "01. 經典之字路徑", pts: [[0,110],[180,110],[180,350],[380,350],[380,110],[560,110],[560,350],[740,350]] },
-  { name: "02. 雙層迴廊路徑", pts: [[0,80],[640,80],[640,220],[100,220],[100,370],[740,370]] },
-  { name: "03. 螺旋核心路徑", pts: [[0,60],[660,60],[660,390],[80,390],[80,150],[560,150],[560,300],[220,300],[220,220],[420,220]] },
-  { name: "04. 階梯遞進路徑", pts: [[0,70],[160,70],[160,150],[320,150],[320,230],[480,230],[480,310],[640,310],[640,390],[740,390]] },
-  { name: "05. 中央樞紐路徑", pts: [[0,230],[140,230],[140,70],[600,70],[600,390],[140,390],[140,290],[740,290]] },
-  { name: "06. 縱向波浪路徑", pts: [[70,0],[70,390],[210,390],[210,70],[350,70],[350,390],[490,390],[490,70],[630,70],[630,460]] },
-  { name: "07. 沙漏咽喉路徑", pts: [[0,70],[320,70],[320,220],[420,220],[420,390],[740,390]] },
-  { name: "08. 雙子星迴轉路", pts: [[0,140],[260,140],[260,60],[100,60],[100,300],[620,300],[620,390],[440,390],[440,180],[740,180]] },
-  { name: "09. 菱形神殿路徑", pts: [[370,0],[660,230],[370,410],[80,230],[370,90],[530,230],[370,330]] },
-  { name: "10. 終極百轉路徑", pts: [[0,60],[660,60],[660,140],[80,140],[80,220],[660,220],[660,300],[80,300],[80,390],[740,390]] }
+  { name: "01. 經典之字路徑", pts: [C(0,2), C(4,2), C(4,9), C(9,9), C(9,2), C(14,2), C(14,9), C(18,9)] },
+  { name: "02. 雙層迴廊路徑", pts: [C(0,2), C(16,2), C(16,5), C(2,5), C(2,9), C(18,9)] },
+  { name: "03. 螺旋核心路徑", pts: [C(0,1), C(17,1), C(17,10), C(1,10), C(1,3), C(14,3), C(14,8), C(4,8), C(4,5), C(10,5)] },
+  { name: "04. 階梯遞進路徑", pts: [C(0,1), C(4,1), C(4,3), C(8,3), C(8,5), C(12,5), C(12,7), C(16,7), C(16,9), C(18,9)] },
+  { name: "05. 中央樞紐路徑", pts: [C(0,5), C(3,5), C(3,1), C(15,1), C(15,10), C(3,10), C(3,7), C(18,7)] },
+  { name: "06. 縱向波浪路徑", pts: [C(1,0), C(1,10), C(5,10), C(5,1), C(9,1), C(9,10), C(13,10), C(13,1), C(17,1), C(17,11)] },
+  { name: "07. 沙漏咽喉路徑", pts: [C(0,1), C(8,1), C(8,5), C(10,5), C(10,10), C(18,10)] },
+  { name: "08. 雙子星迴轉路", pts: [C(0,3), C(6,3), C(6,1), C(2,1), C(2,7), C(15,7), C(15,10), C(11,10), C(11,4), C(18,4)] },
+  { name: "09. 雙環防線路徑", pts: [C(0,1), C(17,1), C(17,4), C(2,4), C(2,7), C(17,7), C(17,10), C(0,10)] },
+  { name: "10. 終極百轉路徑", pts: [C(0,1), C(17,1), C(17,3), C(1,3), C(1,5), C(17,5), C(17,7), C(1,7), C(1,9), C(18,9)] }
 ];
 
 // ============================================================================
-// 三、12 種課文守護單元（起始 150 元即可配置基礎單元）
+// 三、8 種課文理解守護單元
 // ============================================================================
 const UNITS = [
-  { id: 1, name: "字音字形解析站", cost: 50, unlock: 0, range: 115, dmg: 18, cd: 28, color: "#2b6cb0", type: "single", desc: "基礎單體檢核，穩定清除干擾項。" },
-  { id: 2, name: "詞語釋義冷凍儀", cost: 75, unlock: 0, range: 110, dmg: 12, cd: 36, color: "#319795", type: "slow", desc: "命中後使干擾項移動減速 50%。" },
-  { id: 3, name: "修辭技巧擴散塔", cost: 110, unlock: 150, range: 120, dmg: 24, cd: 48, color: "#d69e2e", type: "splash", desc: "範圍擴散檢核，同時影響鄰近干擾項。" },
-  { id: 4, name: "段落脈絡連環陣", cost: 160, unlock: 220, range: 135, dmg: 34, cd: 42, color: "#805ad5", type: "chain", desc: "連鎖傳導檢核，最多連續彈跳 3 個目標。" },
-  { id: 5, name: "讀書筆記獎學金站", cost: 130, unlock: 180, range: 80, dmg: 22, cd: 160, color: "#c59b27", type: "bank", desc: "每階段運行期間定期產出額外學習點數。" },
-  { id: 6, name: "文意推論狙擊鏡", cost: 240, unlock: 320, range: 210, dmg: 85, cd: 65, color: "#2f855a", type: "single", desc: "超遠射程與高單體檢核威力。" },
-  { id: 7, name: "小婦人精神共鳴器", cost: 340, unlock: 450, range: 130, dmg: 55, cd: 45, color: "#dd6b20", type: "nova", desc: "全周脈衝檢核，震盪範圍內所有干擾項。" },
-  { id: 8, name: "文學鑑賞終極核心", cost: 520, unlock: 680, range: 175, dmg: 130, cd: 32, color: "#9b2c2c", type: "chain", desc: "高階綜合鑑賞核心，兼具高傷害與連鎖效應。" }
+  { id: 1, name: "字音字形解析站", cost: 50, unlock: 0, range: 125, dmg: 18, cd: 26, color: "#3b82f6", type: "single", desc: "基礎單體檢核，穩定清除干擾項。" },
+  { id: 2, name: "詞語釋義冷凍儀", cost: 75, unlock: 0, range: 120, dmg: 13, cd: 34, color: "#14b8a6", type: "slow", desc: "命中後使干擾項移動減速 50%。" },
+  { id: 3, name: "修辭技巧擴散塔", cost: 110, unlock: 150, range: 130, dmg: 26, cd: 46, color: "#f59e0b", type: "splash", desc: "範圍擴散檢核，同時影響鄰近干擾項。" },
+  { id: 4, name: "段落脈絡連環陣", cost: 160, unlock: 220, range: 145, dmg: 36, cd: 40, color: "#a855f7", type: "chain", desc: "連鎖傳導檢核，最多連續彈跳 3 個目標。" },
+  { id: 5, name: "讀書筆記獎學金站", cost: 130, unlock: 180, range: 85, dmg: 24, cd: 150, color: "#eab308", type: "bank", desc: "每階段運行期間定期產出額外學習點數。" },
+  { id: 6, name: "文意推論狙擊鏡", cost: 240, unlock: 320, range: 225, dmg: 90, cd: 60, color: "#22c55e", type: "single", desc: "超遠射程與高單體檢核威力。" },
+  { id: 7, name: "小婦人精神共鳴器", cost: 340, unlock: 450, range: 140, dmg: 60, cd: 44, color: "#f97316", type: "nova", desc: "全周脈衝檢核，震盪範圍內所有干擾項。" },
+  { id: 8, name: "文學鑑賞終極核心", cost: 520, unlock: 680, range: 185, dmg: 140, cd: 30, color: "#ef4444", type: "chain", desc: "高階綜合鑑賞核心，兼具高傷害與連鎖效應。" }
 ];
 
 // ============================================================================
@@ -745,7 +749,7 @@ let state = {
   points: 150,
   hp: 10,
   maxHp: 10,
-  speed: 2,          // 預設 2 倍速
+  speed: 2,
   autoNext: true,
   selectedUnitId: 1,
   stageActive: false,
@@ -754,7 +758,9 @@ let state = {
   towers: [],
   enemies: [],
   beams: [],
-  questionPool: [],  // 洗牌後的題目索引池，確保 50 題不重複輪完
+  floats: [],
+  hoverCell: null,
+  questionPool: [],
   totalAnswered: 0,
   totalCorrect: 0,
   pausedForQuiz: false,
@@ -766,7 +772,6 @@ const canvas = document.getElementById("board");
 const ctx = canvas.getContext("2d");
 const GRID = 40;
 
-// 初始化路線下拉選單
 (function initMenu() {
   const sel = document.getElementById("route-select");
   ROUTES.forEach((r, idx) => {
@@ -787,11 +792,8 @@ function refillQuestionPool() {
 }
 
 function drawNextQuestion() {
-  if (state.questionPool.length === 0) {
-    refillQuestionPool();
-  }
-  const qIdx = state.questionPool.pop();
-  return QUESTION_BANK[qIdx];
+  if (state.questionPool.length === 0) refillQuestionPool();
+  return QUESTION_BANK[state.questionPool.pop()];
 }
 
 function startPractice() {
@@ -809,6 +811,7 @@ function startPractice() {
   state.towers = [];
   state.enemies = [];
   state.beams = [];
+  state.floats = [];
   state.totalAnswered = 0;
   state.totalCorrect = 0;
   state.pausedForQuiz = false;
@@ -867,14 +870,13 @@ function renderUnitList() {
       if (!unlocked) return;
       state.selectedUnitId = u.id;
       document.getElementById("selected-unit-detail").innerHTML =
-        `<strong>${u.name}</strong>（配置費用：${u.cost} 元）<br>${u.desc}`;
+        `已選擇：<strong>${u.name}</strong>（費用 ${u.cost} 元）<br>${u.desc}`;
       renderUnitList();
     };
     container.appendChild(div);
   });
 }
 
-// 啟動下一階段
 function launchNextStage() {
   if (state.stageActive || state.pausedForQuiz || state.gameEnded) return;
   if (state.stage >= state.maxStage) return;
@@ -887,7 +889,7 @@ function launchNextStage() {
 }
 
 // ============================================================================
-// 五、每 2 階段隨堂測驗與難度計分（簡單扣多加少、困難扣少加多）
+// 五、每 2 階段隨堂測驗與難度計分
 // ============================================================================
 function triggerStageQuiz() {
   state.pausedForQuiz = true;
@@ -959,7 +961,6 @@ function closeQuizModal() {
   document.getElementById("quiz-modal").style.display = "none";
   state.pausedForQuiz = false;
 
-  // 若答錯扣錢後金額小於 0，判定重來
   if (state.points < 0) {
     alert("學習點數已不足（低於 0 元），請重新複習課文並再次挑戰！");
     returnToMenu();
@@ -973,9 +974,6 @@ function closeQuizModal() {
   }
 }
 
-// ============================================================================
-// 六、完成 100 階段結算與獎狀
-// ============================================================================
 function completeAllStages() {
   state.gameEnded = true;
   state.stageActive = false;
@@ -994,7 +992,7 @@ function completeAllStages() {
 }
 
 // ============================================================================
-// 七、網格配置與升級邏輯
+// 六、精準網格碰撞判定 + 即時滑鼠預覽框
 // ============================================================================
 function distToSegment(px, py, x1, y1, x2, y2) {
   const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
@@ -1004,53 +1002,95 @@ function distToSegment(px, py, x1, y1, x2, y2) {
   return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
 }
 
+// 精準判定：只阻擋真正壓在路徑格子正中央的格子（半徑 < 16px），緊貼路徑兩側全數開放！
 function isOnPath(gx, gy) {
   const pts = ROUTES[state.routeIdx].pts;
   for (let i = 0; i < pts.length - 1; i++) {
-    if (distToSegment(gx, gy, pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1]) < 32) {
+    if (distToSegment(gx, gy, pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1]) < 16) {
       return true;
     }
   }
   return false;
 }
 
+function addFloatText(x, y, text, color) {
+  state.floats.push({ x, y, text, color, life: 36 });
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  const gx = Math.floor(mx / GRID) * GRID + GRID / 2;
+  const gy = Math.floor(my / GRID) * GRID + GRID / 2;
+  if (gx >= 0 && gx <= canvas.width && gy >= 0 && gy <= canvas.height) {
+    state.hoverCell = { gx, gy };
+  } else {
+    state.hoverCell = null;
+  }
+});
+
+canvas.addEventListener("mouseleave", () => {
+  state.hoverCell = null;
+});
+
 canvas.addEventListener("click", (e) => {
   if (state.pausedForQuiz || state.gameEnded) return;
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
   const gx = Math.floor(mx / GRID) * GRID + GRID / 2;
   const gy = Math.floor(my / GRID) * GRID + GRID / 2;
 
   const existing = state.towers.find(t => t.x === gx && t.y === gy);
   if (existing) {
-    if (existing.lv >= 5) return;
+    if (existing.lv >= 5) {
+      addFloatText(gx, gy - 16, "已達最高 Lv.5", "#fbbf24");
+      return;
+    }
     const baseUnit = UNITS.find(u => u.id === existing.unitId);
     const upCost = Math.round(baseUnit.cost * 0.8 * existing.lv);
     if (state.points >= upCost) {
       state.points -= upCost;
       existing.lv += 1;
+      addFloatText(gx, gy - 18, `升級 Lv.${existing.lv} (-${upCost})`, "#38bdf8");
       updateUI();
+    } else {
+      addFloatText(gx, gy - 16, `升級需 ${upCost} 元`, "#f87171");
     }
     return;
   }
 
-  if (isOnPath(gx, gy)) return;
+  if (isOnPath(gx, gy)) {
+    addFloatText(gx, gy - 16, "路徑上無法配置", "#f87171");
+    return;
+  }
+
   const unit = UNITS.find(u => u.id === state.selectedUnitId);
-  if (!unit || state.points < unit.cost) return;
+  if (!unit) return;
+  if (state.points < unit.cost) {
+    addFloatText(gx, gy - 16, `點數不足 (需 ${unit.cost} 元)`, "#f87171");
+    return;
+  }
 
   state.points -= unit.cost;
   state.towers.push({ x: gx, y: gy, unitId: unit.id, lv: 1, cd: 0 });
+  addFloatText(gx, gy - 18, `-${unit.cost} 元`, "#4ade80");
   updateUI();
 });
 
 // ============================================================================
-// 八、主演算迴圈（含防線歸零自動扣 50 元、沒錢重來機制）
+// 七、主演算與深色高質感畫布渲染
 // ============================================================================
 function stepSimulation(dt) {
+  for (let i = state.floats.length - 1; i >= 0; i--) {
+    state.floats[i].y -= 0.45 * dt;
+    state.floats[i].life -= dt;
+    if (state.floats[i].life <= 0) state.floats.splice(i, 1);
+  }
+
   if (!state.stageActive || state.pausedForQuiz || state.gameEnded) return;
 
-  // 1. 產生干擾項
   if (state.spawnQueue > 0) {
     state.spawnTimer += dt;
     if (state.spawnTimer >= 24) {
@@ -1071,9 +1111,10 @@ function stepSimulation(dt) {
       });
     }
   } else if (state.enemies.length === 0) {
-    // 本階段完成
     state.stageActive = false;
-    state.points += Math.round(15 + state.stage * 0.8);
+    const bonus = Math.round(15 + state.stage * 0.8);
+    state.points += bonus;
+    addFloatText(380, 240, `階段完成 +${bonus} 元`, "#fbbf24");
     updateUI();
 
     if (state.stage >= state.maxStage) {
@@ -1081,7 +1122,6 @@ function stepSimulation(dt) {
       return;
     }
 
-    // 每 2 階段跳出 1 題課文隨堂測驗
     if (state.stage % 2 === 0) {
       triggerStageQuiz();
     } else if (state.autoNext) {
@@ -1090,7 +1130,6 @@ function stepSimulation(dt) {
     return;
   }
 
-  // 2. 干擾項沿路徑前進
   const pts = ROUTES[state.routeIdx].pts;
   for (let i = state.enemies.length - 1; i >= 0; i--) {
     const en = state.enemies[i];
@@ -1111,11 +1150,11 @@ function stepSimulation(dt) {
       if (en.wp >= pts.length) {
         state.enemies.splice(i, 1);
         state.hp -= 1;
-        // 沒血量（防線耐久度歸零）之後會自動扣錢，沒錢要重來
         if (state.hp <= 0) {
           if (state.points >= 50) {
             state.points -= 50;
             state.hp = state.maxHp;
+            addFloatText(380, 220, "防線修復：自動扣除 50 元", "#f87171");
           } else {
             state.points = 0;
             state.hp = 0;
@@ -1133,7 +1172,6 @@ function stepSimulation(dt) {
     }
   }
 
-  // 3. 守護單元運作
   state.towers.forEach(t => {
     const u = UNITS.find(item => item.id === t.unitId);
     const dmg = u.dmg * Math.pow(1.42, t.lv - 1);
@@ -1145,8 +1183,10 @@ function stepSimulation(dt) {
     }
 
     if (u.type === "bank") {
-      state.points += Math.round(dmg);
+      const gain = Math.round(dmg);
+      state.points += gain;
       t.cd = u.cd;
+      addFloatText(t.x, t.y - 16, `+${gain} 元`, "#fbbf24");
       updateUI();
       return;
     }
@@ -1175,7 +1215,7 @@ function stepSimulation(dt) {
       cur.hp -= dmg;
       state.beams.push({ x1: t.x, y1: t.y, x2: cur.x, y2: cur.y, color: u.color, life: 9 });
       for (let c = 0; c < 2; c++) {
-        const nextTarget = state.enemies.find(en => !hit.includes(en) && Math.hypot(en.x - cur.x, en.y - cur.y) <= 110);
+        const nextTarget = state.enemies.find(en => !hit.includes(en) && Math.hypot(en.x - cur.x, en.y - cur.y) <= 115);
         if (!nextTarget) break;
         nextTarget.hp -= dmg * 0.75;
         state.beams.push({ x1: cur.x, y1: cur.y, x2: nextTarget.x, y2: nextTarget.y, color: u.color, life: 9 });
@@ -1190,7 +1230,6 @@ function stepSimulation(dt) {
     }
   });
 
-  // 4. 清除已排除的干擾項並發放學習點數
   for (let i = state.enemies.length - 1; i >= 0; i--) {
     if (state.enemies[i].hp <= 0) {
       state.points += state.enemies[i].reward;
@@ -1199,7 +1238,6 @@ function stepSimulation(dt) {
     }
   }
 
-  // 5. 光束消散
   for (let i = state.beams.length - 1; i >= 0; i--) {
     state.beams[i].life -= dt;
     if (state.beams[i].life <= 0) state.beams.splice(i, 1);
@@ -1209,8 +1247,8 @@ function stepSimulation(dt) {
 function drawBoard() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // 網格線
-  ctx.strokeStyle = "#dde4ee";
+  // 1. 深色精緻細格線
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
   ctx.lineWidth = 1;
   for (let x = 0; x <= canvas.width; x += GRID) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
@@ -1219,60 +1257,126 @@ function drawBoard() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
   }
 
-  // 路徑底線
+  // 2. 雙層立體護欄路徑（對齊網格中心）
   const pts = ROUTES[state.routeIdx].pts;
-  ctx.strokeStyle = "#cbd5e0";
-  ctx.lineWidth = 30;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineCap = "square";
+  ctx.lineJoin = "miter";
+
+  // 外層道路護欄
+  ctx.strokeStyle = "#293548";
+  ctx.lineWidth = 34;
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.stroke();
 
-  ctx.strokeStyle = "#94a3b8";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([6, 6]);
+  // 內層深色路基
+  ctx.strokeStyle = "#192231";
+  ctx.lineWidth = 26;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.stroke();
-  ctx.setLineDash([]);
 
-  // 守護單元
+  // 中央導引細線
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+
+  // 起點紅標 & 終點綠標
+  const startP = pts[0];
+  const endP = pts[pts.length - 1];
+  ctx.fillStyle = "#f87171";
+  ctx.fillRect(startP[0] - 9, startP[1] - 9, 18, 18);
+  ctx.fillStyle = "#34d399";
+  ctx.fillRect(endP[0] - 9, endP[1] - 9, 18, 18);
+
+  // 3. 滑鼠游標即時預覽框（清楚顯示可放置 / 射程範圍）
+  if (state.hoverCell && !state.pausedForQuiz && !state.gameEnded) {
+    const { gx, gy } = state.hoverCell;
+    const existing = state.towers.find(t => t.x === gx && t.y === gy);
+    const blocked = isOnPath(gx, gy);
+
+    if (existing) {
+      const u = UNITS.find(item => item.id === existing.unitId);
+      const rng = u.range + (existing.lv - 1) * 14;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(gx, gy, rng, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx - 18, gy - 18, 36, 36);
+    } else if (!blocked) {
+      const u = UNITS.find(item => item.id === state.selectedUnitId);
+      ctx.strokeStyle = "rgba(74, 222, 128, 0.4)";
+      ctx.fillStyle = "rgba(74, 222, 128, 0.07)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(gx, gy, u.range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx - 18, gy - 18, 36, 36);
+    } else {
+      ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx - 18, gy - 18, 36, 36);
+    }
+  }
+
+  // 4. 守護單元
   state.towers.forEach(t => {
     const u = UNITS.find(item => item.id === t.unitId);
-    ctx.fillStyle = u.color;
+
+    // 外框底座
+    ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.roundRect(t.x - 14, t.y - 14, 28, 28, 5);
+    ctx.roundRect(t.x - 16, t.y - 16, 32, 32, 6);
     ctx.fill();
 
+    // 主體色塊
+    ctx.fillStyle = u.color;
+    ctx.beginPath();
+    ctx.roundRect(t.x - 13, t.y - 13, 26, 26, 5);
+    ctx.fill();
+
+    // Lv.5 金色覺醒光環
     if (t.lv === 5) {
-      ctx.strokeStyle = "#d69e2e";
-      ctx.lineWidth = 3;
-      ctx.stroke();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(t.x - 16, t.y - 16, 32, 32);
     }
 
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#ffffff";
     ctx.font = "bold 11px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("L" + t.lv, t.x, t.y + 4);
   });
 
-  // 干擾項
+  // 5. 干擾項
   state.enemies.forEach(en => {
     const r = en.milestone ? 13 : 9;
-    ctx.fillStyle = en.slowTimer > 0 ? "#319795" : (en.milestone ? "#9b2c2c" : "#4a5568");
+    ctx.fillStyle = en.slowTimer > 0 ? "#2dd4bf" : (en.milestone ? "#f43f5e" : "#e2e8f0");
     ctx.beginPath();
     ctx.arc(en.x, en.y, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // 進度條
-    const bw = 22;
-    ctx.fillStyle = "#cbd5e0";
-    ctx.fillRect(en.x - bw / 2, en.y - r - 7, bw, 4);
-    ctx.fillStyle = "#2f855a";
-    ctx.fillRect(en.x - bw / 2, en.y - r - 7, bw * Math.max(0, en.hp / en.maxHp), 4);
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const bw = 24;
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(en.x - bw / 2, en.y - r - 8, bw, 4);
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(en.x - bw / 2, en.y - r - 8, bw * Math.max(0, en.hp / en.maxHp), 4);
   });
 
-  // 檢核光束
+  // 6. 檢核光束
   state.beams.forEach(b => {
     ctx.strokeStyle = b.color;
     ctx.lineWidth = 2.5;
@@ -1280,6 +1384,14 @@ function drawBoard() {
     ctx.moveTo(b.x1, b.y1);
     ctx.lineTo(b.x2, b.y2);
     ctx.stroke();
+  });
+
+  // 7. 浮動提示文字
+  state.floats.forEach(f => {
+    ctx.fillStyle = f.color;
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(f.text, f.x, f.y);
   });
 }
 
