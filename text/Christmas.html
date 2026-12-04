@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>課文練習：1.《耶誕節》－康軒六上國語第十課</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --primary: #1e3a5f;
+      --primary-light: #2c5282;
+      --border: #d1d9e6;
+      --text-main: #1a202c;
+      --text-sub: #4a5568;
+      --success: #276749;
+      --success-bg: #e6fffa;
+      --danger: #9b2c2c;
+      --danger-bg: #fff5f5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #c59b27;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.5px; }
+    header .sub-badge { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; }
+
+    .container { max-width: 1220px; width: 100%; margin: 16px auto; padding: 0 16px; flex: 1; }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      padding: 20px;
+    }
+
+    /* 主選單（課文練習） */
+    #start-screen { max-width: 780px; margin: 24px auto; }
+    .course-header { border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 18px; }
+    .course-header .tag { display: inline-block; background: #ebf4ff; color: var(--primary); font-weight: 700; font-size: 0.88rem; padding: 4px 12px; border-radius: 4px; margin-bottom: 6px; }
+    .course-header h2 { font-size: 1.55rem; color: var(--primary); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; color: var(--text-main); }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;
+    }
+
+    .rules-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      line-height: 1.68;
+      color: var(--text-sub);
+    }
+    .rules-box h3 { color: var(--primary); font-size: 1rem; margin-bottom: 6px; }
+    .rules-box ul { padding-left: 20px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 20px; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: #ebf4ff; }
+
+    /* 練習主畫面 */
+    #practice-screen { display: none; }
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      display: flex; flex-direction: column;
+    }
+    .stat-card .lbl { font-size: 0.78rem; color: var(--text-sub); font-weight: 700; }
+    .stat-card .val { font-size: 1.12rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+
+    .workspace { display: grid; grid-template-columns: 760px 1fr; gap: 16px; align-items: start; }
+    .canvas-wrap {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    canvas { background: #eef2f7; border: 1px solid #cbd5e0; border-radius: 4px; cursor: crosshair; display: block; }
+
+    .toolbar-row {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; gap: 8px; flex-wrap: wrap;
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 12px; max-height: 580px; }
+    .unit-list { overflow-y: auto; max-height: 350px; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .unit-item {
+      border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; background: #fff; font-size: 0.88rem;
+    }
+    .unit-item.active { border-color: var(--primary); background: #ebf4ff; font-weight: 700; }
+    .unit-item.locked { opacity: 0.55; cursor: not-allowed; background: #f7fafc; }
+
+    /* 隨堂測驗彈窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+    }
+    .modal-card {
+      background: #fff; max-width: 660px; width: 100%; border-radius: 10px;
+      border-top: 5px solid var(--primary); padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.86rem; }
+    .diff-badge { padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+    .diff-easy { background: #e6fffa; color: #234e52; }
+    .diff-med { background: #fefcbf; color: #744210; }
+    .diff-hard { background: #fed7d7; color: #742a2a; }
+
+    .quiz-q { font-size: 1.1rem; font-weight: 700; line-height: 1.65; margin-bottom: 16px; color: var(--text-main); }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .opt-btn {
+      text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px;
+      background: #f8fafc; font-size: 0.96rem; cursor: pointer; transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { background: #ebf4ff; border-color: var(--primary); }
+    .opt-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 700; }
+    .opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+
+    .explain-box {
+      display: none; padding: 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.92rem; line-height: 1.65;
+    }
+
+    /* 結業獎狀畫面 */
+    #result-screen { display: none; max-width: 820px; margin: 20px auto; }
+    .certificate {
+      border: 8px double #b7791f;
+      background: #fffdf7;
+      padding: 36px 44px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .cert-title { font-size: 2rem; font-weight: 900; color: #744210; letter-spacing: 6px; margin-bottom: 10px; }
+    .cert-sub { font-size: 1rem; color: #5f370e; margin-bottom: 24px; }
+    .cert-body { font-size: 1.15rem; line-height: 2; color: #1a202c; margin-bottom: 24px; }
+    .cert-name { font-size: 1.5rem; font-weight: 700; border-bottom: 2px solid #744210; padding: 0 16px; color: var(--primary); }
+    .cert-stats {
+      display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      background: #fefcbf; border: 1px solid #d69e2e; padding: 12px 24px; border-radius: 6px; margin-bottom: 24px;
+    }
+    .cert-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; font-size: 0.95rem; color: #4a5568; }
+    .seal {
+      width: 78px; height: 78px; border: 3px solid #c53030; color: #c53030;
+      display: flex; align-items: center; justify-content: center; font-weight: 900;
+      font-size: 0.95rem; line-height: 1.2; transform: rotate(-6deg);
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-area, #certificate-area * { visibility: visible; }
+      #certificate-area {
+        position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+        margin: 0; border: 10px double #b7791f; box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>課文練習系統｜康軒六上國語 第十課《耶誕節》</h1>
+  <span class="sub-badge">國語文數位補充教材</span>
+</header>
+
+<div class="container">
+  <!-- 主選單：課文練習 -->
+  <section id="start-screen" class="panel">
+    <div class="course-header">
+      <span class="tag">課文練習</span>
+      <h2>1.《耶誕節》（康軒六上國語第十課）</h2>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="student-name">學習者姓名（印製於結業獎狀）</label>
+        <input type="text" id="student-name" placeholder="請輸入姓名，例如：陳小華" value="六年級 學生" />
+      </div>
+      <div class="form-group">
+        <label for="route-select">選擇練習路徑圖（共 10 組配置）</label>
+        <select id="route-select"></select>
+      </div>
+    </div>
+
+    <div class="rules-box">
+      <h3>練習規則與計分辦法</h3>
+      <ul>
+        <li><strong>學習階段：</strong>共 <strong>100 階段</strong>，系統預設以 <strong>2 倍速（2x）</strong>運作（可切換 1x / 2x）。</li>
+        <li><strong>起始學習點數：</strong>起始金額為 <strong>150 元（點）</strong>，可於圖面網格配置或升級「課文守護單元」（最高 Lv.5）。</li>
+        <li><strong>隨堂測驗（每 2 階段 1 題）：</strong>題庫依據《耶誕節》（改寫自露依莎．奧爾柯特《小婦人》）編製 <strong>50 題（選擇題與是非題）</strong>，採不重複輪替抽題，作答後均附完整詳解：
+          <br>・<strong>基礎題（簡單）：</strong>答對 <strong>+20 元</strong> ／ 答錯 <strong>-60 元</strong>（基礎題答錯扣較多、答對加較少）
+          <br>・<strong>進階題（中等）：</strong>答對 <strong>+45 元</strong> ／ 答錯 <strong>-40 元</strong>
+          <br>・<strong>挑戰題（困難）：</strong>答對 <strong>+80 元</strong> ／ 答錯 <strong>-20 元</strong>（高難度題答錯扣較少、答對加較多）
+        </li>
+        <li><strong>防線扣款與重測機制：</strong>當干擾項突破終點使防線耐久度歸零時，將<strong>自動扣除 50 元</strong>以修復防線；若餘額不足（歸零以下），則須重新開始練習。</li>
+        <li><strong>結業獎狀：</strong>完成全部 100 階段後，可統計總答對題數並<strong>列印獎狀</strong>。</li>
+      </ul>
+    </div>
+
+    <div style="text-align: right;">
+      <button class="btn btn-primary" onclick="startPractice()">開始課文練習</button>
+    </div>
+  </section>
+
+  <!-- 課文練習主畫面 -->
+  <section id="practice-screen">
+    <div class="status-bar">
+      <div class="stat-card">
+        <span class="lbl">學習者姓名</span>
+        <span class="val" id="ui-name">-</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">課程進度</span>
+        <span class="val"><span id="ui-stage">0</span> / 100 階段</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">目前金額（點數）</span>
+        <span class="val"><span id="ui-points">150</span> 元</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">防線耐久度</span>
+        <span class="val"><span id="ui-hp">10</span> / 10</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">隨堂答對統計</span>
+        <span class="val"><span id="ui-correct">0</span> / <span id="ui-total-q">0</span> 題</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">運行倍速</span>
+        <span class="val" id="ui-speed">2x</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="canvas-wrap">
+        <canvas id="board" width="740" height="460"></canvas>
+        <div class="toolbar-row">
+          <div>
+            <button class="btn btn-primary" id="btn-next-stage" onclick="launchNextStage()">啟動下一階段</button>
+            <button class="btn btn-outline" id="btn-auto" onclick="toggleAuto()">自動推進：開啟</button>
+            <button class="btn btn-outline" onclick="toggleSpeed()">切換倍速 (1x / 2x)</button>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-sub);">
+            操作說明：點擊空白網格配置單元，點擊已配置單元可升級（最高 Lv.5）。
+          </div>
+        </div>
+      </div>
+
+      <div class="panel side-panel">
+        <h3 style="font-size: 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+          課文理解守護單元（金額充足自動解鎖）
+        </h3>
+        <div class="unit-list" id="unit-list"></div>
+        <div id="selected-unit-detail" style="background: #f8fafc; padding: 10px; border-radius: 6px; font-size: 0.86rem; line-height: 1.5; border: 1px solid var(--border);">
+          請選擇左側或上方單元進行配置。
+        </div>
+        <button class="btn btn-outline" style="width: 100%;" onclick="returnToMenu()">返回課文練習主選單</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結算與列印獎狀畫面 -->
+  <section id="result-screen" class="panel">
+    <div id="certificate-area" class="certificate">
+      <div class="cert-title">學習成就獎狀</div>
+      <div class="cert-sub">康軒六上國語 第十課《耶誕節》課文精熟認證</div>
+      <div class="cert-body">
+        茲證明 <span class="cert-name" id="cert-student-name">陳小華</span> 同學<br>
+        完成《耶誕節》全部 <strong>100 階段</strong> 課文理解與隨堂檢核訓練，<br>
+        表現優異，特頒此狀，以資鼓勵。
+      </div>
+      <div class="cert-stats">
+        <div>
+          <div style="font-size: 0.85rem; color: #744210;">總測驗題數</div>
+          <div style="font-size: 1.35rem; font-weight: 900;" id="cert-total">50 題</div>
+        </div>
+        <div>
+          <div style="font-size: 0.85rem; color: #744210;">答對題數</div>
+          <div style="font-size: 1.35rem; font-weight: 900; color: var(--success);" id="cert-correct">0 題</div>
+        </div>
+        <div>
+          <div style="font-size: 0.85rem; color: #744210;">整體正確率</div>
+          <div style="font-size: 1.35rem; font-weight: 900; color: var(--primary);" id="cert-rate">0%</div>
+        </div>
+      </div>
+      <div class="cert-footer">
+        <div style="text-align: left;">
+          <div>課程單元：1.《耶誕節》（康軒六上國語第十課）</div>
+          <div>頒發日期：<span id="cert-date"></span></div>
+        </div>
+        <div class="seal">國語文<br>認證章</div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 14px;">
+      <button class="btn btn-primary" onclick="window.print()">列印獎狀（A4 格式）</button>
+      <button class="btn btn-outline" onclick="returnToMenu()">返回課文練習主選單</button>
+    </div>
+  </section>
+</div>
+
+<!-- 隨堂測驗彈窗 -->
+<div class="modal-backdrop" id="quiz-modal">
+  <div class="modal-card">
+    <div class="quiz-meta">
+      <span style="font-weight: 700; color: var(--primary);" id="quiz-stage-label">第 2 階段隨堂檢核</span>
+      <span class="diff-badge" id="quiz-diff-badge">基礎題（對 +20 元 / 錯 -60 元）</span>
+    </div>
+    <div class="quiz-q" id="quiz-question">題目載入中...</div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="explain-box" id="quiz-explain"></div>
+    <div style="text-align: right;">
+      <button class="btn btn-primary" id="btn-continue-practice" style="display: none;" onclick="closeQuizModal()">確認詳解並繼續練習</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 一、康軒六上國語 第十課《耶誕節》（改寫自《小婦人》）50 題完整題庫
+// 難度獎懲規則：
+//   easy   -> 基礎題：答對 +20 元，答錯 -60 元
+//   medium -> 進階題：答對 +45 元，答錯 -40 元
+//   hard   -> 挑戰題：答對 +80 元，答錯 -20 元
+// ============================================================================
+const QUESTION_BANK = [
+  // --- 基礎題（easy，18 題） ---
+  {
+    type: "mc", diff: "easy",
+    q: "1. 康軒六上國語第十課《耶誕節》是改寫自哪一位美國作家的代表作？",
+    opts: ["露依莎．奧爾柯特《小婦人》", "馬克．吐溫《湯姆歷險記》", "海明威《老人與海》", "安徒生《賣火柴的小女孩》"],
+    ans: 0,
+    exp: "【詳解】課文便利貼說明：本文改寫自美國作家露依莎．奧爾柯特（西元 1832—1888 年）的代表作《小婦人》，結合了她在美國南北戰爭的經歷與童年回憶。"
+  },
+  {
+    type: "tf", diff: "easy",
+    q: "2. 【是非題】課文中馬區家的父親因為從軍當牧師，所以許久都沒有回家。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。課文第一段提到：「他們的父親從軍當牧師，許久都沒有回來了。」"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "3. 課文中，四姐妹的母親「馬區夫人」給人的整體形象是什麼？",
+    opts: ["一位慈祥的婦人", "一位嚴厲苛刻的管家", "一位愛慕虛榮的貴婦", "一位冷漠無情的商人"],
+    ans: 0,
+    exp: "【詳解】課文第一段明確指出：「他們的母親馬區夫人是一位慈祥的婦人。」"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "4. 歲末降雪時，四姐妹在房間裡閒聊的最大話題是什麼？",
+    opts: ["母親曾說今年耶誕節沒辦法送他們任何禮物", "要去哪裡參加豪華的舞會", "明年春天要搬到大城市去", "學校考試成績不理想"],
+    ans: 0,
+    exp: "【詳解】課文第二段：「今天最大的話題，便是母親曾說，今年的耶誕節沒辦法送他們任何禮物的事了。」"
+  },
+  {
+    type: "tf", diff: "easy",
+    q: "5. 【是非題】馬區家的四姐妹依序為：大姐美格、二姐喬、三姐佩斯、妹妹愛米。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。課文中清楚介紹了大姐美格、二姐喬、三姐佩斯與妹妹愛米。"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "6. 妹妹愛米在聊天時感到委屈，主要是因為什麼事情？",
+    opts: ["學校同學都笑她只有一件衣服", "姐姐們不讓她吃晚飯", "她不會彈家裡的鋼琴", "她弄丟了自己的零用錢"],
+    ans: 0,
+    exp: "【詳解】課文中愛米委屈地說：「你們比我幸福多了。學校的同學們都笑我，只有這麼一件衣服！」"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "7. 看到母親的拖鞋太破舊了，二姐喬決定要送什麼給母親當耶誕節禮物？",
+    opts: ["一雙新的拖鞋", "一頂全新的帽子", "一件厚重的毛皮大衣", "一條絲質圍巾"],
+    ans: 0,
+    exp: "【詳解】課文提到：「看到母親的拖鞋太破舊了，喬決定要送一雙新的拖鞋給母親當耶誕節禮物。」"
+  },
+  {
+    type: "tf", diff: "easy",
+    q: "8. 【是非題】三姐佩斯想起母親快回來時，連忙清掃壁爐，並把母親的拖鞋取來烤暖和。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。佩斯非常貼心，在母親返家前先清掃壁爐並替母親烤暖拖鞋。"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "9. 佩斯提醒姐妹們對於要送給媽媽的禮物應該怎麼做？",
+    opts: ["嚴守祕密，耶誕節當天讓媽媽親手拆開", "馬上打電話告訴媽媽", "先拿出來放在餐桌上炫耀", "等到明年父親回來再送"],
+    ans: 0,
+    exp: "【詳解】佩斯提醒大家：「我們要嚴守祕密，耶誕節當天讓媽媽親手拆開這些禮物。」"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "10. 馬區夫人回家時，臉上露出罕見的微笑，她帶回來讓大家高興的事是什麼？",
+    opts: ["孩子父親從軍中寄來的信", "一大箱昂貴的糖果和玩具", "父親已經退伍回到鎮上的消息", "一筆意外獲得的獎金"],
+    ans: 0,
+    exp: "【詳解】喬猜中了：「我知道了！是信，是信！爸爸萬歲！」馬區夫人隨後拿出父親的信與孩子們分享。"
+  },
+  {
+    type: "tf", diff: "easy",
+    q: "11. 【是非題】父親在信中不斷抱怨戰場上的危險和困難，讓女兒們感到非常害怕。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 1,
+    exp: "【詳解】錯誤。課文指出：「父親的信中並沒有寫戰場上的危險和困難，也沒有感傷的心情，只寫著軍中的生活和其他新聞。」"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "12. 晚上九點時，四姐妹和母親都會一起做什麼例行活動？",
+    opts: ["佩斯彈著老舊的鋼琴，姐妹們圍著母親合唱古老的晚安曲", "大家一起到鎮上的教堂禱告", "四姐妹各自回房間寫日記", "輪流朗讀報紙上的戰爭新聞"],
+    ans: 0,
+    exp: "【詳解】課文末段：「到了晚上九點，像平常一樣，佩斯彈著老舊的鋼琴，姐妹們圍著母親合唱一首古老的晚安曲。」"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "13. 下列生字與讀音的配對，哪一個是「錯誤」的？",
+    opts: ["「耶」誕節：ㄧㄝˇ", "「郊」外：ㄐㄧㄠ", "「慈」祥：ㄘˊ", "「劈」啪作響：ㄆㄧ"],
+    ans: 0,
+    exp: "【詳解】「耶誕節」的「耶」應讀作「ㄧㄝˊ」（二聲），而非「ㄧㄝˇ」。"
+  },
+  {
+    type: "tf", diff: "easy",
+    q: "14. 【是非題】「薄暮時分」指的是太陽快要下山、黃昏傍晚的時候。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。「薄暮」指傍晚、日落時分，課文「窗外已是薄暮時分」點出故事發生在寒冷的黃昏。"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "15. 下列哪一個詞語的意思是「出於內心深處、誠懇真心」？",
+    opts: ["衷心", "窺看", "辛勞", "罕見"],
+    ans: 0,
+    exp: "【詳解】「衷心」指發自內心的誠摯情感，如課文中「衷心覺得對不起父親」。"
+  },
+  {
+    type: "tf", diff: "easy",
+    q: "16. 【是非題】馬區家的父親當初之所以破產，是因為他愛賭博又揮霍無度。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 1,
+    exp: "【詳解】錯誤。二姐喬為父親辯護：「爸爸不是故意破產的，他是因為設立學校才不幸失敗的，好人絕不該自私自利。」"
+  },
+  {
+    type: "mc", diff: "easy",
+    q: "17. 讀完父親的信後，四姐妹內心產生了什麼轉變？",
+    opts: ["默默掉下眼淚，覺得對不起父親，決定今後再也不抱怨了", "覺得父親在軍中過得很輕鬆，繼續抱怨沒禮物", "決定寫信要求父親寄錢回家", "覺得家裡比戰場還要寒冷辛苦"],
+    ans: 0,
+    exp: "【詳解】四姐妹想到戰場寒冷、家裡卻很溫暖，因此「默默的掉下眼淚，衷心覺得對不起父親，暗自決定今後再也不抱怨了」。"
+  },
+  {
+    type: "tf", diff: "easy",
+    q: "18. 【是非題】《耶誕節》一課的時代背景設定在美國南北戰爭時期。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。露依莎．奧爾柯特結合自己在美國南北戰爭期間的經歷寫成《小婦人》，父親從軍當牧師也是因為這場戰爭。"
+  },
+
+  // --- 進階題（medium，17 題） ---
+  {
+    type: "mc", diff: "medium",
+    q: "19. 課文中，二姐喬說：「貧窮有什麼關係？有錢也不見得就會多幸福哇！」這句話在故事中有什麼作用？",
+    opts: ["點醒了失望和苦惱的姐妹們，讓大家重新思考幸福的真諦", "讓姐妹們更討厭現在的貧窮生活", "證明喬其實不喜歡耶誕節", "引發四姐妹之間更嚴重的爭吵"],
+    ans: 0,
+    exp: "【詳解】課文明確寫道：「喬的這番話點醒了失望和苦惱的姐妹們。」這也是全課情感由抱怨轉向感恩的重要轉折點。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "20. 為什麼當馬區夫人念信時，喬要特地走到母親背後，從她的肩頭上「窺看」信上的字？",
+    opts: ["怕自己被信感動得落淚時，會被母親看見", "因為客廳太暗，只有母親背後看得到字", "因為她不想讓其他姐妹看到信的內容", "因為她想搶走母親手上的信紙"],
+    ans: 0,
+    exp: "【詳解】課文細膩描寫喬好強又重感情的個性：「不然，假如自己被信感動得落淚，恐怕會被母親看見呢！」"
+  },
+  {
+    type: "tf", diff: "medium",
+    q: "21. 【是非題】「外面的雪光照亮著院中的樹影，好像夜神正聆聽著從窗口傳出的歌聲呢！」這句話運用了「轉化（擬人）」修辭。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。作者將夜晚想像成「夜神」，並賦予它「聆聽歌聲」的人類動作，屬於轉化（擬人）修辭，營造出靜謐溫馨的結尾氛圍。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "22. 課文中描寫馬區夫人「從寒冷的外面走入溫暖的家裡」，以及姐妹們對比「戰場上的寒冷」與「家裡的壁爐、熱騰騰晚飯、暖烘烘的床」，這運用了哪一種寫作技巧？",
+    opts: ["映襯（對比）法，凸顯親情的溫暖與家人的體貼", "誇飾法，放大天氣的惡劣程度", "排比法，列舉所有家具的名稱", "頂真法，讓句子首尾相連"],
+    ans: 0,
+    exp: "【詳解】透過外在環境（雪夜、戰場）的「冷」與家庭內部（壁爐、親情）的「暖」強烈映襯，深化讀者對家人彼此關愛的感受。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "23. 下列哪一個詞語在課文中的解釋最正確？",
+    opts: ["「窺看」：從縫隙或隱蔽處偷看、暗中察看", "「薄暮」：清晨太陽剛升起的時候", "「罕見」：每天都看得到、非常普通", "「自私自利」：處處替別人著想、犧牲奉獻"],
+    ans: 0,
+    exp: "【詳解】「窺看」指暗中察看，文中喬從母親肩頭窺看信件，既想看信又怕被母親發現自己流淚。"
+  },
+  {
+    type: "tf", diff: "medium",
+    q: "24. 【是非題】「難道有不送禮物的耶誕節？」這句話在語氣上屬於「激問（反問）」，表達孩子們一開始覺得耶誕節應該要有禮物的理所當然心態。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。「難道有……？」答案就在問題的反面（認為不該沒有禮物），屬於設問中的「激問」，生動呈現姐妹們起初的失望。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "25. 四姐妹最初決定買禮物送給母親的動機是什麼？",
+    opts: ["看到母親的拖鞋太破舊，體會到母親為家庭付出的辛勞", "希望用禮物向母親交換更多零用錢", "為了在鄰居面前展現馬區家很有錢", "因為學校老師規定每個人都要交禮物心得"],
+    ans: 0,
+    exp: "【詳解】佩斯幫母親烤拖鞋時，大家發現母親的拖鞋已十分破舊，這讓她們從「只想到自己沒禮物」轉變為「想替辛勞的母親準備禮物」。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "26. 課文開頭描寫「房間裡的爐火正燃燒得劈啪作響」，其中「劈啪」屬於哪一類詞語？",
+    opts: ["狀聲詞（摹聲詞）", "量詞", "連接詞", "代名詞"],
+    ans: 0,
+    exp: "【詳解】「劈啪」是模擬木柴燃燒爆裂聲音的「狀聲詞」，能讓讀者產生身歷其境的聽覺感受。"
+  },
+  {
+    type: "tf", diff: "medium",
+    q: "27. 【是非題】課文中馬區夫人「那一頂過時的帽子和稍微寬長的大衣肩上都落著一層雪」，這段外貌描寫暗示了馬區家的經濟並不寬裕，且母親在寒冬中奔波辛勞。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。「過時的帽子」、「稍微寬長的大衣」與「落著一層雪」等細節描寫，不著痕跡地展現了家境清寒與母愛的堅毅。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "28. 父親在信中鼓勵四姐妹負起身為「小婦人」的責任，這裡的「小婦人」指的是什麼？",
+    opts: ["能體諒家人、分擔家務、在逆境中勇敢成長的女孩", "趕快長大結婚嫁人的女孩", "只會打扮得像大人一樣的女孩", "出門賺大錢養家的成年女性"],
+    ans: 0,
+    exp: "【詳解】「小婦人」也是原著小說的書名，象徵女孩們在父親從軍期間學會自律、互助、體貼母親並承擔家庭責任的成熟品格。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "29. 根據課文情節發展，下列四個事件的先後順序哪一項完全正確？\n① 四姐妹決定偷偷買禮物送母親 ② 姐妹們抱怨沒禮物與生活辛苦 ③ 合唱晚安曲結束溫馨的一天 ④ 馬區夫人帶回父親的信",
+    opts: ["② → ① → ④ → ③", "① → ② → ③ → ④", "② → ④ → ① → ③", "④ → ② → ① → ③"],
+    ans: 0,
+    exp: "【詳解】課文脈絡依序為：姐妹抱怨生活（②）→ 喬點醒大家並決定送母親禮物（①）→ 母親返家並念父親的信（④）→ 晚上九點合唱晚安曲（③）。"
+  },
+  {
+    type: "tf", diff: "medium",
+    q: "30. 【是非題】本課透過「對話描寫」來展現四姐妹不同的性格，例如大姐美格感嘆苦日子、二姐喬豪爽講義氣、三姐佩斯溫柔貼心、妹妹愛米愛漂亮又有點愛撒嬌。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。作者沒有直接用形容詞貼標籤，而是透過每個人的說話內容與動作，讓四姐妹鮮明的個性躍然紙上。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "31. 下列句子中，哪一個「為」字的讀音與其他三個「不同」？",
+    opts: ["負起身「為」小婦人的責任", "「為」的就是一個快樂的耶誕節", "喬馬上「為」父親辯護", "因「為」母親不在家"],
+    ans: 0,
+    exp: "【詳解】「身為」的「為」讀作「ㄨㄟˊ」（作為、當作）；其餘三個「為」皆讀作「ㄨㄟˋ」（為了、替、因為）。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "32. 「家裡不但有壁爐烤火，有熱騰騰的晚飯吃，還有暖烘烘的床可以睡覺。」這句話運用了哪兩種修辭？",
+    opts: ["排比與類疊（疊字）", "誇飾與雙關", "借代與回文", "倒反與引用"],
+    ans: 0,
+    exp: "【詳解】句中「有……有……還有……」結構相似、語氣連貫，屬於「排比」；「熱騰騰、暖烘烘」則運用了ABB式疊字（類疊）。"
+  },
+  {
+    type: "tf", diff: "medium",
+    q: "33. 【是非題】在讀完父親的信之後，四姐妹覺得「戰場上很冷吧？那裡不像家裡溫暖」，這是一種「設身處地（同理心）」的表現。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。姐妹們不再只看自己缺少什麼，而是站在父親的角度體會前線的艱辛，展現了珍貴的同理心。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "34. 課文最後一段描寫大家合唱古老的晚安曲與窗外的雪光，帶給讀者什麼樣的感受？",
+    opts: ["雖然物質不富裕，但家人彼此相愛的心靈卻無比富足與安詳", "因為沒收到禮物，大家只好勉強唱歌安慰自己", "預示明天將會發生更可怕的暴風雪", "顯示四姐妹已經忘記了遠在戰場的父親"],
+    ans: 0,
+    exp: "【詳解】結尾以音樂與月光（雪光）收束，呼應前文「有錢也不見得就會多幸福」，展現物質匱乏中精神富足的最高境界。"
+  },
+  {
+    type: "mc", diff: "medium",
+    q: "35. 下列哪一組詞語的關係與「寒冷 ／ 溫暖」相同（反義詞）？",
+    opts: ["自私 ／ 體貼", "辛勞 ／ 辛苦", "破舊 ／ 老舊", "慈祥 ／ 和藹"],
+    ans: 0,
+    exp: "【詳解】「寒冷」與「溫暖」是反義詞；選項中只有「自私」與「體貼」是反義詞，其餘三組皆為近義詞。"
+  },
+
+  // --- 挑戰題（hard，15 題） ---
+  {
+    type: "mc", diff: "hard",
+    q: "36. 為什麼父親在給家人的信中「不寫戰場上的危險和困難，也不寫感傷的心情」？下列推論何者最深刻且貼近課文？",
+    opts: ["父親深愛家人，不願讓遠方的妻子與女兒為他擔憂害怕，寧可自己承擔前線的苦楚", "因為軍隊規定不准在信裡寫到天氣寒冷", "因為父親在戰場上完全沒有遇到任何危險", "因為父親忘記家裡還有四個女兒"],
+    ans: 0,
+    exp: "【詳解】這正是無聲父愛的展現：報喜不報憂，把苦難留給自己，把希望與鼓勵留給家人，也因此更深深觸動了四姐妹的心。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "37. 比較課文開頭與結尾的氛圍變化，下列分析哪一項最準確？",
+    opts: ["開頭是「外冷內躁（姐妹抱怨嘆氣）」；結尾則是「外冷內暖（家人團聚感恩、心靈平靜）」", "開頭非常歡樂熱鬧；結尾卻變得悲傷絕望", "開頭與結尾四姐妹的心境完全沒有任何改變", "開頭大家都在讚美父親；結尾卻開始埋怨母親"],
+    ans: 0,
+    exp: "【詳解】全篇在「歲末降雪」的同一寒冷背景下，完成了人物內在心境從「浮躁抱怨」到「感恩成熟」的蛻變。"
+  },
+  {
+    type: "tf", diff: "hard",
+    q: "38. 【是非題】二姐喬說：「好人絕不該自私自利。」這句話不僅是在替父親辦學破產辯護，同時也反過來提醒了正在為自己沒有耶誕禮物而抱怨的姐妹們。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。這句話具有雙重深意：既肯定父親無私助人的高尚人格，也像一面鏡子照見姐妹們起初只顧自己享樂的狹隘想法。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "39. 課文中四姐妹對待「耶誕禮物」的態度前後轉變，最能說明哪一個道理？",
+    opts: ["真正的快樂不在於「索取與擁有」，而在於「付出與為所愛的人著想」", "只要省下零用錢，就可以買到全世界最好的東西", "大人應該無條件滿足小孩的所有物質要求", "過節一定要交換禮物才有意義"],
+    ans: 0,
+    exp: "【詳解】從抱怨「沒收到禮物」轉為盤算「要送什麼禮物給母親」，這正是《耶誕節》一課最核心的生命教育主旨。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "40. 閱讀課文細節：「美格和愛米分別靠在她的兩旁，佩斯坐在她的腳邊，喬則是走到母親背後。」這段站位安排如何呼應四姐妹的性格？",
+    opts: ["大姐與小妹依戀母親；內向的佩斯安靜守在腳邊；性格剛強不願輕易示弱的喬則躲在母親身後", "因為家裡只有一張椅子，其他人沒地方坐", "這是馬區夫人規定的照相隊形", "因為喬不喜歡和姐妹們靠在一起"],
+    ans: 0,
+    exp: "【詳解】作者透過極具畫面感的空間站位（兩旁、腳邊、背後），精準刻畫出四姐妹各自不同的情感表達方式。"
+  },
+  {
+    type: "tf", diff: "hard",
+    q: "41. 【是非題】本課標題定為《耶誕節》，但全文幾乎沒有描寫耶誕樹、耶誕老人或盛大派對，這是因為作者想帶領讀者超越表面形式，看見節日背後「愛、犧牲與感恩」的本質。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。不寫繁華排場，反而更能凸显在困頓環境中家人彼此扶持的真摯情感，這正是經典文學《小婦人》歷久彌新的原因。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "42. 下列哪一句名言的涵義，與本課「有錢也不見得就會多幸福哇！」最為相近？",
+    opts: ["知足常樂，心靈的富足遠勝過物質的奢華", "一寸光陰一寸金，寸金難買寸光陰", "失敗為成功之母", "讀萬卷書，行萬里路"],
+    ans: 0,
+    exp: "【詳解】「知足常樂」強調不盲目追求物質財富，懂得珍惜身邊擁有的親情與平安，就是最大的幸福。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "43. 在課文裡，「母親的破舊拖鞋」扮演了什麼樣的關鍵角色（線索物）？",
+    opts: ["觸發四姐妹從自我中心轉向體貼母親的催化劑", "證明馬區夫人不喜歡穿新鞋子", "顯示三姐佩斯非常愛乾淨", "用來暗示父親很快就會寄新鞋子回來"],
+    ans: 0,
+    exp: "【詳解】這雙破舊拖鞋是具體的視覺象徵：它讓孩子們親眼看見母親把最好的都留給家人、卻委屈自己的無私母愛。"
+  },
+  {
+    type: "tf", diff: "hard",
+    q: "44. 【是非題】「就算停止送禮，對戰爭又會有多少幫助呢？」這句話反映出孩子一開始還無法理解「節約物資支援前線」的意義，只從自己的角度看待問題。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。這是非常真實的兒童心理描寫，也與後面她們聽完父親來信後的成熟懂事形成強烈成長對比。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "45. 下列關於《耶誕節》一課的文體與敘事視角分析，哪一項是正確的？",
+    opts: ["屬於記敘文（小說改寫），採用「第三人稱全知觀點」敘述", "屬於說明文，客觀介紹美國南北戰爭的歷史年表", "屬於議論文，嚴厲批判不送耶誕禮物的家長", "屬於應用文，教導大家如何寫一封標準的家書"],
+    ans: 0,
+    exp: "【詳解】本文改寫自小說《小婦人》，以第三人稱（「她們」、「喬」）敘述事件，並能洞察喬躲在母親背後怕流淚的內心想法（全知觀點）。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "46. 課文最後寫道：「外面的雪光照亮著院中的樹影，好像夜神正聆聽著從窗口傳出的歌聲呢！」作者用「雪光」而非「黑暗」作結，有何象徵意義？",
+    opts: ["象徵希望與祝福的光芒正溫柔守護著這個家，戰場上的父親也彷彿能感受到這份愛", "表示半夜突然出大太陽把雪融化了", "表示忘記關掉院子裡的路燈", "暗示小偷正躲在樹影後面偷聽"],
+    ans: 0,
+    exp: "【詳解】「雪光」帶來清澈明亮的意象，搭配「夜神聆聽歌聲」，讓全家的愛與祝福彷彿隨歌聲傳向遠方，餘韻無窮。"
+  },
+  {
+    type: "tf", diff: "hard",
+    q: "47. 【是非題】馬區夫人回家後「親一親每個孩子後，臉上露出罕見的微笑」，「罕見」二字暗示馬區夫人平時獨自撐起家計、掛念丈夫，內心其實承受著極大的壓力。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。僅用「罕見」兩字，就側面寫出這位堅強母親平日的操勞與憂心，以及收到丈夫平安家書時的無比欣慰。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "48. 假如要為本課寫一段「課文大意」，下列哪一個版本最完整且重點不遺漏？",
+    opts: ["耶誕節前夕，馬區家四姐妹原本抱怨生活辛苦與沒有禮物，但在喬的提醒與讀完戰場父親充滿關愛的來信後，轉而感恩並決定偷偷為母親準備禮物，度過溫馨的夜晚。", "耶誕節快到了，美國一個大鎮下起大雪，四姐妹在壁爐旁烤火聊天，後來媽媽回家拿出一封信，晚上九點大家一起彈鋼琴唱晚安曲。", "露依莎．奧爾柯特寫了一本《小婦人》，裡面有四個姐妹和一位慈祥的媽媽，她們的爸爸去當牧師破產了，所以今年沒有耶誕禮物。", "二姐喬為了替爸爸辯護和姐姐吵架，後來大家發現媽媽的拖鞋破了，就決定用零用錢去買新拖鞋，不要告訴媽媽。"],
+    ans: 0,
+    exp: "【詳解】完整的課文大意需包含「起因（抱怨沒禮物）→ 經過（喬點醒大家、準備母親禮物、讀父親來信）→ 結果（不再抱怨、溫馨合唱）」。"
+  },
+  {
+    type: "mc", diff: "hard",
+    q: "49. 課文中四姐妹對父親情感的描寫，並未直接寫出「我們很愛爸爸」，而是透過哪一種方式間接表現？",
+    opts: ["透過「聽到有信就跳起來喊萬歲」、「想像戰場寒冷而默默掉淚」等動作與心理活動來表現", "透過四姐妹大聲背誦父親寫的書本內容", "透過向鄰居炫耀父親是軍中牧師", "透過把父親的照片掛在壁爐正上方"],
+    ans: 0,
+    exp: "【詳解】高明的文學描寫講究「不說破」，藉由「跳起來喊」、「窺看怕落淚」、「聯想戰場寒冷而掉淚」等具體細節，讓深厚的父女親情自然流露。"
+  },
+  {
+    type: "tf", diff: "hard",
+    q: "50. 【是非題】透過《耶誕節》這篇課文，我們可以學到：當生活遭遇困難或不如意時，與其一味羨慕別人或抱怨環境，不如轉念珍惜身邊的家人，並用實際行動去溫暖他人。",
+    opts: ["○ 正確", "✕ 錯誤"],
+    ans: 0,
+    exp: "【詳解】正確。這正是康軒六上國語選錄《耶誕節》一課，希望帶給六年級同學最核心的人文素養與品格啟發。"
+  }
+];
+
+// ============================================================================
+// 二、10 組練習路徑圖配置
+// ============================================================================
+const ROUTES = [
+  { name: "01. 經典之字路徑", pts: [[0,110],[180,110],[180,350],[380,350],[380,110],[560,110],[560,350],[740,350]] },
+  { name: "02. 雙層迴廊路徑", pts: [[0,80],[640,80],[640,220],[100,220],[100,370],[740,370]] },
+  { name: "03. 螺旋核心路徑", pts: [[0,60],[660,60],[660,390],[80,390],[80,150],[560,150],[560,300],[220,300],[220,220],[420,220]] },
+  { name: "04. 階梯遞進路徑", pts: [[0,70],[160,70],[160,150],[320,150],[320,230],[480,230],[480,310],[640,310],[640,390],[740,390]] },
+  { name: "05. 中央樞紐路徑", pts: [[0,230],[140,230],[140,70],[600,70],[600,390],[140,390],[140,290],[740,290]] },
+  { name: "06. 縱向波浪路徑", pts: [[70,0],[70,390],[210,390],[210,70],[350,70],[350,390],[490,390],[490,70],[630,70],[630,460]] },
+  { name: "07. 沙漏咽喉路徑", pts: [[0,70],[320,70],[320,220],[420,220],[420,390],[740,390]] },
+  { name: "08. 雙子星迴轉路", pts: [[0,140],[260,140],[260,60],[100,60],[100,300],[620,300],[620,390],[440,390],[440,180],[740,180]] },
+  { name: "09. 菱形神殿路徑", pts: [[370,0],[660,230],[370,410],[80,230],[370,90],[530,230],[370,330]] },
+  { name: "10. 終極百轉路徑", pts: [[0,60],[660,60],[660,140],[80,140],[80,220],[660,220],[660,300],[80,300],[80,390],[740,390]] }
+];
+
+// ============================================================================
+// 三、12 種課文守護單元（起始 150 元即可配置基礎單元）
+// ============================================================================
+const UNITS = [
+  { id: 1, name: "字音字形解析站", cost: 50, unlock: 0, range: 115, dmg: 18, cd: 28, color: "#2b6cb0", type: "single", desc: "基礎單體檢核，穩定清除干擾項。" },
+  { id: 2, name: "詞語釋義冷凍儀", cost: 75, unlock: 0, range: 110, dmg: 12, cd: 36, color: "#319795", type: "slow", desc: "命中後使干擾項移動減速 50%。" },
+  { id: 3, name: "修辭技巧擴散塔", cost: 110, unlock: 150, range: 120, dmg: 24, cd: 48, color: "#d69e2e", type: "splash", desc: "範圍擴散檢核，同時影響鄰近干擾項。" },
+  { id: 4, name: "段落脈絡連環陣", cost: 160, unlock: 220, range: 135, dmg: 34, cd: 42, color: "#805ad5", type: "chain", desc: "連鎖傳導檢核，最多連續彈跳 3 個目標。" },
+  { id: 5, name: "讀書筆記獎學金站", cost: 130, unlock: 180, range: 80, dmg: 22, cd: 160, color: "#c59b27", type: "bank", desc: "每階段運行期間定期產出額外學習點數。" },
+  { id: 6, name: "文意推論狙擊鏡", cost: 240, unlock: 320, range: 210, dmg: 85, cd: 65, color: "#2f855a", type: "single", desc: "超遠射程與高單體檢核威力。" },
+  { id: 7, name: "小婦人精神共鳴器", cost: 340, unlock: 450, range: 130, dmg: 55, cd: 45, color: "#dd6b20", type: "nova", desc: "全周脈衝檢核，震盪範圍內所有干擾項。" },
+  { id: 8, name: "文學鑑賞終極核心", cost: 520, unlock: 680, range: 175, dmg: 130, cd: 32, color: "#9b2c2c", type: "chain", desc: "高階綜合鑑賞核心，兼具高傷害與連鎖效應。" }
+];
+
+// ============================================================================
+// 四、系統狀態與不重複洗牌題庫池
+// ============================================================================
+let state = {
+  studentName: "六年級 學生",
+  routeIdx: 0,
+  stage: 0,
+  maxStage: 100,
+  points: 150,
+  hp: 10,
+  maxHp: 10,
+  speed: 2,          // 預設 2 倍速
+  autoNext: true,
+  selectedUnitId: 1,
+  stageActive: false,
+  spawnQueue: 0,
+  spawnTimer: 0,
+  towers: [],
+  enemies: [],
+  beams: [],
+  questionPool: [],  // 洗牌後的題目索引池，確保 50 題不重複輪完
+  totalAnswered: 0,
+  totalCorrect: 0,
+  pausedForQuiz: false,
+  currentQuiz: null,
+  gameEnded: false
+};
+
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+const GRID = 40;
+
+// 初始化路線下拉選單
+(function initMenu() {
+  const sel = document.getElementById("route-select");
+  ROUTES.forEach((r, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = r.name;
+    sel.appendChild(opt);
+  });
+})();
+
+function refillQuestionPool() {
+  const indices = QUESTION_BANK.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  state.questionPool = indices;
+}
+
+function drawNextQuestion() {
+  if (state.questionPool.length === 0) {
+    refillQuestionPool();
+  }
+  const qIdx = state.questionPool.pop();
+  return QUESTION_BANK[qIdx];
+}
+
+function startPractice() {
+  const nameInput = document.getElementById("student-name").value.trim();
+  state.studentName = nameInput || "六年級 學生";
+  state.routeIdx = parseInt(document.getElementById("route-select").value, 10) || 0;
+  state.stage = 0;
+  state.points = 150;
+  state.hp = 10;
+  state.speed = 2;
+  state.autoNext = true;
+  state.selectedUnitId = 1;
+  state.stageActive = false;
+  state.spawnQueue = 0;
+  state.towers = [];
+  state.enemies = [];
+  state.beams = [];
+  state.totalAnswered = 0;
+  state.totalCorrect = 0;
+  state.pausedForQuiz = false;
+  state.gameEnded = false;
+  refillQuestionPool();
+
+  document.getElementById("start-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "none";
+  document.getElementById("practice-screen").style.display = "block";
+  document.getElementById("ui-name").textContent = state.studentName;
+  document.getElementById("btn-auto").textContent = "自動推進：開啟";
+  updateUI();
+  renderUnitList();
+}
+
+function returnToMenu() {
+  state.gameEnded = true;
+  state.stageActive = false;
+  document.getElementById("practice-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "none";
+  document.getElementById("start-screen").style.display = "block";
+}
+
+function toggleSpeed() {
+  state.speed = state.speed === 2 ? 1 : 2;
+  updateUI();
+}
+
+function toggleAuto() {
+  state.autoNext = !state.autoNext;
+  document.getElementById("btn-auto").textContent = `自動推進：${state.autoNext ? "開啟" : "關閉"}`;
+}
+
+function updateUI() {
+  document.getElementById("ui-stage").textContent = state.stage;
+  document.getElementById("ui-points").textContent = state.points;
+  document.getElementById("ui-hp").textContent = state.hp;
+  document.getElementById("ui-correct").textContent = state.totalCorrect;
+  document.getElementById("ui-total-q").textContent = state.totalAnswered;
+  document.getElementById("ui-speed").textContent = state.speed + "x";
+  renderUnitList();
+}
+
+function renderUnitList() {
+  const container = document.getElementById("unit-list");
+  container.innerHTML = "";
+  UNITS.forEach(u => {
+    const unlocked = state.points >= u.unlock || state.towers.some(t => t.unitId === u.id) || u.unlock === 0;
+    const div = document.createElement("div");
+    div.className = "unit-item" + (state.selectedUnitId === u.id ? " active" : "") + (!unlocked ? " locked" : "");
+    div.innerHTML = `
+      <span><strong style="color:${u.color};">■</strong> ${u.name}</span>
+      <span>${unlocked ? u.cost + " 元" : "需達 " + u.unlock + " 元"}</span>
+    `;
+    div.onclick = () => {
+      if (!unlocked) return;
+      state.selectedUnitId = u.id;
+      document.getElementById("selected-unit-detail").innerHTML =
+        `<strong>${u.name}</strong>（配置費用：${u.cost} 元）<br>${u.desc}`;
+      renderUnitList();
+    };
+    container.appendChild(div);
+  });
+}
+
+// 啟動下一階段
+function launchNextStage() {
+  if (state.stageActive || state.pausedForQuiz || state.gameEnded) return;
+  if (state.stage >= state.maxStage) return;
+
+  state.stage += 1;
+  state.stageActive = true;
+  state.spawnQueue = Math.min(28, 6 + Math.floor(state.stage * 0.25));
+  state.spawnTimer = 0;
+  updateUI();
+}
+
+// ============================================================================
+// 五、每 2 階段隨堂測驗與難度計分（簡單扣多加少、困難扣少加多）
+// ============================================================================
+function triggerStageQuiz() {
+  state.pausedForQuiz = true;
+  const q = drawNextQuestion();
+  state.currentQuiz = q;
+
+  const diffMap = {
+    easy:   { label: "基礎題（答對 +20 元 ／ 答錯 -60 元）", cls: "diff-easy", gain: 20, loss: 60 },
+    medium: { label: "進階題（答對 +45 元 ／ 答錯 -40 元）", cls: "diff-med",  gain: 45, loss: 40 },
+    hard:   { label: "挑戰題（答對 +80 元 ／ 答錯 -20 元）", cls: "diff-hard", gain: 80, loss: 20 }
+  };
+  const meta = diffMap[q.diff];
+
+  document.getElementById("quiz-stage-label").textContent = `已完成第 ${state.stage} 階段｜隨堂課文檢核（第 ${state.totalAnswered + 1} 題）`;
+  const badge = document.getElementById("quiz-diff-badge");
+  badge.textContent = meta.label;
+  badge.className = "diff-badge " + meta.cls;
+
+  document.getElementById("quiz-question").textContent = q.q;
+  const optBox = document.getElementById("quiz-options");
+  optBox.innerHTML = "";
+  const expBox = document.getElementById("quiz-explain");
+  expBox.style.display = "none";
+  document.getElementById("btn-continue-practice").style.display = "none";
+
+  q.opts.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = q.type === "mc" ? `${["A","B","C","D"][idx]}. ${optText}` : optText;
+    btn.onclick = () => handleQuizAnswer(idx, btn, meta);
+    optBox.appendChild(btn);
+  });
+
+  document.getElementById("quiz-modal").style.display = "flex";
+}
+
+function handleQuizAnswer(chosenIdx, clickedBtn, meta) {
+  const q = state.currentQuiz;
+  const allBtns = document.querySelectorAll("#quiz-options .opt-btn");
+  allBtns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.ans) b.classList.add("correct");
+  });
+
+  state.totalAnswered += 1;
+  const isRight = chosenIdx === q.ans;
+  const expBox = document.getElementById("quiz-explain");
+
+  if (isRight) {
+    state.totalCorrect += 1;
+    state.points += meta.gain;
+    expBox.style.background = "var(--success-bg)";
+    expBox.style.border = "1px solid var(--success)";
+    expBox.innerHTML = `<strong style="color:var(--success);">✓ 回答正確！獲得學習獎勵 +${meta.gain} 元（目前餘額：${state.points} 元）</strong><br>${q.exp}`;
+  } else {
+    clickedBtn.classList.add("wrong");
+    state.points -= meta.loss;
+    expBox.style.background = "var(--danger-bg)";
+    expBox.style.border = "1px solid var(--danger)";
+    expBox.innerHTML = `<strong style="color:var(--danger);">✕ 回答錯誤！依題目難度扣除 ${meta.loss} 元（目前餘額：${state.points} 元）</strong><br>${q.exp}`;
+  }
+
+  expBox.style.display = "block";
+  document.getElementById("btn-continue-practice").style.display = "inline-flex";
+  updateUI();
+}
+
+function closeQuizModal() {
+  document.getElementById("quiz-modal").style.display = "none";
+  state.pausedForQuiz = false;
+
+  // 若答錯扣錢後金額小於 0，判定重來
+  if (state.points < 0) {
+    alert("學習點數已不足（低於 0 元），請重新複習課文並再次挑戰！");
+    returnToMenu();
+    return;
+  }
+
+  if (state.stage >= state.maxStage) {
+    completeAllStages();
+  } else if (state.autoNext) {
+    launchNextStage();
+  }
+}
+
+// ============================================================================
+// 六、完成 100 階段結算與獎狀
+// ============================================================================
+function completeAllStages() {
+  state.gameEnded = true;
+  state.stageActive = false;
+  document.getElementById("practice-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "block";
+
+  const rate = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 100;
+  const today = new Date();
+  const dateStr = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+
+  document.getElementById("cert-student-name").textContent = state.studentName;
+  document.getElementById("cert-total").textContent = `${state.totalAnswered} 題`;
+  document.getElementById("cert-correct").textContent = `${state.totalCorrect} 題`;
+  document.getElementById("cert-rate").textContent = `${rate}%`;
+  document.getElementById("cert-date").textContent = dateStr;
+}
+
+// ============================================================================
+// 七、網格配置與升級邏輯
+// ============================================================================
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+}
+
+function isOnPath(gx, gy) {
+  const pts = ROUTES[state.routeIdx].pts;
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (distToSegment(gx, gy, pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1]) < 32) {
+      return true;
+    }
+  }
+  return false;
+}
+
+canvas.addEventListener("click", (e) => {
+  if (state.pausedForQuiz || state.gameEnded) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const gx = Math.floor(mx / GRID) * GRID + GRID / 2;
+  const gy = Math.floor(my / GRID) * GRID + GRID / 2;
+
+  const existing = state.towers.find(t => t.x === gx && t.y === gy);
+  if (existing) {
+    if (existing.lv >= 5) return;
+    const baseUnit = UNITS.find(u => u.id === existing.unitId);
+    const upCost = Math.round(baseUnit.cost * 0.8 * existing.lv);
+    if (state.points >= upCost) {
+      state.points -= upCost;
+      existing.lv += 1;
+      updateUI();
+    }
+    return;
+  }
+
+  if (isOnPath(gx, gy)) return;
+  const unit = UNITS.find(u => u.id === state.selectedUnitId);
+  if (!unit || state.points < unit.cost) return;
+
+  state.points -= unit.cost;
+  state.towers.push({ x: gx, y: gy, unitId: unit.id, lv: 1, cd: 0 });
+  updateUI();
+});
+
+// ============================================================================
+// 八、主演算迴圈（含防線歸零自動扣 50 元、沒錢重來機制）
+// ============================================================================
+function stepSimulation(dt) {
+  if (!state.stageActive || state.pausedForQuiz || state.gameEnded) return;
+
+  // 1. 產生干擾項
+  if (state.spawnQueue > 0) {
+    state.spawnTimer += dt;
+    if (state.spawnTimer >= 24) {
+      state.spawnTimer = 0;
+      state.spawnQueue -= 1;
+      const startPt = ROUTES[state.routeIdx].pts[0];
+      const baseHp = Math.round(36 * Math.pow(1.045, state.stage - 1));
+      const isMilestone = (state.spawnQueue === 0 && state.stage % 5 === 0);
+      const hp = isMilestone ? baseHp * 4 : baseHp;
+      state.enemies.push({
+        x: startPt[0], y: startPt[1],
+        hp: hp, maxHp: hp,
+        spd: 1.15 + state.stage * 0.008,
+        reward: Math.round(6 + state.stage * 0.35),
+        wp: 1,
+        slowTimer: 0,
+        milestone: isMilestone
+      });
+    }
+  } else if (state.enemies.length === 0) {
+    // 本階段完成
+    state.stageActive = false;
+    state.points += Math.round(15 + state.stage * 0.8);
+    updateUI();
+
+    if (state.stage >= state.maxStage) {
+      completeAllStages();
+      return;
+    }
+
+    // 每 2 階段跳出 1 題課文隨堂測驗
+    if (state.stage % 2 === 0) {
+      triggerStageQuiz();
+    } else if (state.autoNext) {
+      launchNextStage();
+    }
+    return;
+  }
+
+  // 2. 干擾項沿路徑前進
+  const pts = ROUTES[state.routeIdx].pts;
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const en = state.enemies[i];
+    const target = pts[en.wp];
+    const dx = target[0] - en.x;
+    const dy = target[1] - en.y;
+    const dist = Math.hypot(dx, dy);
+    let moveSpd = en.spd * dt;
+    if (en.slowTimer > 0) {
+      en.slowTimer -= dt;
+      moveSpd *= 0.5;
+    }
+
+    if (dist <= moveSpd) {
+      en.x = target[0];
+      en.y = target[1];
+      en.wp += 1;
+      if (en.wp >= pts.length) {
+        state.enemies.splice(i, 1);
+        state.hp -= 1;
+        // 沒血量（防線耐久度歸零）之後會自動扣錢，沒錢要重來
+        if (state.hp <= 0) {
+          if (state.points >= 50) {
+            state.points -= 50;
+            state.hp = state.maxHp;
+          } else {
+            state.points = 0;
+            state.hp = 0;
+            updateUI();
+            alert("防線耐久度歸零，且學習點數不足 50 元無法修復，請重新開始課文練習！");
+            returnToMenu();
+            return;
+          }
+        }
+        updateUI();
+      }
+    } else {
+      en.x += (dx / dist) * moveSpd;
+      en.y += (dy / dist) * moveSpd;
+    }
+  }
+
+  // 3. 守護單元運作
+  state.towers.forEach(t => {
+    const u = UNITS.find(item => item.id === t.unitId);
+    const dmg = u.dmg * Math.pow(1.42, t.lv - 1);
+    const rng = u.range + (t.lv - 1) * 14;
+
+    if (t.cd > 0) {
+      t.cd -= dt;
+      return;
+    }
+
+    if (u.type === "bank") {
+      state.points += Math.round(dmg);
+      t.cd = u.cd;
+      updateUI();
+      return;
+    }
+
+    const inRange = state.enemies.filter(en => Math.hypot(en.x - t.x, en.y - t.y) <= rng);
+    if (inRange.length === 0) return;
+
+    t.cd = u.cd;
+    const primary = inRange[0];
+
+    if (u.type === "single") {
+      primary.hp -= dmg;
+      state.beams.push({ x1: t.x, y1: t.y, x2: primary.x, y2: primary.y, color: u.color, life: 8 });
+    } else if (u.type === "slow") {
+      primary.hp -= dmg;
+      primary.slowTimer = 70;
+      state.beams.push({ x1: t.x, y1: t.y, x2: primary.x, y2: primary.y, color: u.color, life: 8 });
+    } else if (u.type === "splash") {
+      state.enemies.forEach(en => {
+        if (Math.hypot(en.x - primary.x, en.y - primary.y) <= 75) en.hp -= dmg;
+      });
+      state.beams.push({ x1: t.x, y1: t.y, x2: primary.x, y2: primary.y, color: u.color, life: 10 });
+    } else if (u.type === "chain") {
+      let cur = primary;
+      const hit = [cur];
+      cur.hp -= dmg;
+      state.beams.push({ x1: t.x, y1: t.y, x2: cur.x, y2: cur.y, color: u.color, life: 9 });
+      for (let c = 0; c < 2; c++) {
+        const nextTarget = state.enemies.find(en => !hit.includes(en) && Math.hypot(en.x - cur.x, en.y - cur.y) <= 110);
+        if (!nextTarget) break;
+        nextTarget.hp -= dmg * 0.75;
+        state.beams.push({ x1: cur.x, y1: cur.y, x2: nextTarget.x, y2: nextTarget.y, color: u.color, life: 9 });
+        hit.push(nextTarget);
+        cur = nextTarget;
+      }
+    } else if (u.type === "nova") {
+      inRange.forEach(en => {
+        en.hp -= dmg;
+        state.beams.push({ x1: t.x, y1: t.y, x2: en.x, y2: en.y, color: u.color, life: 8 });
+      });
+    }
+  });
+
+  // 4. 清除已排除的干擾項並發放學習點數
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    if (state.enemies[i].hp <= 0) {
+      state.points += state.enemies[i].reward;
+      state.enemies.splice(i, 1);
+      updateUI();
+    }
+  }
+
+  // 5. 光束消散
+  for (let i = state.beams.length - 1; i >= 0; i--) {
+    state.beams[i].life -= dt;
+    if (state.beams[i].life <= 0) state.beams.splice(i, 1);
+  }
+}
+
+function drawBoard() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 網格線
+  ctx.strokeStyle = "#dde4ee";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= canvas.width; x += GRID) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y <= canvas.height; y += GRID) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  // 路徑底線
+  const pts = ROUTES[state.routeIdx].pts;
+  ctx.strokeStyle = "#cbd5e0";
+  ctx.lineWidth = 30;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 守護單元
+  state.towers.forEach(t => {
+    const u = UNITS.find(item => item.id === t.unitId);
+    ctx.fillStyle = u.color;
+    ctx.beginPath();
+    ctx.roundRect(t.x - 14, t.y - 14, 28, 28, 5);
+    ctx.fill();
+
+    if (t.lv === 5) {
+      ctx.strokeStyle = "#d69e2e";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("L" + t.lv, t.x, t.y + 4);
+  });
+
+  // 干擾項
+  state.enemies.forEach(en => {
+    const r = en.milestone ? 13 : 9;
+    ctx.fillStyle = en.slowTimer > 0 ? "#319795" : (en.milestone ? "#9b2c2c" : "#4a5568");
+    ctx.beginPath();
+    ctx.arc(en.x, en.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 進度條
+    const bw = 22;
+    ctx.fillStyle = "#cbd5e0";
+    ctx.fillRect(en.x - bw / 2, en.y - r - 7, bw, 4);
+    ctx.fillStyle = "#2f855a";
+    ctx.fillRect(en.x - bw / 2, en.y - r - 7, bw * Math.max(0, en.hp / en.maxHp), 4);
+  });
+
+  // 檢核光束
+  state.beams.forEach(b => {
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+  });
+}
+
+function mainLoop() {
+  if (!state.gameEnded) {
+    for (let s = 0; s < state.speed; s++) {
+      stepSimulation(1);
+    }
+    if (document.getElementById("practice-screen").style.display === "block") {
+      drawBoard();
+    }
+  }
+  requestAnimationFrame(mainLoop);
+}
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
