@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>方塊塔防：百塔千波至尊版 - Block Tower Defense</title>
+<title>方塊塔防：百塔千波至尊版（巨幅戰場） - Block Tower Defense</title>
 <style>
   * {
     box-sizing: border-box;
@@ -20,16 +20,16 @@
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 10px;
+    padding: 8px;
     overflow-x: auto;
   }
   #game-card {
     width: 100%;
-    max-width: 1020px;
+    max-width: 1320px;
     background: #181c2b;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 14px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     overflow: hidden;
   }
   #top-bar {
@@ -38,14 +38,14 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    padding: 10px 18px;
+    padding: 9px 18px;
     background: #202538;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .stat-group {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     flex-wrap: wrap;
   }
   .stat {
@@ -69,7 +69,7 @@
   #game-wrapper {
     position: relative;
     width: 100%;
-    aspect-ratio: 780 / 480;
+    aspect-ratio: 1120 / 640;
   }
   canvas {
     display: block;
@@ -149,7 +149,7 @@
     padding: 4px 9px;
     border-radius: 6px;
     font-size: 12px;
-    width: 140px;
+    width: 150px;
     outline: none;
   }
   #tower-search:focus {
@@ -158,10 +158,10 @@
 
   .tower-select {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(8, 1fr);
     gap: 5px;
     width: 100%;
-    max-height: 156px;
+    max-height: 145px;
     overflow-y: auto;
     padding-right: 3px;
   }
@@ -172,11 +172,11 @@
     background: #434c66;
     border-radius: 3px;
   }
-  @media (max-width: 860px) {
-    .tower-select { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1050px) {
+    .tower-select { grid-template-columns: repeat(5, 1fr); }
   }
-  @media (max-width: 560px) {
-    .tower-select { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 640px) {
+    .tower-select { grid-template-columns: repeat(3, 1fr); }
   }
   .tower-btn {
     display: flex;
@@ -256,7 +256,7 @@
     font-weight: 700;
   }
   #speed-slider {
-    width: 92px;
+    width: 96px;
     accent-color: #feca57;
     cursor: pointer;
   }
@@ -271,7 +271,7 @@
     background: #2c3246;
     color: #c8d6e5;
     border: 1.5px solid #434c66;
-    padding: 6px 9px;
+    padding: 6px 10px;
     font-size: 12px;
     font-weight: 700;
     border-radius: 8px;
@@ -289,7 +289,7 @@
     background: #1dd1a1;
     color: #161822;
     border: none;
-    padding: 7px 13px;
+    padding: 7px 14px;
     font-size: 13px;
     font-weight: 800;
     border-radius: 8px;
@@ -335,31 +335,31 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 16px;
+    padding: 20px;
     z-index: 20;
   }
   #overlay h1 {
-    font-size: 28px;
+    font-size: 32px;
     background: linear-gradient(90deg, #48dbfb, #feca57, #ff9ff3, #1dd1a1);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   #overlay p {
-    font-size: 13px;
+    font-size: 14px;
     color: #c8d6e5;
-    line-height: 1.5;
-    margin-bottom: 12px;
-    max-width: 720px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    max-width: 820px;
   }
   .map-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 16px;
     width: 100%;
-    max-width: 740px;
-    max-height: 250px;
+    max-width: 920px;
+    max-height: 330px;
     overflow-y: auto;
     padding: 4px;
   }
@@ -367,7 +367,7 @@
     background: #23283a;
     border: 1.5px solid #3a425c;
     border-radius: 8px;
-    padding: 7px 6px;
+    padding: 8px 8px;
     cursor: pointer;
     transition: all 0.12s;
     text-align: left;
@@ -381,22 +381,22 @@
     box-shadow: 0 0 12px rgba(254, 202, 87, 0.35);
   }
   .map-card .m-title {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
     color: #fff;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
   .map-card .m-desc {
-    font-size: 10px;
+    font-size: 10.5px;
     color: #a4b0be;
-    line-height: 1.3;
+    line-height: 1.35;
   }
   #start-btn {
     background: linear-gradient(90deg, #48dbfb, #1dd1a1);
     color: #161822;
     border: none;
-    padding: 10px 36px;
-    font-size: 16px;
+    padding: 11px 42px;
+    font-size: 17px;
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
@@ -421,18 +421,19 @@
       <div class="stat">金幣: <span class="gold" id="gold-txt">500</span></div>
       <div class="stat">生命: <span class="lives" id="lives-txt">30</span></div>
       <div class="stat">圖鑑解鎖: <span class="unlocked-stat" id="unlock-txt">3 / 100</span></div>
+      <div class="stat">戰場規模: <span style="color:#ff9ff3;">28 × 16 巨幅網格</span></div>
     </div>
     <div class="map-badge" id="map-badge">地圖：01. 經典之字路</div>
   </div>
 
   <div id="game-wrapper">
-    <canvas id="gameCanvas" width="780" height="480"></canvas>
+    <canvas id="gameCanvas" width="1120" height="640"></canvas>
     <div id="unlock-toast">🔓 解鎖新防禦塔！</div>
     <div id="overlay">
       <h1 id="overlay-title">方塊塔防：百塔千波至尊版</h1>
       <p id="overlay-desc">
-        挑戰史無前例的 <b>1,000 波</b>無盡征途！全圖鑑高達 <b>100 種防禦塔</b>、<b>20 張戰場地圖</b>與最高 <b>50.0x 極速</b>！<br>
-        所有砲塔最高可升至 <b>Lv.5【神格覺醒】</b>；累積金幣自動解鎖從基礎到「創世/超維」級的 100 座神兵！
+        戰場全面擴大為 <b>1120×640 巨幅網格（28×16 格）</b>！可同時部署上百座防禦塔挑戰 <b>1,000 波</b>！<br>
+        全圖鑑 <b>100 種防禦塔</b>、<b>20 張大型地圖</b>、最高 <b>Lv.5【神格覺醒】</b>與 <b>50.0x 極速</b>！
       </p>
       <div class="map-grid" id="map-grid"></div>
       <button id="start-btn">進入戰場</button>
@@ -467,7 +468,7 @@
     <div class="tower-select" id="tower-select"></div>
   </div>
 </div>
-<div class="hint">操作提示：左鍵建造或升級（最高 Lv.5 神格覺醒）｜ 右鍵拆除退還 70% ｜ 滑桿最高支援 50.0x 極速推進 1000 波</div>
+<div class="hint">操作提示：左鍵建造或升級（最高 Lv.5 神格覺醒）｜ 右鍵拆除退還 70% ｜ 巨幅 28×16 網格戰場可自由打造超豪華防線</div>
 
 <script>
 const canvas = document.getElementById('gameCanvas');
@@ -494,36 +495,37 @@ const unlockToast = document.getElementById('unlock-toast');
 const tierTabs = document.querySelectorAll('.tier-tab');
 const towerSearch = document.getElementById('tower-search');
 
+// 巨幅戰場網格：28 欄 × 16 列（1120 × 640 像素，可建造格數翻倍！）
 const TILE = 40;
-const OFFSET_X = 10;
-const COLS = 19;
-const ROWS = 12;
+const OFFSET_X = 0;
+const COLS = 28;
+const ROWS = 16;
 const MAX_WAVES = 1000;
 
 // ==========================================
-// 20 張多樣化戰場地圖
+// 20 張大型戰場地圖（針對 28×16 巨幅網格重新設計）
 // ==========================================
 const MAPS = [
-  { name: '01. 經典之字路', desc: '標準折線戰場，新手入門首選', paths: [[{c:0,r:2},{c:5,r:2},{c:5,r:9},{c:12,r:9},{c:12,r:3},{c:18,r:3}]] },
-  { name: '02. 迴旋長蛇陣', desc: '超長迂迴蛇道，極大化範圍塔輸出', paths: [[{c:0,r:1},{c:16,r:1},{c:16,r:4},{c:2,r:4},{c:2,r:7},{c:16,r:7},{c:16,r:10},{c:0,r:10}]] },
-  { name: '03. 雙線絞肉機', desc: '上下雙路齊發並在中央交叉匯流', paths: [[{c:0,r:2},{c:7,r:2},{c:7,r:6},{c:13,r:6},{c:13,r:2},{c:18,r:2}],[{c:0,r:9},{c:7,r:9},{c:7,r:6},{c:13,r:6},{c:13,r:9},{c:18,r:9}]] },
-  { name: '04. 螺旋星核迷宮', desc: '敵軍沿外圈螺旋逼近最中心基地', paths: [[{c:0,r:0},{c:18,r:0},{c:18,r:11},{c:1,r:11},{c:1,r:2},{c:16,r:2},{c:16,r:9},{c:3,r:9},{c:3,r:4},{c:14,r:4},{c:14,r:7},{c:9,r:7},{c:9,r:6}]] },
-  { name: '05. 雙子要塞防線', desc: '雙起點包抄突擊，考驗兩翼火力', paths: [[{c:0,r:1},{c:4,r:1},{c:4,r:4},{c:11,r:4},{c:11,r:2},{c:18,r:2}],[{c:0,r:10},{c:4,r:10},{c:4,r:7},{c:11,r:7},{c:11,r:9},{c:18,r:9}]] },
-  { name: '06. 階梯大峽谷', desc: '斜向階梯下切，適合直線貫穿砲', paths: [[{c:0,r:1},{c:4,r:1},{c:4,r:3},{c:8,r:3},{c:8,r:5},{c:12,r:5},{c:12,r:8},{c:16,r:8},{c:16,r:10},{c:18,r:10}]] },
-  { name: '07. 雙環立交橋', desc: '兩條路線在兩處形成雙重十字路口', paths: [[{c:0,r:3},{c:6,r:3},{c:6,r:9},{c:12,r:9},{c:12,r:3},{c:18,r:3}],[{c:0,r:8},{c:6,r:8},{c:6,r:2},{c:12,r:2},{c:12,r:8},{c:18,r:8}]] },
-  { name: '08. 縱向齒輪陣', desc: '上下往返折返跑，考驗邊界布陣', paths: [[{c:1,r:0},{c:1,r:10},{c:5,r:10},{c:5,r:1},{c:9,r:1},{c:9,r:10},{c:13,r:10},{c:13,r:1},{c:17,r:1},{c:17,r:11}]] },
-  { name: '09. 三路總攻戰線', desc: '上中下三路同時進軍的瘋狂防線', paths: [[{c:0,r:1},{c:18,r:1}],[{c:0,r:5},{c:18,r:5}],[{c:0,r:10},{c:18,r:10}]] },
-  { name: '10. 中心孤島堡壘', desc: '中央高地可放置遠程砲覆蓋全場', paths: [[{c:0,r:5},{c:3,r:5},{c:3,r:1},{c:15,r:1},{c:15,r:10},{c:3,r:10},{c:3,r:7},{c:18,r:7}]] },
-  { name: '11. 沙漏咽喉要道', desc: '兩翼向中心狹窄通道集中突破', paths: [[{c:0,r:0},{c:9,r:0},{c:9,r:5},{c:18,r:5}],[{c:0,r:11},{c:9,r:11},{c:9,r:6},{c:18,r:6}]] },
-  { name: '12. 雙螺旋星雲', desc: '上下雙線同時向內盤旋匯聚', paths: [[{c:0,r:0},{c:17,r:0},{c:17,r:5},{c:5,r:5},{c:5,r:3},{c:12,r:3}],[{c:18,r:11},{c:1,r:11},{c:1,r:6},{c:13,r:6},{c:13,r:8},{c:6,r:8}]] },
-  { name: '13. 閃電裂谷', desc: '急促短折線，需高頻控場減速', paths: [[{c:0,r:2},{c:3,r:2},{c:3,r:6},{c:6,r:6},{c:6,r:2},{c:9,r:2},{c:9,r:9},{c:13,r:9},{c:13,r:4},{c:18,r:4}]] },
-  { name: '14. 四方圍城戰', desc: '四個角落同時出兵圍攻中央核心', paths: [[{c:0,r:0},{c:9,r:0},{c:9,r:5}],[{c:18,r:0},{c:9,r:0},{c:9,r:5}],[{c:0,r:11},{c:9,r:11},{c:9,r:6}],[{c:18,r:11},{c:9,r:11},{c:9,r:6}]] },
-  { name: '15. 雙子星軌道', desc: '一大一小雙迴圈並聯防線', paths: [[{c:0,r:3},{c:8,r:3},{c:8,r:1},{c:2,r:1},{c:2,r:5},{c:18,r:5}],[{c:0,r:8},{c:10,r:8},{c:10,r:10},{c:16,r:10},{c:16,r:6},{c:18,r:6}]] },
-  { name: '16. 終極百轉千迴', desc: '全圖最長單線路徑，挑戰千波極限', paths: [[{c:0,r:0},{c:18,r:0},{c:18,r:2},{c:1,r:2},{c:1,r:4},{c:18,r:4},{c:18,r:6},{c:1,r:6},{c:1,r:8},{c:18,r:8},{c:18,r:10},{c:0,r:10}]] },
-  { name: '17. 交叉火力網', desc: '斜向對角雙線對衝，中心火力極致集中', paths: [[{c:0,r:1},{c:9,r:1},{c:9,r:10},{c:18,r:10}],[{c:0,r:10},{c:9,r:10},{c:9,r:1},{c:18,r:1}]] },
-  { name: '18. 雙翼大迴廊', desc: '左右對稱雙迴廊，適合雙核神話陣容', paths: [[{c:4,r:0},{c:4,r:9},{c:1,r:9},{c:1,r:3},{c:8,r:3},{c:8,r:11}],[{c:14,r:0},{c:14,r:9},{c:17,r:9},{c:17,r:3},{c:10,r:3},{c:10,r:11}]] },
-  { name: '19. 死亡直通車', desc: '超短雙直線突擊！極限考驗瞬間爆發', paths: [[{c:0,r:4},{c:18,r:4}],[{c:0,r:7},{c:18,r:7}]] },
-  { name: '20. 混沌終焉神殿', desc: '四路交織迷宮，1000 波終極試煉場', paths: [[{c:0,r:1},{c:6,r:1},{c:6,r:5},{c:12,r:5},{c:12,r:1},{c:18,r:1}],[{c:0,r:10},{c:6,r:10},{c:6,r:6},{c:12,r:6},{c:12,r:10},{c:18,r:10}],[{c:9,r:0},{c:9,r:11}]] }
+  { name: '01. 經典之字路', desc: '大型折線戰場，兩岸腹地極為寬廣', paths: [[{c:0,r:3},{c:7,r:3},{c:7,r:12},{c:14,r:12},{c:14,r:3},{c:21,r:3},{c:21,r:12},{c:27,r:12}]] },
+  { name: '02. 迴旋長蛇陣', desc: '超長迂迴巨蛇道，最大化範圍塔輸出', paths: [[{c:0,r:1},{c:25,r:1},{c:25,r:4},{c:2,r:4},{c:2,r:7},{c:25,r:7},{c:25,r:10},{c:2,r:10},{c:2,r:14},{c:27,r:14}]] },
+  { name: '03. 雙線絞肉機', desc: '上下雙路齊發並在中央兩度交匯', paths: [[{c:0,r:3},{c:9,r:3},{c:9,r:8},{c:18,r:8},{c:18,r:3},{c:27,r:3}],[{c:0,r:12},{c:9,r:12},{c:9,r:8},{c:18,r:8},{c:18,r:12},{c:27,r:12}]] },
+  { name: '04. 螺旋星核迷宮', desc: '敵軍沿外圈層層盤旋逼近最中心星核', paths: [[{c:0,r:0},{c:27,r:0},{c:27,r:15},{c:1,r:15},{c:1,r:2},{c:25,r:2},{c:25,r:13},{c:3,r:13},{c:3,r:4},{c:23,r:4},{c:23,r:11},{c:5,r:11},{c:5,r:6},{c:21,r:6},{c:21,r:9},{c:13,r:9},{c:13,r:8}]] },
+  { name: '05. 雙子要塞防線', desc: '雙起點包抄突擊，考驗兩翼重火力分配', paths: [[{c:0,r:2},{c:6,r:2},{c:6,r:6},{c:16,r:6},{c:16,r:2},{c:27,r:2}],[{c:0,r:13},{c:6,r:13},{c:6,r:9},{c:16,r:9},{c:16,r:13},{c:27,r:13}]] },
+  { name: '06. 階梯大峽谷', desc: '七段斜向階梯下切，適合直線貫穿重砲', paths: [[{c:0,r:1},{c:4,r:1},{c:4,r:3},{c:8,r:3},{c:8,r:5},{c:12,r:5},{c:12,r:7},{c:16,r:7},{c:16,r:9},{c:20,r:9},{c:20,r:12},{c:24,r:12},{c:24,r:14},{c:27,r:14}]] },
+  { name: '07. 三環立交橋', desc: '兩條路線在三處形成立體十字交鋒', paths: [[{c:0,r:4},{c:7,r:4},{c:7,r:11},{c:14,r:11},{c:14,r:4},{c:21,r:4},{c:21,r:11},{c:27,r:11}],[{c:0,r:11},{c:7,r:11},{c:7,r:4},{c:14,r:4},{c:14,r:11},{c:21,r:11},{c:21,r:4},{c:27,r:4}]] },
+  { name: '08. 縱向齒輪陣', desc: '全圖九次上下往返折返跑，超長防線', paths: [[{c:1,r:0},{c:1,r:14},{c:4,r:14},{c:4,r:1},{c:7,r:1},{c:7,r:14},{c:10,r:14},{c:10,r:1},{c:13,r:1},{c:13,r:14},{c:16,r:14},{c:16,r:1},{c:19,r:1},{c:19,r:14},{c:22,r:14},{c:22,r:1},{c:26,r:1},{c:26,r:15}]] },
+  { name: '09. 三路總攻戰線', desc: '上中下三路平行大軍壓境的宏偉戰場', paths: [[{c:0,r:2},{c:27,r:2}],[{c:0,r:7},{c:27,r:7}],[{c:0,r:13},{c:27,r:13}]] },
+  { name: '10. 中央孤島堡壘', desc: '中央超大高地可部署數十座神話塔覆蓋全圖', paths: [[{c:0,r:7},{c:3,r:7},{c:3,r:1},{c:24,r:1},{c:24,r:14},{c:3,r:14},{c:3,r:9},{c:27,r:9}]] },
+  { name: '11. 沙漏咽喉要道', desc: '上下兩翼向中央狹長通道集中突破', paths: [[{c:0,r:1},{c:11,r:1},{c:11,r:7},{c:17,r:7},{c:17,r:1},{c:27,r:1}],[{c:0,r:14},{c:11,r:14},{c:11,r:8},{c:17,r:8},{c:17,r:14},{c:27,r:14}]] },
+  { name: '12. 雙螺旋星雲', desc: '左右雙線同時向內盤旋匯聚於星雲核心', paths: [[{c:0,r:0},{c:26,r:0},{c:26,r:7},{c:6,r:7},{c:6,r:4},{c:18,r:4}],[{c:27,r:15},{c:1,r:15},{c:1,r:8},{c:21,r:8},{c:21,r:11},{c:9,r:11}]] },
+  { name: '13. 閃電大裂谷', desc: '急促鋸齒短折線，需高頻範圍控場減速', paths: [[{c:0,r:3},{c:4,r:3},{c:4,r:8},{c:8,r:8},{c:8,r:2},{c:13,r:2},{c:13,r:12},{c:18,r:12},{c:18,r:5},{c:23,r:5},{c:23,r:11},{c:27,r:11}]] },
+  { name: '14. 四方圍城戰', desc: '四個角落同時出兵圍攻中央皇家核心', paths: [[{c:0,r:0},{c:13,r:0},{c:13,r:7}],[{c:27,r:0},{c:14,r:0},{c:14,r:7}],[{c:0,r:15},{c:13,r:15},{c:13,r:8}],[{c:27,r:15},{c:14,r:15},{c:14,r:8}]] },
+  { name: '15. 雙子星軌道', desc: '左右雙迴圈並聯防線，建造空間極大', paths: [[{c:0,r:4},{c:11,r:4},{c:11,r:1},{c:3,r:1},{c:3,r:7},{c:27,r:7}],[{c:0,r:11},{c:16,r:11},{c:16,r:14},{c:24,r:14},{c:24,r:8},{c:27,r:8}]] },
+  { name: '16. 終極百轉千迴', desc: '全圖最長單線迷宮，1000 波持久戰首選', paths: [[{c:0,r:0},{c:27,r:0},{c:27,r:2},{c:1,r:2},{c:1,r:4},{c:27,r:4},{c:27,r:6},{c:1,r:6},{c:1,r:8},{c:27,r:8},{c:27,r:10},{c:1,r:10},{c:1,r:12},{c:27,r:12},{c:27,r:14},{c:0,r:14}]] },
+  { name: '17. 雙重交叉火力網', desc: '雙折線對角交織，中心區域火力極致集中', paths: [[{c:0,r:2},{c:10,r:2},{c:10,r:13},{c:18,r:13},{c:18,r:2},{c:27,r:2}],[{c:0,r:13},{c:10,r:13},{c:10,r:2},{c:18,r:2},{c:18,r:13},{c:27,r:13}]] },
+  { name: '18. 雙翼大迴廊', desc: '左右對稱雙大迴廊，適合雙核神話陣容', paths: [[{c:5,r:0},{c:5,r:13},{c:1,r:13},{c:1,r:4},{c:11,r:4},{c:11,r:15}],[{c:22,r:0},{c:22,r:13},{c:26,r:13},{c:26,r:4},{c:16,r:4},{c:16,r:15}]] },
+  { name: '19. 死亡三直通車', desc: '三條超短直線高速突擊！考驗瞬間毀滅爆發', paths: [[{c:0,r:4},{c:27,r:4}],[{c:0,r:8},{c:27,r:8}],[{c:0,r:12},{c:27,r:12}]] },
+  { name: '20. 混沌終焉神殿', desc: '四路交織巨型神殿，百塔齊發終極試煉場', paths: [[{c:0,r:2},{c:8,r:2},{c:8,r:7},{c:19,r:7},{c:19,r:2},{c:27,r:2}],[{c:0,r:13},{c:8,r:13},{c:8,r:8},{c:19,r:8},{c:19,r:13},{c:27,r:13}],[{c:13,r:0},{c:13,r:15}],[{c:14,r:0},{c:14,r:15}]] }
 ];
 
 let selectedMapIdx = 0;
@@ -548,118 +550,118 @@ function buildPathGrid(mapIdx) {
 }
 
 // ==========================================
-// 100 種砲塔完整定義（5 大階級，各具特色機制與數值成長）
+// 100 種砲塔完整定義（射程隨大地圖微幅強化，爽感升級）
 // ==========================================
 const TOWER_DEFS = [
   // --- I. 基礎戰術 (1-20) ---
-  ['basic',      't1', '機槍塔',       50,      0,        '#feca57', { range: 115, damage: 16,    cooldown: 25 }, '射速穩定、造價低廉的基礎防禦塔'],
-  ['ice',        't1', '冰凍塔',       75,      0,        '#48dbfb', { range: 105, damage: 8,     cooldown: 40, slow: 0.45 }, '發射寒冰彈，大幅減緩敵人移動速度'],
-  ['sniper',     't1', '雷射塔',       110,     0,        '#ff9ff3', { range: 205, damage: 68,    cooldown: 68 }, '超遠射程與高單體傷害，精準點殺'],
-  ['shotgun',    't1', '散彈塔',       140,     320,      '#ff793f', { range: 95,  damage: 16,    cooldown: 42, pellets: 5 }, '近距離噴射 5 發散彈清群'],
-  ['mortar',     't1', '迫擊砲',       180,     420,      '#ff9f43', { range: 165, damage: 50,    cooldown: 64, splash: 65 }, '高爆砲彈對落點範圍造成濺射傷害'],
-  ['poison',     't1', '毒霧塔',       220,     550,      '#2ed573', { range: 120, damage: 15,    cooldown: 36, slow: 0.15, splash: 48, dot: 20 }, '使敵人中毒持續掉血'],
-  ['tesla',      't1', '電磁塔',       280,     700,      '#a29bfe', { range: 140, damage: 42,    cooldown: 35, slow: 0.2, chain: 3 }, '釋放閃電在 3 名敵人間跳躍'],
-  ['flame',      't1', '火焰塔',       340,     900,      '#ff4757', { range: 95,  damage: 13,    cooldown: 8,  splash: 38 }, '極高頻率噴射烈焰近戰灼燒'],
-  ['bank',       't1', '金礦塔',       400,     1150,     '#ffd32a', { range: 70,  damage: 0,     cooldown: 165, income: 25 }, '波次中週期性自動產出額外金幣'],
-  ['gatling',    't1', '加特林機砲',   460,     1400,     '#eccc68', { range: 135, damage: 24,    cooldown: 7 }, '瘋狂傾瀉子彈的極限射速機砲'],
-  ['crossbow',   't1', '連發重弩',     520,     1700,     '#d1ccc0', { range: 185, damage: 95,    cooldown: 32, pierce: true }, '發射穿透鋼箭刺穿整排敵人'],
-  ['thorn',      't1', '荊棘地刺塔',   580,     2000,     '#20bf6b', { range: 110, damage: 32,    cooldown: 22, slow: 0.35, splash: 110, isNova: true }, '向周圍地面突刺尖刺並減速敵軍'],
-  ['flare',      't1', '信號燃燒塔',   650,     2400,     '#fa8231', { range: 170, damage: 45,    cooldown: 28, dot: 38, vuln: 0.2 }, '點燃目標並使其受到傷害 +20%'],
-  ['sonic',      't1', '音波震盪塔',   720,     2800,     '#4b7bec', { range: 125, damage: 38,    cooldown: 26, slow: 0.4, splash: 125, isNova: true }, '擴散高頻聲波震暈周邊敵軍'],
-  ['shuriken',   't1', '風魔手裏劍',   800,     3300,     '#a5b1c2', { range: 150, damage: 55,    cooldown: 16, chain: 3 }, '投擲高速迴旋刃在敵群間彈射'],
-  ['tar',        't1', '焦油陷阱塔',   880,     3800,     '#576574', { range: 130, damage: 18,    cooldown: 30, slow: 0.65, splash: 65, dot: 25 }, '噴灑黏稠燃燒焦油大幅拖慢敵速'],
-  ['cannon',     't1', '重型艦砲',     980,     4400,     '#ff6b6b', { range: 210, damage: 220,   cooldown: 58, splash: 55, pushback: 10 }, '大口徑艦砲轟擊並小幅擊退敵人'],
-  ['needle',     't1', '蜂巢飛針塔',   1100,    5100,     '#f7b731', { range: 120, damage: 22,    cooldown: 24, pellets: 8 }, '一次齊射 8 根高速毒針覆蓋扇面'],
-  ['capacitor',  't1', '蓄能電容塔',   1250,    5900,     '#0fb9b1', { range: 190, damage: 320,   cooldown: 75, chain: 2 }, '高壓蓄電釋放強力雙重雷擊'],
-  ['mint',       't1', '皇家鑄幣廠',   1450,    6800,     '#fed330', { range: 75,  damage: 0,     cooldown: 150, income: 95 }, '進階經濟建築，穩定提供豐厚資金'],
+  ['basic',      't1', '機槍塔',       50,      0,        '#feca57', { range: 130, damage: 16,    cooldown: 25 }, '射速穩定、造價低廉的基礎防禦塔'],
+  ['ice',        't1', '冰凍塔',       75,      0,        '#48dbfb', { range: 120, damage: 8,     cooldown: 40, slow: 0.45 }, '發射寒冰彈，大幅減緩敵人移動速度'],
+  ['sniper',     't1', '雷射塔',       110,     0,        '#ff9ff3', { range: 230, damage: 68,    cooldown: 68 }, '超遠射程與高單體傷害，精準點殺'],
+  ['shotgun',    't1', '散彈塔',       140,     320,      '#ff793f', { range: 110, damage: 16,    cooldown: 42, pellets: 5 }, '近距離噴射 5 發散彈清群'],
+  ['mortar',     't1', '迫擊砲',       180,     420,      '#ff9f43', { range: 185, damage: 50,    cooldown: 64, splash: 68 }, '高爆砲彈對落點範圍造成濺射傷害'],
+  ['poison',     't1', '毒霧塔',       220,     550,      '#2ed573', { range: 135, damage: 15,    cooldown: 36, slow: 0.15, splash: 50, dot: 20 }, '使敵人中毒持續掉血'],
+  ['tesla',      't1', '電磁塔',       280,     700,      '#a29bfe', { range: 155, damage: 42,    cooldown: 35, slow: 0.2, chain: 3 }, '釋放閃電在 3 名敵人間跳躍'],
+  ['flame',      't1', '火焰塔',       340,     900,      '#ff4757', { range: 110, damage: 13,    cooldown: 8,  splash: 42 }, '極高頻率噴射烈焰近戰灼燒'],
+  ['bank',       't1', '金礦塔',       400,     1150,     '#ffd32a', { range: 75,  damage: 0,     cooldown: 165, income: 25 }, '波次中週期性自動產出額外金幣'],
+  ['gatling',    't1', '加特林機砲',   460,     1400,     '#eccc68', { range: 150, damage: 24,    cooldown: 7 }, '瘋狂傾瀉子彈的極限射速機砲'],
+  ['crossbow',   't1', '連發重弩',     520,     1700,     '#d1ccc0', { range: 205, damage: 95,    cooldown: 32, pierce: true }, '發射穿透鋼箭刺穿整排敵人'],
+  ['thorn',      't1', '荊棘地刺塔',   580,     2000,     '#20bf6b', { range: 125, damage: 32,    cooldown: 22, slow: 0.35, splash: 125, isNova: true }, '向周圍地面突刺尖刺並減速敵軍'],
+  ['flare',      't1', '信號燃燒塔',   650,     2400,     '#fa8231', { range: 190, damage: 45,    cooldown: 28, dot: 38, vuln: 0.2 }, '點燃目標並使其受到傷害 +20%'],
+  ['sonic',      't1', '音波震盪塔',   720,     2800,     '#4b7bec', { range: 140, damage: 38,    cooldown: 26, slow: 0.4, splash: 140, isNova: true }, '擴散高頻聲波震暈周邊敵軍'],
+  ['shuriken',   't1', '風魔手裏劍',   800,     3300,     '#a5b1c2', { range: 170, damage: 55,    cooldown: 16, chain: 3 }, '投擲高速迴旋刃在敵群間彈射'],
+  ['tar',        't1', '焦油陷阱塔',   880,     3800,     '#576574', { range: 145, damage: 18,    cooldown: 30, slow: 0.65, splash: 70, dot: 25 }, '噴灑黏稠燃燒焦油大幅拖慢敵速'],
+  ['cannon',     't1', '重型艦砲',     980,     4400,     '#ff6b6b', { range: 235, damage: 220,   cooldown: 58, splash: 60, pushback: 10 }, '大口徑艦砲轟擊並小幅擊退敵人'],
+  ['needle',     't1', '蜂巢飛針塔',   1100,    5100,     '#f7b731', { range: 135, damage: 22,    cooldown: 24, pellets: 8 }, '一次齊射 8 根高速毒針覆蓋扇面'],
+  ['capacitor',  't1', '蓄能電容塔',   1250,    5900,     '#0fb9b1', { range: 210, damage: 320,   cooldown: 75, chain: 2 }, '高壓蓄電釋放強力雙重雷擊'],
+  ['mint',       't1', '皇家鑄幣廠',   1450,    6800,     '#fed330', { range: 80,  damage: 0,     cooldown: 150, income: 95 }, '進階經濟建築，穩定提供豐厚資金'],
 
   // --- II. 重裝工業 (21-45) ---
-  ['missile',    't2', '飛彈井',       1700,    7800,     '#eb4d4b', { range: 245, damage: 260,   cooldown: 55, splash: 62 }, '超遠程追蹤飛彈，高爆發與範圍爆炸'],
-  ['blizzard',   't2', '極寒光環',     2000,    9000,     '#7ed6df', { range: 140, damage: 55,    cooldown: 26, slow: 0.68, splash: 140, isNova: true }, '釋放全周圍極寒衝擊波大幅凍結'],
-  ['acid',       't2', '酸蝕噴射器',   2350,    10500,    '#badc58', { range: 135, damage: 85,    cooldown: 20, splash: 55, dot: 95, vuln: 0.3 }, '強酸腐蝕裝甲，目標受到傷害 +30%'],
-  ['railgun',    't2', '電磁軌道砲',   2750,    12200,    '#00d2d3', { range: 280, damage: 680,   cooldown: 74, pierce: true }, '超高速貫穿光束，重創整條直線敵軍'],
-  ['vortex',     't2', '重力黑洞',     3200,    14200,    '#be2edd', { range: 160, damage: 120,   cooldown: 40, slow: 0.52, splash: 95, pull: 18 }, '產生重力奇點將敵人往中心拉扯聚怪'],
-  ['prism',      't2', '稜鏡光塔',     3700,    16500,    '#ff6b81', { range: 185, damage: 240,   cooldown: 25, slow: 0.25, chain: 5 }, '高能光束折射，同時連鎖貫穿 5 目標'],
-  ['plasma',     't2', '電漿加農砲',   4300,    19000,    '#70a1ff', { range: 195, damage: 520,   cooldown: 45, splash: 80 }, '發射高熱電漿球造成大範圍熔毀'],
-  ['chrono',     't2', '時空力場塔',   5000,    22000,    '#5352ed', { range: 155, damage: 110,   cooldown: 32, slow: 0.78, splash: 155, isNova: true }, '扭曲局部時間流速，敵軍近乎靜止'],
-  ['nuke',       't2', '戰術核彈井',   5800,    25500,    '#f0932b', { range: 300, damage: 1450,  cooldown: 105, slow: 0.3, splash: 135 }, '發射微型核彈造成超大範圍核爆摧毀'],
-  ['ion',        't2', '離子風暴塔',   6700,    29500,    '#1e90ff', { range: 215, damage: 340,   cooldown: 17, chain: 4 }, '高頻率釋放離子電弧風暴電擊多敵'],
-  ['meteor',     't2', '隕石召喚陣',   7700,    34000,    '#ff6348', { range: 265, damage: 1100,  cooldown: 52, splash: 110 }, '引導天外隕石轟擊戰場大範圍震盪'],
-  ['beamer',     't2', '死光聚焦塔',   8800,    39000,    '#ff4757', { range: 235, damage: 240,   cooldown: 6 }, '極高頻連續死光掃射，瞬間融化頭目'],
-  ['storm',      't2', '超導磁暴塔',   10000,   44500,    '#3742fa', { range: 190, damage: 560,   cooldown: 23, slow: 0.42, splash: 190, isNova: true }, '釋放覆蓋全射程的電磁脈衝波'],
-  ['omega_bank', 't2', '量子印鈔廠',   11500,   51000,    '#ffeaa7', { range: 85,  damage: 0,     cooldown: 125, income: 680 }, '頂級工業經濟奇觀，源源不絕產出黃金'],
-  ['howitzer',   't2', '超重型榴彈砲', 13200,   58000,    '#e15f41', { range: 320, damage: 1850,  cooldown: 65, splash: 95 }, '超視距重砲火力支援，精準打擊密集區'],
-  ['napalm',     't2', '凝固汽油彈塔', 15000,   66000,    '#ff5252', { range: 175, damage: 420,   cooldown: 28, splash: 85, dot: 380 }, '留下一片持續燃燒的火海焚毀敵軍'],
-  ['gauss',      't2', '高斯磁軌機砲', 17000,   75000,    '#3dc1d3', { range: 220, damage: 480,   cooldown: 12, pierce: true }, '高射速磁軌連射，貫穿前排直擊後方'],
-  ['cryo_beam',  't2', '急凍射線塔',   19200,   85000,    '#63cdda', { range: 200, damage: 390,   cooldown: 14, slow: 0.72, chain: 3 }, '連續急凍光束在三名敵人間折射凍結'],
-  ['quake',      't2', '地殼震盪塔',   21600,   96000,    '#cf6a87', { range: 175, damage: 820,   cooldown: 30, slow: 0.5, splash: 175, isNova: true, pushback: 12 }, '引發人工地震震退並重創周圍敵軍'],
-  ['hellfire',   't2', '地獄火多管砲', 24200,   108000,   '#ff793f', { range: 165, damage: 320,   cooldown: 22, pellets: 7 }, '七聯裝重型火箭巢同時齊射轟炸'],
-  ['tesla_coil', 't2', '巨型磁暴線圈', 27000,   121000,   '#786fa6', { range: 210, damage: 760,   cooldown: 22, slow: 0.3, chain: 6 }, '工業級高壓電塔，六重閃電狂暴跳躍'],
-  ['toxin_nova', 't2', '生化瘟疫塔',   30000,   135000,   '#3ae374', { range: 165, damage: 350,   cooldown: 25, splash: 165, isNova: true, dot: 550, vuln: 0.35 }, '向四周擴散致命生化毒霧並破甲 +35%'],
-  ['rail_sniper','t2', '反器材狙擊塔', 33500,   150000,   '#f8a5c2', { range: 350, damage: 4500,  cooldown: 62 }, '超遠程反裝甲狙擊，一擊貫穿重甲頭目'],
-  ['grav_bomb',  't2', '引力坍縮砲',   37500,   168000,   '#8854d0', { range: 210, damage: 1350,  cooldown: 38, splash: 115, pull: 24 }, '發射微型重力彈將大範圍敵群吸入中心'],
-  ['sky_vault',  't2', '天穹金庫塔',   42000,   188000,   '#f7d794', { range: 90,  damage: 0,     cooldown: 110, income: 2200 }, '高階財閥金庫，每輪產出巨額戰備資金'],
+  ['missile',    't2', '飛彈井',       1700,    7800,     '#eb4d4b', { range: 270, damage: 260,   cooldown: 55, splash: 68 }, '超遠程追蹤飛彈，高爆發與範圍爆炸'],
+  ['blizzard',   't2', '極寒光環',     2000,    9000,     '#7ed6df', { range: 155, damage: 55,    cooldown: 26, slow: 0.68, splash: 155, isNova: true }, '釋放全周圍極寒衝擊波大幅凍結'],
+  ['acid',       't2', '酸蝕噴射器',   2350,    10500,    '#badc58', { range: 150, damage: 85,    cooldown: 20, splash: 60, dot: 95, vuln: 0.3 }, '強酸腐蝕裝甲，目標受到傷害 +30%'],
+  ['railgun',    't2', '電磁軌道砲',   2750,    12200,    '#00d2d3', { range: 310, damage: 680,   cooldown: 74, pierce: true }, '超高速貫穿光束，重創整條直線敵軍'],
+  ['vortex',     't2', '重力黑洞',     3200,    14200,    '#be2edd', { range: 180, damage: 120,   cooldown: 40, slow: 0.52, splash: 105, pull: 18 }, '產生重力奇點將敵人往中心拉扯聚怪'],
+  ['prism',      't2', '稜鏡光塔',     3700,    16500,    '#ff6b81', { range: 210, damage: 240,   cooldown: 25, slow: 0.25, chain: 5 }, '高能光束折射，同時連鎖貫穿 5 目標'],
+  ['plasma',     't2', '電漿加農砲',   4300,    19000,    '#70a1ff', { range: 220, damage: 520,   cooldown: 45, splash: 85 }, '發射高熱電漿球造成大範圍熔毀'],
+  ['chrono',     't2', '時空力場塔',   5000,    22000,    '#5352ed', { range: 175, damage: 110,   cooldown: 32, slow: 0.78, splash: 175, isNova: true }, '扭曲局部時間流速，敵軍近乎靜止'],
+  ['nuke',       't2', '戰術核彈井',   5800,    25500,    '#f0932b', { range: 330, damage: 1450,  cooldown: 105, slow: 0.3, splash: 145 }, '發射微型核彈造成超大範圍核爆摧毀'],
+  ['ion',        't2', '離子風暴塔',   6700,    29500,    '#1e90ff', { range: 240, damage: 340,   cooldown: 17, chain: 4 }, '高頻率釋放離子電弧風暴電擊多敵'],
+  ['meteor',     't2', '隕石召喚陣',   7700,    34000,    '#ff6348', { range: 295, damage: 1100,  cooldown: 52, splash: 115 }, '引導天外隕石轟擊戰場大範圍震盪'],
+  ['beamer',     't2', '死光聚焦塔',   8800,    39000,    '#ff4757', { range: 260, damage: 240,   cooldown: 6 }, '極高頻連續死光掃射，瞬間融化頭目'],
+  ['storm',      't2', '超導磁暴塔',   10000,   44500,    '#3742fa', { range: 210, damage: 560,   cooldown: 23, slow: 0.42, splash: 210, isNova: true }, '釋放覆蓋全射程的電磁脈衝波'],
+  ['omega_bank', 't2', '量子印鈔廠',   11500,   51000,    '#ffeaa7', { range: 90,  damage: 0,     cooldown: 125, income: 680 }, '頂級工業經濟奇觀，源源不絕產出黃金'],
+  ['howitzer',   't2', '超重型榴彈砲', 13200,   58000,    '#e15f41', { range: 360, damage: 1850,  cooldown: 65, splash: 105 }, '超視距重砲火力支援，精準打擊密集區'],
+  ['napalm',     't2', '凝固汽油彈塔', 15000,   66000,    '#ff5252', { range: 195, damage: 420,   cooldown: 28, splash: 90, dot: 380 }, '留下一片持續燃燒的火海焚毀敵軍'],
+  ['gauss',      't2', '高斯磁軌機砲', 17000,   75000,    '#3dc1d3', { range: 245, damage: 480,   cooldown: 12, pierce: true }, '高射速磁軌連射，貫穿前排直擊後方'],
+  ['cryo_beam',  't2', '急凍射線塔',   19200,   85000,    '#63cdda', { range: 225, damage: 390,   cooldown: 14, slow: 0.72, chain: 3 }, '連續急凍光束在三名敵人間折射凍結'],
+  ['quake',      't2', '地殼震盪塔',   21600,   96000,    '#cf6a87', { range: 195, damage: 820,   cooldown: 30, slow: 0.5, splash: 195, isNova: true, pushback: 12 }, '引發人工地震震退並重創周圍敵軍'],
+  ['hellfire',   't2', '地獄火多管砲', 24200,   108000,   '#ff793f', { range: 185, damage: 320,   cooldown: 22, pellets: 7 }, '七聯裝重型火箭巢同時齊射轟炸'],
+  ['tesla_coil', 't2', '巨型磁暴線圈', 27000,   121000,   '#786fa6', { range: 235, damage: 760,   cooldown: 22, slow: 0.3, chain: 6 }, '工業級高壓電塔，六重閃電狂暴跳躍'],
+  ['toxin_nova', 't2', '生化瘟疫塔',   30000,   135000,   '#3ae374', { range: 185, damage: 350,   cooldown: 25, splash: 185, isNova: true, dot: 550, vuln: 0.35 }, '向四周擴散致命生化毒霧並破甲 +35%'],
+  ['rail_sniper','t2', '反器材狙擊塔', 33500,   150000,   '#f8a5c2', { range: 390, damage: 4500,  cooldown: 62 }, '超遠程反裝甲狙擊，一擊貫穿重甲頭目'],
+  ['grav_bomb',  't2', '引力坍縮砲',   37500,   168000,   '#8854d0', { range: 235, damage: 1350,  cooldown: 38, splash: 125, pull: 24 }, '發射微型重力彈將大範圍敵群吸入中心'],
+  ['sky_vault',  't2', '天穹金庫塔',   42000,   188000,   '#f7d794', { range: 95,  damage: 0,     cooldown: 110, income: 2200 }, '高階財閥金庫，每輪產出巨額戰備資金'],
 
   // --- III. 量子星際 (46-70) ---
-  ['q_laser',    't3', '量子脈衝雷射', 48000,   215000,   '#00d8d6', { range: 250, damage: 950,   cooldown: 7 }, '量子態超高頻雷射，光速切割敵方陣線'],
-  ['antimatter', 't3', '反物質湮滅砲', 55000,   245000,   '#ff3f34', { range: 280, damage: 4800,  cooldown: 48, splash: 130 }, '正反物質對撞引發純能量大範圍湮滅'],
-  ['tachyon',    't3', '超光速快子塔', 63000,   280000,   '#0be881', { range: 310, damage: 2800,  cooldown: 24, pierce: true }, '超越光速的快子束，瞬間貫穿整條路線'],
-  ['dark_matter','t3', '暗物質漩渦',   72000,   320000,   '#575fcf', { range: 200, damage: 1600,  cooldown: 28, slow: 0.72, splash: 200, isNova: true, pull: 20 }, '暗物質重力場持續牽引並撕裂所有敵軍'],
-  ['solar_flare','t3', '恆星耀斑塔',   82000,   365000,   '#ffa801', { range: 240, damage: 2200,  cooldown: 18, splash: 95, dot: 1400 }, '模擬太陽日冕噴發，高溫等離子體席捲戰場'],
-  ['star_prism', 't3', '星辰折射稜鏡', 94000,   415000,   '#ff5e57', { range: 245, damage: 2600,  cooldown: 18, chain: 7 }, '星光在七名敵人間光速折射連環轟擊'],
-  ['zero_point', 't3', '零點能量核心', 108000,  475000,   '#4bcffa', { range: 220, damage: 1900,  cooldown: 22, slow: 0.82, splash: 220, isNova: true }, '汲取真空零點能凍結全場時空'],
-  ['orbital',    't3', '軌道離子雷射', 124000,  545000,   '#3c40c6', { range: 360, damage: 9500,  cooldown: 50, splash: 115 }, '從近地軌道引導毀滅性離子光柱轟擊'],
-  ['nanite',     't3', '奈米吞噬蜂群', 142000,  625000,   '#05c46b', { range: 210, damage: 1400,  cooldown: 15, splash: 85, dot: 2200, vuln: 0.45 }, '釋放自我複製奈米機械蟲吞噬裝甲 +45%'],
-  ['pulsar',     't3', '脈衝星輻射塔', 162000,  715000,   '#ef5777', { range: 260, damage: 3400,  cooldown: 14, pierce: true }, '高速旋轉中子星射線，高頻橫掃敵群'],
-  ['warp_cannon','t3', '曲率空間砲',   185000,  815000,   '#808e9b', { range: 270, damage: 5200,  cooldown: 32, splash: 120, pushback: 16 }, '折疊空間將敵軍強行震退並撕碎'],
-  ['galaxy_bank','t3', '星際聯邦銀行', 210000,  925000,   '#ffd32a', { range: 95,  damage: 0,     cooldown: 100, income: 9500 }, '跨星系金融樞紐，源源不斷輸送天文數字資金'],
-  ['hyper_gat',  't3', '超維加特林',   240000,  1050000,  '#ffdd59', { range: 230, damage: 1650,  cooldown: 5 }, '每秒傾瀉數十發高能穿甲彈的彈幕怪物'],
-  ['nova_bomb',  't3', '超新星爆裂砲', 275000,  1200000,  '#ff3f34', { range: 320, damage: 16000, cooldown: 58, splash: 165 }, '模擬恆星死亡瞬間的超新星大爆炸'],
-  ['arc_matrix', 't3', '天網電弧矩陣', 315000,  1380000,  '#00d8d6', { range: 260, damage: 4800,  cooldown: 16, chain: 8 }, '全自動天網電弧在八個目標間瘋狂放電'],
-  ['void_ray',   't3', '虛空稜鏡射線', 360000,  1580000,  '#be2edd', { range: 290, damage: 3900,  cooldown: 9,  vuln: 0.5 }, '虛空能量射線持續灼燒並瓦解敵軍防禦 +50%'],
-  ['stasis',     't3', '靜滯力場發生器',410000, 1800000,  '#48dbfb', { range: 240, damage: 2800,  cooldown: 24, slow: 0.88, splash: 240, isNova: true }, '將大範圍敵人鎖入絕對靜滯時間泡中'],
-  ['meteor_storm','t3','星隕天降矩陣', 470000,  2060000,  '#ff793f', { range: 300, damage: 9200,  cooldown: 26, splash: 125 }, '持續召喚流星雨轟炸整片戰場'],
-  ['blackhole_x','t3', '微型黑洞生成器',540000, 2360000,  '#6c5ce7', { range: 250, damage: 7800,  cooldown: 30, slow: 0.7, splash: 155, pull: 32 }, '強大事件視界將所有敵人死死吸在原地'],
-  ['omega_rail', 't3', '歐米茄軌道砲', 620000,  2700000,  '#00cec9', { range: 400, damage: 32000, cooldown: 45, pierce: true, splash: 70 }, '貫穿全地圖的終極電磁軌道重砲'],
-  ['plasma_nova','t3', '日冕電漿風暴', 710000,  3100000,  '#fdcb6e', { range: 230, damage: 6400,  cooldown: 20, splash: 230, isNova: true, dot: 3500 }, '向四周釋放毀滅性日冕電漿環'],
-  ['photon_torp','t3', '光子魚雷發射井',810000,  3550000,  '#e84393', { range: 350, damage: 24000, cooldown: 36, splash: 140 }, '高速追蹤光子魚雷精準摧毀頭目群'],
-  ['dyson_core', 't3', '戴森球能量塔', 920000,  4050000,  '#ffeaa7', { range: 100, damage: 0,     cooldown: 95, income: 38000 }, '包覆恆星汲取無窮能源轉化為無盡財富'],
-  ['quantum_sni','t3', '因果律狙擊砲', 1050000, 4600000,  '#a29bfe', { range: 440, damage: 68000, cooldown: 52 }, '無視距離直接命中目標因果線的必殺狙擊'],
-  ['astral_arc', 't3', '星界雷霆聖殿', 1200000, 5250000,  '#74b9ff', { range: 290, damage: 14500, cooldown: 15, chain: 9 }, '召喚星界雷暴在九名敵人間連鎖毀滅'],
+  ['q_laser',    't3', '量子脈衝雷射', 48000,   215000,   '#00d8d6', { range: 280, damage: 950,   cooldown: 7 }, '量子態超高頻雷射，光速切割敵方陣線'],
+  ['antimatter', 't3', '反物質湮滅砲', 55000,   245000,   '#ff3f34', { range: 310, damage: 4800,  cooldown: 48, splash: 140 }, '正反物質對撞引發純能量大範圍湮滅'],
+  ['tachyon',    't3', '超光速快子塔', 63000,   280000,   '#0be881', { range: 345, damage: 2800,  cooldown: 24, pierce: true }, '超越光速的快子束，瞬間貫穿整條路線'],
+  ['dark_matter','t3', '暗物質漩渦',   72000,   320000,   '#575fcf', { range: 225, damage: 1600,  cooldown: 28, slow: 0.72, splash: 225, isNova: true, pull: 20 }, '暗物質重力場持續牽引並撕裂所有敵軍'],
+  ['solar_flare','t3', '恆星耀斑塔',   82000,   365000,   '#ffa801', { range: 270, damage: 2200,  cooldown: 18, splash: 105, dot: 1400 }, '模擬太陽日冕噴發，高溫等離子體席捲戰場'],
+  ['star_prism', 't3', '星辰折射稜鏡', 94000,   415000,   '#ff5e57', { range: 275, damage: 2600,  cooldown: 18, chain: 7 }, '星光在七名敵人間光速折射連環轟擊'],
+  ['zero_point', 't3', '零點能量核心', 108000,  475000,   '#4bcffa', { range: 245, damage: 1900,  cooldown: 22, slow: 0.82, splash: 245, isNova: true }, '汲取真空零點能凍結全場時空'],
+  ['orbital',    't3', '軌道離子雷射', 124000,  545000,   '#3c40c6', { range: 400, damage: 9500,  cooldown: 50, splash: 125 }, '從近地軌道引導毀滅性離子光柱轟擊'],
+  ['nanite',     't3', '奈米吞噬蜂群', 142000,  625000,   '#05c46b', { range: 235, damage: 1400,  cooldown: 15, splash: 95, dot: 2200, vuln: 0.45 }, '釋放自我複製奈米機械蟲吞噬裝甲 +45%'],
+  ['pulsar',     't3', '脈衝星輻射塔', 162000,  715000,   '#ef5777', { range: 290, damage: 3400,  cooldown: 14, pierce: true }, '高速旋轉中子星射線，高頻橫掃敵群'],
+  ['warp_cannon','t3', '曲率空間砲',   185000,  815000,   '#808e9b', { range: 300, damage: 5200,  cooldown: 32, splash: 130, pushback: 16 }, '折疊空間將敵軍強行震退並撕碎'],
+  ['galaxy_bank','t3', '星際聯邦銀行', 210000,  925000,   '#ffd32a', { range: 100, damage: 0,     cooldown: 100, income: 9500 }, '跨星系金融樞紐，源源不斷輸送天文數字資金'],
+  ['hyper_gat',  't3', '超維加特林',   240000,  1050000,  '#ffdd59', { range: 260, damage: 1650,  cooldown: 5 }, '每秒傾瀉數十發高能穿甲彈的彈幕怪物'],
+  ['nova_bomb',  't3', '超新星爆裂砲', 275000,  1200000,  '#ff3f34', { range: 360, damage: 16000, cooldown: 58, splash: 180 }, '模擬恆星死亡瞬間的超新星大爆炸'],
+  ['arc_matrix', 't3', '天網電弧矩陣', 315000,  1380000,  '#00d8d6', { range: 290, damage: 4800,  cooldown: 16, chain: 8 }, '全自動天網電弧在八個目標間瘋狂放電'],
+  ['void_ray',   't3', '虛空稜鏡射線', 360000,  1580000,  '#be2edd', { range: 325, damage: 3900,  cooldown: 9,  vuln: 0.5 }, '虛空能量射線持續灼燒並瓦解敵軍防禦 +50%'],
+  ['stasis',     't3', '靜滯力場發生器',410000, 1800000,  '#48dbfb', { range: 270, damage: 2800,  cooldown: 24, slow: 0.88, splash: 270, isNova: true }, '將大範圍敵人鎖入絕對靜滯時間泡中'],
+  ['meteor_storm','t3','星隕天降矩陣', 470000,  2060000,  '#ff793f', { range: 335, damage: 9200,  cooldown: 26, splash: 135 }, '持續召喚流星雨轟炸整片戰場'],
+  ['blackhole_x','t3', '微型黑洞生成器',540000, 2360000,  '#6c5ce7', { range: 280, damage: 7800,  cooldown: 30, slow: 0.7, splash: 170, pull: 32 }, '強大事件視界將所有敵人死死吸在原地'],
+  ['omega_rail', 't3', '歐米茄軌道砲', 620000,  2700000,  '#00cec9', { range: 460, damage: 32000, cooldown: 45, pierce: true, splash: 80 }, '貫穿巨幅地圖的終極電磁軌道重砲'],
+  ['plasma_nova','t3', '日冕電漿風暴', 710000,  3100000,  '#fdcb6e', { range: 255, damage: 6400,  cooldown: 20, splash: 255, isNova: true, dot: 3500 }, '向四周釋放毀滅性日冕電漿環'],
+  ['photon_torp','t3', '光子魚雷發射井',810000,  3550000,  '#e84393', { range: 390, damage: 24000, cooldown: 36, splash: 150 }, '高速追蹤光子魚雷精準摧毀頭目群'],
+  ['dyson_core', 't3', '戴森球能量塔', 920000,  4050000,  '#ffeaa7', { range: 110, damage: 0,     cooldown: 95, income: 38000 }, '包覆恆星汲取無窮能源轉化為無盡財富'],
+  ['quantum_sni','t3', '因果律狙擊砲', 1050000, 4600000,  '#a29bfe', { range: 500, damage: 68000, cooldown: 52 }, '無視距離直接命中目標因果線的必殺狙擊'],
+  ['astral_arc', 't3', '星界雷霆聖殿', 1200000, 5250000,  '#74b9ff', { range: 325, damage: 14500, cooldown: 15, chain: 9 }, '召喚星界雷暴在九名敵人間連鎖毀滅'],
 
   // --- IV. 神話傳說 (71-90) ---
-  ['zeus',       't4', '👑宙斯神雷塔', 1450000, 6200000,  '#f9ca24', { range: 280, damage: 24000, cooldown: 18, slow: 0.5, chain: 10 }, '【神話】九天神雷十連劈，麻痺並重創敵軍'],
-  ['poseidon',   't4', '👑海皇深淵塔', 1750000, 7400000,  '#00a8ff', { range: 240, damage: 18000, cooldown: 22, slow: 0.8, splash: 240, isNova: true, pushback: 22 }, '【神話】滅世海嘯席捲全場並將敵軍強行擊退'],
-  ['phoenix',    't4', '👑涅槃鳳凰塔', 2100000, 8800000,  '#ff5252', { range: 270, damage: 14000, cooldown: 8,  splash: 110, dot: 8500 }, '【神話】不死鳥業火連射，無盡燃燒焚盡萬物'],
-  ['singularity','t4', '👑宇宙奇點塔', 2500000, 10500000, '#9c88ff', { range: 280, damage: 32000, cooldown: 28, slow: 0.72, splash: 170, pull: 40 }, '【神話】吞噬空間的宇宙奇點，超強聚怪坍縮'],
-  ['excalibur',  't4', '👑聖劍天罰砲', 3000000, 12500000, '#7bed9f', { range: 420, damage: 125000,cooldown: 40, pierce: true, splash: 95 }, '【神話】貫穿全圖的聖光天罰，一擊清場'],
-  ['odin',       't4', '👑奧丁永恆之槍',3600000,15000000, '#feca57', { range: 450, damage: 160000,cooldown: 35, pierce: true }, '【神話】必中之神槍岡格尼爾，貫穿整條戰線'],
-  ['hades',      't4', '👑冥王黄泉塔', 4300000, 18000000, '#6c5ce7', { range: 260, damage: 38000, cooldown: 20, slow: 0.75, splash: 260, isNova: true, dot: 15000, vuln: 0.6 }, '【神話】開啟冥界之門，詛咒周邊敵人易傷 +60%'],
-  ['apollo',     't4', '👑阿波羅太陽車',5100000, 21500000, '#ff9f43', { range: 320, damage: 28000, cooldown: 7,  splash: 95 }, '【神話】駕馭太陽神火極速轟炸整片戰場'],
-  ['artemis',    't4', '👑月神星矢塔', 6000000, 25500000, '#ff9ff3', { range: 340, damage: 32000, cooldown: 16, pellets: 9 }, '【神話】月神九星連珠齊射，瞬間覆蓋整片區域'],
-  ['thor',       't4', '👑雷神之鎚塔', 7100000, 30000000, '#48dbfb', { range: 300, damage: 95000, cooldown: 28, splash: 165, chain: 6 }, '【神話】妙爾尼爾重擊引發大地雷爆與連鎖閃電'],
-  ['kronos',     't4', '👑時間泰坦塔', 8400000, 35500000, '#a29bfe', { range: 280, damage: 45000, cooldown: 22, slow: 0.92, splash: 280, isNova: true }, '【神話】時間之神領域，令敵軍速度暴跌 92%'],
-  ['gaia',       't4', '👑大地母神聖樹',9900000, 42000000, '#1dd1a1', { range: 110, damage: 0,     cooldown: 85, income: 350000 }, '【神話】世界樹結出無盡黃金果實，財富自由'],
-  ['amaterasu',  't4', '👑天照大御神', 11600000,49000000, '#ff6b6b', { range: 330, damage: 62000, cooldown: 10, splash: 130, dot: 25000 }, '【神話】神聖天照黑炎，永不熄滅直到敵軍化為灰燼'],
-  ['susanoo',    't4', '👑須佐能乎劍塔',13600000,57500000,'#54a0ff', { range: 360, damage: 240000,cooldown: 26, pierce: true, pushback: 25 }, '【神話】八咫神劍斬出巨型劍氣，擊退並斬斷一切'],
-  ['ra',         't4', '👑太陽神拉之眼',16000000,67500000,'#feca57', { range: 380, damage: 85000, cooldown: 6,  vuln: 0.75 }, '【神話】灼熱太陽神光持續聚焦，熔化任何頭目'],
-  ['anubis',     't4', '👑阿努比斯審判',18800000,79000000,'#5f27cd', { range: 350, damage: 480000,cooldown: 38, chain: 5 }, '【神話】死神天平審判，五道靈魂死光瞬間收割'],
-  ['bahamut',    't4', '👑巴哈姆特龍王',22000000,92000000,'#ee5253', { range: 380, damage: 350000,cooldown: 30, splash: 190 }, '【神話】龍王吐息百萬核融，超大範圍毀天滅地'],
-  ['leviathan',  't4', '👑利維坦深海龍',25800000,108000000,'#0abde3',{ range: 300, damage: 110000,cooldown: 20, slow: 0.85, splash: 300, isNova: true, pull: 25 }, '【神話】深海巨獸掀起漩渦風暴吞噬整條防線'],
-  ['seraphim',   't4', '👑六翼熾天使', 30000000,126000000,'#fff200',{ range: 360, damage: 145000,cooldown: 14, chain: 12 }, '【神話】六翼聖光十二連鎖淨化，照亮整張地圖'],
-  ['valkyrie',   't4', '👑女武神英靈殿',35000000,148000000,'#ff9ff3',{ range: 340, damage: 180000,cooldown: 12, pellets: 11 }, '【神話】英靈神殿十一道神光齊射，橫掃千軍'],
+  ['zeus',       't4', '👑宙斯神雷塔', 1450000, 6200000,  '#f9ca24', { range: 320, damage: 24000, cooldown: 18, slow: 0.5, chain: 10 }, '【神話】九天神雷十連劈，麻痺並重創敵軍'],
+  ['poseidon',   't4', '👑海皇深淵塔', 1750000, 7400000,  '#00a8ff', { range: 270, damage: 18000, cooldown: 22, slow: 0.8, splash: 270, isNova: true, pushback: 22 }, '【神話】滅世海嘯席捲全場並將敵軍強行擊退'],
+  ['phoenix',    't4', '👑涅槃鳳凰塔', 2100000, 8800000,  '#ff5252', { range: 305, damage: 14000, cooldown: 8,  splash: 120, dot: 8500 }, '【神話】不死鳥業火連射，無盡燃燒焚盡萬物'],
+  ['singularity','t4', '👑宇宙奇點塔', 2500000, 10500000, '#9c88ff', { range: 315, damage: 32000, cooldown: 28, slow: 0.72, splash: 185, pull: 40 }, '【神話】吞噬空間的宇宙奇點，超強聚怪坍縮'],
+  ['excalibur',  't4', '👑聖劍天罰砲', 3000000, 12500000, '#7bed9f', { range: 480, damage: 125000,cooldown: 40, pierce: true, splash: 105 }, '【神話】貫穿全圖的聖光天罰，一擊清場'],
+  ['odin',       't4', '👑奧丁永恆之槍',3600000,15000000, '#feca57', { range: 520, damage: 160000,cooldown: 35, pierce: true }, '【神話】必中之神槍岡格尼爾，貫穿整條戰線'],
+  ['hades',      't4', '👑冥王黄泉塔', 4300000, 18000000, '#6c5ce7', { range: 295, damage: 38000, cooldown: 20, slow: 0.75, splash: 295, isNova: true, dot: 15000, vuln: 0.6 }, '【神話】開啟冥界之門，詛咒周邊敵人易傷 +60%'],
+  ['apollo',     't4', '👑阿波羅太陽車',5100000, 21500000, '#ff9f43', { range: 360, damage: 28000, cooldown: 7,  splash: 105 }, '【神話】駕馭太陽神火極速轟炸整片戰場'],
+  ['artemis',    't4', '👑月神星矢塔', 6000000, 25500000, '#ff9ff3', { range: 380, damage: 32000, cooldown: 16, pellets: 9 }, '【神話】月神九星連珠齊射，瞬間覆蓋整片區域'],
+  ['thor',       't4', '👑雷神之鎚塔', 7100000, 30000000, '#48dbfb', { range: 340, damage: 95000, cooldown: 28, splash: 180, chain: 6 }, '【神話】妙爾尼爾重擊引發大地雷爆與連鎖閃電'],
+  ['kronos',     't4', '👑時間泰坦塔', 8400000, 35500000, '#a29bfe', { range: 315, damage: 45000, cooldown: 22, slow: 0.92, splash: 315, isNova: true }, '【神話】時間之神領域，令敵軍速度暴跌 92%'],
+  ['gaia',       't4', '👑大地母神聖樹',9900000, 42000000, '#1dd1a1', { range: 120, damage: 0,     cooldown: 85, income: 350000 }, '【神話】世界樹結出無盡黃金果實，財富自由'],
+  ['amaterasu',  't4', '👑天照大御神', 11600000,49000000, '#ff6b6b', { range: 370, damage: 62000, cooldown: 10, splash: 145, dot: 25000 }, '【神話】神聖天照黑炎，永不熄滅直到敵軍化為灰燼'],
+  ['susanoo',    't4', '👑須佐能乎劍塔',13600000,57500000,'#54a0ff', { range: 400, damage: 240000,cooldown: 26, pierce: true, pushback: 25 }, '【神話】八咫神劍斬出巨型劍氣，擊退並斬斷一切'],
+  ['ra',         't4', '👑太陽神拉之眼',16000000,67500000,'#feca57', { range: 430, damage: 85000, cooldown: 6,  vuln: 0.75 }, '【神話】灼熱太陽神光持續聚焦，熔化任何頭目'],
+  ['anubis',     't4', '👑阿努比斯審判',18800000,79000000,'#5f27cd', { range: 390, damage: 480000,cooldown: 38, chain: 5 }, '【神話】死神天平審判，五道靈魂死光瞬間收割'],
+  ['bahamut',    't4', '👑巴哈姆特龍王',22000000,92000000,'#ee5253', { range: 430, damage: 350000,cooldown: 30, splash: 210 }, '【神話】龍王吐息百萬核融，超大範圍毀天滅地'],
+  ['leviathan',  't4', '👑利維坦深海龍',25800000,108000000,'#0abde3',{ range: 340, damage: 110000,cooldown: 20, slow: 0.85, splash: 340, isNova: true, pull: 25 }, '【神話】深海巨獸掀起漩渦風暴吞噬整條防線'],
+  ['seraphim',   't4', '👑六翼熾天使', 30000000,126000000,'#fff200',{ range: 410, damage: 145000,cooldown: 14, chain: 12 }, '【神話】六翼聖光十二連鎖淨化，照亮整張地圖'],
+  ['valkyrie',   't4', '👑女武神英靈殿',35000000,148000000,'#ff9ff3',{ range: 380, damage: 180000,cooldown: 12, pellets: 11 }, '【神話】英靈神殿十一道神光齊射，橫掃千軍'],
 
   // --- V. 創世超維 (91-100) ---
-  ['big_bang',   't5', '🌌宇宙大爆炸塔',42000000,175000000,'#ff6b81',{ range: 360, damage: 650000, cooldown: 28, splash: 240, pushback: 28 }, '【超維】重現宇宙奇點大爆炸，超大範圍毀滅與擊退'],
-  ['dimension',  't5', '🌌高維降維打擊',50000000,210000000,'#a29bfe',{ range: 480, damage: 1400000,cooldown: 32, pierce: true, vuln: 1.0 }, '【超維】二向箔降維光束，使整排敵軍受到傷害翻倍 +100%'],
-  ['infinity',   't5', '🌌無限寶石矩陣',60000000,250000000,'#feca57',{ range: 380, damage: 450000, cooldown: 14, slow: 0.85, chain: 14 }, '【超維】六色無限能量十四連跳，凍結並粉碎一切'],
-  ['chronos_god','t5', '🌌永恆時空主宰',72000000,300000000,'#48dbfb',{ range: 350, damage: 380000, cooldown: 18, slow: 0.95, splash: 350, isNova: true, pushback: 20 }, '【超維】完全掌控時間軸，範圍內敵軍近乎時間靜止並倒退'],
-  ['midas_god',  't5', '🌌創世黃金之手',86000000,360000000,'#ffd32a',{ range: 130, damage: 0,      cooldown: 70, income: 3500000 }, '【超維】點石成金的造物主奇蹟，每輪提供數百萬資金'],
-  ['multiverse', 't5', '🌌多元宇宙裂隙',105000000,440000000,'#be2edd',{ range: 360, damage: 850000, cooldown: 22, slow: 0.8, splash: 220, pull: 55 }, '【超維】撕裂多元宇宙壁壘，全場強引力聚怪與湮滅'],
-  ['apocalypse', 't5', '🌌末日審判天啟',130000000,540000000,'#ff4757',{ range: 440, damage: 950000, cooldown: 9,  splash: 170, dot: 250000 }, '【超維】天啟四騎士降臨，極速核融轟炸＋滅世業火'],
-  ['omega_alpha','t5', '🌌阿爾法歐米茄',160000000,660000000,'#1dd1a1',{ range: 520, damage: 3500000,cooldown: 26, pierce: true, chain: 8 }, '【超維】全圖貫穿聖槍＋八重神雷連鎖的雙重滅世打擊'],
-  ['genesis',    't5', '🌌創世神滅砲',  200000000,820000000,'#ff9ff3',{ range: 480, damage: 2200000,cooldown: 24, slow: 0.85, splash: 230, chain: 10 }, '【超維】集核爆、十連鎖閃電與時空減速於一身的終極兵器'],
-  ['creator',    't5', '🌌造物主終焉核心',260000000,1000000000,'#ffffff',{ range: 550, damage: 5000000,cooldown: 16, slow: 0.9, splash: 260, chain: 15, vuln: 1.5 }, '【第100號至尊神塔】造物主本源之力，一擊毀天滅地橫掃千波']
+  ['big_bang',   't5', '🌌宇宙大爆炸塔',42000000,175000000,'#ff6b81',{ range: 410, damage: 650000, cooldown: 28, splash: 260, pushback: 28 }, '【超維】重現宇宙奇點大爆炸，超大範圍毀滅與擊退'],
+  ['dimension',  't5', '🌌高維降維打擊',50000000,210000000,'#a29bfe',{ range: 560, damage: 1400000,cooldown: 32, pierce: true, vuln: 1.0 }, '【超維】二向箔降維光束，使整排敵軍受到傷害翻倍 +100%'],
+  ['infinity',   't5', '🌌無限寶石矩陣',60000000,250000000,'#feca57',{ range: 430, damage: 450000, cooldown: 14, slow: 0.85, chain: 14 }, '【超維】六色無限能量十四連跳，凍結並粉碎一切'],
+  ['chronos_god','t5', '🌌永恆時空主宰',72000000,300000000,'#48dbfb',{ range: 390, damage: 380000, cooldown: 18, slow: 0.95, splash: 390, isNova: true, pushback: 20 }, '【超維】完全掌控時間軸，範圍內敵軍近乎時間靜止並倒退'],
+  ['midas_god',  't5', '🌌創世黃金之手',86000000,360000000,'#ffd32a',{ range: 140, damage: 0,      cooldown: 70, income: 3500000 }, '【超維】點石成金的造物主奇蹟，每輪提供數百萬資金'],
+  ['multiverse', 't5', '🌌多元宇宙裂隙',105000000,440000000,'#be2edd',{ range: 410, damage: 850000, cooldown: 22, slow: 0.8, splash: 240, pull: 55 }, '【超維】撕裂多元宇宙壁壘，全場強引力聚怪與湮滅'],
+  ['apocalypse', 't5', '🌌末日審判天啟',130000000,540000000,'#ff4757',{ range: 500, damage: 950000, cooldown: 9,  splash: 190, dot: 250000 }, '【超維】天啟四騎士降臨，極速核融轟炸＋滅世業火'],
+  ['omega_alpha','t5', '🌌阿爾法歐米茄',160000000,660000000,'#1dd1a1',{ range: 600, damage: 3500000,cooldown: 26, pierce: true, chain: 8 }, '【超維】橫跨巨幅戰場的貫穿聖槍＋八重神雷連鎖'],
+  ['genesis',    't5', '🌌創世神滅砲',  200000000,820000000,'#ff9ff3',{ range: 560, damage: 2200000,cooldown: 24, slow: 0.85, splash: 250, chain: 10 }, '【超維】集核爆、十連鎖閃電與時空減速於一身的終極兵器'],
+  ['creator',    't5', '🌌造物主終焉核心',260000000,1000000000,'#ffffff',{ range: 650, damage: 5000000,cooldown: 16, slow: 0.9, splash: 280, chain: 15, vuln: 1.5 }, '【第100號至尊神塔】造物主本源之力，一擊毀天滅地橫掃千波']
 ];
 
 const TOWER_TYPES = {};
@@ -956,10 +958,10 @@ class Tower {
     if (this.level === 5) {
       this.awakened = true;
       this.damage = Math.round(this.damage * 2.5);
-      this.range += 38;
+      this.range += 42;
       this.maxCooldown = Math.max(4, Math.round(this.maxCooldown * 0.72));
       if (this.slow > 0) this.slow = Math.min(0.95, this.slow + 0.15);
-      if (this.splash > 0) this.splash += 32;
+      if (this.splash > 0) this.splash += 35;
       if (this.chain > 0) this.chain += 3;
       if (this.pellets > 0) this.pellets += 4;
       if (this.dot > 0) this.dot = Math.round(this.dot * 2.4);
@@ -967,11 +969,11 @@ class Tower {
       if (this.pull > 0) this.pull += 15;
       if (this.pushback > 0) this.pushback += 12;
       playSound(1046, 0.35, 'triangle', 0.08);
-      shockwaves.push({ x: this.x, y: this.y, maxR: 80, r: 5, life: 18, color: '#feca57' });
+      shockwaves.push({ x: this.x, y: this.y, maxR: 85, r: 5, life: 18, color: '#feca57' });
       spawnParticles(this.x, this.y, '#feca57', 22);
     } else {
       this.damage = Math.round(this.damage * 1.58);
-      this.range += 12;
+      this.range += 14;
       this.maxCooldown = Math.max(5, Math.round(this.maxCooldown * 0.88));
       if (this.slow > 0) this.slow = Math.min(0.9, this.slow + 0.05);
       if (this.splash > 0) this.splash += 12;
@@ -1030,7 +1032,6 @@ class Tower {
   }
 
   shoot(target) {
-    // 1. 貫穿 + 連鎖複合（如 阿爾法歐米茄）
     if (this.pierce && this.chain > 0) {
       const endX = this.x + Math.cos(this.angle) * this.range;
       const endY = this.y + Math.sin(this.angle) * this.range;
@@ -1045,13 +1046,12 @@ class Tower {
       return;
     }
 
-    // 2. 連鎖 + 範圍核爆複合（如 創世神滅砲、造物主終焉核心、雷神之鎚塔）
     if (this.chain > 0 && this.splash > 0) {
       let hitList = [target];
       let current = target;
       for (let i = 1; i < this.chain; i++) {
         let nextTarget = null;
-        let minDist = 175;
+        let minDist = 185;
         for (let e of enemies) {
           if (hitList.includes(e)) continue;
           const d = Math.hypot(e.x - current.x, e.y - current.y);
@@ -1075,13 +1075,11 @@ class Tower {
       return;
     }
 
-    // 3. 純連鎖閃電 / 光束
     if (this.chain > 0) {
       this.fireChain(target, this.damage);
       return;
     }
 
-    // 4. 全周圍衝擊波（極寒、時空、磁暴、海皇、冥王、永恆時空等）
     if (this.isNova) {
       shockwaves.push({ x: this.x, y: this.y, maxR: this.range, r: 10, life: 14, color: this.color });
       for (let j = enemies.length - 1; j >= 0; j--) {
@@ -1100,7 +1098,6 @@ class Tower {
       return;
     }
 
-    // 5. 直線貫穿光束（軌道砲、聖劍、降維打擊等）
     if (this.pierce) {
       const endX = this.x + Math.cos(this.angle) * this.range;
       const endY = this.y + Math.sin(this.angle) * this.range;
@@ -1120,7 +1117,6 @@ class Tower {
       return;
     }
 
-    // 6. 散彈 / 多發齊射（散彈塔、蜂巢飛針、月神星矢、女武神等）
     if (this.pellets > 0) {
       const spread = 0.55;
       for (let i = 0; i < this.pellets; i++) {
@@ -1136,7 +1132,6 @@ class Tower {
       return;
     }
 
-    // 7. 追蹤投射物
     const shots = (this.typeKey === 'basic' && this.awakened) ? 2 : 1;
     for (let s = 0; s < shots; s++) {
       const offset = shots === 2 ? (s === 0 ? -5 : 5) : 0;
@@ -1171,7 +1166,7 @@ class Tower {
     let current = target;
     for (let i = 1; i < this.chain; i++) {
       let nextTarget = null;
-      let minDist = 145;
+      let minDist = 155;
       for (let e of enemies) {
         if (hitList.includes(e)) continue;
         const d = Math.hypot(e.x - current.x, e.y - current.y);
@@ -1199,7 +1194,6 @@ class Tower {
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    // Lv.5 神格覺醒旋轉光環
     if (this.awakened) {
       ctx.save();
       ctx.rotate(performance.now() * 0.0025);
@@ -1210,14 +1204,12 @@ class Tower {
       ctx.restore();
     }
 
-    // 底座
     ctx.fillStyle = this.genesis ? '#2b122c' : (this.mythic ? '#241b35' : '#2f3542');
     ctx.fillRect(-15, -15, 30, 30);
     ctx.strokeStyle = this.awakened ? '#feca57' : this.color;
     ctx.lineWidth = (this.mythic || this.genesis) ? 2.5 : 2;
     ctx.strokeRect(-15, -15, 30, 30);
 
-    // 等級點（最多 5 顆）
     for (let i = 0; i < this.level; i++) {
       ctx.fillStyle = this.level === 5 ? '#feca57' : '#fff';
       ctx.fillRect(-12 + i * 5.2, 10, 3.5, 3.5);
@@ -1345,7 +1337,7 @@ function triggerExplosion(hitX, hitY, splash, damage, slow, color, dot, pull, vu
 }
 
 function spawnParticles(x, y, color, count = 5) {
-  if (particles.length > 220) return; // 防止 50 倍速粒子堆積造成卡頓
+  if (particles.length > 260) return;
   for (let i = 0; i < count; i++) {
     const ang = Math.random() * Math.PI * 2;
     const spd = 1 + Math.random() * 2.5;
@@ -1369,8 +1361,7 @@ function startNextWave() {
   updateUI();
 
   const routesCount = MAPS[selectedMapIdx].paths.length;
-  const count = Math.min(130, 8 + Math.floor(wave * 1.4));
-  // 1000 波超長線成長曲線：前期平滑，中後期對齊神話/創世砲塔數值
+  const count = Math.min(140, 8 + Math.floor(wave * 1.4));
   const baseHp = Math.round(45 * Math.pow(1.0235, wave - 1) + wave * 25);
   const baseSpeed = Math.min(4.2, 1.2 + wave * 0.0045);
   const reward = Math.round(12 * Math.pow(1.0155, wave - 1) + wave * 2);
@@ -1417,7 +1408,7 @@ function updateUI() {
 }
 
 function drawGridAndPath() {
-  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
   ctx.lineWidth = 1;
   for (let c = 0; c <= COLS; c++) {
     ctx.beginPath();
@@ -1648,7 +1639,6 @@ function stepSimulation(dt) {
 function loop() {
   if (gameState !== 'PLAYING') return;
 
-  // 最高支援 50 倍速多步進運算，兼顧極速推進與物理判定精準度
   const subSteps = Math.min(20, Math.ceil(gameSpeed / 2.5));
   const subDt = gameSpeed / subSteps;
   for (let s = 0; s < subSteps; s++) {
@@ -1777,7 +1767,7 @@ autoBtn.addEventListener('click', () => {
 
 changeMapBtn.addEventListener('click', () => {
   gameState = 'MENU';
-  overlayTitle.textContent = '選擇戰場地圖（共 20 張）';
+  overlayTitle.textContent = '選擇戰場地圖（共 20 張巨幅戰場）';
   overlayDesc.innerHTML = '選擇下方任意地圖開始新的 <b>1,000 波</b>挑戰（注意：切換地圖將重置當前進度）：';
   startBtn.textContent = '進入戰場';
   overlay.style.display = 'flex';
