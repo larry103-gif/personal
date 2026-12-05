@@ -6,7 +6,7 @@
   <title>考程表</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Zen Maru Gothic 圓體字型，呈現可愛溫馨感 -->
+  <!-- Google Fonts: Zen Maru Gothic 與 Fredoka 圓體字型 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -25,9 +25,11 @@
             mint: '#D8F3DC',
             mintDark: '#2D6A4F',
             peach: '#FFE5D9',
-            peachDark: '#D95D39',
+            peachDark: '#D95339',
             lavender: '#EAE4E9',
             lavenderDark: '#6D597A',
+            warnBg: '#FFF0EB',
+            warnRed: '#E63946',
             butter: '#FFF1C1',
             butterDark: '#B58300',
             skySoft: '#E0F4FF',
@@ -43,6 +45,10 @@
   </script>
 
   <style>
+    :root {
+      --board-scale: 1;
+    }
+
     body {
       background-color: #FFFDF7;
       background-image: 
@@ -54,38 +60,40 @@
       overflow-x: hidden;
     }
 
-    /* 可愛彈跳與漂浮微動畫 */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    /* 最後 5 分鐘呼吸光暈（無聲提醒） */
+    @keyframes warnPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.38), 0 20px 35px -10px rgba(230, 57, 70, 0.22); }
+      50% { box-shadow: 0 0 0 14px rgba(230, 57, 70, 0), 0 20px 35px -10px rgba(230, 57, 70, 0.35); }
     }
-    .animate-float {
-      animation: floatSlow 3.5s ease-in-out infinite;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 183, 77, 0.45); }
-      50% { box-shadow: 0 0 0 10px rgba(255, 183, 77, 0); }
-    }
-    .active-card-glow {
-      animation: pulseGlow 2.2s infinite;
+    .warn-pulse-glow {
+      animation: warnPulse 2s ease-in-out infinite;
     }
 
-    /* 自訂捲軸 */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    /* 時間到晃動視覺提醒 (約 1.2 秒左右微幅震動與邊框光暈) */
+    @keyframes boardShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      10% { transform: translateX(-12px) rotate(-0.8deg); }
+      20% { transform: translateX(12px) rotate(0.8deg); }
+      30% { transform: translateX(-10px) rotate(-0.6deg); }
+      40% { transform: translateX(10px) rotate(0.6deg); }
+      50% { transform: translateX(-7px) rotate(-0.4deg); }
+      60% { transform: translateX(7px) rotate(0.4deg); }
+      70% { transform: translateX(-4px) rotate(-0.2deg); }
+      80% { transform: translateX(4px) rotate(0.2deg); }
+      90% { transform: translateX(-2px) rotate(0deg); }
     }
-    ::-webkit-scrollbar-track {
-      background: #FFF9EB;
-      border-radius: 10px;
+    .animate-board-shake {
+      animation: boardShake 1.2s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      box-shadow: 0 0 0 8px rgba(230, 57, 70, 0.32), 0 24px 45px -10px rgba(230, 57, 70, 0.3) !important;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #E6CCB2;
-      border-radius: 10px;
+
+    /* 標語淡入切換動畫 */
+    @keyframes sloganFadeIn {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #D4A373;
+    .slogan-fade-in {
+      animation: sloganFadeIn 0.45s ease-out forwards;
     }
 
     /* 進度條條紋動畫 */
@@ -107,131 +115,178 @@
       background-size: 40px 40px;
       animation: stripeMove 1.5s linear infinite;
     }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF9EB;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E6CCB2;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4A373;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between p-3 sm:p-5 md:p-6 select-none">
 
-  <!-- 頂部通知氣泡 (取代 alert) -->
+  <!-- 頂部輕量提示氣泡 -->
   <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
     <div id="toast-message" class="bg-[#4A4036] text-white px-6 py-3 rounded-full shadow-lg font-bold text-sm sm:text-base flex items-center gap-2">
-      <span>✨</span> <span id="toast-text">已儲存設定</span>
+      <span class="w-2.5 h-2.5 rounded-full bg-[#FF9F68]"></span>
+      <span id="toast-text">已儲存設定</span>
     </div>
   </div>
 
   <!-- ================= 1. 頂部資訊列 ================= -->
-  <header class="max-w-6xl w-full mx-auto bg-white/90 backdrop-blur-md border-2 border-[#F5E6CC] rounded-3xl px-4 py-3 sm:px-6 sm:py-4 shadow-cute flex flex-wrap items-center justify-between gap-3">
+  <header class="max-w-6xl w-full mx-auto bg-white/95 backdrop-blur-md border-2 border-[#F5E6CC] rounded-3xl px-4 py-3 sm:px-6 sm:py-4 shadow-cute flex flex-wrap items-center justify-between gap-3">
     
-    <!-- 左側：考程名稱與日期 (已移除小熊圖示，避免分散考生注意力) -->
-    <div class="flex items-center gap-3 sm:gap-4">
-      <div class="w-2.5 h-10 sm:h-11 rounded-full bg-[#FF9F68]"></div>
+    <!-- 左側：主標題「考程表」、考試副標題與完整日期 -->
+    <div class="flex items-center gap-3.5 sm:gap-4">
+      <div class="w-3 h-12 sm:h-14 rounded-full bg-gradient-to-b from-[#FF9F68] to-[#F4A261] shrink-0"></div>
       <div>
-        <div class="flex items-center gap-2">
-          <h1 id="header-exam-title" class="text-lg sm:text-xl md:text-2xl font-black text-[#4A4036] tracking-wide">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <h1 id="header-main-title" class="text-xl sm:text-2xl md:text-3xl font-black text-[#4A4036] tracking-wide">
             考程表
           </h1>
-          <span id="sim-badge" class="hidden px-2.5 py-0.5 text-xs font-bold rounded-full bg-peach text-peachDark border border-peachDark/30 animate-pulse">
+          <span id="header-exam-subtitle" class="px-3 py-0.5 rounded-full bg-[#FFF4DF] border border-[#EED8B4] text-xs sm:text-sm md:text-base font-black text-[#7C5E3C]">
+            115學年度第一學期 期中評量
+          </span>
+          <span id="sim-badge" class="hidden px-2.5 py-0.5 text-xs font-black rounded-full bg-warnBg text-warnRed border border-warnRed/30">
             模擬測試中
           </span>
         </div>
-        <p id="header-date" class="text-xs sm:text-sm md:text-base font-bold text-[#8C7A6B]">
-          2026年12月5日 週六
+        <p id="header-date" class="text-xs sm:text-sm md:text-base font-bold text-[#8C7A6B] mt-0.5">
+          2026年12月5日 星期六
         </p>
       </div>
     </div>
 
-    <!-- 中間：現在時間大時鐘 -->
-    <div class="flex items-center gap-2 bg-[#FFF8E7] px-4 py-2 rounded-2xl border-2 border-[#F3E2C3]">
-      <span class="text-lg sm:text-xl">🕒</span>
-      <div class="text-right">
-        <div class="text-[11px] font-bold text-[#9C8978] leading-none">現在時間</div>
-        <div id="header-clock" class="font-num text-xl sm:text-2xl md:text-3xl font-bold text-[#4A4036] tracking-wider leading-tight">
-          08:45:00
+    <!-- 右側：即時電子時鐘與功能按鈕列 -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
+      <!-- 即時電子時鐘 -->
+      <div class="flex items-center gap-2.5 bg-[#FFF8E7] px-4 py-2 rounded-2xl border-2 border-[#F3E2C3]">
+        <!-- 純 CSS 幾何小圓點時鐘符號 -->
+        <span class="w-3 h-3 rounded-full bg-[#FF9F68] ring-4 ring-[#FF9F68]/20"></span>
+        <div class="text-right">
+          <div class="text-[11px] font-bold text-[#9C8978] leading-none">現在時間</div>
+          <div id="header-clock" class="font-num text-xl sm:text-2xl md:text-3xl font-bold text-[#4A4036] tracking-wider leading-tight">
+            08:45:00
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- 右側：功能按鈕區 -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <!-- 時間模擬器開關 -->
+      <!-- 時間測試按鈕 -->
       <button onclick="toggleSimPanel()" id="btn-sim-toggle" class="px-3.5 py-2.5 rounded-2xl bg-skySoft hover:bg-[#CBEAFF] text-skyDark font-bold text-xs sm:text-sm border-2 border-[#BAE2FC] transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
-        <span>⏱️</span>
-        <span class="hidden sm:inline">時間測試</span>
+        <span>時間測試</span>
       </button>
 
-      <!-- 全螢幕投影切換 -->
-      <button onclick="toggleFullScreen()" class="px-3.5 py-2.5 rounded-2xl bg-mint hover:bg-[#C2ECC9] text-mintDark font-bold text-xs sm:text-sm border-2 border-[#B3E5BC] transition active:scale-95 flex items-center gap-1.5 cursor-pointer" title="切換全螢幕投影">
-        <span>🖥️</span>
-        <span class="hidden md:inline">投影全螢幕</span>
-      </button>
-
-      <!-- 考程設定按鈕 -->
+      <!-- 編輯考程表按鈕 -->
       <button onclick="openSettingsModal()" class="px-4 py-2.5 rounded-2xl bg-[#FF9F68] hover:bg-[#FF8C4B] text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
-        <span>⚙️</span>
         <span>編輯考程表</span>
+      </button>
+
+      <!-- 全螢幕切換按鈕 -->
+      <button onclick="toggleFullScreen()" class="px-3.5 py-2.5 rounded-2xl bg-mint hover:bg-[#C2ECC9] text-mintDark font-bold text-xs sm:text-sm border-2 border-[#B3E5BC] transition active:scale-95 flex items-center gap-1.5 cursor-pointer" title="切換全螢幕投影">
+        <span>全螢幕</span>
       </button>
     </div>
   </header>
 
   <!-- ================= 時間模擬測試列 (可收合) ================= -->
-  <div id="sim-panel" class="hidden max-w-6xl w-full mx-auto mt-3 bg-skySoft/95 border-2 border-[#BAE2FC] rounded-3xl px-4 py-3 sm:px-6 shadow-cute transition-all">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2 text-skyDark font-bold text-sm">
-        <span class="text-lg">🧪</span>
-        <span>預覽測試時間模擬器：</span>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3 flex-1 justify-end">
-        <input type="time" id="sim-time-input" step="1" class="px-3 py-1.5 rounded-xl border-2 border-[#9AD4F8] bg-white font-num font-bold text-skyDark text-sm focus:outline-none">
-        
-        <!-- 快速跳轉按鈕 -->
-        <div id="sim-quick-buttons" class="flex flex-wrap gap-1.5"></div>
-
-        <button onclick="resetToRealTime()" class="px-3.5 py-1.5 rounded-xl bg-skyDark text-white font-bold text-xs sm:text-sm hover:bg-[#155784] transition cursor-pointer">
+  <div id="sim-panel" class="hidden max-w-6xl w-full mx-auto mt-3 bg-skySoft/95 border-2 border-[#BAE2FC] rounded-3xl px-4 py-3.5 sm:px-6 shadow-cute transition-all">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-skyDark font-black text-sm">
+        <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#9AD4F8]">時間模擬測試器</span>
+        <input type="time" id="sim-time-input" step="1" class="px-3 py-1 rounded-xl border-2 border-[#9AD4F8] bg-white font-num font-bold text-skyDark text-sm focus:outline-none">
+        <button onclick="triggerBoardShake()" class="px-3 py-1.5 rounded-xl bg-warnBg hover:bg-[#FFE0D6] text-warnRed border border-warnRed/30 font-black text-xs transition cursor-pointer">
+          測試時間到晃動效果
+        </button>
+        <button onclick="resetToRealTime()" class="px-3.5 py-1.5 rounded-xl bg-skyDark text-white font-bold text-xs hover:bg-[#155784] transition cursor-pointer">
           恢復真實時間
         </button>
       </div>
+
+      <!-- 快速情境跳轉按鈕 -->
+      <div id="sim-quick-buttons" class="flex flex-wrap items-center gap-1.5 lg:justify-end"></div>
     </div>
   </div>
 
-  <!-- ================= 2. 主畫面看板核心 ================= -->
-  <main class="max-w-6xl w-full mx-auto my-4 sm:my-6 flex-1 flex flex-col justify-center gap-4 sm:gap-6">
+  <!-- ================= 2. 核心中央大看板 ================= -->
+  <main class="max-w-6xl w-full mx-auto my-4 sm:my-6 flex-1 flex flex-col justify-center gap-4 sm:gap-5">
 
-    <!-- 動態選寫標語橫幅 -->
-    <div id="slogan-banner" class="w-full bg-white border-2 border-[#F5E6CC] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex items-center justify-center gap-3 text-center transition-all duration-300">
-      <span id="slogan-icon" class="text-2xl sm:text-3xl animate-float">💡</span>
-      <p id="slogan-text" class="text-lg sm:text-2xl md:text-3xl font-black text-[#5C4938] tracking-wide">
-        載入中...
-      </p>
+    <!-- 最後 5 分鐘無聲警告膠囊 (僅在考試剩餘 <= 5 分鐘且 > 0 時顯示) -->
+    <div id="five-min-alert-pill" class="hidden w-full bg-warnBg border-2 border-warnRed/50 rounded-3xl px-5 py-3 shadow-cute flex items-center justify-center gap-3 text-center">
+      <!-- 純 CSS 幾何時鐘圖示 -->
+      <span class="relative inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-warnRed bg-white shrink-0">
+        <span class="w-0.5 h-2 bg-warnRed rounded-full -translate-y-0.5"></span>
+        <span class="w-1.5 h-0.5 bg-warnRed rounded-full translate-x-0.5"></span>
+      </span>
+      <span class="text-base sm:text-xl md:text-2xl font-black text-warnRed tracking-wide">
+        距離結束不到 5 分鐘，時間快到了，請把握時間檢查！
+      </span>
     </div>
 
-    <!-- 主狀態卡片 (隨狀態自動切換版面與色系) -->
-    <section id="main-status-card" class="w-full rounded-[2rem] border-4 p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[300px] sm:min-h-[360px]">
-      
-      <!-- 裝飾小圓點背景 -->
-      <div class="absolute -top-10 -left-10 w-36 h-36 rounded-full bg-white/30 pointer-events-none"></div>
-      <div class="absolute -bottom-12 -right-12 w-48 h-48 rounded-full bg-white/30 pointer-events-none"></div>
+    <!-- 多組標語自動輪播橫幅 -->
+    <div id="slogan-banner" class="w-full bg-white border-2 border-[#F5E6CC] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex flex-col items-center justify-center gap-2 text-center transition-all duration-300">
+      <div class="flex items-center justify-center gap-3 w-full">
+        <span id="slogan-dot" class="w-3 h-3 rounded-full bg-[#FF9F68] shrink-0"></span>
+        <p id="slogan-text" class="text-lg sm:text-2xl md:text-3xl font-black text-[#5C4938] tracking-wide">
+          載入中...
+        </p>
+      </div>
+      <!-- 多則標語輪播指示點 -->
+      <div id="slogan-dots-indicator" class="hidden flex items-center justify-center gap-1.5 mt-0.5"></div>
+    </div>
 
-      <!-- 動態內容容器 -->
-      <div id="main-card-content" class="w-full max-w-3xl mx-auto z-10 flex flex-col items-center">
-        <!-- 由 JS 動態渲染四種狀態 -->
+    <!-- 主狀態大看板卡片 -->
+    <section id="main-status-card" class="w-full rounded-[2rem] border-4 p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[310px] sm:min-h-[370px]">
+      <!-- 柔和幾何圓形背景裝飾 -->
+      <div class="absolute -top-12 -left-12 w-40 h-40 rounded-full bg-white/35 pointer-events-none"></div>
+      <div class="absolute -bottom-14 -right-14 w-52 h-52 rounded-full bg-white/35 pointer-events-none"></div>
+
+      <!-- 動態內容容器 (套用字體縮放比例) -->
+      <div id="main-card-content" class="w-full max-w-4xl mx-auto z-10 flex flex-col items-center transition-transform duration-300">
+        <!-- 由 JS 動態渲染情境 A / B / C -->
       </div>
     </section>
 
-    <!-- ================= 3. 今日完整考程進度表 ================= -->
-    <section class="w-full bg-white/90 border-2 border-[#F5E6CC] rounded-3xl p-4 sm:p-6 shadow-cute">
-      <div class="flex items-center justify-between mb-3 sm:mb-4 px-1">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">📋</span>
-          <h2 class="text-base sm:text-lg font-black text-[#4A4036]">考程表總覽</h2>
+    <!-- ================= 3. 下方完整今日考程進度總覽 ================= -->
+    <section class="w-full bg-white/95 border-2 border-[#F5E6CC] rounded-3xl p-4 sm:p-6 shadow-cute">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4 px-1">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-6 rounded-full bg-[#52B788]"></span>
+          <h2 class="text-base sm:text-lg font-black text-[#4A4036]">今日考程進度總覽</h2>
+          <span class="text-xs font-bold text-[#9C8978]">（點擊時段卡片可預覽該時段標語）</span>
         </div>
-        <span id="schedule-summary-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-[#FFF5E1] text-[#9C7A54]">
-          共 0 個時段
+        <span id="schedule-summary-badge" class="text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-[#FFF5E1] text-[#9C7A54]">
+          共 0 科考試
         </span>
       </div>
 
-      <!-- 橫向可捲動 / 自適應網格進度條 -->
+      <!-- 自適應卡片網格 -->
       <div id="timeline-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <!-- 由 JS 動態生成每個時段卡片 -->
+        <!-- 由 JS 動態生成 -->
+      </div>
+
+      <!-- 點擊時段卡片後的標語預覽抽屜 -->
+      <div id="slot-preview-box" class="hidden mt-4 p-4 rounded-2xl bg-[#FFF8EB] border-2 border-[#EED8B4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="preview-slot-badge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-mint text-mintDark">預覽標語</span>
+            <span id="preview-slot-title" class="font-black text-sm sm:text-base text-[#4A4036]">08:40 ~ 09:20 國語</span>
+          </div>
+          <ul id="preview-slot-slogans" class="text-xs sm:text-sm font-bold text-[#6B5B4B] list-disc list-inside space-y-0.5"></ul>
+        </div>
+        <button onclick="closeSlotPreview()" class="self-end sm:self-center px-3 py-1.5 rounded-xl bg-white hover:bg-peach text-[#5C4938] border border-[#E6D5B8] font-bold text-xs transition cursor-pointer shrink-0">
+          關閉預覽
+        </button>
       </div>
     </section>
 
@@ -239,17 +294,17 @@
 
   <!-- 頁尾小提示 -->
   <footer class="max-w-6xl w-full mx-auto text-center text-xs text-[#A39282] font-bold py-1">
-    設定自動儲存於瀏覽器・支援匯出 JSON 備份
+    全程無聲視覺提示・設定自動儲存於瀏覽器・支援 JSON 匯出與匯入備份
   </footer>
 
-  <!-- ================= 4. 考程與標語設定視窗 (Modal) ================= -->
+  <!-- ================= 4. 編輯考程表視窗 (Modal) ================= -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-[#4A4036]/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-[#FFFDF7] border-4 border-[#F5E6CC] rounded-[2rem] w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+    <div class="bg-[#FFFDF7] border-4 border-[#F5E6CC] rounded-[2rem] w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto">
       
       <!-- Modal 標題列 -->
       <div class="px-6 py-4 bg-[#FFF6E5] border-b-2 border-[#F5E6CC] flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">📝</span>
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-7 rounded-full bg-[#FF9F68]"></span>
           <h2 class="text-xl sm:text-2xl font-black text-[#4A4036]">編輯考程表</h2>
         </div>
         <button onclick="closeSettingsModal()" class="w-9 h-9 rounded-full bg-white hover:bg-peach text-[#4A4036] font-black text-lg flex items-center justify-center border border-[#E6D5B8] transition cursor-pointer">
@@ -260,16 +315,34 @@
       <!-- Modal 捲動內容區 -->
       <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
         
-        <!-- 基本標題與總結標語設定 -->
+        <!-- 全域顯示與輪播設定 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 sm:p-5 rounded-3xl border-2 border-[#F5E6CC]">
           <div>
-            <label class="block text-sm font-black text-[#5C4938] mb-1.5">📌 考程表名稱（僅填寫名稱）</label>
-            <input type="text" id="input-exam-title" placeholder="例如：考程表、期中考考程表" class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#EADBC8] bg-[#FFFDF9] font-bold text-[#4A4036] focus:border-[#FF9F68] focus:outline-none">
+            <label class="block text-sm font-black text-[#5C4938] mb-1.5">考試名稱副標題</label>
+            <input type="text" id="input-exam-subtitle" placeholder="例如：115學年度第一學期 期中評量" class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#EADBC8] bg-[#FFFDF9] font-bold text-[#4A4036] focus:border-[#FF9F68] focus:outline-none">
           </div>
-          <div>
-            <label class="block text-sm font-black text-[#5C4938] mb-1.5">🎉 考試全部結束後的總結標語</label>
-            <input type="text" id="input-end-slogan" placeholder="例如：今天的考試都結束囉！辛苦了！" class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#EADBC8] bg-[#FFFDF9] font-bold text-[#4A4036] focus:border-[#FF9F68] focus:outline-none">
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-black text-[#5C4938] mb-1.5">標語輪播間隔（秒）</label>
+              <input type="number" id="input-rotate-sec" min="2" max="60" value="6" class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#EADBC8] bg-[#FFFDF9] font-num font-bold text-[#4A4036] focus:border-[#FF9F68] focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-sm font-black text-[#5C4938] mb-1.5">看板字體縮放（%）</label>
+              <select id="input-font-scale" class="w-full px-3 py-2.5 rounded-2xl border-2 border-[#EADBC8] bg-[#FFFDF9] font-num font-bold text-[#4A4036] focus:border-[#FF9F68] focus:outline-none cursor-pointer">
+                <option value="90">90%（較小）</option>
+                <option value="100">100%（標準）</option>
+                <option value="110">110%（放大）</option>
+                <option value="120">120%（投影特大）</option>
+              </select>
+            </div>
           </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-black text-[#5C4938] mb-1.5">今日考試全部結束後的總結標語（每行一則，多行會自動輪播）</label>
+            <textarea id="input-end-slogans" rows="2" placeholder="每行輸入一則標語，例如：&#10;今天的考試都順利結束囉！大家辛苦了！&#10;請整理好個人物品，準備放學／恢復正常作息" class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#EADBC8] bg-[#FFFDF9] font-bold text-[#4A4036] text-sm focus:border-[#FF9F68] focus:outline-none"></textarea>
+          </div>
+
           <div class="md:col-span-2 flex items-center justify-between pt-2 border-t border-[#F5E6CC]">
             <label class="flex items-center gap-2.5 cursor-pointer select-none">
               <input type="checkbox" id="input-show-seconds" class="w-5 h-5 accent-[#FF9F68] rounded cursor-pointer">
@@ -281,18 +354,18 @@
         <!-- 匯出 / 匯入 / 還原預設 工具列 -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFF8EB] px-4 py-3 rounded-2xl border border-[#F0DFC2]">
           <div class="text-xs sm:text-sm font-bold text-[#7A6855]">
-            💡 提示：時段類型選「回座位 / 下課」時，主畫面將自動隱藏倒數分鐘數。
+            提示：每個時段的標語欄可按 Enter 換行輸入多則標語，看板將自動輪播。
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="exportConfigJSON()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mint text-mintDark border border-[#B3E5BC] font-bold text-xs sm:text-sm transition cursor-pointer">
-              📤 匯出設定 (.json)
+              匯出 JSON 備份
             </button>
             <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-skySoft text-skyDark border border-[#BAE2FC] font-bold text-xs sm:text-sm transition cursor-pointer">
-              📥 匯入設定
+              匯入 JSON 設定
               <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importConfigJSON(event)">
             </label>
             <button onclick="loadDefaultPreset()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-peach text-peachDark border border-[#F5C6B8] font-bold text-xs sm:text-sm transition cursor-pointer">
-              🔄 載入預設範本
+              恢復預設範例考程
             </button>
           </div>
         </div>
@@ -300,7 +373,7 @@
         <!-- 時段列表編輯區 -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-base sm:text-lg font-black text-[#4A4036]">⏰ 時段與專屬標語列表</h3>
+            <h3 class="text-base sm:text-lg font-black text-[#4A4036]">時段與多組標語設定</h3>
             <button onclick="addScheduleSlot()" class="px-4 py-2 rounded-2xl bg-mint hover:bg-[#BBE8C4] text-mintDark font-black text-sm border-2 border-[#9FD9AB] transition active:scale-95 flex items-center gap-1 cursor-pointer">
               <span>＋</span> 新增時段
             </button>
@@ -319,28 +392,36 @@
           取消
         </button>
         <button onclick="saveSettingsFromModal()" class="px-6 py-2.5 rounded-2xl bg-[#FF9F68] hover:bg-[#FF8845] text-white font-black text-sm sm:text-base shadow-md transition active:scale-95 cursor-pointer">
-          💾 儲存並套用設定
+          儲存並套用設定
         </button>
       </div>
 
     </div>
   </div>
 
-  <!-- ================= JavaScript 邏輯 ================= -->
+  <!-- ================= JavaScript 邏輯 (全程無音效) ================= -->
   <script>
-    // 預設範本資料
+    // 預設範例考程資料
     const DEFAULT_CONFIG = {
-      examTitle: "考程表",
-      allDoneSlogan: "今天的考試都結束囉！辛苦了！",
+      examSubtitle: "115學年度第一學期 期中評量",
+      rotateIntervalSec: 6,
+      fontScalePercent: 100,
       showSeconds: false,
+      allDoneSlogans: [
+        "今天的考試都順利結束囉！大家辛苦了！",
+        "請整理好個人物品，準備放學／恢復正常作息"
+      ],
       slots: [
         {
           id: "slot-1",
           type: "break",
-          name: "回座位",
+          name: "回座位／預備",
           start: "08:20",
           end: "08:40",
-          slogan: "準備考試囉！請將書包放走廊，桌面只留必要文具，靜心等待發卷"
+          slogans: [
+            "請回座位安靜準備文具",
+            "桌面請淨空，只留文具用品，書包請整齊放於走廊"
+          ]
         },
         {
           id: "slot-2",
@@ -348,49 +429,73 @@
           name: "國語",
           start: "08:40",
           end: "09:20",
-          slogan: "國語科考試中：請看清楚題目，字跡工整，祝大家作答順利"
+          slogans: [
+            "寫好的請仔細檢查，確認沒有漏寫題目",
+            "記得檢查班級、姓名與座號是否填寫正確",
+            "保持安靜，勿東張西望，專心作答"
+          ]
         },
         {
           id: "slot-3",
           type: "break",
-          name: "回座位",
+          name: "回座位／下課休息",
           start: "09:20",
-          end: "09:50",
-          slogan: "寫好的請仔細檢查！下課時間請先喝水、上廁所，預備鐘響準時回座位"
+          end: "09:30",
+          slogans: [
+            "下課休息時間，請先喝水、上廁所，預備鐘響準時回座位",
+            "請回座位安靜準備下一科文具"
+          ]
         },
         {
           id: "slot-4",
           type: "exam",
           name: "數學",
-          start: "09:50",
-          end: "10:30",
-          slogan: "數學科考試中：計算請細心驗算，寫好的同學請從頭再檢查一遍"
+          start: "09:30",
+          end: "10:10",
+          slogans: [
+            "計算請細心驗算，寫好的同學請從頭再檢查一遍",
+            "記得檢查單位與小數點是否標示清楚",
+            "保持安靜，勿東張西望"
+          ]
         },
         {
           id: "slot-5",
           type: "break",
-          name: "回座位",
-          start: "10:30",
-          end: "10:50",
-          slogan: "休息一下，讓眼睛看看遠方，準備迎接下一科"
+          name: "回座位／下課休息",
+          start: "10:10",
+          end: "10:30",
+          slogans: [
+            "休息一下，讓眼睛看看遠方，準備迎接下一科",
+            "桌面請淨空，只留必要文具用品"
+          ]
         },
         {
           id: "slot-6",
           type: "exam",
           name: "英語",
-          start: "10:50",
-          end: "11:30",
-          slogan: "英語科考試中：聽力與閱讀請專心作答，交卷前再確認有沒有漏題"
+          start: "10:30",
+          end: "11:10",
+          slogans: [
+            "聽力與閱讀請專心作答，交卷前再確認有沒有漏題",
+            "寫好的請仔細檢查拼字與大小寫"
+          ]
         }
       ]
     };
 
-    const STORAGE_KEY = "exam_schedule_board_config_v2";
+    const STORAGE_KEY = "exam_schedule_board_config_v3";
     let config = loadConfig();
     let simTimeOffsetMs = null; // null 代表使用真實系統時間
     let tempModalSlots = [];
 
-    // 載入設定
+    // 追蹤時段切換以觸發時間到晃動效果
+    let lastTrackedPeriodKey = null;
+    let shakeTimeoutId = null;
+
+    // 追蹤目前顯示的標語文字，避免每秒閃爍重繪
+    let lastRenderedSloganKey = "";
+
+    // 載入設定並相容舊版格式
     function loadConfig() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -398,10 +503,17 @@
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.slots)) {
             return {
-              examTitle: parsed.examTitle || "考程表",
-              allDoneSlogan: parsed.allDoneSlogan || DEFAULT_CONFIG.allDoneSlogan,
+              examSubtitle: parsed.examSubtitle || DEFAULT_CONFIG.examSubtitle,
+              rotateIntervalSec: Math.max(2, Number(parsed.rotateIntervalSec) || 6),
+              fontScalePercent: Number(parsed.fontScalePercent) || 100,
               showSeconds: Boolean(parsed.showSeconds),
-              slots: parsed.slots
+              allDoneSlogans: Array.isArray(parsed.allDoneSlogans) && parsed.allDoneSlogans.length > 0
+                ? parsed.allDoneSlogans
+                : DEFAULT_CONFIG.allDoneSlogans,
+              slots: parsed.slots.map(s => ({
+                ...s,
+                slogans: Array.isArray(s.slogans) ? s.slogans : (s.slogan ? [s.slogan] : [])
+              }))
             };
           }
         }
@@ -411,7 +523,6 @@
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     }
 
-    // 儲存設定至 localStorage
     function saveConfigToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
@@ -449,23 +560,35 @@
       return (h || 0) * 3600 + (m || 0) * 60;
     }
 
-    // 格式化數字補零
     function pad2(n) {
       return String(Math.floor(n)).padStart(2, "0");
     }
 
-    // 依開始時間排序時段
     function getSortedSlots() {
       return [...config.slots].sort((a, b) => timeStrToSeconds(a.start) - timeStrToSeconds(b.start));
     }
 
-    // 判斷目前所處的時段與狀態
+    // 觸發中央主看板「時間到晃動」視覺效果
+    function triggerBoardShake() {
+      const cardEl = document.getElementById("main-status-card");
+      if (!cardEl) return;
+      cardEl.classList.remove("animate-board-shake");
+      // 強制 reflow 以重新觸發動畫
+      void cardEl.offsetWidth;
+      cardEl.classList.add("animate-board-shake");
+      if (shakeTimeoutId) clearTimeout(shakeTimeoutId);
+      shakeTimeoutId = setTimeout(() => {
+        cardEl.classList.remove("animate-board-shake");
+      }, 1250);
+    }
+
+    // 評估目前所處的時段與狀態
     function evaluateScheduleState(nowDate) {
       const sorted = getSortedSlots();
       const currentSec = nowDate.getHours() * 3600 + nowDate.getMinutes() * 60 + nowDate.getSeconds();
 
       if (sorted.length === 0) {
-        return { status: "empty", sorted };
+        return { status: "empty", periodKey: "empty", currentSec, sorted };
       }
 
       const firstStartSec = timeStrToSeconds(sorted[0].start);
@@ -475,6 +598,7 @@
       if (currentSec < firstStartSec) {
         return {
           status: "before_all",
+          periodKey: "before_all",
           currentSec,
           nextSlot: sorted[0],
           sorted
@@ -485,6 +609,7 @@
       if (currentSec >= lastEndSec) {
         return {
           status: "all_done",
+          periodKey: "all_done",
           currentSec,
           sorted
         };
@@ -500,6 +625,7 @@
           const nextExam = sorted.slice(i + 1).find(s => s.type === "exam") || null;
           return {
             status: slot.type === "exam" ? "exam" : "break",
+            periodKey: `slot_${slot.id}_${slot.start}_${slot.end}`,
             currentSec,
             slot,
             slotIndex: i,
@@ -517,6 +643,7 @@
       const upcomingExam = sorted.find(s => s.type === "exam" && timeStrToSeconds(s.start) > currentSec) || null;
       return {
         status: "gap",
+        periodKey: `gap_${upcomingSlot ? upcomingSlot.id : 'none'}`,
         currentSec,
         nextSlot: upcomingSlot,
         nextExam: upcomingExam,
@@ -528,45 +655,102 @@
     function updateBoard() {
       const now = getEffectiveNow();
 
-      // 更新標題與頁籤名稱 (僅顯示考程表名稱)
-      const titleText = (config.examTitle || "考程表").trim();
-      document.title = titleText;
-      const headerTitleEl = document.getElementById("header-exam-title");
-      if (headerTitleEl.textContent !== titleText) {
-        headerTitleEl.textContent = titleText;
+      // 網頁標題與主標題統一為「考程表」
+      document.title = "考程表";
+      document.getElementById("header-main-title").textContent = "考程表";
+
+      // 更新考試名稱副標題
+      const subEl = document.getElementById("header-exam-subtitle");
+      const subText = (config.examSubtitle || "").trim();
+      if (subText) {
+        subEl.textContent = subText;
+        subEl.classList.remove("hidden");
+      } else {
+        subEl.classList.add("hidden");
       }
 
-      // 更新日期與星期
-      const weekdays = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+      // 套用看板字體縮放比例
+      const scaleVal = (Number(config.fontScalePercent) || 100) / 100;
+      const cardContentEl = document.getElementById("main-card-content");
+      if (cardContentEl) {
+        cardContentEl.style.transform = scaleVal === 1 ? "" : `scale(${scaleVal})`;
+      }
+
+      // 更新日期與星期 (使用「星期X」格式)
+      const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
       const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
       document.getElementById("header-date").textContent = dateStr;
 
-      // 更新即時時鐘
+      // 更新即時電子時鐘
       const clockStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
       document.getElementById("header-clock").textContent = clockStr;
 
       // 評估目前時段狀態
       const state = evaluateScheduleState(now);
+
+      // 偵測時段切換（時間到）-> 觸發無聲晃動視覺提醒
+      if (lastTrackedPeriodKey !== null && lastTrackedPeriodKey !== state.periodKey) {
+        if (state.status !== "empty") {
+          triggerBoardShake();
+        }
+      }
+      lastTrackedPeriodKey = state.periodKey;
+
       renderSloganAndMainCard(state);
       renderTimeline(state);
     }
 
-    // 渲染標語橫幅與主畫面卡片
-    function renderSloganAndMainCard(state) {
-      const bannerEl = document.getElementById("slogan-banner");
-      const sloganIconEl = document.getElementById("slogan-icon");
+    // 渲染多組標語輪播
+    function renderRotatingSlogans(slogansList, currentSec, accentDotClass) {
       const sloganTextEl = document.getElementById("slogan-text");
+      const sloganDotEl = document.getElementById("slogan-dot");
+      const indicatorContainer = document.getElementById("slogan-dots-indicator");
+
+      const validSlogans = (slogansList || []).map(s => s.trim()).filter(Boolean);
+      const displayList = validSlogans.length > 0 ? validSlogans : ["請保持安靜，專心應試"];
+
+      const rotateSec = Math.max(2, Number(config.rotateIntervalSec) || 6);
+      const activeIdx = Math.floor(currentSec / rotateSec) % displayList.length;
+      const currentText = displayList[activeIdx];
+      const renderKey = `${activeIdx}_${currentText}`;
+
+      sloganDotEl.className = `w-3 h-3 rounded-full shrink-0 ${accentDotClass}`;
+
+      if (lastRenderedSloganKey !== renderKey) {
+        lastRenderedSloganKey = renderKey;
+        sloganTextEl.textContent = currentText;
+        sloganTextEl.classList.remove("slogan-fade-in");
+        void sloganTextEl.offsetWidth;
+        sloganTextEl.classList.add("slogan-fade-in");
+      }
+
+      if (displayList.length > 1) {
+        indicatorContainer.classList.remove("hidden");
+        indicatorContainer.innerHTML = displayList.map((_, i) => `
+          <span class="h-1.5 rounded-full transition-all duration-300 ${i === activeIdx ? 'w-5 bg-[#FF9F68]' : 'w-1.5 bg-[#E6D5B8]'}"></span>
+        `).join("");
+      } else {
+        indicatorContainer.classList.add("hidden");
+      }
+    }
+
+    // 渲染核心中央大看板
+    function renderSloganAndMainCard(state) {
+      const fiveMinPillEl = document.getElementById("five-min-alert-pill");
+      const bannerEl = document.getElementById("slogan-banner");
       const cardEl = document.getElementById("main-status-card");
       const contentEl = document.getElementById("main-card-content");
 
-      // 狀態 A：尚未設定任何時段
+      // 預設隱藏最後 5 分鐘無聲警告膠囊
+      fiveMinPillEl.classList.add("hidden");
+
+      // 狀態 0：尚未建立任何時段
       if (state.status === "empty") {
-        sloganIconEl.textContent = "📋";
-        sloganTextEl.textContent = "請點擊右上角「編輯考程表」新增今日時段";
-        cardEl.className = "w-full rounded-[2rem] border-4 border-[#F5E6CC] bg-warmCard p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[300px]";
+        renderRotatingSlogans(["請點擊右上角「編輯考程表」新增今日時段"], state.currentSec, "bg-[#FF9F68]");
+        cardEl.className = "w-full rounded-[2rem] border-4 border-[#F5E6CC] bg-warmCard p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[310px]";
         contentEl.innerHTML = `
           <div class="text-2xl sm:text-4xl font-black text-[#5C4938] mb-3">尚未建立考程時段</div>
-          <p class="text-base sm:text-lg font-bold text-[#8C7A6B] mb-6">點擊上方「編輯考程表」即可自訂科目、時間與提醒標語</p>
+          <p class="text-base sm:text-lg font-bold text-[#8C7A6B] mb-6">點擊上方「編輯考程表」即可設定科目、時間與多組提醒標語</p>
           <button onclick="openSettingsModal()" class="px-6 py-3 rounded-2xl bg-[#FF9F68] hover:bg-[#FF8845] text-white font-black text-base shadow-md transition cursor-pointer">
             立即設定考程表
           </button>
@@ -574,7 +758,7 @@
         return;
       }
 
-      // 狀態 B：考試中 (顯示科目、到幾點、倒數分鐘數、進度條、下一科)
+      // ================= 情境 A：考試中 =================
       if (state.status === "exam") {
         const { slot, currentSec, startSec, endSec, nextSlot } = state;
         const totalSec = Math.max(1, endSec - startSec);
@@ -585,44 +769,50 @@
         const remainRemSec = remainSec % 60;
         const progressPct = Math.min(100, Math.max(0, (elapsedSec / totalSec) * 100));
 
-        // 最後 5 分鐘切換為暖蜜桃提醒色，其餘為柔和奶油薄荷色
-        const isLast5Min = remainSec <= 300;
-        bannerEl.className = isLast5Min
-          ? "w-full bg-peach/80 border-2 border-peachDark/40 rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex items-center justify-center gap-3 text-center transition-all duration-300"
-          : "w-full bg-white border-2 border-[#F5E6CC] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex items-center justify-center gap-3 text-center transition-all duration-300";
+        // 結束前 5 分鐘（<= 300 秒 且 > 0）無聲視覺提醒
+        const isLast5Min = remainSec <= 300 && remainSec > 0;
 
-        sloganIconEl.textContent = isLast5Min ? "⏰" : "✍️";
-        sloganTextEl.textContent = slot.slogan && slot.slogan.trim() !== ""
-          ? slot.slogan
-          : `${slot.name}科考試中，請專心作答、仔細檢查！`;
+        if (isLast5Min) {
+          fiveMinPillEl.classList.remove("hidden");
+        }
+
+        const slotSlogans = slot.slogans && slot.slogans.length > 0
+          ? slot.slogans
+          : [`${slot.name}科考試中，寫好的請仔細檢查！`];
+
+        bannerEl.className = isLast5Min
+          ? "w-full bg-warnBg/90 border-2 border-warnRed/40 rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex flex-col items-center justify-center gap-2 text-center transition-all duration-300"
+          : "w-full bg-white border-2 border-[#F5E6CC] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex flex-col items-center justify-center gap-2 text-center transition-all duration-300";
+
+        renderRotatingSlogans(slotSlogans, currentSec, isLast5Min ? "bg-warnRed" : "bg-[#52B788]");
 
         cardEl.className = isLast5Min
-          ? "w-full rounded-[2rem] border-4 border-[#FFB59E] bg-[#FFF2ED] p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[320px] active-card-glow"
-          : "w-full rounded-[2rem] border-4 border-[#B7E4C7] bg-[#F1FBF4] p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[320px]";
+          ? "w-full rounded-[2rem] border-4 border-warnRed/50 bg-warnBg p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[340px] warn-pulse-glow"
+          : "w-full rounded-[2rem] border-4 border-[#B7E4C7] bg-[#F1FBF4] p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[340px]";
 
         const countdownMainHtml = config.showSeconds
-          ? `<span class="font-num text-6xl sm:text-7xl md:text-8xl font-black ${isLast5Min ? 'text-peachDark' : 'text-mintDark'} tracking-tight">${remainMinFloor}</span>
+          ? `<span class="font-num text-6xl sm:text-7xl md:text-8xl font-black ${isLast5Min ? 'text-warnRed' : 'text-mintDark'} tracking-tight">${remainMinFloor}</span>
              <span class="text-2xl sm:text-3xl font-black text-[#5C4938] mx-1">分</span>
-             <span class="font-num text-5xl sm:text-6xl md:text-7xl font-black ${isLast5Min ? 'text-peachDark' : 'text-mintDark'} tracking-tight">${pad2(remainRemSec)}</span>
+             <span class="font-num text-5xl sm:text-6xl md:text-7xl font-black ${isLast5Min ? 'text-warnRed' : 'text-mintDark'} tracking-tight">${pad2(remainRemSec)}</span>
              <span class="text-2xl sm:text-3xl font-black text-[#5C4938] ml-1">秒</span>`
-          : `<span class="font-num text-6xl sm:text-8xl md:text-9xl font-black ${isLast5Min ? 'text-peachDark' : 'text-mintDark'} tracking-tight leading-none">${remainMinCeil}</span>
+          : `<span class="font-num text-6xl sm:text-8xl md:text-9xl font-black ${isLast5Min ? 'text-warnRed' : 'text-mintDark'} tracking-tight leading-none">${remainMinCeil}</span>
              <span class="text-2xl sm:text-4xl font-black text-[#5C4938] ml-2">分鐘</span>`;
 
         const nextInfoHtml = nextSlot
-          ? `<div class="mt-6 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/85 border-2 ${isLast5Min ? 'border-peachDark/20' : 'border-mintDark/20'} text-sm sm:text-base font-bold text-[#5C4938]">
+          ? `<div class="mt-6 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/90 border-2 ${isLast5Min ? 'border-warnRed/20' : 'border-mintDark/20'} text-sm sm:text-base font-bold text-[#5C4938]">
                <span>下一時段：</span>
                <span class="font-num text-mintDark font-black">${nextSlot.start}</span>
                <span class="font-black">${escapeHtml(nextSlot.name)}</span>
              </div>`
-          : `<div class="mt-6 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/85 border-2 border-mintDark/20 text-sm sm:text-base font-bold text-[#5C4938]">
-               <span>✨ 本科為今日最後一科考試</span>
+          : `<div class="mt-6 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/90 border-2 border-mintDark/20 text-sm sm:text-base font-bold text-[#5C4938]">
+               <span>本科為今日最後一科考試</span>
              </div>`;
 
         contentEl.innerHTML = `
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full ${isLast5Min ? 'bg-peach text-peachDark' : 'bg-mint text-mintDark'} font-black text-sm sm:text-base mb-3">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full ${isLast5Min ? 'bg-warnRed text-white' : 'bg-mint text-mintDark'} font-black text-sm sm:text-base mb-3">
             <span>考試進行中</span>
             <span>・</span>
-            <span class="font-num">${slot.start} ~ ${slot.end}（到 ${slot.end} 結束）</span>
+            <span class="font-num">${slot.end} 結束（${slot.start} ~ ${slot.end}）</span>
           </div>
 
           <h2 class="text-5xl sm:text-6xl md:text-7xl font-black text-[#3D342B] tracking-wider my-2">
@@ -631,19 +821,19 @@
 
           <div class="mt-4 mb-2 flex flex-wrap items-baseline justify-center gap-2">
             <span class="text-xl sm:text-3xl font-black text-[#6B5B4B]">距離考試結束還有</span>
-            <div class="inline-flex items-baseline bg-white/90 px-6 py-2.5 rounded-3xl border-2 ${isLast5Min ? 'border-peachDark/30' : 'border-mintDark/25'} shadow-sm">
+            <div class="inline-flex items-baseline bg-white/95 px-6 py-2.5 rounded-3xl border-2 ${isLast5Min ? 'border-warnRed/35' : 'border-mintDark/25'} shadow-sm">
               ${countdownMainHtml}
             </div>
           </div>
 
-          <!-- 考試進度條 -->
+          <!-- 視覺化條紋進度條 -->
           <div class="w-full max-w-2xl mt-5">
             <div class="flex justify-between text-xs sm:text-sm font-black text-[#7A6855] mb-1.5 px-1">
-              <span>已進行 ${Math.round(progressPct)}%</span>
+              <span>已完成 ${Math.round(progressPct)}%</span>
               <span class="font-num">${slot.start} 開始 → ${slot.end} 結束</span>
             </div>
-            <div class="w-full h-5 sm:h-6 bg-white/90 rounded-full p-1 border-2 ${isLast5Min ? 'border-peachDark/30' : 'border-mintDark/25'} overflow-hidden shadow-inner">
-              <div class="h-full rounded-full transition-all duration-700 progress-stripes ${isLast5Min ? 'bg-[#FF8C66]' : 'bg-[#52B788]'}" style="width: ${progressPct}%"></div>
+            <div class="w-full h-5 sm:h-6 bg-white/95 rounded-full p-1 border-2 ${isLast5Min ? 'border-warnRed/35' : 'border-mintDark/25'} overflow-hidden shadow-inner">
+              <div class="h-full rounded-full transition-all duration-700 progress-stripes ${isLast5Min ? 'bg-warnRed' : 'bg-[#52B788]'}" style="width: ${progressPct}%"></div>
             </div>
           </div>
 
@@ -652,37 +842,38 @@
         return;
       }
 
-      // 狀態 C：回座位 / 下課時間 / 尚未開始 (完全隱藏倒數分鐘與進度條)
+      // ================= 情境 B：回座位／下課／準備時段 =================
       if (state.status === "break" || state.status === "gap" || state.status === "before_all") {
         const slot = state.slot || null;
         const nextExam = state.nextExam || state.nextSlot || null;
 
-        bannerEl.className = "w-full bg-butter/70 border-2 border-[#F2D685] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex items-center justify-center gap-3 text-center transition-all duration-300";
-        sloganIconEl.textContent = "🔔";
-        sloganTextEl.textContent = (slot && slot.slogan && slot.slogan.trim() !== "")
-          ? slot.slogan
-          : "寫好的請仔細檢查，下課休息請注意安全，鐘響準時回座位";
+        const breakSlogans = (slot && slot.slogans && slot.slogans.length > 0)
+          ? slot.slogans
+          : ["請回座位安靜準備文具", "桌面請淨空，只留文具用品"];
 
-        cardEl.className = "w-full rounded-[2rem] border-4 border-[#F5DC93] bg-[#FFFBEB] p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[300px]";
+        bannerEl.className = "w-full bg-butter/75 border-2 border-[#F2D685] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex flex-col items-center justify-center gap-2 text-center transition-all duration-300";
+        renderRotatingSlogans(breakSlogans, state.currentSec, "bg-butterDark");
+
+        cardEl.className = "w-full rounded-[2rem] border-4 border-[#F5DC93] bg-[#FFFBEB] p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[310px]";
 
         const titleLabel = state.status === "before_all"
           ? "準備開始今日考程"
-          : (slot ? escapeHtml(slot.name) : "回座位・下課休息");
+          : (slot ? escapeHtml(slot.name) : "回座位／下課休息");
 
         const timeRangeBadge = slot
           ? `<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-butter text-butterDark font-black text-sm sm:text-base mb-4">
-               <span>時段時間</span>
-               <span class="font-num">${slot.start} ~ ${slot.end}</span>
+               <span>本時段至</span>
+               <span class="font-num">${slot.end} 結束（${slot.start} ~ ${slot.end}）</span>
              </div>`
           : `<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-butter text-butterDark font-black text-sm sm:text-base mb-4">
-               <span>非考試時段</span>
+               <span>非考試作答時段</span>
              </div>`;
 
         const nextExamCard = nextExam
           ? `<div class="mt-6 bg-white/95 border-2 border-[#EED690] rounded-3xl px-6 py-4 shadow-sm inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-               <span class="px-3 py-1 rounded-full bg-mint text-mintDark font-black text-xs sm:text-sm">下一科預告</span>
+               <span class="px-3 py-1 rounded-full bg-mint text-mintDark font-black text-xs sm:text-sm">下一節預告</span>
                <div class="text-lg sm:text-2xl font-black text-[#4A4036]">
-                 <span class="font-num text-butterDark mr-2">${nextExam.start} ~ ${nextExam.end}</span>
+                 <span class="font-num text-butterDark mr-2">${nextExam.start}</span>
                  <span>${escapeHtml(nextExam.name)}</span>
                </div>
              </div>`
@@ -701,33 +892,35 @@
         return;
       }
 
-      // 狀態 D：今日考試全部結束 (完全隱藏倒數，顯示今日總結標語)
+      // ================= 情境 C：今日考試全部結束 =================
       if (state.status === "all_done") {
-        const endMsg = (config.allDoneSlogan || "今天的考試都結束囉！辛苦了！").trim();
+        const endSlogans = (config.allDoneSlogans && config.allDoneSlogans.length > 0)
+          ? config.allDoneSlogans
+          : ["今天的考試都順利結束囉！大家辛苦了！"];
 
-        bannerEl.className = "w-full bg-lavender/80 border-2 border-[#D4C4D8] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex items-center justify-center gap-3 text-center transition-all duration-300";
-        sloganIconEl.textContent = "🎉";
-        sloganTextEl.textContent = endMsg;
+        bannerEl.className = "w-full bg-lavender/85 border-2 border-[#D4C4D8] rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 shadow-cute flex flex-col items-center justify-center gap-2 text-center transition-all duration-300";
+        renderRotatingSlogans(endSlogans, state.currentSec, "bg-lavenderDark");
 
-        cardEl.className = "w-full rounded-[2rem] border-4 border-[#DECFE2] bg-[#FAF6FC] p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[300px]";
+        cardEl.className = "w-full rounded-[2rem] border-4 border-[#DECFE2] bg-[#FAF6FC] p-6 sm:p-10 md:p-12 shadow-cute-lg transition-all duration-500 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[310px]";
 
         const examCount = state.sorted.filter(s => s.type === "exam").length;
+        const primaryEndTitle = endSlogans[0];
 
         contentEl.innerHTML = `
           <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lavender text-lavenderDark font-black text-sm sm:text-base mb-4">
-            <span>✨ 今日考程圓滿完成（共 ${examCount} 科）</span>
+            <span>今日考程全數結束（共 ${examCount} 科）</span>
           </div>
-          <h2 class="text-4xl sm:text-6xl font-black text-lavenderDark tracking-wide my-3 leading-tight">
-            ${escapeHtml(endMsg)}
+          <h2 class="text-3xl sm:text-5xl md:text-6xl font-black text-lavenderDark tracking-wide my-3 leading-tight">
+            ${escapeHtml(primaryEndTitle)}
           </h2>
           <p class="text-base sm:text-xl font-bold text-[#7D6B82] mt-3">
-            請整理好個人文具與座位周圍，準備放學或後續課程
+            請整理好個人文具與座位周圍，準備放學或恢復正常作息
           </p>
         `;
       }
     }
 
-    // 渲染底部今日考程表總覽
+    // 渲染下方完整今日考程進度總覽
     function renderTimeline(state) {
       const container = document.getElementById("timeline-container");
       const badge = document.getElementById("schedule-summary-badge");
@@ -750,25 +943,27 @@
         const isPast = currentSec >= eSec;
         const isExam = slot.type === "exam";
 
-        let cardStyle = "bg-[#FFFDF9] border-[#EFE2CC] text-[#5C4938]";
-        let statusTag = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#8C7A6B]">未開始</span>`;
+        let cardStyle = "bg-[#FFFDF9] border-[#EFE2CC] text-[#5C4938] hover:border-[#FF9F68]";
+        let statusTag = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#8C7A6B]">尚未開始</span>`;
 
         if (isCurrent) {
           cardStyle = isExam
-            ? "bg-[#EAF8EE] border-[#52B788] ring-2 ring-[#52B788]/30 text-[#2D6A4F] scale-[1.01]"
-            : "bg-[#FFF8DC] border-[#E9C46A] ring-2 ring-[#E9C46A]/30 text-[#8A6300] scale-[1.01]";
+            ? "bg-[#EAF8EE] border-[#52B788] ring-2 ring-[#52B788]/30 text-[#2D6A4F]"
+            : "bg-[#FFF8DC] border-[#E9C46A] ring-2 ring-[#E9C46A]/30 text-[#8A6300]";
           statusTag = `<span class="text-xs font-black px-2.5 py-0.5 rounded-full ${isExam ? 'bg-[#52B788] text-white' : 'bg-[#E9C46A] text-[#4A4036]'}">進行中</span>`;
         } else if (isPast) {
-          cardStyle = "bg-[#F8F6F2] border-[#E8E2D9] text-[#A39689] opacity-75";
-          statusTag = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAE4DC] text-[#96897B]">已結束</span>`;
+          cardStyle = "bg-[#F8F6F2] border-[#E8E2D9] text-[#A39689] opacity-80 hover:opacity-100";
+          statusTag = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAE4DC] text-[#96897B]">已完成</span>`;
         }
 
         const typePill = isExam
           ? `<span class="text-xs font-black px-2 py-0.5 rounded-lg bg-mint text-mintDark">考試</span>`
           : `<span class="text-xs font-black px-2 py-0.5 rounded-lg bg-butter text-butterDark">回座位</span>`;
 
+        const sloganCount = (slot.slogans || []).filter(Boolean).length;
+
         return `
-          <div class="rounded-2xl border-2 p-3.5 transition-all flex flex-col justify-between gap-2 ${cardStyle}">
+          <div onclick="previewSlotSlogans('${escapeHtml(slot.id)}')" class="rounded-2xl border-2 p-3.5 transition-all flex flex-col justify-between gap-2 cursor-pointer ${cardStyle}">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 ${typePill}
@@ -776,16 +971,45 @@
               </div>
               ${statusTag}
             </div>
-            <div class="text-lg sm:text-xl font-black truncate">
-              ${escapeHtml(slot.name)}
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="text-lg sm:text-xl font-black truncate">
+                ${escapeHtml(slot.name)}
+              </div>
+              <span class="text-[11px] font-bold opacity-75 shrink-0">${sloganCount} 則標語</span>
             </div>
-            ${slot.slogan ? `<div class="text-xs font-bold opacity-80 truncate">💬 ${escapeHtml(slot.slogan)}</div>` : ''}
           </div>
         `;
       }).join("");
     }
 
-    // HTML 跳脫防 XSS
+    // 點擊下方時段卡片預覽該時段標語
+    function previewSlotSlogans(slotId) {
+      const slot = config.slots.find(s => s.id === slotId);
+      if (!slot) return;
+      const box = document.getElementById("slot-preview-box");
+      const badgeEl = document.getElementById("preview-slot-badge");
+      const titleEl = document.getElementById("preview-slot-title");
+      const listEl = document.getElementById("preview-slot-slogans");
+
+      const isExam = slot.type === "exam";
+      badgeEl.className = isExam
+        ? "text-xs font-black px-2.5 py-0.5 rounded-full bg-mint text-mintDark"
+        : "text-xs font-black px-2.5 py-0.5 rounded-full bg-butter text-butterDark";
+      badgeEl.textContent = isExam ? "考試時段標語預覽" : "回座位／下課標語預覽";
+      titleEl.textContent = `${slot.start} ~ ${slot.end} ${slot.name}`;
+
+      const slogans = (slot.slogans || []).filter(Boolean);
+      listEl.innerHTML = slogans.length > 0
+        ? slogans.map(txt => `<li>${escapeHtml(txt)}</li>`).join("")
+        : `<li>（此時段尚未設定自訂標語，將顯示系統預設提醒）</li>`;
+
+      box.classList.remove("hidden");
+    }
+
+    function closeSlotPreview() {
+      document.getElementById("slot-preview-box").classList.add("hidden");
+    }
+
     function escapeHtml(str) {
       if (!str) return "";
       return String(str)
@@ -796,7 +1020,7 @@
         .replace(/'/g, "&#039;");
     }
 
-    // ================= 時間模擬器功能 =================
+    // ================= 時間模擬測試器功能 =================
     function toggleSimPanel() {
       const panel = document.getElementById("sim-panel");
       panel.classList.toggle("hidden");
@@ -807,24 +1031,58 @@
       }
     }
 
+    function subtractSecondsFromHHMM(hhmm, minusSec) {
+      const total = Math.max(0, timeStrToSeconds(hhmm) - minusSec);
+      const h = Math.floor(total / 3600) % 24;
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    }
+
     function renderSimQuickButtons() {
       const container = document.getElementById("sim-quick-buttons");
       const sorted = getSortedSlots();
-      let btnsHtml = sorted.map(slot => `
-        <button onclick="setSimTime('${slot.start}:05')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-[#DDF2FF] text-skyDark border border-[#9AD4F8] font-bold text-xs transition cursor-pointer">
-          ${slot.start} ${escapeHtml(slot.name)}
-        </button>
-      `).join("");
+      const firstExam = sorted.find(s => s.type === "exam");
+      const firstBreak = sorted.find(s => s.type === "break");
+
+      let btns = [];
+
+      if (firstExam) {
+        // 考前 4 分 50 秒（測試最後 5 分鐘提醒）
+        const warnTime = subtractSecondsFromHHMM(firstExam.end, 290);
+        btns.push(`
+          <button onclick="setSimTime('${warnTime}')" class="px-2.5 py-1 rounded-xl bg-warnBg hover:bg-[#FFE0D6] text-warnRed border border-warnRed/30 font-black text-xs transition cursor-pointer">
+            跳至考前 5 分鐘提醒 (${firstExam.name})
+          </button>
+        `);
+
+        // 考試結束前 3 秒（測試時間到晃動與自動切換）
+        const almostEndTime = subtractSecondsFromHHMM(firstExam.end, 3);
+        btns.push(`
+          <button onclick="setSimTime('${almostEndTime}')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-peach text-peachDark border border-[#F5C6B8] font-bold text-xs transition cursor-pointer">
+            跳至結束前 3 秒 (測時間到晃動)
+          </button>
+        `);
+      }
+
+      if (firstBreak) {
+        btns.push(`
+          <button onclick="setSimTime('${firstBreak.start}:05')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-butter text-butterDark border border-[#EED690] font-bold text-xs transition cursor-pointer">
+            跳至回座位時段 (${firstBreak.start})
+          </button>
+        `);
+      }
 
       if (sorted.length > 0) {
         const lastEnd = sorted[sorted.length - 1].end;
-        btnsHtml += `
+        btns.push(`
           <button onclick="setSimTime('${lastEnd}:05')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-lavender text-lavenderDark border border-[#D4C4D8] font-bold text-xs transition cursor-pointer">
-            ${lastEnd} 全部結束
+            跳至全部結束 (${lastEnd})
           </button>
-        `;
+        `);
       }
-      container.innerHTML = btnsHtml;
+
+      container.innerHTML = btns.join("");
     }
 
     function setSimTime(timeStr) {
@@ -850,7 +1108,7 @@
       showToast("已恢復真實系統時間");
     }
 
-    // 全螢幕投影切換
+    // 全螢幕切換
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {
@@ -863,9 +1121,12 @@
 
     // ================= 編輯考程表視窗 (Modal) =================
     function openSettingsModal() {
-      document.getElementById("input-exam-title").value = config.examTitle || "考程表";
-      document.getElementById("input-end-slogan").value = config.allDoneSlogan || "";
+      document.getElementById("input-exam-subtitle").value = config.examSubtitle || "";
+      document.getElementById("input-rotate-sec").value = config.rotateIntervalSec || 6;
+      document.getElementById("input-font-scale").value = String(config.fontScalePercent || 100);
+      document.getElementById("input-end-slogans").value = (config.allDoneSlogans || []).join("\n");
       document.getElementById("input-show-seconds").checked = Boolean(config.showSeconds);
+
       tempModalSlots = JSON.parse(JSON.stringify(getSortedSlots()));
       renderModalSlotsList();
       document.getElementById("settings-modal").classList.remove("hidden");
@@ -884,6 +1145,7 @@
 
       listEl.innerHTML = tempModalSlots.map((slot, idx) => {
         const isExam = slot.type === "exam";
+        const slogansText = (slot.slogans || []).join("\n");
         return `
           <div class="bg-white border-2 ${isExam ? 'border-[#C5E8CE]' : 'border-[#F2DF9B]'} rounded-3xl p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -892,8 +1154,8 @@
                   ${idx + 1}
                 </span>
                 <select onchange="updateTempSlot(${idx}, 'type', this.value)" class="px-3 py-1.5 rounded-xl border-2 border-[#EADBC8] font-black text-sm ${isExam ? 'bg-mint/50 text-mintDark' : 'bg-butter/60 text-butterDark'} focus:outline-none cursor-pointer">
-                  <option value="exam" ${isExam ? 'selected' : ''}>✍️ 考試科目（顯示倒數與進度條）</option>
-                  <option value="break" ${!isExam ? 'selected' : ''}>🔔 回座位 / 下課（隱藏倒數）</option>
+                  <option value="exam" ${isExam ? 'selected' : ''}>考試（顯示倒數與進度條）</option>
+                  <option value="break" ${!isExam ? 'selected' : ''}>回座位／下課（隱藏倒數）</option>
                 </select>
               </div>
 
@@ -906,7 +1168,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-5">
-                <label class="block text-xs font-bold text-[#8C7A6B] mb-1">${isExam ? '科目名稱' : '時段名稱（如：回座位）'}</label>
+                <label class="block text-xs font-bold text-[#8C7A6B] mb-1">${isExam ? '科目名稱' : '時段名稱（如：回座位／預備）'}</label>
                 <input type="text" value="${escapeHtml(slot.name)}" oninput="updateTempSlot(${idx}, 'name', this.value)" placeholder="${isExam ? '例如：國語、數學' : '例如：回座位'}" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#EADBC8] font-bold text-[#4A4036] text-sm focus:border-[#FF9F68] focus:outline-none">
               </div>
               <div class="sm:col-span-3">
@@ -918,8 +1180,8 @@
                 <input type="time" value="${slot.end}" onchange="updateTempSlot(${idx}, 'end', this.value)" class="w-full px-3 py-2 rounded-xl border-2 border-[#EADBC8] font-num font-bold text-[#4A4036] text-sm focus:border-[#FF9F68] focus:outline-none">
               </div>
               <div class="sm:col-span-12">
-                <label class="block text-xs font-bold text-[#8C7A6B] mb-1">此時段上方顯示的提醒標語（選填）</label>
-                <input type="text" value="${escapeHtml(slot.slogan || '')}" oninput="updateTempSlot(${idx}, 'slogan', this.value)" placeholder="例如：寫好的請仔細檢查！" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#EADBC8] font-bold text-[#5C4938] text-sm focus:border-[#FF9F68] focus:outline-none">
+                <label class="block text-xs font-bold text-[#8C7A6B] mb-1">多組標語設定（每行輸入一則標語，系統將自動輪播）</label>
+                <textarea rows="2" oninput="updateTempSlotSlogans(${idx}, this.value)" placeholder="寫好的請仔細檢查&#10;記得檢查姓名與座號&#10;保持安靜，勿東張西望" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#EADBC8] font-bold text-[#5C4938] text-sm focus:border-[#FF9F68] focus:outline-none">${escapeHtml(slogansText)}</textarea>
               </div>
             </div>
           </div>
@@ -930,6 +1192,10 @@
     function updateTempSlot(idx, field, value) {
       tempModalSlots[idx][field] = value;
       if (field === "type") renderModalSlotsList();
+    }
+
+    function updateTempSlotSlogans(idx, rawText) {
+      tempModalSlots[idx].slogans = rawText.split("\n");
     }
 
     function addScheduleSlot() {
@@ -945,7 +1211,7 @@
         name: "新科目",
         start: defaultStart,
         end: defaultEnd,
-        slogan: ""
+        slogans: ["寫好的請仔細檢查", "記得檢查姓名與座號"]
       });
       renderModalSlotsList();
     }
@@ -965,11 +1231,13 @@
     }
 
     function saveSettingsFromModal() {
-      const titleVal = document.getElementById("input-exam-title").value.trim() || "考程表";
-      const endSloganVal = document.getElementById("input-end-slogan").value.trim() || DEFAULT_CONFIG.allDoneSlogan;
+      const subtitleVal = document.getElementById("input-exam-subtitle").value.trim();
+      const rotateSecVal = Math.max(2, Math.min(60, Number(document.getElementById("input-rotate-sec").value) || 6));
+      const fontScaleVal = Number(document.getElementById("input-font-scale").value) || 100;
+      const endSlogansRaw = document.getElementById("input-end-slogans").value;
+      const endSlogansArr = endSlogansRaw.split("\n").map(s => s.trim()).filter(Boolean);
       const showSecVal = document.getElementById("input-show-seconds").checked;
 
-      // 驗證每個時段起訖時間合理性
       for (let i = 0; i < tempModalSlots.length; i++) {
         const s = tempModalSlots[i];
         if (!s.name.trim()) {
@@ -980,13 +1248,17 @@
           showToast(`「${s.name}」的結束時間必須晚於開始時間`);
           return;
         }
+        s.slogans = (s.slogans || []).map(line => line.trim()).filter(Boolean);
       }
 
-      config.examTitle = titleVal;
-      config.allDoneSlogan = endSloganVal;
+      config.examSubtitle = subtitleVal;
+      config.rotateIntervalSec = rotateSecVal;
+      config.fontScalePercent = fontScaleVal;
+      config.allDoneSlogans = endSlogansArr.length > 0 ? endSlogansArr : DEFAULT_CONFIG.allDoneSlogans;
       config.showSeconds = showSecVal;
       config.slots = tempModalSlots;
 
+      lastRenderedSloganKey = "";
       saveConfigToStorage();
       closeSettingsModal();
       updateBoard();
@@ -998,29 +1270,36 @@
 
     function loadDefaultPreset() {
       tempModalSlots = JSON.parse(JSON.stringify(DEFAULT_CONFIG.slots));
-      document.getElementById("input-exam-title").value = DEFAULT_CONFIG.examTitle;
-      document.getElementById("input-end-slogan").value = DEFAULT_CONFIG.allDoneSlogan;
+      document.getElementById("input-exam-subtitle").value = DEFAULT_CONFIG.examSubtitle;
+      document.getElementById("input-rotate-sec").value = DEFAULT_CONFIG.rotateIntervalSec;
+      document.getElementById("input-font-scale").value = String(DEFAULT_CONFIG.fontScalePercent);
+      document.getElementById("input-end-slogans").value = DEFAULT_CONFIG.allDoneSlogans.join("\n");
       document.getElementById("input-show-seconds").checked = DEFAULT_CONFIG.showSeconds;
       renderModalSlotsList();
-      showToast("已載入預設範本，請按「儲存並套用設定」");
+      showToast("已載入預設範例考程，請點擊「儲存並套用設定」");
     }
 
     // 匯出 JSON 設定檔
     function exportConfigJSON() {
       const exportData = {
-        examTitle: document.getElementById("input-exam-title").value.trim() || "考程表",
-        allDoneSlogan: document.getElementById("input-end-slogan").value.trim() || DEFAULT_CONFIG.allDoneSlogan,
+        examSubtitle: document.getElementById("input-exam-subtitle").value.trim(),
+        rotateIntervalSec: Math.max(2, Number(document.getElementById("input-rotate-sec").value) || 6),
+        fontScalePercent: Number(document.getElementById("input-font-scale").value) || 100,
         showSeconds: document.getElementById("input-show-seconds").checked,
-        slots: tempModalSlots
+        allDoneSlogans: document.getElementById("input-end-slogans").value.split("\n").map(s => s.trim()).filter(Boolean),
+        slots: tempModalSlots.map(s => ({
+          ...s,
+          slogans: (s.slogans || []).map(l => l.trim()).filter(Boolean)
+        }))
       };
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${exportData.examTitle}_設定備份.json`;
+      a.download = `考程表_設定備份.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("已匯出考程表設定檔");
+      showToast("已匯出 JSON 備份檔");
     }
 
     // 匯入 JSON 設定檔
@@ -1034,10 +1313,18 @@
           if (!imported || !Array.isArray(imported.slots)) {
             throw new Error("格式不符");
           }
-          document.getElementById("input-exam-title").value = imported.examTitle || "考程表";
-          document.getElementById("input-end-slogan").value = imported.allDoneSlogan || DEFAULT_CONFIG.allDoneSlogan;
+          document.getElementById("input-exam-subtitle").value = imported.examSubtitle || "";
+          document.getElementById("input-rotate-sec").value = imported.rotateIntervalSec || 6;
+          document.getElementById("input-font-scale").value = String(imported.fontScalePercent || 100);
+          const importedEndSlogans = Array.isArray(imported.allDoneSlogans)
+            ? imported.allDoneSlogans
+            : (imported.allDoneSlogan ? [imported.allDoneSlogan] : DEFAULT_CONFIG.allDoneSlogans);
+          document.getElementById("input-end-slogans").value = importedEndSlogans.join("\n");
           document.getElementById("input-show-seconds").checked = Boolean(imported.showSeconds);
-          tempModalSlots = imported.slots;
+          tempModalSlots = imported.slots.map(s => ({
+            ...s,
+            slogans: Array.isArray(s.slogans) ? s.slogans : (s.slogan ? [s.slogan] : [])
+          }));
           renderModalSlotsList();
           showToast("匯入成功！請點擊「儲存並套用設定」");
         } catch (err) {
@@ -1048,7 +1335,7 @@
       reader.readAsText(file);
     }
 
-    // 初始化啟動
+    // 啟動看板
     updateBoard();
     setInterval(updateBoard, 1000);
   </script>
