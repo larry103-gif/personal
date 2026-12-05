@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>政治諷刺街機合集 - Fool CCP</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --panel-color: #16213e;
+            --accent-color: #e94560;
+            --text-color: #ffffff;
+            --gold-color: #ffd700;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+        }
+        header {
+            width: 100%;
+            background-color: var(--panel-color);
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        h1 {
+            margin: 0 0 15px 0;
+            font-size: 24px;
+            color: var(--gold-color);
+            letter-spacing: 2px;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button.tab-btn {
+            background-color: #0f3460;
+            color: white;
+            border: 2px solid transparent;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        button.tab-btn:hover {
+            background-color: #1f4068;
+        }
+        button.tab-btn.active {
+            background-color: var(--accent-color);
+            border-color: var(--gold-color);
+        }
+        .game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            width: 90%;
+            max-width: 600px;
+            background-color: var(--panel-color);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+        .game-container.active {
+            display: flex;
+        }
+        canvas {
+            background-color: #2b2d42;
+            border: 3px solid #8d99ae;
+            border-radius: 8px;
+            cursor: pointer;
+            max-width: 100%;
+        }
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .action-btn {
+            background-color: #2a9d8f;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .action-btn:hover {
+            background-color: #21867a;
+        }
+        .action-btn.danger {
+            background-color: #e76f51;
+        }
+        .status-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .instructions {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #a8dadc;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🎮 政治諷刺街機合集</h1>
+    <nav>
+        <button class="tab-btn active" onclick="switchGame(1)">🐶 遊戲一：遛狗模擬器</button>
+        <button class="tab-btn" onclick="switchGame(2)">🔨 遊戲二：清零打地鼠</button>
+        <button class="tab-btn" onclick="switchGame(3)">✈️ 遊戲三：瘋狂加速師</button>
+    </nav>
+</header>
+
+<!-- 遊戲一：遛狗模擬器 -->
+<div id="game1" class="game-container active">
+    <div class="status-bar">
+        <span>馴服度: <span id="g1-score" style="color:var(--gold-color)">0</span></span>
+        <span>稱號: <span id="g1-rank" style="color:#4cc9f0">街頭流浪犬</span></span>
+    </div>
+    <canvas id="canvas1" width="500" height="350"></canvas>
+    <div class="controls">
+        <button class="action-btn" onclick="g1Feed()">🍯 餵食蜂蜜/骨頭</button>
+        <button class="action-btn" onclick="g1Bark()">📢 喊口號 (沒有!通過!)</button>
+        <button class="action-btn danger" onclick="g1Spin()">🔄 原地轉圈圈</button>
+    </div>
+    <div class="instructions">提示：在畫布上「按住滑鼠並拖曳」可以牽著繩子遛牠！</div>
+</div>
+
+<!-- 遊戲二：清零打地鼠 -->
+<div id="game2" class="game-container">
+    <div class="status-bar">
+        <span>得分: <span id="g2-score" style="color:var(--gold-color)">0</span></span>
+        <span>剩餘時間: <span id="g2-time" style="color:#e94560">30</span>s</span>
+    </div>
+    <canvas id="canvas2" width="500" height="350"></canvas>
+    <div class="controls">
+        <button class="action-btn" id="g2-start-btn" onclick="g2Start()">▶️ 開始清零行動</button>
+    </div>
+    <div class="instructions">點擊冒出來的目標 (+100分)，小心不要打到「404炸彈」(-150分)！</div>
+</div>
+
+<!-- 遊戲三：瘋狂加速師 -->
+<div id="game3" class="game-container">
+    <div class="status-bar">
+        <span>加速里程: <span id="g3-score" style="color:var(--gold-color)">0</span> km</span>
+        <span>最高紀錄: <span id="g3-best" style="color:#4cc9f0">0</span> km</span>
+    </div>
+    <canvas id="canvas3" width="500" height="350"></canvas>
+    <div class="controls">
+        <button class="action-btn" onclick="g3Reset()">🔄 重新倒車/加速</button>
+    </div>
+    <div class="instructions">點擊畫布或按「空白鍵 (Space)」向上飛起，閃避紅色防火牆！</div>
+</div>
+
+<script>
+    // ==========================================
+    // 【自訂頭像設定區】
+    // 如果你想換成自己準備的去背頭像，請將圖片轉成 Base64 字串，
+    // 並貼在下方引號內（例如: "data:image/png;base64,iVBORw0KGgo..."）
+    // 留空則預設使用內建的 Q 版小熊狗繪圖。
+    // ==========================================
+    const CUSTOM_AVATAR_BASE64 = ""; 
+
+    const customImg = new Image();
+    let useCustomImg = false;
+    if (CUSTOM_AVATAR_BASE64.startsWith("data:image")) {
+        customImg.src = CUSTOM_AVATAR_BASE64;
+        customImg.onload = () => { useCustomImg = true; };
+    }
+
+    // 繪製角色頭像的共用函式 (若無自訂圖片則繪製 Q 版維尼狗)
+    function drawCharacter(ctx, x, y, radius, isDizzy = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (useCustomImg) {
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(customImg, -radius, -radius, radius * 2, radius * 2);
+        } else {
+            // 預設繪製：黃色小熊狗 + 紅領帶
+            // 耳朵
+            ctx.fillStyle = "#e09f3e";
+            ctx.beginPath(); ctx.arc(-radius*0.7, -radius*0.7, radius*0.35, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(radius*0.7, -radius*0.7, radius*0.35, 0, Math.PI*2); ctx.fill();
+            // 臉部
+            ctx.fillStyle = "#ffcb69";
+            ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = "#b5651d"; ctx.lineWidth = 2; ctx.stroke();
+            // 眼睛
+            ctx.fillStyle = "#000";
+            if (isDizzy) {
+                ctx.font = `${radius*0.5}px Arial`;
+                ctx.fillText("X", -radius*0.5, -radius*0.1);
+                ctx.fillText("X", radius*0.2, -radius*0.1);
+            } else {
+                ctx.beginPath(); ctx.arc(-radius*0.35, -radius*0.2, radius*0.12, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(radius*0.35, -radius*0.2, radius*0.12, 0, Math.PI*2); ctx.fill();
+            }
+            // 鼻子與嘴巴
+            ctx.fillStyle = "#5c3a21";
+            ctx.beginPath(); ctx.ellipse(0, radius*0.15, radius*0.2, radius*0.13, 0, 0, Math.PI*2); ctx.fill();
+            // 紅領帶/項圈
+            ctx.fillStyle = "#d90429";
+            ctx.fillRect(-radius*0.6, radius*0.85, radius*1.2, radius*0.25);
+        }
+        ctx.restore();
+    }
+
+    // 簡易 Web Audio API 音效合成器 (無需外部檔案)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // 分頁切換邏輯
+    let currentTab = 1;
+    function switchGame(num) {
+        currentTab = num;
+        document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+            btn.classList.toggle('active', idx + 1 === num);
+        });
+        document.querySelectorAll('.game-container').forEach((div, idx) => {
+            div.classList.toggle('active', idx + 1 === num);
+        });
+        if (num !== 2 && g2Timer) clearInterval(g2Timer);
+    }
+
+    // ==========================================
+    // 遊戲一：遛狗模擬器邏輯
+    // ==========================================
+    const c1 = document.getElementById('canvas1');
+    const ctx1 = c1.getContext('2d');
+    let g1Score = 0;
+    let dog = { x: 250, y: 200, targetX: 250, targetY: 200, angle: 0, spinTime: 0, msg: "", msgTime: 0 };
+    let leash = { active: false, x: 250, y: 100 };
+    let treats = [];
+
+    function updateG1Rank() {
+        const ranks = ["街頭流浪犬", "忠誠小粉紅", "網信辦守門犬", "戰狼外交官", "終身總加速師"];
+        let idx = Math.min(Math.floor(g1Score / 50), ranks.length - 1);
+        document.getElementById('g1-rank').innerText = ranks[idx];
+        document.getElementById('g1-score').innerText = g1Score;
+    }
+
+    function g1Feed() {
+        treats.push({ x: Math.random() * 400 + 50, y: Math.random() * 200 + 100 });
+        playTone(523.25, 'sine', 0.15);
+    }
+
+    function g1Bark() {
+        const quotes = ["汪！沒有！", "汪！沒有！", "汪汪！通過！", "親自指揮！", "加速倒車！"];
+        dog.msg = quotes[Math.floor(Math.random() * quotes.length)];
+        dog.msgTime = 90;
+        g1Score += 5;
+        updateG1Rank();
+        playTone(300, 'sawtooth', 0.2);
+    }
+
+    function g1Spin() {
+        dog.spinTime = 60;
+        dog.msg = "暈頭轉向中...";
+        dog.msgTime = 60;
+        g1Score += 10;
+        updateG1Rank();
+        playTone(600, 'triangle', 0.3);
+    }
+
+    c1.addEventListener('mousedown', (e) => {
+        const rect = c1.getBoundingClientRect();
+        leash.active = true;
+        leash.x = e.clientX - rect.left;
+        leash.y = e.clientY - rect.top;
+    });
+    c1.addEventListener('mousemove', (e) => {
+        if (leash.active) {
+            const rect = c1.getBoundingClientRect();
+            leash.x = e.clientX - rect.left;
+            leash.y = e.clientY - rect.top;
+            dog.targetX = leash.x;
+            dog.targetY = leash.y + 40;
+            g1Score += 0.1;
+            if (Math.floor(g1Score) % 5 === 0) updateG1Rank();
+        }
+    });
+    window.addEventListener('mouseup', () => { leash.active = false; });
+
+    function loopGame1() {
+        if (currentTab === 1) {
+            ctx1.clearRect(0, 0, c1.width, c1.height);
+            // 草地背景
+            ctx1.fillStyle = "#2b9348";
+            ctx1.fillRect(0, 0, c1.width, c1.height);
+
+            // 尋找食物
+            if (treats.length > 0) {
+                dog.targetX = treats[0].x;
+                dog.targetY = treats[0].y;
+                if (Math.hypot(dog.x - treats[0].x, dog.y - treats[0].y) < 20) {
+                    treats.shift();
+                    g1Score += 15;
+                    dog.msg = "真香！忠誠度+15";
+                    dog.msgTime = 60;
+                    updateG1Rank();
+                    playTone(784, 'sine', 0.2);
+                }
+            }
+
+            // 移動平滑化
+            dog.x += (dog.targetX - dog.x) * 0.08;
+            dog.y += (dog.targetY - dog.y) * 0.08;
+
+            // 畫食物
+            ctx1.font = "24px Arial";
+            treats.forEach(t => ctx1.fillText("🦴", t.x - 12, t.y + 8));
+
+            // 畫牽繩
+            if (leash.active) {
+                ctx1.strokeStyle = "#ffd166";
+                ctx1.lineWidth = 4;
+                ctx1.beginPath();
+                ctx1.moveTo(leash.x, leash.y);
+                ctx1.lineTo(dog.x, dog.y + 20);
+                ctx1.stroke();
+                ctx1.fillStyle = "#ef476f";
+                ctx1.beginPath(); ctx1.arc(leash.x, leash.y, 8, 0, Math.PI*2); ctx1.fill();
+            }
+
+            // 畫狗狗
+            ctx1.save();
+            ctx1.translate(dog.x, dog.y);
+            if (dog.spinTime > 0) {
+                dog.angle += 0.3;
+                dog.spinTime--;
+                ctx1.rotate(dog.angle);
+            }
+            drawCharacter(ctx1, 0, 0, 35, dog.spinTime > 0);
+            ctx1.restore();
+
+            // 對話框
+            if (dog.msgTime > 0) {
+                dog.msgTime--;
+                ctx1.fillStyle = "white";
+                ctx1.fillRect(dog.x - 60, dog.y - 75, 120, 30);
+                ctx1.fillStyle = "black";
+                ctx1.font = "bold 13px Arial";
+                ctx1.textAlign = "center";
+                ctx1.fillText(dog.msg, dog.x, dog.y - 55);
+            }
+        }
+        requestAnimationFrame(loopGame1);
+    }
+    loopGame1();
+
+    // ==========================================
+    // 遊戲二：清零打地鼠邏輯
+    // ==========================================
+    const c2 = document.getElementById('canvas2');
+    const ctx2 = c2.getContext('2d');
+    let g2Score = 0, g2Time = 30, g2Running = false, g2Timer = null;
+    let holes = [];
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            holes.push({ x: 110 + c * 140, y: 80 + r * 100, state: 0, type: 'target', timer: 0 });
+        }
+    }
+
+    function g2Start() {
+        if (g2Running) return;
+        g2Score = 0; g2Time = 30; g2Running = true;
+        document.getElementById('g2-score').innerText = g2Score;
+        document.getElementById('g2-time').innerText = g2Time;
+        holes.forEach(h => h.state = 0);
+
+        g2Timer = setInterval(() => {
+            g2Time--;
+            document.getElementById('g2-time').innerText = g2Time;
+            if (g2Time <= 0) {
+                clearInterval(g2Timer);
+                g2Running = false;
+                alert(`時間到！你的清零總得分為：${g2Score} 分！`);
+            }
+        }, 1000);
+    }
+
+    c2.addEventListener('mousedown', (e) => {
+        if (!g2Running) return;
+        const rect = c2.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        holes.forEach(h => {
+            if (h.state === 1 && Math.hypot(mx - h.x, my - h.y) < 40) {
+                if (h.type === 'target') {
+                    g2Score += 100;
+                    h.state = 2; // 暈眩狀態
+                    h.timer = 20;
+                    playTone(440, 'square', 0.1);
+                } else {
+                    g2Score = Math.max(0, g2Score - 150);
+                    h.state = 0;
+                    playTone(150, 'sawtooth', 0.3);
+                }
+                document.getElementById('g2-score').innerText = g2Score;
+            }
+        });
+    });
+
+    function loopGame2() {
+        if (currentTab === 2) {
+            ctx2.clearRect(0, 0, c2.width, c2.height);
+            ctx2.fillStyle = "#3d405b";
+            ctx2.fillRect(0, 0, c2.width, c2.height);
+
+            if (g2Running && Math.random() < 0.06) {
+                let emptyHoles = holes.filter(h => h.state === 0);
+                if (emptyHoles.length > 0) {
+                    let h = emptyHoles[Math.floor(Math.random() * emptyHoles.length)];
+                    h.state = 1;
+                    h.type = Math.random() < 0.25 ? 'bomb' : 'target';
+                    h.timer = Math.max(35, 70 - Math.floor(g2Score / 200) * 5); // 隨分數加速
+                }
+            }
+
+            holes.forEach(h => {
+                // 畫地洞
+                ctx2.fillStyle = "#1d1e2c";
+                ctx2.beginPath(); ctx2.ellipse(h.x, h.y + 20, 45, 18, 0, 0, Math.PI*2); ctx2.fill();
+
+                if (h.state > 0) {
+                    h.timer--;
+                    if (h.timer <= 0) h.state = 0;
+
+                    if (h.type === 'target') {
+                        drawCharacter(ctx2, h.x, h.y - 5, 30, h.state === 2);
+                    } else {
+                        ctx2.font = "45px Arial";
+                        ctx2.textAlign = "center";
+                        ctx2.fillText("💣", h.x, h.y + 10);
+                        ctx2.fillStyle = "white";
+                        ctx2.font = "bold 12px Arial";
+                        ctx2.fillText("404", h.x, h.y + 25);
+                    }
+                }
+            });
+        }
+        requestAnimationFrame(loopGame2);
+    }
+    loopGame2();
+
+    // ==========================================
+    // 遊戲三：瘋狂加速師 (Flappy) 邏輯
+    // ==========================================
+    const c3 = document.getElementById('canvas3');
+    const ctx3 = c3.getContext('2d');
+    let bird = { x: 100, y: 175, vy: 0, radius: 22 };
+    let pipes = [];
+    let g3Score = 0, g3Best = 0, g3Over = false, g3Frame = 0;
+
+    function g3Reset() {
+        bird.y = 175; bird.vy = 0;
+        pipes = []; g3Score = 0; g3Over = false; g3Frame = 0;
+        document.getElementById('g3-score').innerText = 0;
+    }
+
+    function g3Jump() {
+        if (currentTab !== 3) return;
+        if (g3Over) {
+            g3Reset();
+        } else {
+            bird.vy = -5.5;
+            playTone(500, 'sine', 0.1);
+        }
+    }
+
+    c3.addEventListener('mousedown', g3Jump);
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && currentTab === 3) {
+            e.preventDefault();
+            g3Jump();
+        }
+    });
+
+    function loopGame3() {
+        if (currentTab === 3) {
+            ctx3.clearRect(0, 0, c3.width, c3.height);
+            // 天空背景
+            ctx3.fillStyle = "#1d3557";
+            ctx3.fillRect(0, 0, c3.width, c3.height);
+
+            if (!g3Over) {
+                g3Frame++;
+                bird.vy += 0.28; // 重力
+                bird.y += bird.vy;
+
+                // 生成防火牆柱子
+                if (g3Frame % 95 === 0) {
+                    let gap = 115;
+                    let topH = Math.random() * (c3.height - gap - 80) + 40;
+                    pipes.push({ x: c3.width, top: topH, bottom: topH + gap, passed: false });
+                }
+
+                // 邊界檢查
+                if (bird.y + bird.radius > c3.height || bird.y - bird.radius < 0) {
+                    g3Over = true;
+                    playTone(120, 'sawtooth', 0.4);
+                }
+            }
+
+            // 繪製與更新柱子
+            pipes.forEach(p => {
+                if (!g3Over) p.x -= 2.8;
+                ctx3.fillStyle = "#e63946"; // 紅色防火牆
+                ctx3.fillRect(p.x, 0, 50, p.top);
+                ctx3.fillRect(p.x, p.bottom, 50, c3.height - p.bottom);
+
+                // 柱子文字
+                ctx3.fillStyle = "white";
+                ctx3.font = "bold 12px Arial";
+                ctx3.textAlign = "center";
+                ctx3.fillText("GFW", p.x + 25, p.top - 10);
+                ctx3.fillText("清零", p.x + 25, p.bottom + 20);
+
+                // 碰撞判定
+                if (bird.x + bird.radius - 4 > p.x && bird.x - bird.radius + 4 < p.x + 50) {
+                    if (bird.y - bird.radius + 4 < p.top || bird.y + bird.radius - 4 > p.bottom) {
+                        g3Over = true;
+                        playTone(120, 'sawtooth', 0.4);
+                    }
+                }
+
+                // 計分
+                if (!p.passed && p.x + 50 < bird.x) {
+                    p.passed = true;
+                    g3Score += 10;
+                    document.getElementById('g3-score').innerText = g3Score;
+                    if (g3Score > g3Best) {
+                        g3Best = g3Score;
+                        document.getElementById('g3-best').innerText = g3Best;
+                    }
+                    playTone(660, 'sine', 0.1);
+                }
+            });
+            pipes = pipes.filter(p => p.x > -60);
+
+            // 畫玩家角色
+            drawCharacter(ctx3, bird.x, bird.y, bird.radius, g3Over);
+
+            if (g3Over) {
+                ctx3.fillStyle = "rgba(0,0,0,0.7)";
+                ctx3.fillRect(0, 0, c3.width, c3.height);
+                ctx3.fillStyle = "#ffd700";
+                ctx3.font = "bold 28px Arial";
+                ctx3.textAlign = "center";
+                ctx3.fillText("撞上防火牆，倒車結束！", c3.width/2, c3.height/2 - 10);
+                ctx3.fillStyle = "white";
+                ctx3.font = "16px Arial";
+                ctx3.fillText("點擊畫面或按空白鍵重新開始", c3.width/2, c3.height/2 + 25);
+            }
+        }
+        requestAnimationFrame(loopGame3);
+    }
+    loopGame3();
+</script>
+
+</body>
+</html>
