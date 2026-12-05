@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>黑洞大作戰 - Black Hole IO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0f19;
+      color: #f8fafc;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.6);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(129, 140, 248, 0.9);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(139, 92, 246, 0.5); }
+      50% { box-shadow: 0 0 32px rgba(56, 189, 248, 0.85); }
+    }
+    .glow-btn {
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 遊戲主畫布 -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 遊戲內 HUD 介面 -->
+  <div id="hudLayer" class="fixed inset-0 pointer-events-none hidden flex-col justify-between p-3 sm:p-5 z-10">
+    <!-- 上方資訊列 -->
+    <div class="flex items-start justify-between gap-2">
+      <!-- 左上：返回主選單與目前狀態 -->
+      <div class="flex flex-col gap-2 pointer-events-auto">
+        <button id="btnBackToMenu" class="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-slate-900/85 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold border border-slate-700 shadow-lg transition flex items-center gap-1.5">
+          <span>⬅</span> <span>返回主選單</span>
+        </button>
+        <div class="glass-panel rounded-xl px-3 py-2 text-xs sm:text-sm shadow-lg">
+          <div class="text-slate-400 text-[11px]">目前地圖 / 模式</div>
+          <div id="hudMapMode" class="font-bold text-indigo-300 truncate max-w-[160px] sm:max-w-[220px]">台北城市街頭 · 一般模式</div>
+          <div class="mt-1 flex items-center gap-3">
+            <span>積分：<strong id="hudScore" class="text-amber-400">0</strong></span>
+            <span>半徑：<strong id="hudSize" class="text-emerald-400">28</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中上：計時器 -->
+      <div class="glass-panel rounded-2xl px-4 py-2 sm:px-6 sm:py-2.5 text-center shadow-xl border border-indigo-500/30">
+        <div class="text-[10px] sm:text-xs text-slate-400 tracking-wider uppercase">剩餘時間</div>
+        <div id="hudTimer" class="text-xl sm:text-3xl font-black text-white tracking-wider">02:00</div>
+      </div>
+
+      <!-- 右上：即時排行榜 -->
+      <div class="glass-panel rounded-xl p-2.5 sm:p-3.5 w-36 sm:w-52 shadow-xl">
+        <div class="text-xs sm:text-sm font-black text-amber-400 mb-1.5 flex items-center justify-between">
+          <span>🏆 吞噬排行榜</span>
+        </div>
+        <div id="leaderboardList" class="space-y-1 text-[11px] sm:text-xs"></div>
+      </div>
+    </div>
+
+    <!-- 中央提示訊息（例如復活倒數或狀態提示） -->
+    <div id="centerBanner" class="self-center hidden glass-panel rounded-2xl px-6 py-4 text-center shadow-2xl border border-amber-400/50">
+      <div id="centerBannerTitle" class="text-lg sm:text-2xl font-black text-amber-400">你被吞噬了！</div>
+      <div id="centerBannerSub" class="text-xs sm:text-sm text-slate-200 mt-1">無限模式：2 秒後自動復活...</div>
+    </div>
+
+    <!-- 下方操作提示 -->
+    <div class="self-center glass-panel rounded-full px-4 py-1.5 text-[11px] sm:text-xs text-slate-300 shadow-md">
+      滑鼠移動 / 觸控拖曳 / WASD 方向鍵控制黑洞移動 · 吞噬比你小的物體變大！
+    </div>
+  </div>
+
+  <!-- 主選單覆蓋層 -->
+  <div id="mainMenu" class="fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md overflow-y-auto">
+    <div class="glass-panel w-full max-w-5xl rounded-3xl p-4 sm:p-7 shadow-2xl border border-indigo-500/30 my-auto max-h-[95vh] flex flex-col">
+      
+      <!-- 標題列 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/70">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-block w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-400 shadow-lg shadow-indigo-500/50 border-2 border-white/40"></span>
+            <h1 class="text-2xl sm:text-4xl font-black bg-gradient-to-r from-cyan-300 via-indigo-300 to-purple-300 bg-clip-text text-transparent">
+              黑洞大作戰
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">吞噬整座城市與世界！玩過全部 12 張地圖即可解鎖神秘世界</p>
+        </div>
+
+        <!-- 玩家暱稱與解鎖進度 -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5">
+            <span class="text-xs text-slate-400 mr-2">玩家名稱</span>
+            <input id="playerNameInput" type="text" maxlength="12" value="黑洞霸主" class="bg-transparent text-sm font-bold text-white focus:outline-none w-24 sm:w-28" />
+          </div>
+          <div class="bg-indigo-950/80 border border-indigo-500/40 rounded-xl px-3 py-1.5 text-xs">
+            <span class="text-indigo-300">解鎖進度：</span>
+            <strong id="unlockProgressText" class="text-amber-400 font-black">0 / 12</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選單內容捲動區 -->
+      <div class="overflow-y-auto pr-1 py-4 space-y-5 flex-1">
+        
+        <!-- 步驟一：選擇遊戲模式 -->
+        <div>
+          <h2 class="text-sm sm:text-base font-black text-cyan-300 mb-2.5 flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 text-xs">1</span>
+            選擇遊戲模式
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <!-- 模式 1：一般模式 -->
+            <button type="button" data-mode="classic" class="mode-card text-left p-3.5 rounded-2xl border-2 border-indigo-500 bg-indigo-950/50 transition hover:scale-[1.01]">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-base text-white">1. 一般模式</span>
+                <span class="text-lg">⚔️</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">限時 2 分鐘標準競技！大黑洞可以吞噬比自己小的其他玩家與 AI。</p>
+            </button>
+
+            <!-- 模式 2：無敵模式 -->
+            <button type="button" data-mode="invincible" class="mode-card text-left p-3.5 rounded-2xl border-2 border-slate-700/80 bg-slate-900/60 hover:border-emerald-400/70 transition hover:scale-[1.01]">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-base text-emerald-300">2. 無敵模式</span>
+                <span class="text-lg">🛡️</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">和平吞噬！所有玩家與 AI 之間<strong class="text-emerald-300">不能互相吞噬</strong>，專心比拼吞噬建築物分數。</p>
+            </button>
+
+            <!-- 模式 3：無限模式 -->
+            <button type="button" data-mode="infinite" class="mode-card text-left p-3.5 rounded-2xl border-2 border-slate-700/80 bg-slate-900/60 hover:border-amber-400/70 transition hover:scale-[1.01]">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-base text-amber-300">3. 無限模式</span>
+                <span class="text-lg">♾️</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">被吃掉可<strong class="text-amber-300">無限次復活</strong>繼續戰！可在下方自訂有限時間。</p>
+            </button>
+          </div>
+
+          <!-- 無限模式專屬時間設定列 -->
+          <div id="infiniteTimeOptions" class="hidden mt-3 p-3 rounded-2xl bg-amber-950/30 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-amber-300">⏱️ 無限模式時間限制：</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-time="60" class="time-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600">1 分鐘</button>
+              <button type="button" data-time="180" class="time-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-300">3 分鐘</button>
+              <button type="button" data-time="300" class="time-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600">5 分鐘</button>
+              <button type="button" data-time="600" class="time-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600">10 分鐘</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步驟二：選擇地圖 -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm sm:text-base font-black text-purple-300 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-xs">2</span>
+              選擇世界地圖（1 ~ 12 關 + 隱藏地圖）
+            </h2>
+            <div class="flex items-center gap-2">
+              <button id="btnResetProgress" type="button" class="text-[11px] text-slate-400 hover:text-rose-400 underline">重置紀錄</button>
+              <button id="btnUnlockAllTest" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30">一鍵解鎖測試</button>
+            </div>
+          </div>
+          
+          <!-- 13 張地圖網格 -->
+          <div id="mapGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3"></div>
+        </div>
+
+      </div>
+
+      <!-- 底部開始按鈕 -->
+      <div class="pt-3 border-t border-slate-700/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-xs text-slate-300">
+          已選地圖：<strong id="selectedMapLabel" class="text-cyan-300">1. 台北城市街頭</strong> ｜ 
+          模式：<strong id="selectedModeLabel" class="text-indigo-300">一般模式</strong>
+        </div>
+        <button id="btnStartGame" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-base sm:text-lg tracking-wide shadow-xl glow-btn transition transform active:scale-95">
+          🚀 開始吞噬！
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 結算畫面 Modal -->
+  <div id="gameOverModal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border border-indigo-500/40">
+      <div class="text-4xl mb-2" id="endEmoji">🏆</div>
+      <h2 id="endTitle" class="text-2xl sm:text-3xl font-black text-white">時間到！戰果結算</h2>
+      <p id="endSubtitle" class="text-xs sm:text-sm text-indigo-300 mt-1">台北城市街頭 · 已記錄遊玩進度</p>
+
+      <div class="grid grid-cols-3 gap-2.5 my-5">
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-slate-700/80">
+          <div class="text-[11px] text-slate-400">最終排名</div>
+          <div id="endRank" class="text-xl font-black text-amber-400 mt-0.5">#1</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-slate-700/80">
+          <div class="text-[11px] text-slate-400">吞噬積分</div>
+          <div id="endScore" class="text-xl font-black text-cyan-400 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-slate-700/80">
+          <div class="text-[11px] text-slate-400">黑洞半徑</div>
+          <div id="endSize" class="text-xl font-black text-emerald-400 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- 解鎖提示橫幅 -->
+      <div id="unlockNotification" class="hidden mb-4 p-3 rounded-2xl bg-gradient-to-r from-emerald-900/80 to-teal-900/80 border border-emerald-400/50 text-xs sm:text-sm text-emerald-200 font-bold">
+        🎉 恭喜！你已玩過前面所有 12 張地圖，正式解鎖「Minecraft 世界」！
+      </div>
+
+      <div class="flex gap-3">
+        <button id="btnPlayAgain" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+          🔄 再玩一次
+        </button>
+        <button id="btnEndToMenu" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-600 transition">
+          🏠 返回主選單
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂輕量提示框（取代 alert） -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+<script>
+/**
+ * ============================================================================
+ * 黑洞大作戰 (Black Hole IO) - 完整單檔 HTML5 Canvas 遊戲
+ * 支援 GitHub Pages 靜態部署，使用 localStorage 保存地圖解鎖與遊玩進度
+ * ============================================================================
+ */
+
+// 1. 地圖資料庫定義（1~12 為一般/世界地圖，第 13 張為玩過前 12 張後解鎖的 Minecraft 世界）
+const MAPS = [
+  {
+    id: 'taipei',
+    num: 1,
+    name: '台北城市街頭',
+    region: '台灣 · 台北',
+    icon: '🏙️',
+    desc: '101摩天大樓、夜市攤販、機車陣與珍奶招牌',
+    bg: '#1e2430',
+    road: '#2d3545',
+    line: '#facc15',
+    accent: '#38bdf8',
+    theme: 'taipei'
+  },
+  {
+    id: 'sf',
+    num: 2,
+    name: '舊金山城市街頭',
+    region: '美國 · 舊金山',
+    icon: '🌉',
+    desc: '金門大橋紅鋼架、噹噹車與維多利亞斜坡房屋',
+    bg: '#232931',
+    road: '#393e46',
+    line: '#f8fafc',
+    accent: '#ef4444',
+    theme: 'sf'
+  },
+  {
+    id: 'la',
+    num: 3,
+    name: '洛杉磯城市街頭',
+    region: '美國 · 洛杉磯',
+    icon: '🌴',
+    desc: '好萊塢山莊、高聳棕櫚樹、海灘跑車與片場',
+    bg: '#2d2a24',
+    road: '#403d35',
+    line: '#fbbf24',
+    accent: '#f97316',
+    theme: 'la'
+  },
+  {
+    id: 'ny',
+    num: 4,
+    name: '紐約城市街頭',
+    region: '美國 · 紐約',
+    icon: '🗽',
+    desc: '帝國大廈群、黃色計程車、熱狗攤與中央公園樹林',
+    bg: '#1c2026',
+    road: '#2b303a',
+    line: '#eab308',
+    accent: '#fde047',
+    theme: 'ny'
+  },
+  {
+    id: 'tokyo',
+    num: 5,
+    name: '東京城市街頭',
+    region: '日本 · 東京',
+    icon: '🗼',
+    desc: '東京鐵塔、澀谷十字路口、自動販賣機與櫻花樹',
+    bg: '#22222b',
+    road: '#32323e',
+    line: '#ffffff',
+    accent: '#f472b6',
+    theme: 'tokyo'
+  },
+  {
+    id: 'osaka',
+    num: 6,
+    name: '大阪城市街頭',
+    region: '日本 · 大阪',
+    icon: '🏯',
+    desc: '大阪城天守閣、章魚燒攤位、道頓堀霓虹招牌',
+    bg: '#242029',
+    road: '#352f3d',
+    line: '#fb923c',
+    accent: '#fb7185',
+    theme: 'osaka'
+  },
+  {
+    id: 'kl',
+    num: 7,
+    name: '吉隆坡城市街頭',
+    region: '馬來西亞 · 吉隆坡',
+    icon: '🕌',
+    desc: '雙子星銀色雙塔、熱帶椰林與南洋美食大排檔',
+    bg: '#1c2624',
+    road: '#2a3835',
+    line: '#34d399',
+    accent: '#2dd4bf',
+    theme: 'kl'
+  },
+  {
+    id: 'dubai',
+    num: 8,
+    name: '杜拜城市街頭',
+    region: '阿聯酋 · 杜拜',
+    icon: '🏜️',
+    desc: '哈里發塔超摩天大樓、黃金穹頂與沙漠綠洲超跑',
+    bg: '#382f22',
+    road: '#4a3f2f',
+    line: '#fcd34d',
+    accent: '#fbbf24',
+    theme: 'dubai'
+  },
+  {
+    id: 'farm',
+    num: 9,
+    name: '農村',
+    region: '田園鄉村',
+    icon: '🚜',
+    desc: '紅色大穀倉、曳引機、稻草捲、風車與乳牛群',
+    bg: '#2c4c2b',
+    road: '#6b533b',
+    line: '#8c6d4f',
+    accent: '#84cc16',
+    theme: 'farm'
+  },
+  {
+    id: 'harbor',
+    num: 10,
+    name: '港邊',
+    region: '海港碼頭',
+    icon: '🚢',
+    desc: '彩色貨櫃堆、大型起重機、燈塔、貨輪與木棧道',
+    bg: '#16324f',
+    road: '#334155',
+    line: '#94a3b8',
+    accent: '#38bdf8',
+    theme: 'harbor'
+  },
+  {
+    id: 'medieval',
+    num: 11,
+    name: '中世紀',
+    region: '中古王國',
+    icon: '🏰',
+    desc: '石造城堡塔樓、騎士帳篷、投石機、茅草屋與古井',
+    bg: '#323b2c',
+    road: '#57534e',
+    line: '#78716c',
+    accent: '#a8a29e',
+    theme: 'medieval'
+  },
+  {
+    id: 'europe',
+    num: 12,
+    name: '歐洲城市',
+    region: '歐陸古典廣場',
+    icon: '🏛️',
+    desc: '大笨鐘樓、石板廣場、露天咖啡傘、有軌電車與噴泉',
+    bg: '#2b2d36',
+    road: '#474a57',
+    line: '#cbd5e1',
+    accent: '#c084fc',
+    theme: 'europe'
+  },
+  {
+    id: 'minecraft',
+    num: 13,
+    name: 'Minecraft 世界',
+    region: '方塊沙盒宇宙',
+    icon: '🟩',
+    desc: '草地方塊大地、像素橡樹、苦力怕、TNT 與方塊紅磚屋！',
+    bg: '#3b8526',
+    road: '#593d29',
+    line: '#704e35',
+    accent: '#4ade80',
+    theme: 'minecraft',
+    isSecret: true
+  }
+];
+
+// 本地儲存 Key
+const STORAGE_KEY = 'blackhole_io_played_maps_v1';
+
+// 遊戲全域狀態
+const state = {
+  selectedMode: 'classic',     // 'classic' | 'invincible' | 'infinite'
+  infiniteDuration: 180,       // 無限模式自選時間（秒）
+  selectedMapId: 'taipei',
+  playedMaps: new Set(),       // 記錄已遊玩過的地圖 ID
+  isPlaying: false,
+  worldSize: 3200,             // 世界地圖邊長 (-1600 ~ +1600)
+  timeRemaining: 120,
+  lastTimestamp: 0,
+  camera: { x: 0, y: 0, zoom: 1, shake: 0 },
+  player: null,
+  bots: [],
+  props: [],                   // 地圖可吞噬物件
+  particles: [],               // 吞噬特效粒子
+  floatingTexts: [],           // 飄浮得分文字
+  keys: {},
+  pointer: { active: false, x: 0, y: 0 }
+};
+
+// DOM 元素快取
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const mainMenu = document.getElementById('mainMenu');
+const hudLayer = document.getElementById('hudLayer');
+const gameOverModal = document.getElementById('gameOverModal');
+const mapGrid = document.getElementById('mapGrid');
+
+// ============================================================================
+// 2. LocalStorage 進度管理與主選單渲染
+// ============================================================================
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      state.playedMaps = new Set(saved);
+    }
+  } catch (e) {
+    console.warn('無法讀取進度紀錄', e);
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.playedMaps]));
+  } catch (e) {
+    console.warn('無法儲存進度紀錄', e);
+  }
+}
+
+function isMinecraftUnlocked() {
+  // 檢查前面 12 張地圖是否都已遊玩過至少一次
+  const requiredMaps = MAPS.filter(m => !m.isSecret);
+  return requiredMaps.every(m => state.playedMaps.has(m.id));
+}
+
+function getPlayedBaseCount() {
+  return MAPS.filter(m => !m.isSecret && state.playedMaps.has(m.id)).length;
+}
+
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.classList.remove('hidden');
+  clearTimeout(box._timer);
+  box._timer = setTimeout(() => {
+    box.classList.add('hidden');
+  }, 2600);
+}
+
+function renderMapGrid() {
+  const unlocked = isMinecraftUnlocked();
+  const baseCount = getPlayedBaseCount();
+  document.getElementById('unlockProgressText').textContent = `${baseCount} / 12`;
+
+  mapGrid.innerHTML = '';
+  MAPS.forEach(map => {
+    const isPlayed = state.playedMaps.has(map.id);
+    const isLocked = map.isSecret && !unlocked;
+    const isSelected = state.selectedMapId === map.id;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = [
+      'relative text-left p-3 rounded-2xl border-2 transition flex flex-col justify-between min-h-[104px]',
+      isLocked
+        ? 'border-slate-800 bg-slate-900/40 opacity-75 cursor-not-allowed'
+        : isSelected
+          ? 'border-cyan-400 bg-indigo-950/75 shadow-lg shadow-cyan-500/20 scale-[1.02]'
+          : 'border-slate-700/80 bg-slate-900/65 hover:border-indigo-400/70 hover:bg-slate-800/70'
+    ].join(' ');
+
+    // 狀態標籤（已遊玩 / 未解鎖）
+    let badgeHtml = '';
+    if (isLocked) {
+      badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-950 text-rose-300 border border-rose-500/40">🔒 未解鎖</span>`;
+    } else if (isPlayed) {
+      badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40">✔ 已遊玩</span>`;
+    } else if (map.isSecret && unlocked) {
+      badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-400/50">✨ 已解鎖</span>`;
+    }
+
+    // 依照需求：未解鎖前隱藏名稱，玩過前面所有地圖解鎖後「直接寫名字 (Minecraft 世界)」
+    const displayTitle = isLocked
+      ? `${map.num}. ？？？隱藏世界`
+      : `${map.num}. ${map.name}`;
+
+    const displayDesc = isLocked
+      ? `需玩過前面全部 12 張地圖才能解鎖（目前 ${baseCount}/12）`
+      : map.desc;
+
+    card.innerHTML = `
+      <div>
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-lg">${isLocked ? '🔒' : map.icon}</span>
+          ${badgeHtml}
+        </div>
+        <div class="font-black text-xs sm:text-sm ${isLocked ? 'text-slate-400' : 'text-white'} leading-snug">
+          ${displayTitle}
+        </div>
+      </div>
+      <div class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 line-clamp-2 leading-tight">
+        ${displayDesc}
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      if (isLocked) {
+        showToast(`🔒 需先遊玩過前面 12 張地圖才能解鎖！（目前進度：${baseCount}/12）`);
+        return;
+      }
+      state.selectedMapId = map.id;
+      renderMapGrid();
+      updateSelectedSummary();
+    });
+
+    mapGrid.appendChild(card);
+  });
+}
+
+function updateSelectedSummary() {
+  const mapObj = MAPS.find(m => m.id === state.selectedMapId) || MAPS[0];
+  document.getElementById('selectedMapLabel').textContent = `${mapObj.num}. ${mapObj.name}`;
+
+  const modeNames = {
+    classic: '一般模式 (2分鐘)',
+    invincible: '無敵模式 (玩家互不吞噬)',
+    infinite: `無限模式 (無限復活 · ${Math.floor(state.infiniteDuration / 60)}分鐘)`
+  };
+  document.getElementById('selectedModeLabel').textContent = modeNames[state.selectedMode];
+}
+
+// 綁定模式選擇按鈕
+document.querySelectorAll('.mode-card').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.selectedMode = btn.dataset.mode;
+    document.querySelectorAll('.mode-card').forEach(b => {
+      b.classList.remove('border-indigo-500', 'bg-indigo-950/50');
+      b.classList.add('border-slate-700/80', 'bg-slate-900/60');
+    });
+    btn.classList.remove('border-slate-700/80', 'bg-slate-900/60');
+    btn.classList.add('border-indigo-500', 'bg-indigo-950/50');
+
+    const timeBox = document.getElementById('infiniteTimeOptions');
+    if (state.selectedMode === 'infinite') {
+      timeBox.classList.remove('hidden');
+    } else {
+      timeBox.classList.add('hidden');
+    }
+    updateSelectedSummary();
+  });
+});
+
+// 綁定無限模式時間按鈕
+document.querySelectorAll('.time-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.infiniteDuration = parseInt(btn.dataset.time, 10);
+    document.querySelectorAll('.time-btn').forEach(b => {
+      b.className = 'time-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600';
+    });
+    btn.className = 'time-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-300';
+    updateSelectedSummary();
+  });
+});
+
+// 測試一鍵解鎖與重置按鈕
+document.getElementById('btnUnlockAllTest').addEventListener('click', () => {
+  MAPS.filter(m => !m.isSecret).forEach(m => state.playedMaps.add(m.id));
+  saveProgress();
+  renderMapGrid();
+  showToast('✨ 已解鎖全部 12 張前置地圖，「Minecraft 世界」已開放！');
+});
+
+document.getElementById('btnResetProgress').addEventListener('click', () => {
+  state.playedMaps.clear();
+  if (state.selectedMapId === 'minecraft') {
+    state.selectedMapId = 'taipei';
+  }
+  saveProgress();
+  renderMapGrid();
+  updateSelectedSummary();
+  showToast('🗑️ 已重置所有地圖遊玩紀錄');
+});
+
+// ============================================================================
+// 3. 地圖物件生成系統（針對 13 張地圖量身打造專屬建築與物件）
+// ============================================================================
+
+const BOT_NAMES = [
+  '吞天巨獸', '暗物質', '星際旋渦', '宇宙吸塵器',
+  '引力奇點', '深淵行者', '夜幕獵手', '量子黑洞', '銀河霸主'
+];
+
+const BOT_COLORS = [
+  '#f43f5e', '#38bdf8', '#10b981', '#f59e0b',
+  '#a855f7', '#ec4899', '#14b8a6', '#fb923c', '#84cc16'
+];
+
+function createHoleEntity(id, name, color, isPlayer, x, y) {
+  return {
+    id,
+    name,
+    color,
+    isPlayer,
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    radius: 28,
+    score: 0,
+    alive: true,
+    respawnTimer: 0,
+    aiTarget: null,
+    aiTimer: 0
+  };
+}
+
+/**
+ * 依據所選地圖主題生成豐富多樣的建築物、車輛、植物與人物
+ */
+function generateMapProps(mapObj) {
+  const props = [];
+  const half = state.worldSize / 2 - 120;
+  const theme = mapObj.theme;
+
+  // 輔助函式：產生隨機座標（避開正中心玩家出生點）
+  function randPos(minDistFromCenter = 90) {
+    let x, y;
+    do {
+      x = (Math.random() * 2 - 1) * half;
+      y = (Math.random() * 2 - 1) * half;
+    } while (Math.hypot(x, y) < minDistFromCenter);
+    return { x, y };
+  }
+
+  // 各主題物件配方：[類型, 尺寸半徑, 高度(2.5D), 分數, 顏色1, 顏色2, 數量]
+  const recipes = {
+    taipei: [
+      ['person', 7, 14, 1, '#fcd34d', '#38bdf8', 70],
+      ['scooter', 11, 12, 2, '#ef4444', '#f8fafc', 55],
+      ['stall', 18, 20, 4, '#f97316', '#fef08a', 35],
+      ['tree', 16, 26, 3, '#15803d', '#22c55e', 45],
+      ['building', 34, 58, 12, '#475569', '#94a3b8', 26],
+      ['taipei101', 48, 115, 30, '#0ea5e9', '#bae6fd', 7]
+    ],
+    sf: [
+      ['person', 7, 14, 1, '#f472b6', '#e2e8f0', 65],
+      ['car', 14, 14, 3, '#3b82f6', '#dbeafe', 45],
+      ['cablecar', 20, 22, 5, '#dc2626', '#fbbf24', 25],
+      ['victorian', 30, 46, 10, '#f43f5e', '#fecdd3', 32],
+      ['bridge_tower', 46, 105, 28, '#b91c1c', '#ef4444', 8]
+    ],
+    la: [
+      ['person', 7, 14, 1, '#fb923c', '#fef08a', 65],
+      ['sportscar', 15, 12, 3, '#eab308', '#fef08a', 45],
+      ['palm', 15, 42, 4, '#16a34a', '#854d0e', 60],
+      ['villa', 32, 38, 10, '#f8fafc', '#38bdf8', 30],
+      ['studio', 46, 85, 25, '#6366f1', '#c7d2fe', 9]
+    ],
+    ny: [
+      ['person', 7, 14, 1, '#94a3b8', '#f8fafc', 75],
+      ['taxi', 14, 13, 3, '#facc15', '#1e293b', 55],
+      ['tree', 16, 28, 3, '#166534', '#4ade80', 40],
+      ['building', 35, 68, 14, '#334155', '#64748b', 28],
+      ['skyscraper', 48, 120, 32, '#1d4ed8', '#93c5fd', 9]
+    ],
+    tokyo: [
+      ['person', 7, 14, 1, '#f8fafc', '#38bdf8', 75],
+      ['vending', 12, 18, 2, '#ef4444', '#ffffff', 45],
+      ['sakura', 17, 28, 4, '#f472b6', '#fbcfe8', 55],
+      ['building', 34, 62, 12, '#3f3f46', '#a1a1aa', 26],
+      ['tokyotower', 46, 112, 30, '#ea580c', '#ffffff', 7]
+    ],
+    osaka: [
+      ['person', 7, 14, 1, '#fde047', '#fb7185', 70],
+      ['stall', 18, 20, 4, '#dc2626', '#fde047', 40],
+      ['neon_sign', 24, 34, 7, '#ec4899', '#22d3ee', 30],
+      ['building', 33, 55, 11, '#44403c', '#a8a29e', 25],
+      ['castle', 48, 98, 28, '#10b981', '#f8fafc', 7]
+    ],
+    kl: [
+      ['person', 7, 14, 1, '#34d399', '#fef08a', 65],
+      ['car', 14, 14, 3, '#f8fafc', '#94a3b8', 45],
+      ['palm', 16, 36, 4, '#15803d', '#4ade80', 50],
+      ['building', 34, 60, 12, '#0f766e', '#5eead4', 25],
+      ['twintower', 50, 122, 34, '#cbd5e1', '#38bdf8', 7]
+    ],
+    dubai: [
+      ['person', 7, 14, 1, '#f8fafc', '#fcd34d', 60],
+      ['sportscar', 15, 12, 3, '#ef4444', '#fbbf24', 45],
+      ['palm', 15, 35, 4, '#65a30d', '#a16207', 45],
+      ['gold_dome', 36, 54, 14, '#d97706', '#fde047', 24],
+      ['burj', 48, 132, 36, '#e2e8f0', '#38bdf8', 7]
+    ],
+    farm: [
+      ['sheep', 9, 11, 2, '#f8fafc', '#334155', 60],
+      ['hay', 14, 15, 3, '#eab308', '#ca8a04', 55],
+      ['tractor', 19, 20, 5, '#16a34a', '#facc15', 30],
+      ['tree', 18, 30, 4, '#15803d', '#86efac', 45],
+      ['barn', 38, 48, 14, '#b91c1c', '#f8fafc', 22],
+      ['windmill', 44, 88, 25, '#d97706', '#fef3c7', 9]
+    ],
+    harbor: [
+      ['crate', 11, 13, 2, '#d97706', '#fbbf24', 65],
+      ['buoy', 13, 18, 3, '#ef4444', '#f8fafc', 40],
+      ['container', 26, 24, 7, '#2563eb', '#60a5fa', 42],
+      ['lighthouse', 34, 76, 18, '#dc2626', '#ffffff', 12],
+      ['ship', 50, 52, 28, '#334155', '#38bdf8', 9]
+    ],
+    medieval: [
+      ['knight', 8, 15, 2, '#94a3b8', '#ef4444', 60],
+      ['well', 15, 16, 3, '#78716c', '#38bdf8', 35],
+      ['tent', 22, 26, 5, '#dc2626', '#fef08a', 35],
+      ['cottage', 30, 38, 10, '#a16207', '#fde68a', 30],
+      ['castle', 48, 92, 28, '#57534e', '#d6d3d1', 10]
+    ],
+    europe: [
+      ['person', 7, 14, 1, '#c084fc', '#f8fafc', 65],
+      ['cafe_umbrella', 14, 18, 3, '#f43f5e', '#ffffff', 45],
+      ['tram', 21, 22, 5, '#0284c7', '#fde047', 28],
+      ['euro_house', 33, 52, 12, '#d97706', '#fed7aa', 30],
+      ['clocktower', 45, 102, 28, '#78350f', '#fbbf24', 8]
+    ],
+    minecraft: [
+      ['mc_block', 12, 16, 2, '#593d29', '#4ade80', 70],
+      ['mc_creeper', 13, 24, 4, '#16a34a', '#14532d', 45],
+      ['mc_tnt', 16, 22, 5, '#dc2626', '#ffffff', 40],
+      ['mc_tree', 22, 44, 7, '#15803d', '#78350f', 45],
+      ['mc_house', 38, 52, 16, '#b91c1c', '#d97706', 24],
+      ['mc_castle', 50, 96, 32, '#64748b', '#38bdf8', 8]
+    ]
+  };
+
+  const list = recipes[theme] || recipes.taipei;
+  let uid = 1;
+
+  list.forEach(([type, radius, height, value, c1, c2, count]) => {
+    for (let i = 0; i < count; i++) {
+      const pos = randPos(95);
+      props.push({
+        id: uid++,
+        type,
+        x: pos.x,
+        y: pos.y,
+        radius,
+        height,
+        value,
+        c1,
+        c2,
+        rot: Math.random() * Math.PI * 2,
+        swallowedBy: null,
+        swallowProgress: 0,
+        // 讓部分行人或車輛緩慢移動增加生氣
+        vx: (type === 'person' || type === 'sheep' || type === 'mc_creeper') ? (Math.random() - 0.5) * 18 : 0,
+        vy: (type === 'person' || type === 'sheep' || type === 'mc_creeper') ? (Math.random() - 0.5) * 18 : 0
+      });
+    }
+  });
+
+  // 依 Y 座標排序以呈現正確的 2.5D 遮擋順序
+  props.sort((a, b) => a.y - b.y);
+  return props;
+}
+
+// ============================================================================
+// 4. 開始遊戲與初始化實體
+// ============================================================================
+
+function startGame() {
+  const mapObj = MAPS.find(m => m.id === state.selectedMapId) || MAPS[0];
+  const playerName = (document.getElementById('playerNameInput').value || '黑洞霸主').trim();
+
+  // 設定時間
+  if (state.selectedMode === 'classic' || state.selectedMode === 'invincible') {
+    state.timeRemaining = 120;
+  } else {
+    state.timeRemaining = state.infiniteDuration;
+  }
+
+  // 建立玩家黑洞
+  state.player = createHoleEntity('player', playerName, '#38bdf8', true, 0, 0);
+
+  // 建立 7 位 AI 對手
+  state.bots = [];
+  const half = state.worldSize / 2 - 220;
+  for (let i = 0; i < 7; i++) {
+    const angle = (Math.PI * 2 * i) / 7;
+    const dist = 450 + Math.random() * (half - 450);
+    const bx = Math.cos(angle) * dist;
+    const by = Math.sin(angle) * dist;
+    state.bots.push(
+      createHoleEntity(`bot_${i}`, BOT_NAMES[i % BOT_NAMES.length], BOT_COLORS[i % BOT_COLORS.length], false, bx, by)
+    );
+  }
+
+  // 生成地圖物件
+  state.props = generateMapProps(mapObj);
+  state.particles = [];
+  state.floatingTexts = [];
+  state.camera = { x: 0, y: 0, zoom: 1, shake: 0 };
+
+  // 更新 HUD 標籤
+  const modeLabelMap = {
+    classic: '一般模式',
+    invincible: '無敵模式',
+    infinite: '無限模式'
+  };
+  document.getElementById('hudMapMode').textContent = `${mapObj.name} · ${modeLabelMap[state.selectedMode]}`;
+  document.getElementById('centerBanner').classList.add('hidden');
+
+  // 切換畫面
+  mainMenu.classList.add('hidden');
+  gameOverModal.classList.add('hidden');
+  gameOverModal.classList.remove('flex');
+  hudLayer.classList.remove('hidden');
+  hudLayer.classList.add('flex');
+
+  state.isPlaying = true;
+  state.lastTimestamp = performance.now();
+}
+
+function endGame() {
+  state.isPlaying = false;
+  hudLayer.classList.add('hidden');
+  hudLayer.classList.remove('flex');
+
+  const mapObj = MAPS.find(m => m.id === state.selectedMapId) || MAPS[0];
+  const wasUnlockedBefore = isMinecraftUnlocked();
+
+  // 記錄此地圖已遊玩過
+  state.playedMaps.add(mapObj.id);
+  saveProgress();
+
+  const isUnlockedNow = isMinecraftUnlocked();
+  const newlyUnlockedMinecraft = !wasUnlockedBefore && isUnlockedNow;
+
+  // 計算最終排名
+  const allHoles = [state.player, ...state.bots].sort((a, b) => b.score - a.score);
+  const rank = allHoles.findIndex(h => h.id === 'player') + 1;
+
+  document.getElementById('endEmoji').textContent = rank === 1 ? '👑' : rank <= 3 ? '🏆' : '🌌';
+  document.getElementById('endTitle').textContent = rank === 1 ? '冠軍！稱霸全場！' : '時間到！戰果結算';
+  document.getElementById('endSubtitle').textContent = `${mapObj.name} · 已標記為「已遊玩」`;
+  document.getElementById('endRank').textContent = `#${rank}`;
+  document.getElementById('endScore').textContent = Math.floor(state.player.score);
+  document.getElementById('endSize').textContent = Math.floor(state.player.radius);
+
+  const unlockBanner = document.getElementById('unlockNotification');
+  if (newlyUnlockedMinecraft) {
+    unlockBanner.classList.remove('hidden');
+  } else {
+    unlockBanner.classList.add('hidden');
+  }
+
+  gameOverModal.classList.remove('hidden');
+  gameOverModal.classList.add('flex');
+}
+
+function returnToMainMenu() {
+  state.isPlaying = false;
+  hudLayer.classList.add('hidden');
+  hudLayer.classList.remove('flex');
+  gameOverModal.classList.add('hidden');
+  gameOverModal.classList.remove('flex');
+  mainMenu.classList.remove('hidden');
+  renderMapGrid();
+  updateSelectedSummary();
+}
+
+// ============================================================================
+// 5. 遊戲物理、AI 與吞噬邏輯更新
+// ============================================================================
+
+function spawnSwallowParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = 30 + Math.random() * 80;
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd,
+      life: 0.45 + Math.random() * 0.25,
+      maxLife: 0.7,
+      color,
+      size: 3 + Math.random() * 4
+    });
+  }
+}
+
+function addFloatingText(x, y, text, color = '#fde047') {
+  state.floatingTexts.push({
+    x,
+    y,
+    text,
+    color,
+    life: 0.9
+  });
+}
+
+function growHole(hole, scoreGain) {
+  hole.score += scoreGain;
+  // 半徑隨分數平滑成長（平方根曲線避免後期過大失控）
+  hole.radius = 28 + Math.sqrt(hole.score) * 3.1;
+}
+
+function updateGame(dt) {
+  if (!state.isPlaying) return;
+
+  // 1. 更新倒數計時
+  state.timeRemaining -= dt;
+  if (state.timeRemaining <= 0) {
+    state.timeRemaining = 0;
+    updateHUD();
+    endGame();
+    return;
+  }
+
+  const halfWorld = state.worldSize / 2;
+  const allHoles = [state.player, ...state.bots];
+
+  // 2. 處理復活邏輯（一般模式若被吃掉 3 秒後也可觀戰或復活；無限模式 2 秒極速無限復活）
+  allHoles.forEach(h => {
+    if (!h.alive) {
+      h.respawnTimer -= dt;
+      if (h.isPlayer) {
+        const banner = document.getElementById('centerBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('centerBannerTitle').textContent = '你被大黑洞吞噬了！';
+        document.getElementById('centerBannerSub').textContent =
+          state.selectedMode === 'infinite'
+            ? `無限模式：${Math.ceil(h.respawnTimer)} 秒後無限復活...`
+            : `${Math.ceil(h.respawnTimer)} 秒後重新降臨戰場...`;
+      }
+      if (h.respawnTimer <= 0) {
+        h.alive = true;
+        h.radius = 28;
+        // 無限模式保留一半積分，一般模式重置積分
+        h.score = state.selectedMode === 'infinite' ? Math.floor(h.score * 0.5) : 0;
+        h.radius = 28 + Math.sqrt(h.score) * 3.1;
+        h.x = (Math.random() * 2 - 1) * (halfWorld - 250);
+        h.y = (Math.random() * 2 - 1) * (halfWorld - 250);
+        if (h.isPlayer) {
+          document.getElementById('centerBanner').classList.add('hidden');
+          showToast('⚡ 黑洞已復活！繼續吞噬吧！');
+        }
+      }
+    }
+  });
+
+  // 3. 更新玩家移動
+  if (state.player.alive) {
+    let moveX = 0;
+    let moveY = 0;
+
+    if (state.keys['ArrowUp'] || state.keys['w'] || state.keys['W']) moveY -= 1;
+    if (state.keys['ArrowDown'] || state.keys['s'] || state.keys['S']) moveY += 1;
+    if (state.keys['ArrowLeft'] || state.keys['a'] || state.keys['A']) moveX -= 1;
+    if (state.keys['ArrowRight'] || state.keys['d'] || state.keys['D']) moveX += 1;
+
+    if (moveX !== 0 || moveY !== 0) {
+      const len = Math.hypot(moveX, moveY);
+      moveX /= len;
+      moveY /= len;
+    } else if (state.pointer.active) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const dx = state.pointer.x - cx;
+      const dy = state.pointer.y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 12) {
+        const factor = Math.min(1, dist / 120);
+        moveX = (dx / dist) * factor;
+        moveY = (dy / dist) * factor;
+      }
+    }
+
+    const baseSpeed = Math.max(135, 250 - state.player.radius * 0.35);
+    state.player.x += moveX * baseSpeed * dt;
+    state.player.y += moveY * baseSpeed * dt;
+    state.player.x = Math.max(-halfWorld + state.player.radius, Math.min(halfWorld - state.player.radius, state.player.x));
+    state.player.y = Math.max(-halfWorld + state.player.radius, Math.min(halfWorld - state.player.radius, state.player.y));
+  }
+
+  // 4. 更新 AI 機器人行為
+  state.bots.forEach(bot => {
+    if (!bot.alive) return;
+    bot.aiTimer -= dt;
+
+    if (bot.aiTimer <= 0 || !bot.aiTarget) {
+      bot.aiTimer = 0.6 + Math.random() * 0.8;
+      let bestTarget = null;
+      let bestScore = -Infinity;
+
+      // 檢查是否有危險的巨大黑洞（非無敵模式才需要閃避）
+      let dangerHole = null;
+      if (state.selectedMode !== 'invincible') {
+        allHoles.forEach(other => {
+          if (other.id !== bot.id && other.alive && other.radius > bot.radius * 1.15) {
+            const d = Math.hypot(other.x - bot.x, other.y - bot.y);
+            if (d < 340) dangerHole = other;
+          }
+        });
+      }
+
+      if (dangerHole) {
+        bot.aiTarget = {
+          x: bot.x - (dangerHole.x - bot.x),
+          y: bot.y - (dangerHole.y - bot.y)
+        };
+      } else {
+        // 尋找附近可吞噬的物件或較小玩家
+        for (let i = 0; i < 25; i++) {
+          const p = state.props[Math.floor(Math.random() * state.props.length)];
+          if (p && !p.swallowedBy && p.radius < bot.radius * 0.88) {
+            const d = Math.hypot(p.x - bot.x, p.y - bot.y);
+            const utility = (p.value * 25) - d;
+            if (utility > bestScore) {
+              bestScore = utility;
+              bestTarget = { x: p.x, y: p.y };
+            }
+          }
+        }
+        if (state.selectedMode !== 'invincible') {
+          allHoles.forEach(other => {
+            if (other.id !== bot.id && other.alive && bot.radius > other.radius * 1.18) {
+              const d = Math.hypot(other.x - bot.x, other.y - bot.y);
+              if (d < 500 && (180 - d) > bestScore) {
+                bestScore = 180 - d;
+                bestTarget = { x: other.x, y: other.y };
+              }
+            }
+          });
+        }
+        bot.aiTarget = bestTarget || {
+          x: (Math.random() * 2 - 1) * (halfWorld - 200),
+          y: (Math.random() * 2 - 1) * (halfWorld - 200)
+        };
+      }
+    }
+
+    const dx = bot.aiTarget.x - bot.x;
+    const dy = bot.aiTarget.y - bot.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 5) {
+      const spd = Math.max(125, 230 - bot.radius * 0.35);
+      bot.x += (dx / dist) * spd * dt;
+      bot.y += (dy / dist) * spd * dt;
+      bot.x = Math.max(-halfWorld + bot.radius, Math.min(halfWorld - bot.radius, bot.x));
+      bot.y = Math.max(-halfWorld + bot.radius, Math.min(halfWorld - bot.radius, bot.y));
+    }
+  });
+
+  // 5. 地圖物件移動與被黑洞吞噬判定
+  for (let i = state.props.length - 1; i >= 0; i--) {
+    const p = state.props[i];
+
+    // 若正在被吸入黑洞中，執行動畫
+    if (p.swallowedBy) {
+      p.swallowProgress += dt * 4.5;
+      p.x += (p.swallowedBy.x - p.x) * Math.min(1, dt * 12);
+      p.y += (p.swallowedBy.y - p.y) * Math.min(1, dt * 12);
+      if (p.swallowProgress >= 1) {
+        const eater = p.swallowedBy;
+        growHole(eater, p.value);
+        spawnSwallowParticles(eater.x, eater.y, p.c1, p.value >= 10 ? 14 : 6);
+        if (eater.isPlayer) {
+          addFloatingText(eater.x, eater.y - eater.radius, `+${p.value}`, '#fde047');
+          if (p.value >= 12) state.camera.shake = 6;
+        }
+        // 重生一個新物件在遠處，保持地圖永遠有東西可吃
+        p.swallowedBy = null;
+        p.swallowProgress = 0;
+        p.x = (Math.random() * 2 - 1) * (halfWorld - 120);
+        p.y = (Math.random() * 2 - 1) * (halfWorld - 120);
+      }
+      continue;
+    }
+
+    // 生物微幅漫步
+    if (p.vx !== 0 || p.vy !== 0) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (Math.abs(p.x) > halfWorld - 80) p.vx *= -1;
+      if (Math.abs(p.y) > halfWorld - 80) p.vy *= -1;
+    }
+
+    // 檢查是否進入任何黑洞的吞噬範圍
+    for (let j = 0; j < allHoles.length; j++) {
+      const h = allHoles[j];
+      if (!h.alive) continue;
+      if (h.radius > p.radius * 1.08) {
+        const dist = Math.hypot(h.x - p.x, h.y - p.y);
+        if (dist < h.radius * 0.88) {
+          p.swallowedBy = h;
+          p.swallowProgress = 0.05;
+          break;
+        }
+      }
+    }
+  }
+
+  // 6. 黑洞之間互相吞噬判定（無敵模式完全關閉此判定！）
+  if (state.selectedMode !== 'invincible') {
+    for (let i = 0; i < allHoles.length; i++) {
+      const big = allHoles[i];
+      if (!big.alive) continue;
+      for (let j = 0; j < allHoles.length; j++) {
+        if (i === j) continue;
+        const small = allHoles[j];
+        if (!small.alive) continue;
+
+        if (big.radius > small.radius * 1.15) {
+          const dist = Math.hypot(big.x - small.x, big.y - small.y);
+          if (dist < big.radius * 0.72) {
+            // 吞噬成功！
+            const bonus = Math.max(15, Math.floor(small.score * 0.5) + 15);
+            growHole(big, bonus);
+            spawnSwallowParticles(big.x, big.y, small.color, 20);
+            if (big.isPlayer) {
+              state.camera.shake = 10;
+              addFloatingText(big.x, big.y - big.radius, `吞噬 ${small.name} +${bonus}!`, '#38bdf8');
+            }
+            small.alive = false;
+            small.respawnTimer = state.selectedMode === 'infinite' ? 2.0 : 3.5;
+          }
+        }
+      }
+    }
+  }
+
+  // 7. 更新特效粒子與飄浮文字
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) state.particles.splice(i, 1);
+  }
+
+  for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = state.floatingTexts[i];
+    ft.y -= 38 * dt;
+    ft.life -= dt;
+    if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+  }
+
+  // 8. 更新攝影機跟隨與縮放
+  state.camera.x += (state.player.x - state.camera.x) * Math.min(1, dt * 8);
+  state.camera.y += (state.player.y - state.camera.y) * Math.min(1, dt * 8);
+  const targetZoom = Math.max(0.42, Math.min(1.05, 42 / (state.player.radius + 14)));
+  state.camera.zoom += (targetZoom - state.camera.zoom) * Math.min(1, dt * 3);
+  if (state.camera.shake > 0) {
+    state.camera.shake = Math.max(0, state.camera.shake - dt * 28);
+  }
+
+  updateHUD();
+}
+
+function updateHUD() {
+  const mins = Math.floor(state.timeRemaining / 60);
+  const secs = Math.floor(state.timeRemaining % 60);
+  document.getElementById('hudTimer').textContent =
+    `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  document.getElementById('hudScore').textContent = Math.floor(state.player.score);
+  document.getElementById('hudSize').textContent = Math.floor(state.player.radius);
+
+  // 更新排行榜
+  const sorted = [state.player, ...state.bots].sort((a, b) => b.score - a.score);
+  const lb = document.getElementById('leaderboardList');
+  lb.innerHTML = sorted.slice(0, 6).map((h, idx) => {
+    const isMe = h.isPlayer;
+    return `
+      <div class="flex items-center justify-between px-1.5 py-0.5 rounded ${isMe ? 'bg-indigo-600/50 text-white font-bold' : 'text-slate-300'}">
+        <span class="truncate max-w-[95px]">${idx + 1}. ${h.name}</span>
+        <span class="text-amber-300 font-mono">${Math.floor(h.score)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================================
+// 6. 2.5D 視覺繪製引擎（包含 13 種地圖特色地面與立體物件）
+// ============================================================================
+
+function drawWorldBackground(mapObj) {
+  const half = state.worldSize / 2;
+  ctx.fillStyle = mapObj.bg;
+  ctx.fillRect(-half, -half, state.worldSize, state.worldSize);
+
+  const step = 320;
+  if (mapObj.theme === 'minecraft') {
+    // Minecraft 方塊草地網格質感
+    ctx.strokeStyle = 'rgba(22, 101, 52, 0.45)';
+    ctx.lineWidth = 4;
+    const tile = 80;
+    for (let x = -half; x <= half; x += tile) {
+      ctx.beginPath();
+      ctx.moveTo(x, -half);
+      ctx.lineTo(x, half);
+      ctx.stroke();
+    }
+    for (let y = -half; y <= half; y += tile) {
+      ctx.beginPath();
+      ctx.moveTo(-half, y);
+      ctx.lineTo(half, y);
+      ctx.stroke();
+    }
+    // 泥土方塊十字路徑
+    ctx.fillStyle = mapObj.road;
+    for (let x = -half; x <= half; x += step * 2) {
+      ctx.fillRect(x - 40, -half, 80, state.worldSize);
+    }
+    for (let y = -half; y <= half; y += step * 2) {
+      ctx.fillRect(-half, y - 40, state.worldSize, 80);
+    }
+  } else if (mapObj.theme === 'harbor') {
+    // 港邊海域與碼頭水泥地分割
+    ctx.fillStyle = '#0c4a6e';
+    ctx.fillRect(-half, -half, state.worldSize, state.worldSize);
+    ctx.fillStyle = '#334155';
+    for (let y = -half + 200; y < half; y += 520) {
+      ctx.fillRect(-half, y, state.worldSize, 260);
+    }
+  } else {
+    // 城市街區道路網與斑馬線
+    ctx.fillStyle = mapObj.road;
+    for (let x = -half; x <= half; x += step) {
+      ctx.fillRect(x - 34, -half, 68, state.worldSize);
+    }
+    for (let y = -half; y <= half; y += step) {
+      ctx.fillRect(-half, y - 34, state.worldSize, 68);
+    }
+    // 道路中央標線
+    ctx.strokeStyle = mapObj.line;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([16, 16]);
+    for (let x = -half; x <= half; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, -half);
+      ctx.lineTo(x, half);
+      ctx.stroke();
+    }
+    for (let y = -half; y <= half; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(-half, y);
+      ctx.lineTo(half, y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  // 世界邊界光牆
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(-half, -half, state.worldSize, state.worldSize);
+}
+
+function drawHole(hole) {
+  if (!hole.alive) return;
+
+  ctx.save();
+  ctx.translate(hole.x, hole.y);
+
+  // 無敵模式顯示護盾光環
+  if (state.selectedMode === 'invincible') {
+    ctx.beginPath();
+    ctx.arc(0, 0, hole.radius + 9, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 霓虹吸積盤外光暈
+  const grad = ctx.createRadialGradient(0, 0, hole.radius * 0.65, 0, 0, hole.radius * 1.25);
+  grad.addColorStop(0, '#000000');
+  grad.addColorStop(0.75, hole.color);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+  ctx.beginPath();
+  ctx.arc(0, 0, hole.radius * 1.25, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // 黑洞核心深淵
+  ctx.beginPath();
+  ctx.arc(0, 0, hole.radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#030712';
+  ctx.fill();
+
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = hole.color;
+  ctx.stroke();
+
+  // 玩家名稱標籤
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold ${Math.max(12, Math.min(20, hole.radius * 0.42))}px "Noto Sans TC", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(hole.name, 0, 0);
+
+  ctx.restore();
+}
+
+function drawProp25D(p) {
+  const scale = p.swallowedBy ? Math.max(0.05, 1 - p.swallowProgress) : 1;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.scale(scale, scale);
+
+  // 計算 2.5D 透視偏移（遠離畫面中心產生立體建築傾斜感）
+  const dx = (p.x - state.camera.x) * 0.045;
+  const dy = (p.y - state.camera.y) * 0.045 - p.height * 0.45;
+
+  const r = p.radius;
+
+  // 1. 地面陰影
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.beginPath();
+  ctx.arc(4, 5, r * 1.02, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. 依據物件類型繪製專屬造型
+  if (p.type.startsWith('mc_')) {
+    // Minecraft 方塊風格（直角正方形 + 像素邊框）
+    const s = r * 1.7;
+    // 側面立體厚度
+    ctx.fillStyle = p.c1;
+    ctx.fillRect(-s / 2, -s / 2, s, s);
+    ctx.strokeStyle = '#14532d';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-s / 2, -s / 2, s, s);
+
+    // 頂部方塊面
+    ctx.fillStyle = p.c2;
+    ctx.fillRect(-s / 2 + dx * 0.5, -s / 2 + dy * 0.5, s, s);
+    ctx.strokeRect(-s / 2 + dx * 0.5, -s / 2 + dy * 0.5, s, s);
+
+    if (p.type === 'mc_tnt') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-s * 0.45 + dx * 0.5, -s * 0.18 + dy * 0.5, s * 0.9, s * 0.36);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('TNT', dx * 0.5, 3 + dy * 0.5);
+    } else if (p.type === 'mc_creeper') {
+      ctx.fillStyle = '#052e16';
+      ctx.fillRect(-5 + dx * 0.5, -5 + dy * 0.5, 3, 3);
+      ctx.fillRect(2 + dx * 0.5, -5 + dy * 0.5, 3, 3);
+      ctx.fillRect(-3 + dx * 0.5, 0 + dy * 0.5, 6, 4);
+    }
+  } else if (p.type === 'tree' || p.type === 'sakura' || p.type === 'palm') {
+    // 樹幹與多層樹冠
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(dx * 0.7, dy * 0.7);
+    ctx.stroke();
+
+    ctx.fillStyle = p.c1;
+    ctx.beginPath();
+    ctx.arc(dx * 0.7, dy * 0.7, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = p.c2;
+    ctx.beginPath();
+    ctx.arc(dx * 0.85 - 3, dy * 0.85 - 3, r * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (p.type === 'person' || p.type === 'sheep' || p.type === 'knight') {
+    // 人物 / 動物
+    ctx.fillStyle = p.c1;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = p.c2;
+    ctx.beginPath();
+    ctx.arc(dx * 0.4, dy * 0.4, r * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (['car', 'taxi', 'sportscar', 'scooter', 'cablecar', 'tractor', 'tram', 'ship', 'container'].includes(p.type)) {
+    // 車輛與船隻（矩形車身 + 車頂）
+    ctx.rotate(p.rot);
+    const w = r * 1.9;
+    const h = r * 1.1;
+    ctx.fillStyle = p.c1;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+    ctx.fill();
+    ctx.fillStyle = p.c2;
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.28, -h * 0.36, w * 0.56, h * 0.72, 3);
+    ctx.fill();
+  } else {
+    // 摩天大樓與地標建築（2.5D 擠出立體柱體 + 頂樓細節）
+    const w = r * 1.65;
+    // 底座
+    ctx.fillStyle = p.c1;
+    ctx.fillRect(-w / 2, -w / 2, w, w);
+
+    // 連接底座與屋頂的立體側面
+    ctx.fillStyle = p.c1;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, -w / 2);
+    ctx.lineTo(w / 2, -w / 2);
+    ctx.lineTo(w / 2 + dx, -w / 2 + dy);
+    ctx.lineTo(-w / 2 + dx, -w / 2 + dy);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(w / 2, -w / 2);
+    ctx.lineTo(w / 2, w / 2);
+    ctx.lineTo(w / 2 + dx, w / 2 + dy);
+    ctx.lineTo(w / 2 + dx, -w / 2 + dy);
+    ctx.closePath();
+    ctx.fill();
+
+    // 建築物屋頂面
+    ctx.fillStyle = p.c2;
+    ctx.fillRect(-w / 2 + dx, -w / 2 + dy, w, w);
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-w / 2 + dx, -w / 2 + dy, w, w);
+
+    // 地標專屬尖塔裝飾（101、東京鐵塔、哈里發塔、雙子星等）
+    if (['taipei101', 'tokyotower', 'burj', 'twintower', 'skyscraper', 'clocktower'].includes(p.type)) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(dx, dy, r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+function renderFrame() {
+  const mapObj = MAPS.find(m => m.id === state.selectedMapId) || MAPS[0];
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  // 套用攝影機置中、縮放與震動
+  const shakeX = (Math.random() - 0.5) * state.camera.shake;
+  const shakeY = (Math.random() - 0.5) * state.camera.shake;
+  ctx.translate(canvas.width / 2 + shakeX, canvas.height / 2 + shakeY);
+  ctx.scale(state.camera.zoom, state.camera.zoom);
+  ctx.translate(-state.camera.x, -state.camera.y);
+
+  // 1. 繪製地圖背景
+  drawWorldBackground(mapObj);
+
+  // 2. 繪製所有黑洞（黑洞位於地面層，比立體建築低）
+  const allHoles = [...state.bots, state.player].sort((a, b) => a.radius - b.radius);
+  allHoles.forEach(drawHole);
+
+  // 3. 繪製地圖上的所有 2.5D 建築與物件
+  for (let i = 0; i < state.props.length; i++) {
+    const p = state.props[i];
+    // 視錐裁剪優化：只繪製畫面可見範圍內的物件
+    const viewW = (canvas.width / state.camera.zoom) * 0.65 + 140;
+    const viewH = (canvas.height / state.camera.zoom) * 0.65 + 140;
+    if (Math.abs(p.x - state.camera.x) < viewW && Math.abs(p.y - state.camera.y) < viewH) {
+      drawProp25D(p);
+    }
+  }
+
+  // 4. 繪製吞噬粒子
+  state.particles.forEach(pt => {
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // 5. 繪製飄浮得分文字
+  state.floatingTexts.forEach(ft => {
+    ctx.globalAlpha = Math.max(0, ft.life);
+    ctx.fillStyle = ft.color;
+    ctx.font = '900 18px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+  });
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+// ============================================================================
+// 7. 主遊戲迴圈與輸入控制事件
+// ============================================================================
+
+function gameLoop(timestamp) {
+  const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+  state.lastTimestamp = timestamp;
+
+  if (state.isPlaying) {
+    updateGame(dt);
+    renderFrame();
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  if (!state.isPlaying) {
+    // 主選單背景預覽渲染
+    state.player = state.player || createHoleEntity('preview', '', '#38bdf8', true, 0, 0);
+    if (state.props.length === 0) {
+      state.props = generateMapProps(MAPS[0]);
+    }
+    renderFrame();
+  }
+}
+
+// 鍵盤與指標控制
+window.addEventListener('keydown', e => {
+  state.keys[e.key] = true;
+});
+window.addEventListener('keyup', e => {
+  state.keys[e.key] = false;
+});
+
+canvas.addEventListener('mousemove', e => {
+  state.pointer.active = true;
+  state.pointer.x = e.clientX;
+  state.pointer.y = e.clientY;
+});
+
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length > 0) {
+    state.pointer.active = true;
+    state.pointer.x = e.touches[0].clientX;
+    state.pointer.y = e.touches[0].clientY;
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length > 0) {
+    state.pointer.active = true;
+    state.pointer.x = e.touches[0].clientX;
+    state.pointer.y = e.touches[0].clientY;
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchend', () => {
+  state.pointer.active = false;
+});
+
+// 按鈕事件綁定
+document.getElementById('btnStartGame').addEventListener('click', startGame);
+document.getElementById('btnBackToMenu').addEventListener('click', returnToMainMenu);
+document.getElementById('btnEndToMenu').addEventListener('click', returnToMainMenu);
+document.getElementById('btnPlayAgain').addEventListener('click', startGame);
+
+window.addEventListener('resize', resizeCanvas);
+
+// 初始化啟動
+window.onload = function () {
+  loadProgress();
+  renderMapGrid();
+  updateSelectedSummary();
+  resizeCanvas();
+  state.lastTimestamp = performance.now();
+  requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
