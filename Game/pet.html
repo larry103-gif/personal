@@ -1,0 +1,2655 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D 寵物開放世界：大都會冒險</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Three.js 與 OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background-color: #38bdf8;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* 現代玻璃擬態 UI */
+        .hud-glass {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+            transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+        }
+        body.night-ui .hud-glass {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #f8fafc;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+        body.night-ui .text-main { color: #f1f5f9; }
+        body.night-ui .text-sub { color: #94a3b8; }
+
+        /* 果凍按鈕質感 */
+        .jelly-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+        }
+        .jelly-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.05);
+        }
+        .jelly-btn:active {
+            transform: translateY(2px) scale(0.96);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.18);
+        }
+
+        .stat-fill {
+            transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 浮動提示動畫 */
+        @keyframes toastPop {
+            0% { opacity: 0; transform: translate(-50%, 16px) scale(0.85); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+            25% { transform: translate(-50%, 0) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -28px) scale(0.9); }
+        }
+        .toast-item {
+            animation: toastPop 2.4s forwards;
+        }
+
+        /* 雷達小地圖與全螢幕大地圖樣式 */
+        #minimap-canvas {
+            border-radius: 1rem;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.28);
+            cursor: pointer;
+        }
+        #worldmap-canvas {
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 0 20px rgba(0,0,0,0.2);
+            cursor: crosshair;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <!-- 3D 遊戲畫布容器 -->
+    <div id="canvas-container"></div>
+
+    <!-- 頂部 HUD 介面 -->
+    <div class="fixed top-0 left-0 right-0 z-10 p-3 sm:p-4 flex justify-between items-start gap-3 pointer-events-none">
+        
+        <!-- 左上角：主人與主控寵物檔案、視角切換、等級與狀態 -->
+        <div class="hud-glass rounded-3xl p-3 sm:p-4 w-76 sm:w-88 pointer-events-auto">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <div id="leader-icon" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-300 to-indigo-400 flex items-center justify-center text-2xl shadow-inner">
+                        🧑‍🚀
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="leader-name" class="font-bold text-base sm:text-lg text-main">主人 & 柯基</span>
+                            <span id="pet-level-badge" class="text-xs font-black bg-amber-400 text-white px-2 py-0.5 rounded-full shadow-sm">LV.1</span>
+                        </div>
+                        <!-- 經驗值條 -->
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <div class="w-24 h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div id="bar-exp" class="stat-fill h-full bg-gradient-to-r from-violet-500 to-fuchsia-500" style="width: 15%"></div>
+                            </div>
+                            <span id="val-exp" class="text-[11px] font-bold text-sub">15/100</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 金幣與音效按鈕 -->
+                <div class="flex flex-col items-end gap-1">
+                    <div class="flex items-center gap-1 bg-amber-100/90 text-amber-800 px-2.5 py-1 rounded-full font-black text-xs sm:text-sm border border-amber-300">
+                        <span>🦴</span>
+                        <span id="coin-count">120</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span id="zone-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 whitespace-nowrap">🏙️ 摩天商業區</span>
+                        <button id="audio-btn" class="w-7 h-7 rounded-full bg-slate-200/80 hover:bg-amber-200 flex items-center justify-center text-xs transition" title="音效開關">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操控模式快速切換按鈕：主人帶隊 vs 寵物主控 -->
+            <div class="mb-2">
+                <button id="control-mode-btn" onclick="toggleControlMode()" class="jelly-btn w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white font-bold text-xs flex items-center justify-between">
+                    <span id="control-mode-label">🎮 視角：主人帶隊冒險</span>
+                    <span class="bg-white/25 px-2 py-0.5 rounded-lg text-[10px]">點擊切換</span>
+                </button>
+            </div>
+
+            <!-- 3 項核心生理數值 -->
+            <div class="grid grid-cols-3 gap-2 text-[11px] font-bold text-main">
+                <div>
+                    <div class="flex justify-between mb-0.5"><span>🍖 飽食</span><span id="val-hunger">90%</span></div>
+                    <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div id="bar-hunger" class="stat-fill h-full bg-gradient-to-r from-orange-400 to-amber-500" style="width: 90%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-0.5"><span>💖 快樂</span><span id="val-happy">95%</span></div>
+                    <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div id="bar-happy" class="stat-fill h-full bg-gradient-to-r from-pink-400 to-rose-500" style="width: 95%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-0.5"><span>⚡ 體力</span><span id="val-energy">100%</span></div>
+                    <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div id="bar-energy" class="stat-fill h-full bg-gradient-to-r from-emerald-400 to-teal-500" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 敏捷賽計時器（挑戰時顯示） -->
+            <div id="race-hud" class="hidden mt-2 pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs font-black text-rose-500">
+                <span>⏱️ 敏捷跨欄計時賽：<span id="race-timer">0.0</span>s</span>
+                <span>檢查點：<span id="race-progress">0/6</span></span>
+            </div>
+        </div>
+
+        <!-- 右上角：即時大都會雷達小地圖 & [M] 大地圖開啟鈕 -->
+        <div class="flex flex-col items-end gap-2 pointer-events-auto">
+            <div class="hud-glass rounded-3xl p-2.5 flex flex-col items-center">
+                <div class="relative group" onclick="toggleWorldMapModal()" title="點擊或按 M 鍵開啟全螢幕大都會地圖">
+                    <canvas id="minimap-canvas" width="152" height="152" class="w-28 h-28 sm:w-36 sm:h-36 block border-2 border-white/80 group-hover:border-amber-400 transition"></canvas>
+                    <!-- [M] 大地圖徽章 -->
+                    <div class="absolute top-1.5 right-1.5 bg-slate-900/80 text-amber-300 border border-amber-400/60 px-2 py-0.5 rounded-lg text-[10px] font-black shadow flex items-center gap-1 pointer-events-none">
+                        <span>🗺️ [M] 大地圖</span>
+                    </div>
+                    <div class="absolute bottom-1 left-1.5 right-1.5 flex justify-between text-[9px] font-black text-white drop-shadow pointer-events-none">
+                        <span>N</span>
+                        <span id="coords-text">0, 0</span>
+                    </div>
+                </div>
+
+                <!-- 快速開啟大地圖按鈕 -->
+                <button onclick="toggleWorldMapModal()" class="jelly-btn w-full mt-2 py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xs flex items-center justify-center gap-1.5">
+                    <span>🗺️</span>
+                    <span>開啟大都會地圖 (M)</span>
+                </button>
+            </div>
+
+            <!-- 操作提示卡 -->
+            <div class="hud-glass rounded-2xl px-3 py-1.5 text-[11px] font-bold text-sub hidden md:block text-right leading-relaxed">
+                🎮 <span class="text-main">WASD / 方向鍵</span> 移動 • <span class="text-main">Shift</span> 衝刺 • <span class="text-main">Space</span> 跳躍<br>
+                🗺️ 按 <span class="text-amber-500 font-black">M 鍵</span> 開啟全螢幕傳送地圖 • 拖曳旋轉鏡頭
+            </div>
+        </div>
+    </div>
+
+    <!-- 中央浮動通知容器 -->
+    <div id="toast-container" class="fixed top-28 left-1/2 z-30 pointer-events-none flex flex-col items-center"></div>
+
+    <!-- ======================================================================== -->
+    <!-- 按 M 鍵全螢幕互動大都會地圖 Modal                                       -->
+    <!-- ======================================================================== -->
+    <div id="worldmap-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden items-center justify-center p-3 sm:p-6">
+        <div class="hud-glass rounded-3xl p-4 sm:p-6 w-full max-w-4xl flex flex-col lg:flex-row gap-4 sm:gap-6 items-center max-h-[95vh] overflow-y-auto">
+            
+            <!-- 左側：互動大都會地圖畫布 -->
+            <div class="flex flex-col items-center flex-1 w-full">
+                <div class="w-full flex justify-between items-center mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🗺️</span>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black text-main leading-tight">大都會全境導航地圖 (1200×1200)</h2>
+                            <p class="text-[11px] sm:text-xs text-sub">點擊地圖上任何地點，主人與寵物隊將立即安全傳送過去！</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleWorldMapModal(false)" class="jelly-btn w-9 h-9 rounded-full bg-rose-500 text-white font-black text-sm flex items-center justify-center lg:hidden">✕</button>
+                </div>
+
+                <div class="relative w-full max-w-[460px] aspect-square">
+                    <canvas id="worldmap-canvas" width="520" height="520" class="w-full h-full block border-4 border-white/90"></canvas>
+                    <div id="map-hover-coords" class="absolute bottom-3 left-3 bg-slate-900/80 text-white text-xs font-bold px-3 py-1 rounded-full pointer-events-none">
+                        游標座標：X: 0, Z: 0
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：地標快速傳送與圖例說明 -->
+            <div class="w-full lg:w-72 flex flex-col justify-between gap-3">
+                <div class="hidden lg:flex justify-between items-center">
+                    <span class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-600 border border-amber-400/40">快捷鍵：M / ESC 關閉</span>
+                    <button onclick="toggleWorldMapModal(false)" class="jelly-btn w-9 h-9 rounded-full bg-rose-500 text-white font-black text-sm flex items-center justify-center">✕</button>
+                </div>
+
+                <!-- 地標傳送按鈕列表 -->
+                <div class="space-y-2">
+                    <div class="text-xs font-black text-sub uppercase tracking-wider">📍 一鍵地標傳送</div>
+                    <button onclick="teleportToCoords(0, 32, '🏙️ 摩天商業廣場')" class="jelly-btn w-full p-2.5 rounded-2xl bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center justify-between">
+                        <span>🏙️ 摩天商業與許願噴泉</span>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">傳送</span>
+                    </button>
+                    <button onclick="teleportToCoords(-268, -250, '🌸 櫻花中央公園與摩天輪')" class="jelly-btn w-full p-2.5 rounded-2xl bg-pink-500 text-white font-bold text-xs sm:text-sm flex items-center justify-between">
+                        <span>🌸 櫻花公園 & 敏捷賽道</span>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">傳送</span>
+                    </button>
+                    <button onclick="teleportToCoords(235, 220, '🏖️ 陽光海岸與跨海大橋')" class="jelly-btn w-full p-2.5 rounded-2xl bg-sky-500 text-white font-bold text-xs sm:text-sm flex items-center justify-between">
+                        <span>🏖️ 陽光沙灘 & 跨海大橋</span>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">傳送</span>
+                    </button>
+                    <button onclick="teleportToCoords(-210, 220, '☕ 寵物別墅大街 & 咖啡廳')" class="jelly-btn w-full p-2.5 rounded-2xl bg-amber-500 text-white font-bold text-xs sm:text-sm flex items-center justify-between">
+                        <span>☕ 寵物咖啡廳 & 別墅區</span>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">傳送</span>
+                    </button>
+                </div>
+
+                <!-- 地圖圖例 -->
+                <div class="p-3 rounded-2xl bg-slate-500/10 border border-slate-400/20 space-y-1.5 text-xs font-bold text-main">
+                    <div class="text-[11px] font-black text-sub mb-1">🧭 地圖圖例</div>
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-sky-400 border-2 border-white inline-block"></span><span>主人當前位置</span></div>
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500 border border-white inline-block"></span><span>隨行寵物軍團</span></div>
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span><span>未收集閃亮金骨頭</span></div>
+                    <div class="flex items-center gap-2"><span class="w-3 h-2 bg-yellow-400 border border-slate-700 inline-block"></span><span>行駛中的城市巴士/轎車</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 手機觸控虛擬搖桿 & 跳躍鈕 -->
+    <div id="mobile-controls" class="fixed bottom-24 left-4 right-4 z-20 flex justify-between items-end md:hidden pointer-events-none">
+        <div id="joystick-zone" class="w-28 h-28 rounded-full bg-white/25 backdrop-blur-md border-2 border-white/50 relative pointer-events-auto touch-none flex items-center justify-center">
+            <div id="joystick-knob" class="w-11 h-11 rounded-full bg-white/90 shadow-lg pointer-events-none"></div>
+        </div>
+        <div class="flex flex-col gap-2 pointer-events-auto">
+            <button id="mobile-sprint-btn" class="w-14 h-14 rounded-full bg-amber-400/90 text-white font-black text-xs shadow-lg active:scale-90 border-2 border-white">衝刺</button>
+            <button id="mobile-jump-btn" class="w-16 h-16 rounded-full bg-emerald-500/90 text-white font-black text-sm shadow-lg active:scale-90 border-2 border-white">跳躍</button>
+        </div>
+    </div>
+
+    <!-- 寵物軍團管理彈窗 -->
+    <div id="squad-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="hud-glass rounded-3xl p-5 sm:p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-xl font-black text-main flex items-center gap-2">🐾 寵物探險隊 (最多 3 隻)</h2>
+                <button onclick="toggleSquadModal(false)" class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold">✕</button>
+            </div>
+            <p class="text-xs text-sub mb-4">選擇跟著主人一起在大都會散步冒險的寵物夥伴，或指定主控寵物！</p>
+            <div id="pet-roster-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- 載具庫選擇彈窗 -->
+    <div id="vehicle-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="hud-glass rounded-3xl p-5 sm:p-6 w-full max-w-sm text-center">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-xl font-black text-main">🏎️ 都會載具車庫</h2>
+                <button onclick="toggleVehicleModal(false)" class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold">✕</button>
+            </div>
+            <p class="text-xs text-sub mb-4">主人與寵物一起搭乘載具，在 1200×1200 城市大道高速兜風！</p>
+            <div class="grid grid-cols-1 gap-2.5">
+                <button onclick="equipVehicle('none')" class="jelly-btn p-3 rounded-2xl bg-slate-100 text-slate-800 font-bold flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-base">👟 徒步散步模式</span>
+                    <span class="text-xs text-slate-500">靈活跳躍</span>
+                </button>
+                <button onclick="equipVehicle('skateboard')" class="jelly-btn p-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-white font-bold flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-base">🛹 霓虹噴射滑板</span>
+                    <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">速度 +65%</span>
+                </button>
+                <button onclick="equipVehicle('sportscar')" class="jelly-btn p-3 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-base">🏎️ 雙座敞篷超跑</span>
+                    <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">速度 +120%</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部快捷互動工具列 -->
+    <div class="fixed bottom-3 left-0 right-0 z-20 px-3 flex justify-center pointer-events-none">
+        <div class="hud-glass rounded-3xl p-2 flex items-center gap-1.5 sm:gap-2 pointer-events-auto overflow-x-auto no-scrollbar max-w-full">
+            
+            <button onclick="actionFeed()" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 text-white font-bold">
+                <span class="text-xl sm:text-2xl">🍖</span>
+                <span class="text-[11px]">餵美食</span>
+            </button>
+
+            <button onclick="actionPetLove()" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-500 text-white font-bold">
+                <span class="text-xl sm:text-2xl">🤗</span>
+                <span class="text-[11px]">摸摸頭</span>
+            </button>
+
+            <button onclick="actionThrowFrisbee()" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-red-400 to-rose-600 text-white font-bold">
+                <span class="text-xl sm:text-2xl">🥏</span>
+                <span class="text-[11px]">丟飛盤</span>
+            </button>
+
+            <button onclick="toggleSquadModal(true)" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-violet-500 to-purple-600 text-white font-bold relative">
+                <span class="text-xl sm:text-2xl">🐾</span>
+                <span class="text-[11px]">寵物隊</span>
+                <span id="squad-count-badge" class="absolute -top-1 -right-1 bg-amber-400 text-slate-900 text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">2</span>
+            </button>
+
+            <button onclick="toggleVehicleModal(true)" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-bold">
+                <span class="text-xl sm:text-2xl">🏎️</span>
+                <span class="text-[11px]">載具庫</span>
+            </button>
+
+            <button onclick="toggleWorldMapModal()" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-amber-500 to-yellow-600 text-white font-bold">
+                <span class="text-xl sm:text-2xl">🗺️</span>
+                <span class="text-[11px]">地圖(M)</span>
+            </button>
+
+            <button onclick="cycleTimeOfDay()" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-indigo-500 to-blue-700 text-white font-bold">
+                <span id="time-icon" class="text-xl sm:text-2xl">☀️</span>
+                <span id="time-label" class="text-[11px]">正午</span>
+            </button>
+
+            <button onclick="cycleWeather()" class="jelly-btn flex flex-col items-center justify-center min-w-[58px] sm:min-w-[66px] py-1.5 px-2 rounded-2xl bg-gradient-to-b from-sky-400 to-cyan-600 text-white font-bold">
+                <span id="weather-icon" class="text-xl sm:text-2xl">🌤️</span>
+                <span id="weather-label" class="text-[11px]">晴朗</span>
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. Web Audio API 動態音效與智慧禮讓喇叭合成器
+         * ============================================================================
+         */
+        class MetropolisAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.stepTimer = 0;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AC();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            tone(freq, type, dur, delay = 0, vol = 0.12, slide = null) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + dur);
+            }
+            playJump() { this.tone(260, 'sine', 0.18, 0, 0.16, 620); }
+            playCoin() {
+                this.tone(987.77, 'sine', 0.09, 0, 0.15);
+                this.tone(1318.51, 'sine', 0.22, 0.08, 0.15);
+            }
+            playLevelUp() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.18, i * 0.09, 0.16));
+            }
+            playBark() {
+                this.tone(380, 'sawtooth', 0.08, 0, 0.12, 540);
+                this.tone(420, 'sawtooth', 0.1, 0.11, 0.12, 300);
+            }
+            playHorn() {
+                this.tone(330, 'sawtooth', 0.11, 0, 0.07);
+                this.tone(415, 'sawtooth', 0.16, 0.12, 0.07);
+            }
+            playStep(isVehicle) {
+                if (isVehicle) {
+                    this.tone(95 + Math.random() * 20, 'sawtooth', 0.06, 0, 0.025);
+                } else {
+                    this.tone(140 + Math.random() * 40, 'triangle', 0.04, 0, 0.035, 80);
+                }
+            }
+            playPortal() {
+                this.tone(320, 'sine', 0.35, 0, 0.15, 960);
+            }
+            playLove() {
+                this.tone(587.33, 'sine', 0.12, 0, 0.14);
+                this.tone(880, 'sine', 0.2, 0.1, 0.14);
+            }
+        }
+        const sfx = new MetropolisAudio();
+
+        /**
+         * ============================================================================
+         * 2. 超巨型開放世界全局狀態與 5 種寵物圖鑑資料
+         * ============================================================================
+         */
+        const WORLD_SIZE = 1200;
+
+        const PET_CATALOG = {
+            corgi:  { id: 'corgi',  name: '皇家柯基', icon: '🐕', desc: '短腿小馬達，跑起來屁股超晃！', body: 0xf59e0b, accent: 0xffffff, ear: 0xd97706, collar: 0xef4444, unlocked: true },
+            calico: { id: 'calico', name: '三花貓咪', icon: '🐈', desc: '優雅又好奇的都市探險家',     body: 0xffffff, accent: 0xfb923c, ear: 0x334155, collar: 0x38bdf8, unlocked: true },
+            rabbit: { id: 'rabbit', name: '垂耳雪兔', icon: '🐇', desc: '跳躍力驚人的軟萌棉花糖',     body: 0xf8fafc, accent: 0xfce7f3, ear: 0xf472b6, collar: 0xa855f7, unlocked: true },
+            fox:    { id: 'fox',    name: '赤焰小狐', icon: '🦊', desc: '擁有蓬鬆大尾巴的森林精靈',   body: 0xea580c, accent: 0xfef3c7, ear: 0x1e293b, collar: 0x10b981, unlocked: false, cost: 150 },
+            panda:  { id: 'panda',  name: '迷你熊貓', icon: '🐼', desc: '圓滾滾國寶級呆萌夥伴',       body: 0xffffff, accent: 0x1e293b, ear: 0x1e293b, collar: 0xf43f5e, unlocked: false, cost: 250 }
+        };
+
+        const state = {
+            coins: 120,
+            level: 1,
+            exp: 15,
+            nextExp: 100,
+            stats: { hunger: 90, happy: 95, energy: 100 },
+            controlMode: 'owner', // 'owner' (主人帶隊) | 'pet' (寵物主控)
+            leaderId: 'corgi',
+            squadIds: ['corgi', 'calico'], // 最多 3 隻同時出戰
+            vehicle: 'none', // 'none' | 'skateboard' | 'sportscar'
+            timeIndex: 1, // 0:清晨, 1:正午, 2:夕陽, 3:霓虹夜景
+            weatherIndex: 0, // 0:晴朗, 1:櫻花雨, 2:流星雨
+            worldMapOpen: false,
+            raceActive: false,
+            raceStartTime: 0,
+            raceCheckpoint: 0
+        };
+
+        /**
+         * ============================================================================
+         * 3. 零穿模實體碰撞箱系統 (AABB 矩形建築 + 圓柱樹木/噴泉/燈塔)
+         * ============================================================================
+         */
+        const boxColliders = [];    // { minX, maxX, minZ, maxZ }
+        const circleColliders = []; // { x, z, r }
+
+        function addBoxCollider(cx, cz, width, depth) {
+            boxColliders.push({
+                minX: cx - width / 2,
+                maxX: cx + width / 2,
+                minZ: cz - depth / 2,
+                maxZ: cz + depth / 2
+            });
+        }
+
+        function addCircleCollider(cx, cz, radius) {
+            circleColliders.push({ x: cx, z: cz, r: radius });
+        }
+
+        /**
+         * 解析圓形實體與所有建築/樹木的平滑滑牆碰撞
+         */
+        function resolveSolidCollisions(pos, entityRadius) {
+            // 1. 世界邊界限制
+            pos.x = Math.max(-475, Math.min(475, pos.x));
+            pos.z = Math.max(-475, Math.min(475, pos.z));
+
+            // 2. Circle vs AABB (大樓、別墅、橋塔)
+            for (let i = 0; i < boxColliders.length; i++) {
+                const b = boxColliders[i];
+                const closestX = Math.max(b.minX, Math.min(pos.x, b.maxX));
+                const closestZ = Math.max(b.minZ, Math.min(pos.z, b.maxZ));
+                const dx = pos.x - closestX;
+                const dz = pos.z - closestZ;
+                const distSq = dx * dx + dz * dz;
+
+                if (distSq < entityRadius * entityRadius) {
+                    const dist = Math.sqrt(distSq);
+                    if (dist > 0.0001) {
+                        const overlap = entityRadius - dist;
+                        pos.x += (dx / dist) * overlap;
+                        pos.z += (dz / dist) * overlap;
+                    } else {
+                        // 若中心點意外落入盒子內部，推向最近邊緣
+                        const leftPen = Math.abs(pos.x - b.minX);
+                        const rightPen = Math.abs(b.maxX - pos.x);
+                        const topPen = Math.abs(pos.z - b.minZ);
+                        const botPen = Math.abs(b.maxZ - pos.z);
+                        const minPen = Math.min(leftPen, rightPen, topPen, botPen);
+                        if (minPen === leftPen) pos.x = b.minX - entityRadius;
+                        else if (minPen === rightPen) pos.x = b.maxX + entityRadius;
+                        else if (minPen === topPen) pos.z = b.minZ - entityRadius;
+                        else pos.z = b.maxZ + entityRadius;
+                    }
+                }
+            }
+
+            // 3. Circle vs Circle (噴泉、櫻花樹幹、摩天輪支架、燈塔)
+            for (let i = 0; i < circleColliders.length; i++) {
+                const c = circleColliders[i];
+                const dx = pos.x - c.x;
+                const dz = pos.z - c.z;
+                const minDist = entityRadius + c.r;
+                const distSq = dx * dx + dz * dz;
+                if (distSq < minDist * minDist) {
+                    const dist = Math.sqrt(distSq) || 0.001;
+                    const overlap = minDist - dist;
+                    pos.x += (dx / dist) * overlap;
+                    pos.z += (dz / dist) * overlap;
+                }
+            }
+        }
+
+        /**
+         * 傳送安全座標修正：確保點擊大地圖傳送時不會卡進摩天大樓內部
+         */
+        function getSafeTeleportPosition(targetX, targetZ) {
+            const safePos = new THREE.Vector3(
+                Math.max(-465, Math.min(465, targetX)),
+                0,
+                Math.max(-465, Math.min(465, targetZ))
+            );
+            // 連續迭代 4 次推離所有建築物
+            for (let iter = 0; iter < 4; iter++) {
+                resolveSolidCollisions(safePos, 3.2);
+            }
+            return safePos;
+        }
+
+        /**
+         * ============================================================================
+         * 4. Three.js 核心場景與程序化貼圖工廠
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let sunLight, hemiLight;
+        let ferrisWheelGroup, fountainDrops = [];
+        let trafficCars = [];
+        let collectibles = [];
+        let interactiveZones = [];
+        let raceRings = [];
+        let weatherParticles = null;
+        let activeFrisbee = null, frisbeeVel = new THREE.Vector3(), frisbeeState = 'none';
+        let navTarget = null, navMarker = null;
+        let loveHearts = [];
+
+        // 主人實體與寵物實體陣列
+        let ownerEntity = null;
+        let petEntities = [];
+        let vehicleGroup = null;
+
+        const nightEmissiveMaterials = [];
+
+        const keys = { w: false, a: false, s: false, d: false, shift: false, space: false };
+        const joystickVec = { x: 0, y: 0 };
+        let mobileSprint = false;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downPos = { x: 0, y: 0 };
+        let groundPlaneMesh;
+
+        function createBuildingWindowTexture(baseHex, litHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = baseHex;
+            ctx.fillRect(0, 0, 128, 256);
+
+            const cols = 6, rows = 14;
+            const padX = 5, padY = 4;
+            const w = (128 - padX * (cols + 1)) / cols;
+            const h = (256 - padY * (rows + 1)) / rows;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const isLit = Math.random() > 0.32;
+                    ctx.fillStyle = isLit ? litHex : '#1e293b';
+                    ctx.fillRect(padX + c * (w + padX), padY + r * (h + padY), w, h);
+                }
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function createNameTagSprite(text, bgColor = '#0284c7') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            ctx.roundRect(28, 8, 200, 48, 24);
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 26px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 128, 33);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(3.4, 0.85, 1);
+            return sprite;
+        }
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x60a5fa);
+            scene.fog = new THREE.FogExp2(0x93c5fd, 0.00145);
+
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 950);
+            camera.position.set(0, 14, 48);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.maxPolarAngle = Math.PI / 2 - 0.04;
+            controls.minDistance = 6;
+            controls.maxDistance = 140;
+
+            hemiLight = new THREE.HemisphereLight(0xffffff, 0x4ade80, 0.82);
+            scene.add(hemiLight);
+
+            sunLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+            sunLight.position.set(140, 240, 120);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.camera.near = 20;
+            sunLight.shadow.camera.far = 650;
+            const d = 160;
+            sunLight.shadow.camera.left = -d;
+            sunLight.shadow.camera.right = d;
+            sunLight.shadow.camera.top = d;
+            sunLight.shadow.camera.bottom = -d;
+            scene.add(sunLight);
+
+            // 建構 1200x1200 大都會與實體碰撞箱
+            buildMetropolisTerrainAndRoads();
+            buildDowntownSkyscrapers();
+            buildSakuraParkAndFerrisWheel();
+            buildSunnyHarborAndBridge();
+            buildPetAvenueAndSuburbs();
+            buildTrafficSystem();
+            buildCollectiblesAndZones();
+            buildWeatherParticles();
+            buildNavMarker();
+
+            // 生成 3D 主人角色與寵物探險隊
+            createHumanOwner();
+            rebuildPetSquad();
+
+            // 事件監聽
+            window.addEventListener('resize', onResize);
+            window.addEventListener('keydown', e => handleKey(e, true));
+            window.addEventListener('keyup', e => handleKey(e, false));
+            renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+            renderer.domElement.addEventListener('pointerup', onCanvasClick);
+            setupMobileControls();
+            setupWorldMapInteractions();
+        }
+
+        /**
+         * ============================================================================
+         * 5. 建構 3D 寵物訓練師「主人」角色 (可愛探險家造型 + 擺動四肢 + 名牌)
+         * ============================================================================
+         */
+        function createHumanOwner() {
+            const root = new THREE.Group();
+            root.position.set(0, 0, 28);
+
+            const bodyPivot = new THREE.Group();
+            root.add(bodyPivot);
+
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xfed7aa, roughness: 0.6 });
+            const shirtMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+            const capMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.5 });
+            const bagMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6 });
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
+
+            // 軀幹 (藍色休閒帽T)
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.65, 1.35, 16), shirtMat);
+            torso.position.y = 1.65;
+            torso.castShadow = true;
+            bodyPivot.add(torso);
+
+            // 探險家黃色雙肩背包
+            const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.05, 0.48), bagMat);
+            backpack.position.set(0, 1.72, -0.58);
+            backpack.castShadow = true;
+            bodyPivot.add(backpack);
+
+            // 頭部
+            const head = new THREE.Group();
+            head.position.set(0, 2.85, 0);
+            bodyPivot.add(head);
+
+            const skull = new THREE.Mesh(new THREE.SphereGeometry(0.68, 20, 20), skinMat);
+            skull.castShadow = true;
+            head.add(skull);
+
+            // 可愛大眼睛
+            [-0.24, 0.24].forEach(sx => {
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), eyeMat);
+                eye.position.set(sx, 0.05, 0.62);
+                head.add(eye);
+            });
+
+            // 紅色鴨舌帽與帽簷
+            const capCrown = new THREE.Mesh(
+                new THREE.SphereGeometry(0.71, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+                capMat
+            );
+            capCrown.position.y = 0.08;
+            head.add(capCrown);
+
+            const capVisor = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.08, 16, 1, false, -Math.PI / 3, (Math.PI * 2) / 3), capMat);
+            capVisor.position.set(0, 0.12, 0.28);
+            capVisor.rotation.x = 0.18;
+            head.add(capVisor);
+
+            // 雙臂 (關節樞軸在肩膀)
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.78, 2.2, 0);
+            const lArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.95, 10), skinMat);
+            lArmMesh.position.y = -0.45;
+            leftArm.add(lArmMesh);
+            bodyPivot.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.78, 2.2, 0);
+            const rArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.95, 10), skinMat);
+            rArmMesh.position.y = -0.45;
+            rightArm.add(rArmMesh);
+            bodyPivot.add(rightArm);
+
+            // 雙腿 (關節樞軸在髖部)
+            const leftLeg = new THREE.Group();
+            leftLeg.position.set(-0.28, 1.0, 0);
+            const lLegMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.95, 10), pantsMat);
+            lLegMesh.position.y = -0.48;
+            leftLeg.add(lLegMesh);
+            root.add(leftLeg);
+
+            const rightLeg = new THREE.Group();
+            rightLeg.position.set(0.28, 1.0, 0);
+            const rLegMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.95, 10), pantsMat);
+            rLegMesh.position.y = -0.48;
+            rightLeg.add(rLegMesh);
+            root.add(rightLeg);
+
+            // 頭頂漂浮「👑 主人」名牌
+            const nameTag = createNameTagSprite('👑 主人', '#0284c7');
+            nameTag.position.set(0, 4.15, 0);
+            root.add(nameTag);
+
+            scene.add(root);
+
+            ownerEntity = {
+                mesh: root,
+                parts: { bodyPivot, head, leftArm, rightArm, leftLeg, rightLeg },
+                velY: 0,
+                grounded: true
+            };
+        }
+
+        /**
+         * ============================================================================
+         * 6. 建構 1200x1200 地表分區、道路網、建築與實體碰撞箱
+         * ============================================================================
+         */
+        function buildMetropolisTerrainAndRoads() {
+            const groundGeo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.9 });
+            groundPlaneMesh = new THREE.Mesh(groundGeo, groundMat);
+            groundPlaneMesh.rotation.x = -Math.PI / 2;
+            groundPlaneMesh.receiveShadow = true;
+            scene.add(groundPlaneMesh);
+
+            // 中央商業區水泥地基
+            const downtownBase = new THREE.Mesh(
+                new THREE.PlaneGeometry(420, 420),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
+            );
+            downtownBase.rotation.x = -Math.PI / 2;
+            downtownBase.position.y = 0.04;
+            downtownBase.receiveShadow = true;
+            scene.add(downtownBase);
+
+            // 櫻花公園草地
+            const parkBase = new THREE.Mesh(
+                new THREE.PlaneGeometry(420, 420),
+                new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.85 })
+            );
+            parkBase.rotation.x = -Math.PI / 2;
+            parkBase.position.set(-280, 0.05, -280);
+            parkBase.receiveShadow = true;
+            scene.add(parkBase);
+
+            // 陽光沙灘與海灣
+            const beachSand = new THREE.Mesh(
+                new THREE.PlaneGeometry(460, 460),
+                new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.9 })
+            );
+            beachSand.rotation.x = -Math.PI / 2;
+            beachSand.position.set(270, 0.05, 270);
+            beachSand.receiveShadow = true;
+            scene.add(beachSand);
+
+            const oceanMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(520, 520),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.9 })
+            );
+            oceanMesh.rotation.x = -Math.PI / 2;
+            oceanMesh.position.set(360, 0.12, 360);
+            scene.add(oceanMesh);
+
+            // 四線道馬路網
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const lineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            const roadCoords = [-220, 0, 220];
+
+            roadCoords.forEach(pos => {
+                const hRoad = new THREE.Mesh(new THREE.PlaneGeometry(980, 22), roadMat);
+                hRoad.rotation.x = -Math.PI / 2;
+                hRoad.position.set(0, 0.08, pos);
+                hRoad.receiveShadow = true;
+                scene.add(hRoad);
+
+                const hLine = new THREE.Mesh(new THREE.PlaneGeometry(960, 0.6), lineMat);
+                hLine.rotation.x = -Math.PI / 2;
+                hLine.position.set(0, 0.1, pos);
+                scene.add(hLine);
+
+                const vRoad = new THREE.Mesh(new THREE.PlaneGeometry(22, 980), roadMat);
+                vRoad.rotation.x = -Math.PI / 2;
+                vRoad.position.set(pos, 0.08, 0);
+                vRoad.receiveShadow = true;
+                scene.add(vRoad);
+
+                const vLine = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 960), lineMat);
+                vLine.rotation.x = -Math.PI / 2;
+                vLine.position.set(pos, 0.1, 0);
+                scene.add(vLine);
+            });
+
+            buildStreetLightsInstanced(roadCoords);
+        }
+
+        function buildStreetLightsInstanced(roadCoords) {
+            const polePositions = [];
+            roadCoords.forEach(r => {
+                for (let d = -420; d <= 420; d += 70) {
+                    if (Math.abs(d) < 18 || Math.abs(d - 220) < 18 || Math.abs(d + 220) < 18) continue;
+                    polePositions.push([d, r + 13]);
+                    polePositions.push([r - 13, d]);
+                }
+            });
+
+            const poleGeo = new THREE.CylinderGeometry(0.22, 0.3, 9, 8);
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5 });
+            const poleInst = new THREE.InstancedMesh(poleGeo, poleMat, polePositions.length);
+
+            const bulbGeo = new THREE.SphereGeometry(0.55, 8, 8);
+            const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.2 });
+            nightEmissiveMaterials.push(bulbMat);
+            const bulbInst = new THREE.InstancedMesh(bulbGeo, bulbMat, polePositions.length);
+
+            const dummy = new THREE.Object3D();
+            polePositions.forEach(([x, z], idx) => {
+                dummy.position.set(x, 4.5, z);
+                dummy.updateMatrix();
+                poleInst.setMatrixAt(idx, dummy.matrix);
+
+                dummy.position.set(x, 9.2, z);
+                dummy.updateMatrix();
+                bulbInst.setMatrixAt(idx, dummy.matrix);
+
+                addCircleCollider(x, z, 0.45); // 路燈柱實體碰撞
+            });
+            scene.add(poleInst, bulbInst);
+        }
+
+        function buildDowntownSkyscrapers() {
+            const winTexBlue = createBuildingWindowTexture('#1e3a8a', '#bae6fd');
+            const winTexTeal = createBuildingWindowTexture('#115e59', '#fef08a');
+            const winTexPurple = createBuildingWindowTexture('#312e81', '#fbcfe8');
+
+            const towerMats = [
+                new THREE.MeshStandardMaterial({ map: winTexBlue, roughness: 0.25, metalness: 0.4, emissive: 0x38bdf8, emissiveMap: winTexBlue, emissiveIntensity: 0.15 }),
+                new THREE.MeshStandardMaterial({ map: winTexTeal, roughness: 0.25, metalness: 0.4, emissive: 0xfacc15, emissiveMap: winTexTeal, emissiveIntensity: 0.15 }),
+                new THREE.MeshStandardMaterial({ map: winTexPurple, roughness: 0.25, metalness: 0.4, emissive: 0xf472b6, emissiveMap: winTexPurple, emissiveIntensity: 0.15 })
+            ];
+            towerMats.forEach(m => nightEmissiveMaterials.push(m));
+
+            const blockCenters = [[-110, -110], [110, -110], [-110, 110], [110, 110]];
+
+            blockCenters.forEach(([bx, bz]) => {
+                for (let gx = -1; gx <= 1; gx++) {
+                    for (let gz = -1; gz <= 1; gz++) {
+                        if (Math.abs(bx + gx * 55) < 65 && Math.abs(bz + gz * 55) < 65) continue;
+
+                        const tx = bx + gx * 55;
+                        const tz = bz + gz * 55;
+                        const w = 26 + Math.random() * 14;
+                        const d = 26 + Math.random() * 14;
+                        const h = 65 + Math.random() * 115;
+
+                        const mat = towerMats[(Math.abs(gx + gz)) % towerMats.length];
+                        const building = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                        building.position.set(tx, h / 2, tz);
+                        building.castShadow = true;
+                        building.receiveShadow = true;
+                        scene.add(building);
+
+                        // 註冊摩天大樓剛體 AABB 碰撞箱，杜絕穿牆
+                        addBoxCollider(tx, tz, w, d);
+
+                        if (h > 130) {
+                            const spire = new THREE.Mesh(
+                                new THREE.CylinderGeometry(0.3, 1.2, 22, 8),
+                                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8 })
+                            );
+                            spire.position.set(tx, h + 11, tz);
+                            scene.add(spire);
+                        }
+                    }
+                }
+            });
+
+            // 中央商業廣場大型噴水池 (位於 34, 34)
+            const plazaGroup = new THREE.Group();
+            plazaGroup.position.set(34, 0.1, 34);
+            const basin = new THREE.Mesh(
+                new THREE.CylinderGeometry(14, 15, 1.4, 32),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 })
+            );
+            basin.position.y = 0.7;
+            basin.receiveShadow = true;
+            plazaGroup.add(basin);
+
+            // 註冊噴水池圓柱碰撞箱
+            addCircleCollider(34, 34, 15.0);
+
+            const water = new THREE.Mesh(
+                new THREE.CylinderGeometry(13.2, 13.2, 0.2, 32),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1 })
+            );
+            water.position.y = 1.35;
+            plazaGroup.add(water);
+
+            const dropMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+            for (let i = 0; i < 24; i++) {
+                const drop = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), dropMat);
+                plazaGroup.add(drop);
+                fountainDrops.push({ mesh: drop, phase: (i / 24) * Math.PI * 2, angle: (i / 24) * Math.PI * 6 });
+            }
+            scene.add(plazaGroup);
+        }
+
+        function buildSakuraParkAndFerrisWheel() {
+            // 巨型旋轉摩天輪 (-330, 46, -320)
+            ferrisWheelGroup = new THREE.Group();
+            ferrisWheelGroup.position.set(-330, 46, -320);
+
+            const wheelRim = new THREE.Mesh(
+                new THREE.TorusGeometry(38, 1.2, 12, 48),
+                new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 0.3 })
+            );
+            ferrisWheelGroup.add(wheelRim);
+
+            const innerRim = new THREE.Mesh(
+                new THREE.TorusGeometry(24, 0.8, 10, 36),
+                new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+            );
+            ferrisWheelGroup.add(innerRim);
+
+            const cabinColors = [0x38bdf8, 0xfbbf24, 0xa855f7, 0x4ade80, 0xfb7185];
+            for (let i = 0; i < 12; i++) {
+                const ang = (i / 12) * Math.PI * 2;
+                const spoke = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.35, 0.35, 76, 8),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff })
+                );
+                spoke.rotation.z = ang;
+                ferrisWheelGroup.add(spoke);
+
+                const cabin = new THREE.Mesh(
+                    new THREE.BoxGeometry(5, 4.5, 4.5),
+                    new THREE.MeshStandardMaterial({ color: cabinColors[i % cabinColors.length] })
+                );
+                cabin.position.set(Math.cos(ang) * 38, Math.sin(ang) * 38, 0);
+                ferrisWheelGroup.add(cabin);
+            }
+            scene.add(ferrisWheelGroup);
+
+            const legMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
+            [-1, 1].forEach(side => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2.2, 52, 10), legMat);
+                leg.position.set(-330 + side * 14, 24, -320);
+                leg.rotation.z = side * 0.25;
+                scene.add(leg);
+                addCircleCollider(-330 + side * 20, -320, 2.4);
+            });
+
+            // 160 棵粉紅櫻花樹林 + 樹幹實體碰撞
+            const treeCount = 160;
+            const trunkGeo = new THREE.CylinderGeometry(0.6, 0.9, 5, 8);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+            const crownGeo = new THREE.DodecahedronGeometry(4.2, 1);
+            const crownMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
+
+            const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
+            const crownInst = new THREE.InstancedMesh(crownGeo, crownMat, treeCount);
+            const dummy = new THREE.Object3D();
+
+            for (let i = 0; i < treeCount; i++) {
+                const tx = -460 + Math.random() * 340;
+                const tz = -460 + Math.random() * 340;
+                if (Math.abs(tx + 220) < 22 || Math.abs(tz + 220) < 22) continue;
+                if (Math.hypot(tx + 250, tz + 260) < 48) continue;
+
+                const s = 0.8 + Math.random() * 0.7;
+                dummy.position.set(tx, 2.5 * s, tz);
+                dummy.scale.setScalar(s);
+                dummy.updateMatrix();
+                trunkInst.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(tx, 6.2 * s, tz);
+                dummy.updateMatrix();
+                crownInst.setMatrixAt(i, dummy.matrix);
+
+                addCircleCollider(tx, tz, 0.95 * s);
+            }
+            scene.add(trunkInst, crownInst);
+
+            // 寵物敏捷訓練跳圈賽道
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: 0xfacc15,
+                emissive: 0xf59e0b,
+                emissiveIntensity: 0.5
+            });
+            for (let i = 0; i < 6; i++) {
+                const rx = -255 + i * 16;
+                const rz = -265 + (i % 2 === 0 ? 0 : 12);
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.35, 12, 24), ringMat);
+                ring.position.set(rx, 3.4, rz);
+                ring.rotation.y = Math.PI / 2;
+                scene.add(ring);
+                raceRings.push({ mesh: ring, pos: new THREE.Vector3(rx, 0, rz), passed: false });
+            }
+        }
+
+        function buildSunnyHarborAndBridge() {
+            const bridgeGroup = new THREE.Group();
+            bridgeGroup.position.set(340, 0, 220);
+
+            const deck = new THREE.Mesh(
+                new THREE.BoxGeometry(220, 1.5, 22),
+                new THREE.MeshStandardMaterial({ color: 0x334155 })
+            );
+            deck.position.y = 4.5;
+            bridgeGroup.add(deck);
+
+            const towerMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+            [-55, 55].forEach(px => {
+                [-9, 9].forEach(pz => {
+                    const pillar = new THREE.Mesh(new THREE.BoxGeometry(3.5, 48, 3.5), towerMat);
+                    pillar.position.set(px, 24, pz);
+                    bridgeGroup.add(pillar);
+                    addBoxCollider(340 + px, 220 + pz, 3.8, 3.8);
+                });
+                const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3, 21), towerMat);
+                crossBeam.position.set(px, 38, 0);
+                bridgeGroup.add(crossBeam);
+            });
+            scene.add(bridgeGroup);
+
+            // 紅白條紋燈塔 (285, 0, 165)
+            const lighthouse = new THREE.Group();
+            lighthouse.position.set(285, 0, 165);
+            addCircleCollider(285, 165, 3.8);
+
+            for (let i = 0; i < 5; i++) {
+                const seg = new THREE.Mesh(
+                    new THREE.CylinderGeometry(3.2 - i * 0.35, 3.55 - i * 0.35, 6, 16),
+                    new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xef4444 : 0xffffff })
+                );
+                seg.position.y = 3 + i * 6;
+                seg.castShadow = true;
+                lighthouse.add(seg);
+            }
+            const lantern = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.0, 2.0, 4, 16),
+                new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.9 })
+            );
+            lantern.position.y = 32;
+            lighthouse.add(lantern);
+            scene.add(lighthouse);
+
+            // 沙灘遮陽傘與遊艇
+            const umbrellaColors = [0xf43f5e, 0x38bdf8, 0xfacc15, 0xa855f7];
+            for (let i = 0; i < 8; i++) {
+                const ux = 175 + i * 16;
+                const uz = 255 + (i % 2) * 18;
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 4.5, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+                pole.position.set(ux, 2.25, uz);
+                const top = new THREE.Mesh(new THREE.ConeGeometry(3.5, 1.5, 12), new THREE.MeshStandardMaterial({ color: umbrellaColors[i % 4] }));
+                top.position.set(ux, 4.5, uz);
+                scene.add(pole, top);
+                addCircleCollider(ux, uz, 0.4);
+            }
+
+            const yacht = new THREE.Group();
+            yacht.position.set(320, 0.5, 330);
+            yacht.rotation.y = -0.6;
+            const hull = new THREE.Mesh(new THREE.BoxGeometry(10, 3.5, 26), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(7, 3.2, 12), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+            cabin.position.set(0, 3.0, -2);
+            yacht.add(hull, cabin);
+            scene.add(yacht);
+        }
+
+        function buildPetAvenueAndSuburbs() {
+            const roofColors = [0xf43f5e, 0x3b82f6, 0xf59e0b, 0x8b5cf6, 0x10b981];
+            const wallColors = [0xfef3c7, 0xe0f2fe, 0xfce7f3, 0xf1f5f9];
+
+            for (let i = 0; i < 16; i++) {
+                const row = Math.floor(i / 4);
+                const col = i % 4;
+                const hx = -380 + col * 52;
+                const hz = 260 + row * 52;
+
+                const house = new THREE.Group();
+                house.position.set(hx, 0, hz);
+
+                const body = new THREE.Mesh(
+                    new THREE.BoxGeometry(18, 12, 16),
+                    new THREE.MeshStandardMaterial({ color: wallColors[i % wallColors.length] })
+                );
+                body.position.y = 6;
+                body.castShadow = true;
+                body.receiveShadow = true;
+                house.add(body);
+
+                // 註冊住宅別墅剛體 AABB 碰撞箱
+                addBoxCollider(hx, hz, 18.5, 16.5);
+
+                const roof = new THREE.Mesh(
+                    new THREE.ConeGeometry(14.5, 7, 4),
+                    new THREE.MeshStandardMaterial({ color: roofColors[i % roofColors.length] })
+                );
+                roof.position.y = 15.5;
+                roof.rotation.y = Math.PI / 4;
+                roof.castShadow = true;
+                house.add(roof);
+
+                scene.add(house);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. 精緻化 3D 城市車流系統 + 前方智慧雷達禮讓煞車 + 零穿模物理推擠
+         * ============================================================================
+         */
+        function buildTrafficSystem() {
+            const carColors = [0xef4444, 0xfacc15, 0x3b82f6, 0x10b981, 0xffffff, 0xa855f7];
+            const lanes = [
+                { axis: 'x', fixed: -225, dir: 1 },
+                { axis: 'x', fixed: -215, dir: -1 },
+                { axis: 'x', fixed: -5,   dir: 1 },
+                { axis: 'x', fixed: 5,    dir: -1 },
+                { axis: 'x', fixed: 215,  dir: 1 },
+                { axis: 'x', fixed: 225,  dir: -1 },
+                { axis: 'z', fixed: -225, dir: 1 },
+                { axis: 'z', fixed: -215, dir: -1 },
+                { axis: 'z', fixed: -5,   dir: 1 },
+                { axis: 'z', fixed: 5,    dir: -1 },
+                { axis: 'z', fixed: 215,  dir: 1 },
+                { axis: 'z', fixed: 225,  dir: -1 }
+            ];
+
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.1, metalness: 0.5 });
+
+            lanes.forEach((lane, idx) => {
+                for (let c = 0; c < 3; c++) {
+                    const isBus = (idx + c) % 4 === 0;
+                    const carGroup = new THREE.Group();
+                    const color = isBus ? 0xfacc15 : carColors[(idx + c) % carColors.length];
+
+                    const width = isBus ? 3.8 : 3.2;
+                    const length = isBus ? 11.5 : 6.6;
+                    const height = isBus ? 3.6 : 1.7;
+
+                    // 車身主體
+                    const chassis = new THREE.Mesh(
+                        new THREE.BoxGeometry(width, height, length),
+                        new THREE.MeshStandardMaterial({ color, roughness: 0.35 })
+                    );
+                    chassis.position.y = height / 2 + 0.65;
+                    chassis.castShadow = true;
+                    carGroup.add(chassis);
+
+                    // 駕駛艙與車窗細節 (讓公車與轎車立體精緻)
+                    if (isBus) {
+                        // 巴士黑色側窗帶
+                        const sideWin = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 1.3, length - 1.4), glassMat);
+                        sideWin.position.y = 2.9;
+                        carGroup.add(sideWin);
+                        // 巴士白色車頂
+                        const roof = new THREE.Mesh(new THREE.BoxGeometry(width - 0.3, 0.25, length - 0.5), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+                        roof.position.y = height + 0.72;
+                        carGroup.add(roof);
+                    } else {
+                        // 轎車上半部座艙
+                        const cabin = new THREE.Mesh(new THREE.BoxGeometry(width - 0.5, 1.15, length * 0.55), glassMat);
+                        cabin.position.set(0, height + 1.1, -0.3);
+                        carGroup.add(cabin);
+                    }
+
+                    // 四顆立體輪胎
+                    const wheelZOffsets = isBus ? [-3.8, 3.8] : [-2.0, 2.0];
+                    wheelZOffsets.forEach(wz => {
+                        [-width / 2, width / 2].forEach(wx => {
+                            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.45, 14), wheelMat);
+                            wheel.rotation.z = Math.PI / 2;
+                            wheel.position.set(wx, 0.68, wz);
+                            carGroup.add(wheel);
+                        });
+                    });
+
+                    // 夜晚發光車頭燈
+                    const headLightMat = new THREE.MeshStandardMaterial({
+                        color: 0xffffff,
+                        emissive: 0xfef08a,
+                        emissiveIntensity: 0.35
+                    });
+                    nightEmissiveMaterials.push(headLightMat);
+                    [-width * 0.32, width * 0.32].forEach(lx => {
+                        const hl = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), headLightMat);
+                        hl.position.set(lx, 1.3, length / 2 + 0.05);
+                        carGroup.add(hl);
+                    });
+
+                    const startOffset = -400 + c * 280 + Math.random() * 80;
+                    if (lane.axis === 'x') {
+                        carGroup.position.set(startOffset, 0, lane.fixed);
+                        carGroup.rotation.y = lane.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+                    } else {
+                        carGroup.position.set(lane.fixed, 0, startOffset);
+                        carGroup.rotation.y = lane.dir > 0 ? 0 : Math.PI;
+                    }
+
+                    scene.add(carGroup);
+                    trafficCars.push({
+                        mesh: carGroup,
+                        axis: lane.axis,
+                        dir: lane.dir,
+                        baseSpeed: (isBus ? 18 : 26) + Math.random() * 8,
+                        currentSpeed: 18,
+                        halfW: width / 2 + 0.3,
+                        halfL: length / 2 + 0.3,
+                        honkCooldown: 0
+                    });
+                }
+            });
+        }
+
+        function buildCollectiblesAndZones() {
+            const goldMat = new THREE.MeshStandardMaterial({
+                color: 0xfacc15,
+                emissive: 0xf59e0b,
+                emissiveIntensity: 0.45,
+                metalness: 0.7,
+                roughness: 0.2
+            });
+
+            for (let i = 0; i < 65; i++) {
+                const safePos = getSafeTeleportPosition(-430 + Math.random() * 860, -430 + Math.random() * 860);
+                const boneGroup = new THREE.Group();
+                const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.6, 8), goldMat);
+                bar.rotation.z = Math.PI / 2;
+                const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), goldMat);
+                s1.position.set(-0.8, 0, 0.2);
+                const s2 = s1.clone(); s2.position.set(-0.8, 0, -0.2);
+                const s3 = s1.clone(); s3.position.set(0.8, 0, 0.2);
+                const s4 = s1.clone(); s4.position.set(0.8, 0, -0.2);
+                boneGroup.add(bar, s1, s2, s3, s4);
+                boneGroup.position.set(safePos.x, 1.6, safePos.z);
+                scene.add(boneGroup);
+
+                collectibles.push({ mesh: boneGroup, active: true, respawnTimer: 0 });
+            }
+
+            const portals = [
+                { id: 'cafe',  label: '☕ 寵物咖啡廳補給站', pos: new THREE.Vector3(-210, 0.2, 235), color: 0xf59e0b },
+                { id: 'race',  label: '🏁 敏捷跨欄計時賽',   pos: new THREE.Vector3(-268, 0.2, -265), color: 0xf43f5e },
+                { id: 'car',   label: '🏎️ 免費領取雙座超跑', pos: new THREE.Vector3(38, 0.2, 62),    color: 0x38bdf8 },
+                { id: 'plaza', label: '⛲ 中央許願噴水池',   pos: new THREE.Vector3(34, 0.2, 14),    color: 0xa855f7 }
+            ];
+
+            portals.forEach(p => {
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(4.5, 0.35, 10, 32),
+                    new THREE.MeshBasicMaterial({ color: p.color })
+                );
+                ring.rotation.x = Math.PI / 2;
+                ring.position.copy(p.pos);
+                scene.add(ring);
+                interactiveZones.push({ ...p, mesh: ring, cooldown: 0 });
+            });
+        }
+
+        function buildWeatherParticles() {
+            const count = 900;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 260;
+                positions[i + 1] = Math.random() * 80;
+                positions[i + 2] = (Math.random() - 0.5) * 260;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({ color: 0xf9a8d4, size: 0.75, transparent: true, opacity: 0.85 });
+            weatherParticles = new THREE.Points(geo, mat);
+            weatherParticles.visible = false;
+            scene.add(weatherParticles);
+        }
+
+        function buildNavMarker() {
+            navMarker = new THREE.Mesh(
+                new THREE.RingGeometry(0.8, 1.4, 24),
+                new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+            );
+            navMarker.rotation.x = -Math.PI / 2;
+            navMarker.position.y = 0.25;
+            scene.add(navMarker);
+        }
+
+        /**
+         * ============================================================================
+         * 8. 精緻 3D 寵物軍團建模 & 雙座載具掛載系統
+         * ============================================================================
+         */
+        function createPetMesh(petId) {
+            const cfg = PET_CATALOG[petId];
+            const root = new THREE.Group();
+            const parts = {};
+
+            const bodyMat = new THREE.MeshStandardMaterial({ color: cfg.body, roughness: 0.65 });
+            const accentMat = new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.65 });
+            const earMat = new THREE.MeshStandardMaterial({ color: cfg.ear, roughness: 0.7 });
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
+
+            const bodyPivot = new THREE.Group();
+            root.add(bodyPivot);
+            parts.bodyPivot = bodyPivot;
+
+            const torso = new THREE.Mesh(new THREE.SphereGeometry(0.85, 20, 20), bodyMat);
+            torso.scale.set(0.95, 0.88, petId === 'corgi' ? 1.45 : 1.25);
+            torso.position.set(0, 0.95, 0);
+            torso.castShadow = true;
+            bodyPivot.add(torso);
+
+            const collar = new THREE.Mesh(
+                new THREE.TorusGeometry(0.62, 0.09, 10, 20),
+                new THREE.MeshStandardMaterial({ color: cfg.collar })
+            );
+            collar.position.set(0, 1.35, 0.52);
+            collar.rotation.x = Math.PI / 3;
+            bodyPivot.add(collar);
+
+            const head = new THREE.Group();
+            head.position.set(0, 1.85, 0.72);
+            bodyPivot.add(head);
+            parts.head = head;
+
+            const skull = new THREE.Mesh(new THREE.SphereGeometry(0.8, 20, 20), bodyMat);
+            skull.scale.set(1.06, 0.96, 1.0);
+            skull.castShadow = true;
+            head.add(skull);
+
+            const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), accentMat);
+            muzzle.scale.set(1.2, 0.85, 0.9);
+            muzzle.position.set(0, -0.14, 0.66);
+            head.add(muzzle);
+
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), eyeMat);
+            nose.position.set(0, -0.04, 0.92);
+            head.add(nose);
+
+            [-0.32, 0.32].forEach(sx => {
+                if (petId === 'panda') {
+                    const patch = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), earMat);
+                    patch.scale.set(1.1, 1.3, 0.4);
+                    patch.position.set(sx, 0.1, 0.68);
+                    head.add(patch);
+                }
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), eyeMat);
+                eye.position.set(sx, 0.12, 0.72);
+                head.add(eye);
+
+                const glint = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                glint.position.set(sx + 0.04, 0.16, 0.83);
+                head.add(glint);
+            });
+
+            if (petId === 'rabbit') {
+                [-0.32, 0.32].forEach(sx => {
+                    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), bodyMat);
+                    ear.scale.set(0.65, 2.7, 0.45);
+                    ear.position.set(sx, 1.05, -0.05);
+                    ear.rotation.z = sx > 0 ? -0.18 : 0.18;
+                    head.add(ear);
+                });
+            } else if (petId === 'panda') {
+                [-0.58, 0.58].forEach(sx => {
+                    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), earMat);
+                    ear.position.set(sx, 0.65, 0);
+                    head.add(ear);
+                });
+            } else {
+                [-0.48, 0.48].forEach(sx => {
+                    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.65, 4), earMat);
+                    ear.position.set(sx, 0.72, 0);
+                    ear.rotation.z = sx > 0 ? -0.32 : 0.32;
+                    head.add(ear);
+                });
+            }
+
+            const tail = new THREE.Group();
+            tail.position.set(0, 1.05, -1.05);
+            bodyPivot.add(tail);
+            parts.tail = tail;
+
+            const tailSize = petId === 'fox' ? 0.42 : 0.22;
+            const tailLen = petId === 'fox' ? 1.25 : 0.65;
+            const tailMesh = new THREE.Mesh(new THREE.SphereGeometry(tailSize, 12, 12), petId === 'fox' ? accentMat : earMat);
+            tailMesh.scale.set(1, 1, tailLen / tailSize);
+            tailMesh.position.set(0, 0.25, -0.35);
+            tail.add(tailMesh);
+
+            parts.legs = [];
+            const legH = petId === 'corgi' ? 0.45 : 0.68;
+            [[-0.42, 0.48], [0.42, 0.48], [-0.42, -0.58], [0.42, -0.58]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, legH, 10), bodyMat);
+                leg.position.set(lx, legH / 2, lz);
+                leg.castShadow = true;
+                root.add(leg);
+                parts.legs.push(leg);
+            });
+
+            return { mesh: root, parts };
+        }
+
+        function rebuildPetSquad() {
+            const anchorPos = ownerEntity ? ownerEntity.mesh.position.clone() : new THREE.Vector3(0, 0, 28);
+            const anchorRot = ownerEntity ? ownerEntity.mesh.rotation.y : 0;
+
+            petEntities.forEach(e => scene.remove(e.mesh));
+            petEntities = [];
+
+            const orderedIds = [state.leaderId, ...state.squadIds.filter(id => id !== state.leaderId)].slice(0, 3);
+            state.squadIds = orderedIds;
+
+            orderedIds.forEach((id, idx) => {
+                const { mesh, parts } = createPetMesh(id);
+                mesh.position.copy(anchorPos).add(new THREE.Vector3((idx + 1) * 2.4, 0, (idx + 1) * 2.4));
+                mesh.rotation.y = anchorRot;
+                scene.add(mesh);
+
+                petEntities.push({
+                    id,
+                    mesh,
+                    parts,
+                    velY: 0,
+                    grounded: true
+                });
+            });
+
+            attachVehicleToActiveLeader();
+            updateSquadHUD();
+            updateHUD();
+        }
+
+        function getActiveControllerEntity() {
+            if (state.controlMode === 'owner' && ownerEntity) return ownerEntity;
+            return petEntities[0] || ownerEntity;
+        }
+
+        function attachVehicleToActiveLeader() {
+            if (vehicleGroup && vehicleGroup.parent) {
+                vehicleGroup.parent.remove(vehicleGroup);
+            }
+            vehicleGroup = null;
+            const target = getActiveControllerEntity();
+            if (!target) return;
+
+            if (state.vehicle === 'skateboard') {
+                vehicleGroup = new THREE.Group();
+                const deck = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.7, 0.22, 3.8),
+                    new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0891b2, emissiveIntensity: 0.45 })
+                );
+                deck.position.y = 0.25;
+                vehicleGroup.add(deck);
+                target.mesh.add(vehicleGroup);
+            } else if (state.vehicle === 'sportscar') {
+                vehicleGroup = new THREE.Group();
+                const body = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.6, 1.15, 5.8),
+                    new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.25, metalness: 0.4 })
+                );
+                body.position.y = 0.78;
+                body.castShadow = true;
+                vehicleGroup.add(body);
+
+                const windshield = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.1, 0.75, 0.22),
+                    new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.75 })
+                );
+                windshield.position.set(0, 1.55, 1.2);
+                windshield.rotation.x = -0.35;
+                vehicleGroup.add(windshield);
+
+                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+                [[-1.8, 1.7], [1.8, 1.7], [-1.8, -1.7], [1.8, -1.7]].forEach(([wx, wz]) => {
+                    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.42, 14), wheelMat);
+                    w.rotation.z = Math.PI / 2;
+                    w.position.set(wx, 0.58, wz);
+                    vehicleGroup.add(w);
+                });
+                target.mesh.add(vehicleGroup);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 9. 互動動作、視角切換、UI 更新與全螢幕大都會地圖系統
+         * ============================================================================
+         */
+        function showToast(msg, icon = '✨') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'toast-item hud-glass px-4 py-2 rounded-full font-bold text-xs sm:text-sm text-main shadow-xl mb-1.5 flex items-center gap-1.5 whitespace-nowrap';
+            el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2400);
+        }
+
+        function addExpAndCoins(expGain, coinGain) {
+            state.coins += coinGain;
+            state.exp += expGain;
+            if (state.exp >= state.nextExp) {
+                state.exp -= state.nextExp;
+                state.level++;
+                state.nextExp = Math.round(state.nextExp * 1.35);
+                sfx.playLevelUp();
+                showToast(`恭喜升級！冒險隊達到 LV.${state.level}！`, '🎉');
+            }
+            updateHUD();
+        }
+
+        function updateHUD() {
+            const cfg = PET_CATALOG[state.leaderId];
+            if (state.controlMode === 'owner') {
+                document.getElementById('leader-icon').textContent = '🧑‍🚀';
+                document.getElementById('leader-name').textContent = `主人 & ${cfg.name}`;
+                document.getElementById('control-mode-label').textContent = '🎮 視角：主人帶隊冒險';
+            } else {
+                document.getElementById('leader-icon').textContent = cfg.icon;
+                document.getElementById('leader-name').textContent = `${cfg.name} (主控)`;
+                document.getElementById('control-mode-label').textContent = `🐾 視角：${cfg.name}主控`;
+            }
+
+            document.getElementById('pet-level-badge').textContent = `LV.${state.level}`;
+            document.getElementById('val-exp').textContent = `${state.exp}/${state.nextExp}`;
+            document.getElementById('bar-exp').style.width = `${Math.min(100, (state.exp / state.nextExp) * 100)}%`;
+            document.getElementById('coin-count').textContent = state.coins;
+
+            ['hunger', 'happy', 'energy'].forEach(k => {
+                const v = Math.round(state.stats[k]);
+                document.getElementById(`val-${k}`).textContent = `${v}%`;
+                document.getElementById(`bar-${k}`).style.width = `${v}%`;
+            });
+        }
+
+        window.toggleControlMode = function() {
+            state.controlMode = state.controlMode === 'owner' ? 'pet' : 'owner';
+            attachVehicleToActiveLeader();
+            updateHUD();
+            sfx.playJump();
+            const label = state.controlMode === 'owner' ? '已切換為「主人帶隊模式」' : `已切換為「${PET_CATALOG[state.leaderId].name}主控模式」`;
+            showToast(label, '🔄');
+        };
+
+        function updateSquadHUD() {
+            document.getElementById('squad-count-badge').textContent = state.squadIds.length;
+            const list = document.getElementById('pet-roster-list');
+            list.innerHTML = '';
+
+            Object.values(PET_CATALOG).forEach(pet => {
+                const isLeader = state.leaderId === pet.id;
+                const inSquad = state.squadIds.includes(pet.id);
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${isLeader ? 'border-amber-400 bg-amber-50/80' : 'border-slate-200/70 bg-white/60'}`;
+
+                let actionHTML = '';
+                if (!pet.unlocked) {
+                    actionHTML = `<button onclick="unlockPet('${pet.id}')" class="jelly-btn px-3 py-1.5 rounded-xl bg-amber-400 text-white text-xs font-black">🦴 ${pet.cost} 解鎖</button>`;
+                } else {
+                    actionHTML = `
+                        <div class="flex gap-1.5">
+                            ${!isLeader ? `<button onclick="setLeaderPet('${pet.id}')" class="jelly-btn px-2.5 py-1.5 rounded-xl bg-indigo-500 text-white text-xs font-bold">設為首領</button>` : `<span class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-white text-xs font-black">👑 首領</span>`}
+                            ${!isLeader ? `<button onclick="toggleSquadMember('${pet.id}')" class="jelly-btn px-2.5 py-1.5 rounded-xl ${inSquad ? 'bg-rose-400 text-white' : 'bg-emerald-500 text-white'} text-xs font-bold">${inSquad ? '離隊' : '召喚'}</button>` : ''}
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-3xl">${pet.icon}</span>
+                        <div>
+                            <div class="font-bold text-sm text-slate-800">${pet.name}</div>
+                            <div class="text-[11px] text-slate-500">${pet.desc}</div>
+                        </div>
+                    </div>
+                    ${actionHTML}
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        window.toggleSquadModal = function(show) {
+            sfx.playJump();
+            const m = document.getElementById('squad-modal');
+            m.classList.toggle('hidden', !show);
+            m.classList.toggle('flex', show);
+            if (show) updateSquadHUD();
+        };
+
+        window.toggleVehicleModal = function(show) {
+            sfx.playJump();
+            const m = document.getElementById('vehicle-modal');
+            m.classList.toggle('hidden', !show);
+            m.classList.toggle('flex', show);
+        };
+
+        window.unlockPet = function(id) {
+            const pet = PET_CATALOG[id];
+            if (state.coins >= pet.cost) {
+                state.coins -= pet.cost;
+                pet.unlocked = true;
+                sfx.playLevelUp();
+                showToast(`成功解鎖新夥伴「${pet.name}」！`, pet.icon);
+                updateHUD();
+                updateSquadHUD();
+            } else {
+                showToast(`金骨頭不足喔！快去城市裡收集吧！`, '🦴');
+            }
+        };
+
+        window.setLeaderPet = function(id) {
+            state.leaderId = id;
+            if (!state.squadIds.includes(id)) {
+                state.squadIds.unshift(id);
+            }
+            sfx.playBark();
+            rebuildPetSquad();
+            showToast(`指定「${PET_CATALOG[id].name}」為寵物首領！`, PET_CATALOG[id].icon);
+        };
+
+        window.toggleSquadMember = function(id) {
+            if (state.squadIds.includes(id)) {
+                state.squadIds = state.squadIds.filter(x => x !== id);
+            } else {
+                if (state.squadIds.length >= 3) {
+                    showToast('寵物隊最多同時出戰 3 隻夥伴喔！', '🐾');
+                    return;
+                }
+                state.squadIds.push(id);
+            }
+            sfx.playBark();
+            rebuildPetSquad();
+        };
+
+        window.equipVehicle = function(type) {
+            state.vehicle = type;
+            attachVehicleToActiveLeader();
+            toggleVehicleModal(false);
+            const names = { none: '徒步散步模式', skateboard: '霓虹噴射滑板', sportscar: '雙座敞篷超跑' };
+            showToast(`已切換為：${names[type]}！`, '🏎️');
+        };
+
+        /**
+         * ============================================================================
+         * 10. 按 M 鍵開啟全螢幕互動大都會地圖 & 點擊任意點安全傳送
+         * ============================================================================
+         */
+        window.toggleWorldMapModal = function(forceState) {
+            const nextState = typeof forceState === 'boolean' ? forceState : !state.worldMapOpen;
+            state.worldMapOpen = nextState;
+            const modal = document.getElementById('worldmap-modal');
+            modal.classList.toggle('hidden', !nextState);
+            modal.classList.toggle('flex', nextState);
+            if (nextState) {
+                sfx.playJump();
+                renderMapCanvas(document.getElementById('worldmap-canvas'), true);
+            }
+        };
+
+        window.teleportToCoords = function(x, z, label = null) {
+            const safePos = getSafeTeleportPosition(x, z);
+            sfx.playPortal();
+            navTarget = null;
+
+            if (ownerEntity) {
+                ownerEntity.mesh.position.copy(safePos);
+            }
+            petEntities.forEach((p, idx) => {
+                p.mesh.position.set(safePos.x + (idx + 1) * 2.2, 0, safePos.z + (idx + 1) * 2.2);
+            });
+
+            const activeEntity = getActiveControllerEntity();
+            if (activeEntity) {
+                controls.target.copy(activeEntity.mesh.position).add(new THREE.Vector3(0, 2.2, 0));
+                camera.position.copy(activeEntity.mesh.position).add(new THREE.Vector3(0, 16, 30));
+            }
+
+            toggleWorldMapModal(false);
+            const locText = label || `座標 (${Math.round(safePos.x)}, ${Math.round(safePos.z)})`;
+            showToast(`已安全傳送至 ${locText}！`, '🌀');
+        };
+
+        function setupWorldMapInteractions() {
+            const wmCanvas = document.getElementById('worldmap-canvas');
+            const hoverLabel = document.getElementById('map-hover-coords');
+
+            const getCoordsFromEvent = (e) => {
+                const rect = wmCanvas.getBoundingClientRect();
+                const ratioX = (e.clientX - rect.left) / rect.width;
+                const ratioY = (e.clientY - rect.top) / rect.height;
+                const worldX = (ratioX - 0.5) * 1000;
+                const worldZ = (ratioY - 0.5) * 1000;
+                return { worldX, worldZ };
+            };
+
+            wmCanvas.addEventListener('mousemove', e => {
+                const { worldX, worldZ } = getCoordsFromEvent(e);
+                hoverLabel.textContent = `游標座標：X: ${Math.round(worldX)}, Z: ${Math.round(worldZ)} (點擊傳送)`;
+            });
+
+            wmCanvas.addEventListener('click', e => {
+                const { worldX, worldZ } = getCoordsFromEvent(e);
+                teleportToCoords(worldX, worldZ);
+            });
+        }
+
+        window.actionFeed = function() {
+            if (state.coins < 10) {
+                showToast('金骨頭不足 10 根，去路上撿一些吧！', '🦴');
+                return;
+            }
+            state.coins -= 10;
+            state.stats.hunger = Math.min(100, state.stats.hunger + 30);
+            state.stats.energy = Math.min(100, state.stats.energy + 25);
+            sfx.playCoin();
+            updateHUD();
+            showToast('主人餵食豪華寵物大餐！全隊飽食與體力大增！', '🍖');
+        };
+
+        window.actionPetLove = function() {
+            sfx.playLove();
+            state.stats.happy = Math.min(100, state.stats.happy + 18);
+            addExpAndCoins(15, 5);
+            showToast('主人溫柔地摸了摸寵物們的頭，大家超開心！', '🤗');
+
+            // 冒出漂浮 3D 愛心特效
+            const heartMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+            petEntities.forEach(p => {
+                const heart = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), heartMat);
+                heart.position.copy(p.mesh.position).add(new THREE.Vector3(0, 2.8, 0));
+                scene.add(heart);
+                loveHearts.push({ mesh: heart, life: 1.2 });
+            });
+        };
+
+        window.actionThrowFrisbee = function() {
+            const controller = getActiveControllerEntity();
+            if (!controller) return;
+            sfx.playJump();
+            if (!activeFrisbee) {
+                activeFrisbee = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.1, 1.1, 0.22, 20),
+                    new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.4 })
+                );
+                scene.add(activeFrisbee);
+            }
+            activeFrisbee.position.copy(controller.mesh.position).add(new THREE.Vector3(0, 2.2, 0));
+            const forward = new THREE.Vector3(Math.sin(controller.mesh.rotation.y), 0.35, Math.cos(controller.mesh.rotation.y));
+            frisbeeVel.copy(forward).multiplyScalar(34);
+            frisbeeState = 'flying';
+            showToast('飛盤飛出去了！寵物們快追上去！', '🥏');
+        };
+
+        const TIME_PRESETS = [
+            { name: '清晨', icon: '🌅', sky: 0xfdba74, fog: 0xfed7aa, sun: 0xffedd5, sunInt: 0.9,  night: false },
+            { name: '正午', icon: '☀️', sky: 0x60a5fa, fog: 0x93c5fd, sun: 0xfffbeb, sunInt: 1.15, night: false },
+            { name: '夕陽', icon: '🌇', sky: 0xf43f5e, fog: 0xfb7185, sun: 0xfda4af, sunInt: 0.85, night: false },
+            { name: '夜景', icon: '🌃', sky: 0x090d16, fog: 0x0f172a, sun: 0x6366f1, sunInt: 0.38, night: true  }
+        ];
+
+        window.cycleTimeOfDay = function() {
+            state.timeIndex = (state.timeIndex + 1) % TIME_PRESETS.length;
+            const t = TIME_PRESETS[state.timeIndex];
+            sfx.playJump();
+
+            scene.background.setHex(t.sky);
+            scene.fog.color.setHex(t.fog);
+            sunLight.color.setHex(t.sun);
+            sunLight.intensity = t.sunInt;
+            hemiLight.intensity = t.night ? 0.32 : 0.82;
+
+            document.body.classList.toggle('night-ui', t.night);
+            nightEmissiveMaterials.forEach(mat => {
+                mat.emissiveIntensity = t.night ? 1.15 : 0.18;
+            });
+
+            document.getElementById('time-icon').textContent = t.icon;
+            document.getElementById('time-label').textContent = t.name;
+            showToast(`時間切換為：${t.name}模式`, t.icon);
+        };
+
+        const WEATHER_PRESETS = [
+            { name: '晴朗',   icon: '🌤️', visible: false, color: 0xffffff, speedY: 0 },
+            { name: '櫻花雨', icon: '🌸', visible: true,  color: 0xf9a8d4, speedY: 9 },
+            { name: '流星雨', icon: '🌠', visible: true,  color: 0xfef08a, speedY: 24 }
+        ];
+
+        window.cycleWeather = function() {
+            state.weatherIndex = (state.weatherIndex + 1) % WEATHER_PRESETS.length;
+            const w = WEATHER_PRESETS[state.weatherIndex];
+            sfx.playJump();
+
+            weatherParticles.visible = w.visible;
+            weatherParticles.material.color.setHex(w.color);
+            document.getElementById('weather-icon').textContent = w.icon;
+            document.getElementById('weather-label').textContent = w.name;
+            showToast(`天氣變化：${w.name}`, w.icon);
+        };
+
+        /**
+         * ============================================================================
+         * 11. 鍵盤（含 M 鍵地圖快捷鍵）、觸控與滑鼠點擊輸入處理
+         * ============================================================================
+         */
+        function handleKey(e, isDown) {
+            const k = e.key.toLowerCase();
+
+            // 按 M 鍵切換全螢幕大都會地圖；ESC 關閉彈窗
+            if (isDown && k === 'm') {
+                toggleWorldMapModal();
+                return;
+            }
+            if (isDown && e.key === 'Escape') {
+                if (state.worldMapOpen) toggleWorldMapModal(false);
+                toggleSquadModal(false);
+                toggleVehicleModal(false);
+                return;
+            }
+
+            if (k === 'w' || e.key === 'ArrowUp') keys.w = isDown;
+            if (k === 's' || e.key === 'ArrowDown') keys.s = isDown;
+            if (k === 'a' || e.key === 'ArrowLeft') keys.a = isDown;
+            if (k === 'd' || e.key === 'ArrowRight') keys.d = isDown;
+            if (e.key === 'Shift') keys.shift = isDown;
+            if (e.code === 'Space') {
+                if (isDown) triggerControllerJump();
+            }
+            if (isDown && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) {
+                navTarget = null;
+            }
+        }
+
+        function triggerControllerJump() {
+            const controller = getActiveControllerEntity();
+            if (!controller || !controller.grounded) return;
+            controller.velY = (state.controlMode === 'pet' && state.leaderId === 'rabbit') ? 21 : 17.5;
+            controller.grounded = false;
+            sfx.playJump();
+        }
+
+        function onCanvasClick(e) {
+            if (state.worldMapOpen) return;
+            if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+
+            const hits = raycaster.intersectObject(groundPlaneMesh);
+            if (hits.length > 0) {
+                const pt = hits[0].point;
+                if (Math.abs(pt.x) < 475 && Math.abs(pt.z) < 475) {
+                    navTarget = new THREE.Vector3(pt.x, 0, pt.z);
+                    navMarker.position.set(pt.x, 0.3, pt.z);
+                    navMarker.material.opacity = 0.95;
+                    navMarker.scale.setScalar(1);
+                }
+            }
+        }
+
+        function setupMobileControls() {
+            const zone = document.getElementById('joystick-zone');
+            const knob = document.getElementById('joystick-knob');
+            let activeId = null;
+
+            zone.addEventListener('touchstart', e => {
+                e.preventDefault();
+                activeId = e.changedTouches[0].identifier;
+                navTarget = null;
+            }, { passive: false });
+
+            zone.addEventListener('touchmove', e => {
+                e.preventDefault();
+                for (let t of e.changedTouches) {
+                    if (t.identifier === activeId) {
+                        const rect = zone.getBoundingClientRect();
+                        const cx = rect.left + rect.width / 2;
+                        const cy = rect.top + rect.height / 2;
+                        const maxR = rect.width / 2 - 16;
+                        let dx = t.clientX - cx;
+                        let dy = t.clientY - cy;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist > maxR) {
+                            dx = (dx / dist) * maxR;
+                            dy = (dy / dist) * maxR;
+                        }
+                        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+                        joystickVec.x = dx / maxR;
+                        joystickVec.y = dy / maxR;
+                    }
+                }
+            }, { passive: false });
+
+            const resetJoy = () => {
+                activeId = null;
+                knob.style.transform = 'translate(0px, 0px)';
+                joystickVec.x = 0;
+                joystickVec.y = 0;
+            };
+            zone.addEventListener('touchend', resetJoy);
+            zone.addEventListener('touchcancel', resetJoy);
+
+            document.getElementById('mobile-jump-btn').addEventListener('touchstart', e => {
+                e.preventDefault();
+                triggerControllerJump();
+            });
+            const sBtn = document.getElementById('mobile-sprint-btn');
+            sBtn.addEventListener('touchstart', e => { e.preventDefault(); mobileSprint = true; });
+            sBtn.addEventListener('touchend', () => { mobileSprint = false; });
+        }
+
+        /**
+         * ============================================================================
+         * 12. 主模擬迴圈：主人與寵物移動、零穿模物理、智慧禮讓車流與雙地圖渲染
+         * ============================================================================
+         */
+        const clock = new THREE.Clock();
+        const minimapCanvas = document.getElementById('minimap-canvas');
+        const worldmapCanvas = document.getElementById('worldmap-canvas');
+        let statTimer = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.08);
+            const elapsed = clock.getElapsedTime();
+
+            updateControllerAndSquadMovement(dt, elapsed);
+            updateTrafficWithSmartYielding(dt);
+            updateEnvironmentAndEffects(dt, elapsed);
+            updateInteractionsAndRace(dt, elapsed);
+
+            // 即時渲染右上角小地圖；若開啟了按 M 大地圖也同步即時更新
+            renderMapCanvas(minimapCanvas, false);
+            if (state.worldMapOpen) {
+                renderMapCanvas(worldmapCanvas, true);
+            }
+
+            statTimer += dt;
+            if (statTimer > 4.0) {
+                statTimer = 0;
+                state.stats.hunger = Math.max(10, state.stats.hunger - 1);
+                state.stats.energy = Math.max(15, state.stats.energy - 1);
+                updateHUD();
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function updateControllerAndSquadMovement(dt, elapsed) {
+            const controller = getActiveControllerEntity();
+            if (!controller) return;
+
+            const camForward = new THREE.Vector3();
+            camera.getWorldDirection(camForward);
+            camForward.y = 0;
+            camForward.normalize();
+            const camRight = new THREE.Vector3().crossVectors(camForward, new THREE.Vector3(0, 1, 0)).normalize();
+
+            const moveDir = new THREE.Vector3();
+            if (!state.worldMapOpen) {
+                if (keys.w) moveDir.add(camForward);
+                if (keys.s) moveDir.sub(camForward);
+                if (keys.d) moveDir.add(camRight);
+                if (keys.a) moveDir.sub(camRight);
+
+                if (Math.hypot(joystickVec.x, joystickVec.y) > 0.1) {
+                    moveDir.addScaledVector(camRight, joystickVec.x);
+                    moveDir.addScaledVector(camForward, -joystickVec.y);
+                }
+            }
+
+            if (moveDir.lengthSq() === 0 && navTarget) {
+                const toTarget = new THREE.Vector3().subVectors(navTarget, controller.mesh.position);
+                toTarget.y = 0;
+                if (toTarget.length() > 1.2) {
+                    moveDir.copy(toTarget).normalize();
+                } else {
+                    navTarget = null;
+                }
+            }
+
+            const isMoving = moveDir.lengthSq() > 0.001;
+            const isSprinting = keys.shift || mobileSprint;
+            let baseSpeed = 22;
+            if (state.vehicle === 'skateboard') baseSpeed = 36;
+            if (state.vehicle === 'sportscar') baseSpeed = 50;
+            if (isSprinting) baseSpeed *= 1.45;
+
+            const prevPos = controller.mesh.position.clone();
+
+            if (isMoving) {
+                moveDir.normalize();
+                controller.mesh.position.addScaledVector(moveDir, baseSpeed * dt);
+
+                const targetYaw = Math.atan2(moveDir.x, moveDir.z);
+                let diff = targetYaw - controller.mesh.rotation.y;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                controller.mesh.rotation.y += diff * 12 * dt;
+
+                sfx.stepTimer += dt * (isSprinting ? 1.5 : 1);
+                if (sfx.stepTimer > 0.28) {
+                    sfx.stepTimer = 0;
+                    sfx.playStep(state.vehicle !== 'none');
+                }
+            }
+
+            // 剛體防穿牆碰撞解析
+            const controllerRadius = state.vehicle === 'sportscar' ? 2.4 : 1.15;
+            resolveSolidCollisions(controller.mesh.position, controllerRadius);
+
+            // 相機同步跟隨實際位移量
+            const actualDelta = new THREE.Vector3().subVectors(controller.mesh.position, prevPos);
+            camera.position.add(actualDelta);
+            controls.target.add(actualDelta);
+
+            // 跳躍與重力
+            if (!controller.grounded || controller.mesh.position.y > 0) {
+                controller.velY -= 44 * dt;
+                controller.mesh.position.y += controller.velY * dt;
+                if (controller.mesh.position.y <= 0) {
+                    controller.mesh.position.y = 0;
+                    controller.velY = 0;
+                    controller.grounded = true;
+                }
+            }
+
+            const rideOffset = state.vehicle === 'sportscar' ? 0.65 : (state.vehicle === 'skateboard' ? 0.35 : 0);
+
+            // 根據控制模式分別更新主人與寵物隊 AI
+            if (state.controlMode === 'owner') {
+                animateHumanOwner(ownerEntity, isMoving && state.vehicle === 'none', elapsed, rideOffset);
+
+                // 所有寵物依序跟隨主人 (若駕駛雙座超跑，第一隻寵物坐副駕駛座兜風！)
+                petEntities.forEach((pet, idx) => {
+                    if (idx === 0 && state.vehicle === 'sportscar') {
+                        const seatOffset = new THREE.Vector3(0.85, 0.72, 0.1).applyAxisAngle(new THREE.Vector3(0, 1, 0), ownerEntity.mesh.rotation.y);
+                        pet.mesh.position.copy(ownerEntity.mesh.position).add(seatOffset);
+                        pet.mesh.rotation.y = ownerEntity.mesh.rotation.y;
+                        animatePetBody(pet, false, elapsed, 0);
+                        return;
+                    }
+
+                    const targetAnchor = idx === 0 ? ownerEntity.mesh.position : petEntities[idx - 1].mesh.position;
+                    const toTarget = new THREE.Vector3().subVectors(targetAnchor, pet.mesh.position);
+                    toTarget.y = 0;
+                    const dist = toTarget.length();
+                    let petMoving = false;
+
+                    if (dist > 3.2) {
+                        petMoving = true;
+                        toTarget.normalize();
+                        const spd = dist > 18 ? 44 : 23;
+                        pet.mesh.position.addScaledVector(toTarget, spd * dt);
+                        const yaw = Math.atan2(toTarget.x, toTarget.z);
+                        pet.mesh.rotation.y += (yaw - pet.mesh.rotation.y) * 10 * dt;
+                    }
+                    resolveSolidCollisions(pet.mesh.position, 0.95);
+                    animatePetBody(pet, petMoving, elapsed + idx * 1.3, 0);
+                });
+            } else {
+                // 寵物主控模式：首領寵物由玩家操控，主人與其他寵物跟隨在後
+                animatePetBody(petEntities[0], isMoving && state.vehicle === 'none', elapsed, rideOffset);
+
+                // 主人跟隨首領寵物
+                const toPet = new THREE.Vector3().subVectors(petEntities[0].mesh.position, ownerEntity.mesh.position);
+                toPet.y = 0;
+                let ownerMoving = false;
+                if (toPet.length() > 3.8) {
+                    ownerMoving = true;
+                    toPet.normalize();
+                    const spd = toPet.length() > 18 ? 42 : 22;
+                    ownerEntity.mesh.position.addScaledVector(toPet, spd * dt);
+                    const yaw = Math.atan2(toPet.x, toPet.z);
+                    ownerEntity.mesh.rotation.y += (yaw - ownerEntity.mesh.rotation.y) * 10 * dt;
+                }
+                resolveSolidCollisions(ownerEntity.mesh.position, 1.1);
+                animateHumanOwner(ownerEntity, ownerMoving, elapsed, 0);
+
+                // 其餘寵物跟隨
+                for (let i = 1; i < petEntities.length; i++) {
+                    const pet = petEntities[i];
+                    const prev = i === 1 ? ownerEntity.mesh.position : petEntities[i - 1].mesh.position;
+                    const toPrev = new THREE.Vector3().subVectors(prev, pet.mesh.position);
+                    toPrev.y = 0;
+                    let m = false;
+                    if (toPrev.length() > 3.2) {
+                        m = true;
+                        toPrev.normalize();
+                        pet.mesh.position.addScaledVector(toPrev, 23 * dt);
+                        const yaw = Math.atan2(toPrev.x, toPrev.z);
+                        pet.mesh.rotation.y += (yaw - pet.mesh.rotation.y) * 10 * dt;
+                    }
+                    resolveSolidCollisions(pet.mesh.position, 0.95);
+                    animatePetBody(pet, m, elapsed + i, 0);
+                }
+            }
+
+            controls.target.lerp(new THREE.Vector3(controller.mesh.position.x, controller.mesh.position.y + 2.4, controller.mesh.position.z), 0.25);
+            controls.update();
+
+            document.getElementById('coords-text').textContent = `${Math.round(controller.mesh.position.x)}, ${Math.round(controller.mesh.position.z)}`;
+            updateCurrentZoneBadge(controller.mesh.position);
+        }
+
+        function animateHumanOwner(owner, isWalking, elapsed, yOffset) {
+            if (!owner) return;
+            const p = owner.parts;
+            if (isWalking) {
+                const bob = Math.abs(Math.sin(elapsed * 14));
+                p.bodyPivot.position.y = yOffset + bob * 0.22;
+                const swing = Math.sin(elapsed * 14) * 0.65;
+                p.leftLeg.rotation.x = swing;
+                p.rightLeg.rotation.x = -swing;
+                p.leftArm.rotation.x = -swing * 0.85;
+                p.rightArm.rotation.x = swing * 0.85;
+            } else {
+                p.bodyPivot.position.y = yOffset + Math.sin(elapsed * 3.5) * 0.05;
+                p.leftLeg.rotation.x *= 0.8;
+                p.rightLeg.rotation.x *= 0.8;
+                p.leftArm.rotation.x *= 0.8;
+                p.rightArm.rotation.x *= 0.8;
+            }
+        }
+
+        function animatePetBody(pet, isRunning, elapsed, yOffset) {
+            const p = pet.parts;
+            if (isRunning) {
+                const hop = Math.abs(Math.sin(elapsed * 16));
+                p.bodyPivot.position.y = yOffset + hop * 0.35;
+                p.tail.rotation.y = Math.sin(elapsed * 24) * 0.7;
+                const swing = Math.sin(elapsed * 16) * 0.55;
+                p.legs[0].rotation.x = swing;
+                p.legs[3].rotation.x = swing;
+                p.legs[1].rotation.x = -swing;
+                p.legs[2].rotation.x = -swing;
+            } else {
+                p.bodyPivot.position.y = yOffset + Math.sin(elapsed * 4) * 0.06;
+                p.tail.rotation.y = Math.sin(elapsed * 9) * 0.45;
+                p.legs.forEach(l => l.rotation.x *= 0.8);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 13. 智慧交通系統：前方雷達自動煞車禮讓 + 車身剛體推開 (零穿模！)
+         * ============================================================================
+         */
+        function updateTrafficWithSmartYielding(dt) {
+            // 收集所有需要被車輛禮讓與碰撞保護的角色 (主人 + 所有寵物)
+            const actors = [];
+            if (ownerEntity) actors.push({ pos: ownerEntity.mesh.position, r: 1.3 });
+            petEntities.forEach(p => actors.push({ pos: p.mesh.position, r: 1.0 }));
+
+            trafficCars.forEach(car => {
+                if (car.honkCooldown > 0) car.honkCooldown -= dt;
+
+                // 車輛行進方向向量
+                const fwdX = car.axis === 'x' ? car.dir : 0;
+                const fwdZ = car.axis === 'z' ? car.dir : 0;
+
+                // 1. 前方雷達偵測：若前方 16 單位內有主人或寵物，車輛平滑煞車禮讓
+                let obstacleAhead = false;
+                for (let i = 0; i < actors.length; i++) {
+                    const a = actors[i];
+                    const dx = a.pos.x - car.mesh.position.x;
+                    const dz = a.pos.z - car.mesh.position.z;
+                    const forwardDist = dx * fwdX + dz * fwdZ;
+                    const lateralDist = Math.abs(dx * fwdZ - dz * fwdX);
+
+                    if (forwardDist > 0 && forwardDist < car.halfL + 13 && lateralDist < car.halfW + 2.2) {
+                        obstacleAhead = true;
+                        break;
+                    }
+                }
+
+                const targetSpeed = obstacleAhead ? 0 : car.baseSpeed;
+                car.currentSpeed += (targetSpeed - car.currentSpeed) * Math.min(1, dt * (obstacleAhead ? 10 : 4));
+
+                if (obstacleAhead && car.honkCooldown <= 0 && car.currentSpeed > 2) {
+                    car.honkCooldown = 3.5;
+                    sfx.playHorn();
+                }
+
+                // 移動車輛
+                if (car.axis === 'x') {
+                    car.mesh.position.x += car.dir * car.currentSpeed * dt;
+                    if (car.mesh.position.x > 480) car.mesh.position.x = -480;
+                    if (car.mesh.position.x < -480) car.mesh.position.x = 480;
+                } else {
+                    car.mesh.position.z += car.dir * car.currentSpeed * dt;
+                    if (car.mesh.position.z > 480) car.mesh.position.z = -480;
+                    if (car.mesh.position.z < -480) car.mesh.position.z = 480;
+                }
+
+                // 2. 剛體碰撞箱推離：就算玩家主動跑去撞停下來的公車，也會被車身擋住絕不穿模！
+                const boxW = car.axis === 'x' ? car.halfL * 2 : car.halfW * 2;
+                const boxD = car.axis === 'z' ? car.halfL * 2 : car.halfW * 2;
+                const minX = car.mesh.position.x - boxW / 2;
+                const maxX = car.mesh.position.x + boxW / 2;
+                const minZ = car.mesh.position.z - boxD / 2;
+                const maxZ = car.mesh.position.z + boxD / 2;
+
+                actors.forEach(a => {
+                    const closestX = Math.max(minX, Math.min(a.pos.x, maxX));
+                    const closestZ = Math.max(minZ, Math.min(a.pos.z, maxZ));
+                    const dx = a.pos.x - closestX;
+                    const dz = a.pos.z - closestZ;
+                    const distSq = dx * dx + dz * dz;
+                    if (distSq < a.r * a.r) {
+                        const dist = Math.sqrt(distSq) || 0.001;
+                        const overlap = a.r - dist;
+                        a.pos.x += (dx / dist) * overlap;
+                        a.pos.z += (dz / dist) * overlap;
+                    }
+                });
+            });
+        }
+
+        function updateEnvironmentAndEffects(dt, elapsed) {
+            if (ferrisWheelGroup) {
+                ferrisWheelGroup.rotation.z += dt * 0.14;
+            }
+
+            fountainDrops.forEach(d => {
+                const t = (elapsed * 1.4 + d.phase) % 1;
+                const r = t * 8.5;
+                const y = 1.4 + Math.sin(t * Math.PI) * 7.5;
+                d.mesh.position.set(Math.cos(d.angle) * r, y, Math.sin(d.angle) * r);
+            });
+
+            const controller = getActiveControllerEntity();
+            const cPos = controller ? controller.mesh.position : null;
+
+            // 飛盤運動與寵物接盤
+            if (activeFrisbee && frisbeeState === 'flying') {
+                frisbeeVel.y -= 18 * dt;
+                activeFrisbee.position.addScaledVector(frisbeeVel, dt);
+                activeFrisbee.rotation.y += 15 * dt;
+                if (activeFrisbee.position.y <= 0.3) {
+                    activeFrisbee.position.y = 0.3;
+                    frisbeeState = 'landed';
+                }
+            }
+            if (activeFrisbee && cPos) {
+                // 主人或任一寵物碰到飛盤即可完成接盤
+                let caught = activeFrisbee.position.distanceTo(cPos) < 3.4;
+                petEntities.forEach(p => {
+                    if (activeFrisbee.position.distanceTo(p.mesh.position) < 3.2) caught = true;
+                });
+                if (caught) {
+                    scene.remove(activeFrisbee);
+                    activeFrisbee = null;
+                    frisbeeState = 'none';
+                    state.stats.happy = Math.min(100, state.stats.happy + 15);
+                    addExpAndCoins(25, 15);
+                    showToast('完美接住飛盤！快樂度 +15、金骨頭 +15！', '🥏');
+                }
+            }
+
+            // 漂浮愛心動畫
+            for (let i = loveHearts.length - 1; i >= 0; i--) {
+                const h = loveHearts[i];
+                h.life -= dt;
+                h.mesh.position.y += dt * 2.2;
+                h.mesh.scale.setScalar(Math.max(0.01, h.life));
+                if (h.life <= 0) {
+                    scene.remove(h.mesh);
+                    loveHearts.splice(i, 1);
+                }
+            }
+
+            if (navMarker && navMarker.material.opacity > 0) {
+                navMarker.scale.addScalar(dt * 1.5);
+                navMarker.material.opacity -= dt * 0.9;
+            }
+
+            if (weatherParticles && weatherParticles.visible && cPos) {
+                const wCfg = WEATHER_PRESETS[state.weatherIndex];
+                const posArr = weatherParticles.geometry.attributes.position.array;
+                for (let i = 0; i < posArr.length; i += 3) {
+                    posArr[i + 1] -= wCfg.speedY * dt;
+                    posArr[i] += Math.sin(elapsed + i) * dt * 2;
+                    if (posArr[i + 1] < 0) {
+                        posArr[i + 1] = 75;
+                        posArr[i] = cPos.x + (Math.random() - 0.5) * 240;
+                        posArr[i + 2] = cPos.z + (Math.random() - 0.5) * 240;
+                    }
+                }
+                weatherParticles.geometry.attributes.position.needsUpdate = true;
+            }
+        }
+
+        function updateInteractionsAndRace(dt, elapsed) {
+            const controller = getActiveControllerEntity();
+            if (!controller) return;
+            const cPos = controller.mesh.position;
+
+            collectibles.forEach(c => {
+                if (c.active) {
+                    c.mesh.rotation.y += dt * 2.5;
+                    c.mesh.position.y = 1.6 + Math.sin(elapsed * 3 + c.mesh.position.x) * 0.35;
+                    if (c.mesh.position.distanceTo(cPos) < 3.6) {
+                        c.active = false;
+                        c.mesh.visible = false;
+                        c.respawnTimer = 25;
+                        sfx.playCoin();
+                        addExpAndCoins(20, 20);
+                        showToast('撿到閃亮金骨頭！+20 🦴 / +20 EXP', '🦴');
+                    }
+                } else {
+                    c.respawnTimer -= dt;
+                    if (c.respawnTimer <= 0) {
+                        c.active = true;
+                        c.mesh.visible = true;
+                    }
+                }
+            });
+
+            interactiveZones.forEach(z => {
+                z.mesh.scale.setScalar(1 + Math.sin(elapsed * 4) * 0.08);
+                if (z.cooldown > 0) z.cooldown -= dt;
+
+                if (z.cooldown <= 0 && z.pos.distanceTo(cPos) < 4.8) {
+                    z.cooldown = 6;
+                    if (z.id === 'cafe') {
+                        state.stats.hunger = 100;
+                        state.stats.energy = 100;
+                        sfx.playLevelUp();
+                        updateHUD();
+                        showToast('歡迎光臨寵物咖啡廳！主人與寵物全體補滿體力！', '☕');
+                    } else if (z.id === 'car') {
+                        equipVehicle('sportscar');
+                    } else if (z.id === 'plaza') {
+                        sfx.playCoin();
+                        addExpAndCoins(30, 30);
+                        showToast('在中央許願噴泉獲得幸運祝福！+30 金骨頭！', '⛲');
+                    } else if (z.id === 'race') {
+                        startAgilityRace();
+                    }
+                }
+            });
+
+            if (state.raceActive) {
+                const sec = ((performance.now() - state.raceStartTime) / 1000).toFixed(1);
+                document.getElementById('race-timer').textContent = sec;
+
+                const targetRing = raceRings[state.raceCheckpoint];
+                if (targetRing && targetRing.pos.distanceTo(cPos) < 4.8) {
+                    targetRing.mesh.material.color.setHex(0x4ade80);
+                    sfx.playCoin();
+                    state.raceCheckpoint++;
+                    document.getElementById('race-progress').textContent = `${state.raceCheckpoint}/6`;
+
+                    if (state.raceCheckpoint >= raceRings.length) {
+                        state.raceActive = false;
+                        document.getElementById('race-hud').classList.add('hidden');
+                        sfx.playLevelUp();
+                        addExpAndCoins(80, 100);
+                        showToast(`太神啦！完成敏捷賽（耗時 ${sec}s），獲得 100 金骨頭！`, '🏆');
+                    }
+                }
+            }
+        }
+
+        function startAgilityRace() {
+            state.raceActive = true;
+            state.raceStartTime = performance.now();
+            state.raceCheckpoint = 0;
+            raceRings.forEach(r => r.mesh.material.color.setHex(0xfacc15));
+            document.getElementById('race-hud').classList.remove('hidden');
+            document.getElementById('race-progress').textContent = '0/6';
+            sfx.playBark();
+            showToast('敏捷跨欄計時賽開始！依序穿過 6 個發光金環！', '🏁');
+        }
+
+        function updateCurrentZoneBadge(pos) {
+            const badge = document.getElementById('zone-badge');
+            if (pos.x < -120 && pos.z < -120) {
+                badge.textContent = '🌸 櫻花中央公園';
+            } else if (pos.x > 120 && pos.z > 120) {
+                badge.textContent = '🏖️ 陽光海岸大橋';
+            } else if (pos.x < -120 && pos.z > 120) {
+                badge.textContent = '🏘️ 寵物別墅大街';
+            } else {
+                badge.textContent = '🏙️ 摩天商業區';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 14. 統一高清地圖渲染器 (同時服務右上角雷達小地圖 & 按 M 全螢幕大地圖)
+         * ============================================================================
+         */
+        function renderMapCanvas(canvas, isFullMap) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const scale = w / 1000;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. 基礎綠地
+            ctx.fillStyle = '#4d7c0f';
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. 四大生態分區色塊
+            // 櫻花公園 (左上)
+            ctx.fillStyle = '#f472b6';
+            ctx.fillRect(0, 0, w * 0.45, h * 0.45);
+
+            // 陽光沙灘與海灣 (右下)
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(w * 0.52, h * 0.52, w * 0.48, h * 0.48);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(w * 0.62, h * 0.62, w * 0.38, h * 0.38);
+
+            // 寵物別墅區 (左下)
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(0, h * 0.56, w * 0.44, h * 0.44);
+
+            // 中央商業區
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(w * 0.31, h * 0.31, w * 0.38, h * 0.38);
+
+            // 3. 道路網格線
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = isFullMap ? 8 : 3;
+            [0.28, 0.5, 0.72].forEach(ratio => {
+                ctx.beginPath();
+                ctx.moveTo(0, h * ratio);
+                ctx.lineTo(w, h * ratio);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(w * ratio, 0);
+                ctx.lineTo(w * ratio, h);
+                ctx.stroke();
+            });
+
+            // 4. 若是全螢幕大地圖，繪製建築物方塊與地標文字標籤
+            if (isFullMap) {
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+                boxColliders.forEach(b => {
+                    const bx = (b.minX + 500) * scale;
+                    const bz = (b.minZ + 500) * scale;
+                    const bw = (b.maxX - b.minX) * scale;
+                    const bd = (b.maxZ - b.minZ) * scale;
+                    ctx.fillRect(bx, bz, bw, bd);
+                });
+
+                // 地標文字
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 15px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.shadowColor = 'rgba(0,0,0,0.75)';
+                ctx.shadowBlur = 4;
+                ctx.fillText('🌸 櫻花中央公園 & 摩天輪', w * 0.22, h * 0.18);
+                ctx.fillText('🏙️ 摩天商業都心', w * 0.5, h * 0.46);
+                ctx.fillText('🏘️ 寵物別墅與咖啡廳', w * 0.22, h * 0.82);
+                ctx.fillText('🏖️ 陽光海岸 & 跨海大橋', w * 0.78, h * 0.78);
+                ctx.shadowBlur = 0;
+
+                // 即時顯示行駛中的車輛小點
+                ctx.fillStyle = '#fde047';
+                trafficCars.forEach(car => {
+                    const cx = (car.mesh.position.x + 500) * scale;
+                    const cz = (car.mesh.position.z + 500) * scale;
+                    ctx.fillRect(cx - 2.5, cz - 2.5, 5, 5);
+                });
+            }
+
+            // 5. 未收集金骨頭位置
+            ctx.fillStyle = '#facc15';
+            const boneSize = isFullMap ? 4.5 : 2.2;
+            collectibles.forEach(c => {
+                if (!c.active) return;
+                const mx = (c.mesh.position.x + 500) * scale;
+                const my = (c.mesh.position.z + 500) * scale;
+                ctx.fillRect(mx - boneSize / 2, my - boneSize / 2, boneSize, boneSize);
+            });
+
+            // 6. 隨行寵物圓點
+            petEntities.forEach(p => {
+                const px = (p.mesh.position.x + 500) * scale;
+                const py = (p.mesh.position.z + 500) * scale;
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.arc(px, py, isFullMap ? 5.5 : 2.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            // 7. 主人位置與朝向指示箭頭
+            if (ownerEntity) {
+                const ox = (ownerEntity.mesh.position.x + 500) * scale;
+                const oy = (ownerEntity.mesh.position.z + 500) * scale;
+
+                ctx.save();
+                ctx.translate(ox, oy);
+                ctx.rotate(-ownerEntity.mesh.rotation.y);
+                ctx.fillStyle = '#38bdf8';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                const sz = isFullMap ? 9 : 5.5;
+                ctx.beginPath();
+                ctx.moveTo(0, sz);
+                ctx.lineTo(-sz * 0.75, -sz * 0.75);
+                ctx.lineTo(sz * 0.75, -sz * 0.75);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        document.getElementById('audio-btn').addEventListener('click', function() {
+            sfx.muted = !sfx.muted;
+            this.textContent = sfx.muted ? '🔇' : '🔊';
+            if (!sfx.muted) sfx.playJump();
+        });
+
+        window.onload = function() {
+            initThree();
+            updateHUD();
+            animate();
+            showToast('主人與寵物隊已抵達大都會！按 M 鍵可隨時開啟大地圖！', '👑');
+        };
+    </script>
+</body>
+</html>
