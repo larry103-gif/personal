@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>康軒六上國語 第七～十二課｜課文練習</title>
+  <style>
+    :root {
+      --bg-space: #030712;
+      --holo-cyan: #00f0ff;
+      --holo-blue: #3b82f6;
+      --holo-purple: #a855f7;
+      --holo-gold: #facc15;
+      --holo-green: #10b981;
+      --holo-red: #f43f5e;
+      --glass-bg: rgba(10, 18, 36, 0.88);
+      --glass-border: rgba(0, 240, 255, 0.32);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    body {
+      background: radial-gradient(ellipse at 50% 0%, #0c1938 0%, #030712 75%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* 頂部全息導航列 */
+    header {
+      background: rgba(5, 11, 24, 0.94);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      bottom: -1px; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--holo-cyan), transparent);
+    }
+    header h1 {
+      font-size: 1.18rem; font-weight: 900; letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.65);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .holo-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--holo-cyan);
+      box-shadow: 0 0 10px var(--holo-cyan);
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .sub-badge {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--holo-cyan);
+      color: var(--holo-cyan);
+      padding: 4px 14px; border-radius: 4px; font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .container { max-width: 1280px; width: 100%; margin: 16px auto; padding: 0 16px; flex: 1; }
+
+    /* 全息玻璃面板 */
+    .holo-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(0, 240, 255, 0.05);
+      padding: 22px;
+      position: relative;
+    }
+
+    /* 主選單：課文練習 */
+    #start-screen { max-width: 900px; margin: 18px auto; }
+    .course-header {
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+      padding-bottom: 14px; margin-bottom: 18px;
+    }
+    .course-header .tag {
+      display: inline-block; background: rgba(0, 240, 255, 0.15); color: var(--holo-cyan);
+      border: 1px solid var(--holo-cyan); font-weight: 700; font-size: 0.82rem;
+      padding: 2px 10px; border-radius: 4px; margin-bottom: 6px; letter-spacing: 1px;
+    }
+    .course-header h2 { font-size: 1.5rem; color: #f8fafc; text-shadow: 0 0 15px rgba(56, 189, 248, 0.35); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; color: #7dd3fc; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 6px;
+      font-size: 0.94rem; background: rgba(6, 12, 26, 0.9); color: #f8fafc; outline: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--holo-cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+    }
+
+    #custom-lesson-box {
+      display: none;
+      background: rgba(6, 14, 30, 0.9);
+      border: 1px solid var(--holo-cyan);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .custom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .custom-chk {
+      display: flex; align-items: center; gap: 6px; font-size: 0.88rem; cursor: pointer;
+      background: rgba(15, 28, 54, 0.8); padding: 7px 10px; border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 6px; color: #e2e8f0;
+    }
+
+    .rules-box {
+      background: rgba(6, 14, 32, 0.75);
+      border-left: 3px solid var(--holo-cyan);
+      border-top: 1px solid rgba(0, 240, 255, 0.15);
+      border-right: 1px solid rgba(0, 240, 255, 0.15);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+    .rules-box h3 { color: var(--holo-cyan); font-size: 0.98rem; margin-bottom: 6px; }
+    .rules-box ul { padding-left: 20px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .btn-holo {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(59, 130, 246, 0.35));
+      border: 1px solid var(--holo-cyan);
+      color: #fff;
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+    }
+    .btn-holo:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.38), rgba(59, 130, 246, 0.55));
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.45);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .btn-ghost:hover { border-color: var(--holo-cyan); color: #fff; background: rgba(0, 240, 255, 0.1); }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid var(--holo-red);
+    }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.3); }
+
+    /* 練習主畫面 */
+    #practice-screen { display: none; }
+    .scope-banner {
+      background: rgba(8, 18, 38, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: #bae6fd; padding: 7px 16px; border-radius: 6px;
+      font-size: 0.85rem; font-weight: 700; margin-bottom: 10px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: linear-gradient(180deg, rgba(15, 28, 54, 0.9) 0%, rgba(7, 13, 28, 0.95) 100%);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 8px; padding: 8px 12px;
+      display: flex; flex-direction: column;
+    }
+    .stat-card .lbl { font-size: 0.74rem; color: #7dd3fc; font-weight: 700; }
+    .stat-card .val { font-size: 1.08rem; font-weight: 800; color: #fff; margin-top: 2px; }
+    .stat-card .val.gold { color: var(--holo-gold); text-shadow: 0 0 8px rgba(250, 204, 21, 0.4); }
+    .stat-card .val.hp { color: var(--holo-green); }
+    .stat-card .val.combo { color: var(--holo-cyan); }
+
+    .workspace { display: grid; grid-template-columns: 784px 1fr; gap: 14px; align-items: start; }
+    .canvas-wrap {
+      background: #040814;
+      border: 1px solid var(--glass-border);
+      border-radius: 10px; padding: 10px;
+      display: flex; flex-direction: column; align-items: center;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.12);
+    }
+    canvas { background: #060c1d; border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 6px; cursor: crosshair; display: block; }
+
+    .toolbar-row {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; gap: 8px; flex-wrap: wrap;
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 10px; }
+    .unit-list { overflow-y: auto; max-height: 295px; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .unit-item {
+      border: 1px solid rgba(0, 240, 255, 0.22); border-radius: 6px; padding: 8px 10px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; background: rgba(8, 15, 32, 0.85); font-size: 0.86rem;
+      transition: all 0.15s; color: #e2e8f0;
+    }
+    .unit-item:hover:not(.locked) { border-color: var(--holo-cyan); background: rgba(0, 240, 255, 0.1); transform: translateX(2px); }
+    .unit-item.active {
+      border: 1px solid var(--holo-cyan);
+      background: rgba(0, 240, 255, 0.16);
+      font-weight: 700;
+      box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.2);
+    }
+    .unit-item.locked { opacity: 0.42; cursor: not-allowed; }
+    .hotkey-badge {
+      display: inline-block; width: 18px; height: 18px; line-height: 16px; text-align: center;
+      font-size: 0.72rem; border-radius: 3px; background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.4); color: var(--holo-cyan); margin-right: 5px;
+    }
+
+    #tower-inspector {
+      display: none;
+      background: rgba(12, 24, 48, 0.95);
+      border: 1px solid var(--holo-gold);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.15);
+    }
+
+    /* 全息隨堂測驗彈窗（題目區保持高對比清晰易讀） */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 16, 0.85); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff; color: #1e293b; max-width: 680px; width: 100%; border-radius: 10px;
+      border-top: 6px solid #0284c7; padding: 24px;
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.25);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.85rem; flex-wrap: wrap; gap: 6px; }
+    .lesson-pill { background: #e0f2fe; color: #0369a1; padding: 3px 10px; border-radius: 4px; font-weight: 700; }
+    .diff-badge { padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+    .diff-easy { background: #dcfce7; color: #166534; }
+    .diff-med { background: #fef3c7; color: #92400e; }
+    .diff-hard { background: #fee2e2; color: #991b1b; }
+
+    .quiz-q { font-size: 1.08rem; font-weight: 700; line-height: 1.65; margin-bottom: 16px; color: #0f172a; white-space: pre-line; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .opt-btn {
+      text-align: left; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #f8fafc; color: #1e293b; font-size: 0.95rem; cursor: pointer; transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { background: #eff6ff; border-color: #0284c7; }
+    .opt-btn.correct { background: #dcfce7; border-color: #15803d; color: #15803d; font-weight: 700; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #b91c1c; color: #b91c1c; font-weight: 700; }
+
+    .explain-box {
+      display: none; padding: 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.92rem; line-height: 1.65; color: #1e293b;
+    }
+
+    /* 戰術強化晶片三選一彈窗 */
+    .perk-modal-card {
+      background: rgba(9, 17, 36, 0.96);
+      border: 1px solid var(--holo-cyan);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.3);
+      max-width: 760px; width: 100%; border-radius: 12px; padding: 26px; color: #f8fafc;
+    }
+    .perk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+    .perk-card {
+      background: linear-gradient(180deg, rgba(16, 32, 64, 0.9), rgba(7, 14, 30, 0.95));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 10px; padding: 18px 14px; cursor: pointer; text-align: center;
+      transition: all 0.18s;
+    }
+    .perk-card:hover {
+      border-color: var(--holo-gold);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0, 240, 255, 0.25);
+    }
+    .perk-icon { font-size: 2rem; margin-bottom: 8px; }
+    .perk-title { font-size: 1rem; font-weight: 800; color: var(--holo-cyan); margin-bottom: 6px; }
+    .perk-desc { font-size: 0.84rem; color: #cbd5e1; line-height: 1.55; }
+
+    /* 結業獎狀畫面 */
+    #result-screen { display: none; max-width: 820px; margin: 20px auto; background: #fff; color: #1e293b; }
+    .certificate {
+      border: 8px double #b7791f;
+      background: #fffdf7;
+      padding: 36px 44px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .cert-title { font-size: 2rem; font-weight: 900; color: #744210; letter-spacing: 6px; margin-bottom: 10px; }
+    .cert-sub { font-size: 1rem; color: #5f370e; margin-bottom: 24px; }
+    .cert-body { font-size: 1.12rem; line-height: 2; color: #1a202c; margin-bottom: 24px; }
+    .cert-name { font-size: 1.5rem; font-weight: 700; border-bottom: 2px solid #744210; padding: 0 16px; color: #1e3a5f; }
+    .cert-stats {
+      display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      background: #fef3c7; border: 1px solid #d69e2e; padding: 12px 24px; border-radius: 6px; margin-bottom: 24px;
+    }
+    .cert-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; font-size: 0.95rem; color: #4a5568; }
+    .seal {
+      width: 78px; height: 78px; border: 3px solid #c53030; color: #c53030;
+      display: flex; align-items: center; justify-content: center; font-weight: 900;
+      font-size: 0.95rem; line-height: 1.2; transform: rotate(-6deg);
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      body * { visibility: hidden; }
+      #certificate-area, #certificate-area * { visibility: visible; }
+      #certificate-area {
+        position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+        margin: 0; border: 10px double #b7791f; box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span class="holo-dot"></span>康軒六上國語 第七～十二課</h1>
+  <span class="sub-badge">300 題精編題庫 × 全息防線練習系統</span>
+</header>
+
+<div class="container">
+  <!-- 主選單：課文練習 -->
+  <section id="start-screen" class="holo-panel">
+    <div class="course-header">
+      <span class="tag">課文練習</span>
+      <h2>康軒六上國語 第七～十二課 整合複習系統</h2>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="student-name">學習者姓名（印製於結業獎狀）</label>
+        <input type="text" id="student-name" placeholder="請輸入姓名，例如：王小明" value="六年級 學生" />
+      </div>
+      <div class="form-group">
+        <label for="scope-select">選擇練習課次範圍</label>
+        <select id="scope-select" onchange="onScopeChange()">
+          <option value="all">全部課程（第 7～12 課綜合複習，共 300 題）</option>
+          <option value="7">第七課《大小剛好的鞋子》（50 題）</option>
+          <option value="8">第八課《狐假虎威》（50 題）</option>
+          <option value="9">第九課《空城計》（50 題）</option>
+          <option value="10">第十課《耶誕節》（50 題）</option>
+          <option value="11">第十一課《下午茶風波》（50 題）</option>
+          <option value="12">第十二課《橘子》（50 題）</option>
+          <option value="7-9">單元整合：第 7、8、9 課聯合測驗（150 題）</option>
+          <option value="10-12">單元整合：第 10、11、12 課聯合測驗（150 題）</option>
+          <option value="custom">自訂課次勾選（自由組合）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="route-select">選擇防線陣地配置（共 10 組）</label>
+        <select id="route-select"></select>
+      </div>
+    </div>
+
+    <div id="custom-lesson-box">
+      <strong style="font-size: 0.9rem; color: var(--holo-cyan);">請勾選要納入本次隨堂檢核的課次（可複選）：</strong>
+      <div class="custom-grid">
+        <label class="custom-chk"><input type="checkbox" class="les-chk" value="7" checked> 第 7 課《大小剛好的鞋子》</label>
+        <label class="custom-chk"><input type="checkbox" class="les-chk" value="8" checked> 第 8 課《狐假虎威》</label>
+        <label class="custom-chk"><input type="checkbox" class="les-chk" value="9" checked> 第 9 課《空城計》</label>
+        <label class="custom-chk"><input type="checkbox" class="les-chk" value="10"> 第 10 課《耶誕節》</label>
+        <label class="custom-chk"><input type="checkbox" class="les-chk" value="11"> 第 11 課《下午茶風波》</label>
+        <label class="custom-chk"><input type="checkbox" class="les-chk" value="12"> 第 12 課《橘子》</label>
+      </div>
+    </div>
+
+    <div class="rules-box">
+      <h3>課文練習與計分規則</h3>
+      <ul>
+        <li><strong>學習進度：</strong>共 <strong>100 階段</strong>（每 5 階段出現重裝首領，擊破後可抽取<strong>戰術強化晶片</strong>），預設以 <strong>2 倍速（2x）</strong>運作。</li>
+        <li><strong>防線部署（快捷鍵 1～8）：</strong>起始資金 <strong>150 元</strong>，點擊空地部署單元；點擊已部署單元可檢視射程、<strong>升級（最高 Lv.5）或回收（退還 70% 資金）</strong>。</li>
+        <li><strong>隨堂測驗與軌道支援（每 2 階段 1 題）：</strong>每課各精編 <strong>50 題（選擇題與是非題）</strong>並附完整詳解；<strong>每次答對除獲得獎勵資金外，還會觸發衛星軌道雷射轟炸場上敵軍</strong>並累積連擊加成：
+          <br>・<strong>基礎題（簡單）：</strong>答對 <strong>+20 元</strong> ／ 答錯 <strong>-60 元</strong>
+          <br>・<strong>進階題（中等）：</strong>答對 <strong>+45 元</strong> ／ 答錯 <strong>-40 元</strong>
+          <br>・<strong>挑戰題（困難）：</strong>答對 <strong>+80 元</strong> ／ 答錯 <strong>-20 元</strong>
+        </li>
+        <li><strong>防線重啟機制：</strong>當敵軍突破終點使防線護盾歸零時，將<strong>自動扣除 50 元</strong>重啟護盾；若餘額低於 0 元則須重新開始。</li>
+      </ul>
+    </div>
+
+    <div style="text-align: right;">
+      <button class="btn btn-holo" onclick="startPractice()">啟動課文練習防線</button>
+    </div>
+  </section>
+
+  <!-- 課文練習主畫面 -->
+  <section id="practice-screen">
+    <div class="scope-banner">
+      <span id="ui-scope-title">練習範圍：全部課程（第 7～12 課）</span>
+      <span id="ui-perk-summary" style="color: var(--holo-gold);">目前晶片加成：無</span>
+      <span id="ui-pool-info">題庫總數：300 題（不重複輪替）</span>
+    </div>
+
+    <div class="status-bar">
+      <div class="stat-card">
+        <span class="lbl">學習者姓名</span>
+        <span class="val" id="ui-name">-</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">階段進度</span>
+        <span class="val"><span id="ui-stage">0</span> / 100</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">可用資金（點數）</span>
+        <span class="val gold"><span id="ui-points">150</span> 元</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">防線護盾</span>
+        <span class="val hp"><span id="ui-hp">10</span> / <span id="ui-maxhp">10</span></span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">連續答對加成</span>
+        <span class="val combo"><span id="ui-combo">0</span> 連擊 (+<span id="ui-combo-bonus">0</span>%)</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">隨堂答對統計</span>
+        <span class="val"><span id="ui-correct">0</span> / <span id="ui-total-q">0</span> 題</span>
+      </div>
+      <div class="stat-card">
+        <span class="lbl">模擬流速</span>
+        <span class="val" id="ui-speed">2x</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="canvas-wrap">
+        <canvas id="board" width="760" height="480"></canvas>
+        <div class="toolbar-row">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-holo" id="btn-next-stage" onclick="launchNextStage()">▶ 啟動階段</button>
+            <button class="btn btn-ghost" id="btn-auto" onclick="toggleAuto()">自動推進：開啟</button>
+            <button class="btn btn-ghost" onclick="toggleSpeed()">倍速切換</button>
+            <button class="btn btn-ghost" id="btn-sound" onclick="toggleSound()">🔊 音效：開</button>
+          </div>
+          <div style="font-size: 0.8rem; color: #7dd3fc;">
+            快捷鍵：1~8 選取｜U 升級｜S 回收
+          </div>
+        </div>
+      </div>
+
+      <div class="holo-panel side-panel">
+        <h3 style="font-size: 0.95rem; color: var(--holo-cyan); border-bottom: 1px solid rgba(0, 240, 255, 0.25); padding-bottom: 8px;">
+          課文防禦單元（資金達標自動解鎖）
+        </h3>
+        <div class="unit-list" id="unit-list"></div>
+
+        <!-- 選中已建單元檢視器 -->
+        <div id="tower-inspector">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong id="insp-title" style="color:var(--holo-gold);">單元資訊 Lv.1</strong>
+            <span id="insp-stats" style="font-size:0.78rem; color:#cbd5e1;">火力 18 | 射程 125</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-holo" id="btn-insp-up" style="flex:1; padding:6px 10px; font-size:0.84rem;" onclick="upgradeSelectedTower()">升級 (40元)</button>
+            <button class="btn btn-danger" id="btn-insp-sell" style="padding:6px 10px; font-size:0.84rem;" onclick="sellSelectedTower()">回收 (+35元)</button>
+          </div>
+        </div>
+
+        <div id="selected-unit-detail" style="background: rgba(6, 12, 26, 0.9); padding: 10px 12px; border-radius: 6px; font-size: 0.84rem; line-height: 1.55; border: 1px solid rgba(0, 240, 255, 0.25); color: #cbd5e1;">
+          已選擇：<strong style="color:var(--holo-cyan);">字音字形解析塔</strong>（費用 50 元）<br>高速雙管脈衝雷射，穩定清除基礎干擾項。
+        </div>
+        <button class="btn btn-ghost" style="width: 100%;" onclick="returnToMenu()">返回課文練習主選單</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結算與列印獎狀畫面 -->
+  <section id="result-screen" class="holo-panel">
+    <div id="certificate-area" class="certificate">
+      <div class="cert-title">學習成就獎狀</div>
+      <div class="cert-sub">康軒六上國語 課文精熟數位認證</div>
+      <div class="cert-body">
+        茲證明 <span class="cert-name" id="cert-student-name">王小明</span> 同學<br>
+        完成 <strong id="cert-course-scope">第七～十二課</strong> 全部 <strong>100 階段</strong> 課文理解與隨堂檢核訓練，<br>
+        表現優異，特頒此狀，以資鼓勵。
+      </div>
+      <div class="cert-stats">
+        <div>
+          <div style="font-size: 0.85rem; color: #744210;">總測驗題數</div>
+          <div style="font-size: 1.35rem; font-weight: 900;" id="cert-total">50 題</div>
+        </div>
+        <div>
+          <div style="font-size: 0.85rem; color: #744210;">答對題數</div>
+          <div style="font-size: 1.35rem; font-weight: 900; color: #15803d;" id="cert-correct">0 題</div>
+        </div>
+        <div>
+          <div style="font-size: 0.85rem; color: #744210;">整體正確率</div>
+          <div style="font-size: 1.35rem; font-weight: 900; color: #1e3a5f;" id="cert-rate">0%</div>
+        </div>
+      </div>
+      <div class="cert-footer">
+        <div style="text-align: left;">
+          <div>測驗範圍：<span id="cert-scope-footer">第七～十二課</span></div>
+          <div>頒發日期：<span id="cert-date"></span></div>
+        </div>
+        <div class="seal">國語文<br>認證章</div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 14px;">
+      <button class="btn btn-holo" onclick="window.print()">列印獎狀（A4 格式）</button>
+      <button class="btn btn-ghost" onclick="returnToMenu()">返回課文練習主選單</button>
+    </div>
+  </section>
+</div>
+
+<!-- 隨堂測驗彈窗 -->
+<div class="modal-backdrop" id="quiz-modal">
+  <div class="modal-card">
+    <div class="quiz-meta">
+      <div>
+        <span style="font-weight: 700; color: #0284c7;" id="quiz-stage-label">第 2 階段隨堂檢核</span>
+        <span class="lesson-pill" id="quiz-lesson-tag">第七課《大小剛好的鞋子》</span>
+      </div>
+      <span class="diff-badge" id="quiz-diff-badge">基礎題（對 +20 元 / 錯 -60 元）</span>
+    </div>
+    <div class="quiz-q" id="quiz-question">題目載入中...</div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="explain-box" id="quiz-explain"></div>
+    <div style="text-align: right;">
+      <button class="btn btn-holo" style="background:#0284c7;" id="btn-continue-practice" style="display: none;" onclick="closeQuizModal()">確認詳解並繼續</button>
+    </div>
+  </div>
+</div>
+
+<!-- 戰術強化晶片三選一彈窗 -->
+<div class="modal-backdrop" id="perk-modal">
+  <div class="perk-modal-card">
+    <div style="text-align:center;">
+      <span style="background:rgba(250,204,21,0.18); color:var(--holo-gold); border:1px solid var(--holo-gold); padding:3px 12px; border-radius:4px; font-size:0.8rem; font-weight:700;">階段突破獎勵</span>
+      <h3 style="font-size:1.35rem; margin-top:8px; color:#fff;">請選擇一項全息戰術強化晶片</h3>
+      <p style="font-size:0.86rem; color:#94a3b8; margin-top:4px;">強化效果將永久套用至本次課文練習的所有防禦單元</p>
+    </div>
+    <div class="perk-grid" id="perk-grid"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 一、Web Audio API 全息合成音效引擎
+// ============================================================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function playTone(freq, type, duration, vol = 0.05, slideTo = null) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+const SFX = {
+  shoot:   () => playTone(740, "triangle", 0.05, 0.025, 240),
+  snipe:   () => playTone(1100, "sawtooth", 0.14, 0.045, 160),
+  nova:    () => playTone(280, "sine", 0.22, 0.06, 75),
+  orbital: () => { playTone(880, "sawtooth", 0.28, 0.08, 90); setTimeout(() => playTone(180, "sine", 0.35, 0.09, 45), 110); },
+  build:   () => { playTone(480, "sine", 0.07, 0.06); setTimeout(() => playTone(720, "sine", 0.11, 0.06), 55); },
+  upgrade: () => { playTone(540, "triangle", 0.08, 0.06); setTimeout(() => playTone(840, "triangle", 0.14, 0.06), 65); },
+  sell:    () => playTone(400, "sine", 0.11, 0.05, 190),
+  correct: () => { playTone(523, "sine", 0.09, 0.07); setTimeout(() => playTone(659, "sine", 0.09, 0.07), 75); setTimeout(() => playTone(784, "sine", 0.16, 0.07), 150); },
+  wrong:   () => { playTone(210, "sawtooth", 0.15, 0.06); setTimeout(() => playTone(155, "sawtooth", 0.22, 0.06), 110); }
+};
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+}
+
+// ============================================================================
+// 二、康軒六上國語 第 7～12 課 完整 300 題題庫（每課各 50 題：選擇題 + 是非題 + 詳解）
+// ============================================================================
+const LESSON_TITLES = {
+  7: "第七課《大小剛好的鞋子》",
+  8: "第八課《狐假虎威》",
+  9: "第九課《空城計》",
+  10: "第十課《耶誕節》",
+  11: "第十一課《下午茶風波》",
+  12: "第十二課《橘子》"
+};
+
+const RAW_QUESTIONS = [
+  // ==================== 第七課《大小剛好的鞋子》（50題） ====================
+  [7,"mc","easy","《大小剛好的鞋子》的作者是哪一位作家？",["褚士瑩","林良","張曼娟","劉墉"],0,"本文作者為知名作家與公益旅行家褚士瑩，透過自身在緬甸仰光與埃及的見聞，省思「常識」與同理心。"],
+  [7,"tf","easy","【是非題】在緬甸，無論男女，正式服裝都是長到腳踝的紗籠，配上紅色呢絨面的牛皮拖鞋。",["○ 正確","✕ 錯誤"],0,"正確。課文第二段清楚描寫緬甸人的正式服裝為長到腳踝的紗籠與紅色呢絨面牛皮拖鞋。"],
+  [7,"mc","easy","作者初到緬甸工作時，看到當地人買小一號的拖鞋、腳跟露在外面，一開始有什麼反應？",["暗笑緬甸人很沒有常識","立刻稱讚他們非常有創意","馬上跟著去買一雙一樣小的拖鞋","生氣地指責賣鞋的老闆"],0,"課文第二段提到：「當時，我暗笑緬甸人很沒有常識，既然要穿鞋，怎麼還讓腳跟著地呢？」"],
+  [7,"mc","easy","緬甸人習慣買「鞋子長度不超過腳」的小一號拖鞋，真正的原因是什麼？",["雨季長，拖鞋比腳大的話走起路來會濺起雨水，弄溼紗籠下襬","因為小一號的拖鞋價格比較便宜","因為緬甸鞋廠不會製作大尺寸的鞋子","為了讓腳跟多接觸地面以訓練腳力"],0,"當地朋友向作者解釋：「我們緬甸雨季長，要是拖鞋比腳大，每走一步就會濺起地上的雨水，把紗籠的下襬弄得溼答答。」"],
+  [7,"tf","easy","【是非題】在緬甸，平時除了運動場上的選手會特地穿上跑鞋外，大多數人幾乎都穿夾腳拖。",["○ 正確","✕ 錯誤"],0,"正確。課文第二段明確說明緬甸人平時多穿夾腳拖。"],
+  [7,"mc","easy","作者在埃及求學時，在當地的公車上觀察到什麼特別的現象？",["大家會去搶別人剛剛坐過的位子，反而不坐旁邊的空位","大家上車後都喜歡站著，不願意坐下","車上只有老人可以坐椅子","大家都會在椅子上鋪一層厚毛毯"],0,"課文第四段描述：在埃及公車上，大家都會搶別人剛坐過的位子，旁邊的空位反而乏人問津。"],
+  [7,"mc","easy","埃及人搶坐「別人剛坐過的公車座位」，背後的科學原因是什麼？",["人體體溫約 37 度，比四周 45 度的氣溫低，坐過的椅子反而更涼快","因為椅子被坐過之後會變得比較軟","因為埃及人認為坐別人的位子會帶來好運","因為空椅子上通常有很多灰塵"],0,"課文第四段解釋：「人的體溫只有攝氏三十七度，但四周的氣溫卻高達攝氏四十五度，有人坐過的位子反而更涼快。」"],
+  [7,"tf","easy","【是非題】《大小剛好的鞋子》一文屬於記敘文，以第一人稱「我」的親身經歷與感悟為主軸。",["○ 正確","✕ 錯誤"],0,"正確。本文透過作者在仰光與埃及的親身體驗進行記敘與省思。"],
+  [7,"mc","easy","課文開頭「最近仰光進入雨季，早上，我坐在玻璃窗前……」中的「仰光」位於哪一個國家？",["緬甸","埃及","泰國","越南"],0,"仰光是緬甸的最大城市，也是作者當年派駐工作的地方。"],
+  [7,"mc","easy","下列哪一個詞語的意思是「幾乎沒有人過問或理會，形容冷清」？",["乏人問津","嗤之以鼻","受用不盡","放之四海而皆準"],0,"「乏人問津」指沒有人來問路或過問，課文中用來形容埃及公車上的空位沒人去坐。"],
+  [7,"tf","easy","【是非題】「嗤之以鼻」的意思是用鼻子發出冷笑聲，表示對人或事物非常輕視、看不起。",["○ 正確","✕ 錯誤"],0,"正確。「嗤之以鼻」形容輕蔑不屑的態度。"],
+  [7,"mc","easy","課文最後，作者低頭看著自己腳上只看得到腳背的緬甸拖鞋，說了什麼話？",["「嗯，這雙鞋子大小剛好啊！」","「這雙鞋子還是太小了，真難穿！」","「我應該回臺灣買一雙新球鞋。」","「為什麼這裡的雨季這麼討厭？」"],0,"課文末段，作者真正認同並融入當地生活智慧，笑著對自己的緬甸拖鞋說：「嗯，這雙鞋子大小剛好啊！」"],
+  [7,"mc","easy","下列生字與讀音的配對，哪一個是「正確」的？",["「紗」籠：ㄕㄚ","「恣」意：ㄗˇ","「嗤」之以鼻：ㄔˇ","「踝」關節：ㄍㄨㄛˇ"],0,"「紗」籠讀作「ㄕㄚ」；「恣」讀「ㄗˋ」；「嗤」讀「ㄔ」；「踝」讀「ㄏㄨㄞˊ」。"],
+  [7,"tf","easy","【是非題】緬甸的雨季非常短暫，一年大約只有兩個星期會下雨。",["○ 正確","✕ 錯誤"],1,"錯誤。課文第三段提到緬甸「雨季長達半年以上」。"],
+  [7,"mc","easy","「恣意批判」中的「恣意」是什麼意思？",["放縱任意、毫無顧忌","非常小心謹慎","客氣有禮貌","猶豫不決"],0,"「恣意」指任性、隨心所欲地做某事，「恣意批判」即隨意批評別人。"],
+  [7,"mc","easy","作者學會「放下自己的舊經驗，尊重並學習在地生活的智慧」後，帶來什麼影響？",["讓他在後來緬甸工作的十年中受用不盡","讓他決定立刻辭職離開緬甸","讓他再也不敢搭乘任何大眾運輸工具","讓他覺得世界上所有地方的文化都一樣"],0,"課文第三段明確指出：「這個啟發讓我後來在緬甸工作的十年中受用不盡。」"],
+  [7,"tf","easy","【是非題】「受用不盡」的意思是得到的好處或啟發非常多，一輩子也享用不完。",["○ 正確","✕ 錯誤"],0,"正確。「受用不盡」形容受益極深。"],
+  [7,"mc","easy","《大小剛好的鞋子》第一段在整篇文章中扮演什麼作用？",["由眼前雨季路人的拖鞋引入回憶，開啟下文故事（倒敘開頭）","直接總結全文的中心思想","詳細介紹緬甸的地理氣候與人口","說明如何製作一雙牛皮拖鞋"],0,"第一段從眼前雨季看到路人拖鞋寫起，自然引出多年前初到緬甸的往事。"],
+
+  [7,"mc","medium","「把紗籠的下襬弄得溼答答」這句話中，「溼答答」運用了哪一種修辭技巧？",["類疊（疊字）","誇飾","設問","借代"],0,"「溼答答」屬於 ABB 式疊字（類疊修辭），生動描繪出雨水濺上衣服後潮溼難受的樣子。"],
+  [7,"mc","medium","「我總會為對方捏一把冷汗，因為他所認定的常識，並不一定放之四海而皆準。」這句話運用了哪一種修辭？",["引用（暗引俗語）","頂真","回文","排比"],0,"「放之四海而皆準」出自《禮記》，比喻道理在任何地方都適用，此處融入句中屬於「引用」修辭。"],
+  [7,"tf","medium","【是非題】課文中三次出現加上引號的「常識」一詞，這些引號的作用是強調「所謂的常識其實只是特定環境下的習慣，並非絕對真理」。",["○ 正確","✕ 錯誤"],0,"正確。作者透過引號提醒讀者重新審視我們自以為理所當然的「常識」。"],
+  [7,"mc","medium","作者先寫「緬甸人穿小一號拖鞋」，再寫「埃及人搶別人坐過的公車位子」，這兩個事例在文章結構上有什麼作用？",["層層遞進，證明不同地理與氣候環境會孕育出截然不同的生活智慧","只是隨便湊字數，兩件事之間沒有任何關聯","為了批評緬甸人和埃及人都不懂科學","用來說明作者去過很多國家旅遊，見多識廣"],0,"兩個跨越不同洲際的實例相互呼應，強化「生活智慧因地制宜，不應以單一標準評斷他人」的論點。"],
+  [7,"mc","medium","下列哪一個句子中的「恰恰」與「看到的現象恰恰相反」的「恰恰」意思最相近？",["這兩條路線的方向「正好」相反","小鳥在樹枝上「恰恰」啼叫","他「剛好」趕上最後一班公車","我們「恰巧」在書店門口遇見"],0,"句中「恰恰」是「正好、恰好」的意思，與「正好相反」語意最貼切。"],
+  [7,"tf","medium","【是非題】根據課文第四段，通常在臺灣或一般地區的大眾運輸工具上，人們看到有人剛起身的發熱椅座，通常會因為覺得悶熱而不會想立刻去坐。",["○ 正確","✕ 錯誤"],0,"正確。作者先點出一般人的習慣，再與埃及的現象做強烈對比（映襯）。"],
+  [7,"mc","medium","第五段提到：「當他對別人嗤之以鼻的當下，或許顯現出的正是自己最欠缺常識的一面。」這句話的含義是什麼？",["真正的「常識」是懂得尊重差異與保持謙虛；自以為是、輕視他人反而暴露自己的無知與狹隘","只要背熟百科全書，就可以對別人嗤之以鼻","每個人的常識都應該跟我們一模一樣","只有出過國的人才擁有真正的常識"],0,"這句話是全篇點題的金句，指出「不盲目批判、願意理解不同文化背後的脈絡」才是最高層次的常識。"],
+  [7,"mc","medium","下列哪一個成語最適合用來形容「緬甸人穿小拖鞋、埃及人搶熱椅座」背後的道理？",["因地制宜","削足適履","墨守成規","掩耳盜鈴"],0,"「因地制宜」指根據不同地區的具體情況，採取適當的方法，最能概括兩地居民順應氣候的生活智慧。"],
+  [7,"tf","medium","【是非題】「鞋子比腳大一點比較好」這個觀念在緬甸不適用，但在許多東南亞國家朋友的心裡，「鞋子長度不能超過腳」才是理所當然的常識。",["○ 正確","✕ 錯誤"],0,"正確。課文第三段明確指出許多東南亞國家都有此生活經驗。"],
+  [7,"mc","medium","課文第四段「我去過世界越多的地方，就越覺得自己的常識不足」在文章中扮演什麼角色？",["承上啟下的過渡句，從緬甸的經驗延伸到世界各地的觀察","全文的結尾句","用來介紹埃及的歷史古蹟","說明作者不想再出國旅行了"],0,"這句話既總結了在緬甸的體悟（承上），又自然引出在埃及公車上的新發現（啟下）。"],
+  [7,"mc","medium","下列詞語替換後，哪一句的意思改變了？",["他「恣意」批判別人的行為 → 他「刻意」批判別人的行為","這個啟發讓我「受用不盡」 → 這個啟發讓我「獲益良多」","旁邊的空位總是「乏人問津」 → 旁邊的空位總是「無人理睬」","他對這種說法「嗤之以鼻」 → 他對這種說法「不以為然」"],0,"「恣意」是放縱任性、隨便的意思，與「刻意（故意、存心）」語意不同。"],
+  [7,"tf","medium","【是非題】「放之四海而皆準」的意思是把東西放到四個大海裡都會沉下去。",["○ 正確","✕ 錯誤"],1,"錯誤。「放之四海而皆準」比喻某種道理或標準推廣到天下任何地方都適用、正確。"],
+  [7,"mc","medium","為什麼作者在最後一段走進雨中的仰光時，會覺得腳上的緬甸拖鞋「大小剛好」？",["因為他已經真正理解並接納了當地的環境與文化，心境與腳步都與這片土地契合","因為他的腳在緬甸工作十年後縮小了","因為當地朋友送了他一雙特製的大拖鞋","因為那天仰光剛好沒有下雨"],0,"「大小剛好」一語雙關，既指拖鞋符合當地雨季防濺水的實用尺寸，更象徵作者學會放下成見、與多元文化和平共處的豁達心境。"],
+  [7,"mc","medium","下列關於《大小剛好的鞋子》各段大意的敘述，哪一項是「錯誤」的？",["第二段：作者一到緬甸就立刻稱讚當地人穿小拖鞋非常聰明","第一段：在仰光雨季看到路人拖鞋，想起初到緬甸的往事","第四段：在埃及公車上搶別人坐過的座位，是作者原本不知道的常識","第六段：作者穿著只看得到腳背的緬甸拖鞋，走進雨中的仰光"],0,"第二段中，作者一開始是「暗笑緬甸人很沒有常識」，直到朋友解釋後才恍然大悟。"],
+  [7,"tf","medium","【是非題】文章第四段將「一般人避開發熱的椅座」與「埃及人搶坐別人剛坐過的位子」並寫，運用了「映襯（對比）」修辭。",["○ 正確","✕ 錯誤"],0,"正確。透過兩種截然相反的行為對比，更能突顯環境溫度差異帶來的生活智慧。"],
+  [7,"mc","medium","「這種事用腳底想也知道，那是基本常識啊！」這句話在語氣上表現出說話者什麼樣的態度？",["傲慢自大、主觀武斷","謙虛受教、溫和有禮","小心翼翼、害怕犯錯","幽默風趣、自我解嘲"],0,"「用腳底想也知道」帶有強烈的輕蔑與自以為是，正是作者所警惕的偏見態度。"],
+  [7,"mc","medium","閱讀本課後，我們在面對不同文化或生活習慣時，應該抱持什麼態度？",["先放下既有成見，嘗試了解背後的原因與環境背景，給予尊重","堅持自己的習慣才是唯一標準，要求別人改變","只要跟自己不一樣的做法，一律嘲笑對方落伍","完全放棄自己的文化，盲目模仿別人"],0,"這正是本課傳達的核心價值：換位思考、尊重差異、保持開放學習的心胸。"],
+
+  [7,"mc","hard","課文題目《大小剛好的鞋子》具有雙重涵義，下列分析哪一項最深刻且完整？",["表層指符合緬甸雨季不濺水需求的「小一號拖鞋」；深層比喻「放下成見、尊重在地智慧、恰如其分的包容心態」","表層指買鞋時要量準腳長；深層指做人要斤斤計較、分毫不差","表層指運動員穿的合腳跑鞋；深層指人生要像賽跑一樣不斷向前衝","表層指價格剛好的便宜拖鞋；深層指做生意要童叟無欺"],0,"標題「大小剛好」巧妙結合了具體的緬甸拖鞋尺寸與抽象的處世智慧，既貼切又富有哲理。"],
+  [7,"mc","hard","作者在文章中將自己初到緬甸時「暗笑緬甸人沒常識」的過往坦率寫出來，這樣的寫法有什麼好處？",["以自身曾犯的偏見作為借鏡，讓後文的反思更具說服力與真誠感，避免說教意味","為了證明自己當年比緬甸人更聰明","因為作者忘記當時是誰暗笑緬甸人","為了顯示自己從小就沒有任何常識"],0,"作者不美化自己，而是透過自我剖析呈現成長歷程，使讀者更容易產生共鳴並反省自身。"],
+  [7,"tf","hard","【是非題】在埃及公車上「搶別人剛坐過的熱椅座」，若不了解當地氣溫高達 45 度的背景，外地人很可能會誤以為埃及人不講衛生或行為怪異。",["○ 正確","✕ 錯誤"],0,"正確。這再次印證：任何看似反常的群體習慣，背後往往都有適應自然環境的合理邏輯。"],
+  [7,"mc","hard","下列哪一句名言的道理，與《大小剛好的鞋子》所傳達的「愈走過世界，愈覺得自己常識不足」最相契合？",["知之為知之，不知為不知，是知也（或：學然後知不足）","人不為己，天誅地滅","一寸光陰一寸金，寸金難買寸光陰","近朱者赤，近墨者黑"],0,"見識越廣博，越能體會世界之大與自身認知的有限，進而保持謙遜與好奇心。"],
+  [7,"mc","hard","比較第二段與第六段中作者對「緬甸拖鞋」的視角變化，下列敘述何者正確？",["第二段是「旁觀者的挑剔與暗笑」；第六段則是「親身穿著後的認同與自在」","第二段非常喜歡緬甸拖鞋；第六段卻決定把拖鞋丟掉","兩段都是站在玻璃窗前看著別人的腳","第二段寫的是跑鞋；第六段寫的是皮鞋"],0,"從「看別人穿覺得奇怪」到「自己腳上穿著只看得到腳背的拖鞋並覺得剛好」，首尾呼應，完整呈現心境轉變。"],
+  [7,"tf","hard","【是非題】課文中提到「原來『鞋子比腳大一點比較好』這種想法，在雨季長達半年以上的緬甸地區完全不適用」，這說明了許多我們深信不疑的「常識」，其實都隱含著「地理與氣候的前提條件」。",["○ 正確","✕ 錯誤"],0,"正確。在乾燥或穿包鞋的地區，鞋大一點較舒適；但在雨季長、穿紗籠與拖鞋的緬甸，鞋小於腳才不會濺水。"],
+  [7,"mc","hard","如果一位習慣在臺灣生活的人到北極圈旅遊，看到當地人把食物放進「冰箱」裡不是為了降溫，而是為了「防止食物在零下四十度凍成硬塊」，這件事與課文哪一個概念相通？",["生活工具與習慣的用途會隨環境條件而改變，不能用單一經驗去評斷","北極圈的冰箱全部都故障了","北極圈的人完全不懂電器使用方法","食物在零下四十度會自動加熱"],0,"這與「在 45 度的埃及，37 度體溫坐過的椅子反而更涼快」一樣，都是相對溫度與環境邏輯的絕佳例證。"],
+  [7,"mc","hard","下列關於本課寫作手法的賞析，哪一項「不正確」？",["全文採用純粹的議論文體，完全沒有任何人物動作與對話描寫","運用首尾呼應法，以「仰光雨季的拖鞋」開頭，也以「走進雨中的仰光」作結","善用對比（映襯）手法，凸顯文化差異與心境前後的轉變","語言平實自然卻蘊含深刻哲理，由日常小事帶出處世大智慧"],0,"本課屬於「記敘文」（夾敘夾議），包含具體的時間、地點、人物對話與動作描寫，並非純議論文。"],
+  [7,"tf","hard","【是非題】在跨文化交流中，當我們看到無法理解的習俗時，先問「為什麼他們會這樣做？」而不是立刻說「他們這樣做真沒常識！」，就是本課所說的「站在他人立場思考」。",["○ 正確","✕ 錯誤"],0,"正確。保持好奇與探詢，是破除刻板印象與文化偏見的第一步。"],
+  [7,"mc","hard","課文第五段說「為對方捏一把冷汗」，作者為什麼會替那些輕易說「那是基本常識啊」的人擔心？",["因為自以為掌握全部常識的人，最容易因傲慢而誤判情勢、鬧出笑話甚至得罪他人","因為對方在氣溫 45 度的埃及沒有吹冷氣","因為對方買了太大的拖鞋容易滑倒","因為對方忘記帶雨傘出門"],0,"「捏一把冷汗」形象地寫出作者對傲慢者的擔憂：把局部經驗當成宇宙真理，遲早會在更廣闊的世界裡碰壁。"],
+  [7,"mc","hard","下列哪一組詞語的結構與「溼答答」相同（單字＋疊字）？",["冷冰冰、熱騰騰、暖烘烘","乾乾淨淨、整整齊齊、明明白白","討論討論、研究研究、商量商量","高高興興、快快樂樂、平平安安"],0,"「溼答答」為「單字＋疊字（ABB式）」，與「冷冰冰、熱騰騰、暖烘烘」結構完全相同。"],
+  [7,"tf","hard","【是非題】《大小剛好的鞋子》告訴我們，面對世界的多元樣貌，只有承認「自己的常識不足」，才能騰出空間裝進新的知識與智慧。",["○ 正確","✕ 錯誤"],0,"正確。「空杯心態」正是作者在十年異鄉生活中最珍貴的收穫。"],
+  [7,"mc","hard","假如要為本課擬定一個副標題，下列哪一個最貼切？",["從一雙緬甸拖鞋看見的跨文化智慧","東南亞製鞋工業的發展歷史","如何挑選最適合跑步的運動鞋","埃及與緬甸的觀光旅遊指南"],0,"副標題需緊扣「從日常器物發現文化差異與包容智慧」的核心主旨。"],
+  [7,"mc","hard","課文中「只看得到腳背的緬甸拖鞋」這句細節描寫，呼應了前文的哪一句話？",["「他們總喜歡買小一號的拖鞋，腳跟都露在拖鞋外面」","「在運動場上的選手會特地穿上跑鞋」","「大家都會去搶別人剛剛坐過的位子」","「早上，我坐在玻璃窗前」"],0,"因為拖鞋比腳小一號，腳跟露在外面，從上方往下看時便「只看得到腳背」，前後細節嚴密呼應。"],
+  [7,"tf","hard","【是非題】本課透過「自我反思」的筆法告訴讀者：成熟並不是認為自己什麼都懂，而是理解「世界上還有許多自己不懂的事」。",["○ 正確","✕ 錯誤"],0,"正確。這也是六年級語文學習中培養思辨力與國際視野的重要課題。"],
+
+  // ==================== 第八課《狐假虎威》（50題） ====================
+  [8,"mc","easy","《狐假虎威》一文節錄自哪一部古典籍？",["《戰國策》","《史記》","《論語》","《三國演義》"],0,"【題解】說明：本文節錄自《戰國策》，由西漢劉向所編輯，記載戰國時代各國政治大事與君臣言論。"],
+  [8,"tf","easy","【是非題】《戰國策》是由西漢學者劉向所編輯，書中運用了大量寓言故事來表情達理。",["○ 正確","✕ 錯誤"],0,"正確。如狡兔三窟、鷸蚌相爭、抱薪救火、狐假虎威等皆出自《戰國策》。"],
+  [8,"mc","easy","《狐假虎威》這則寓言故事，當初是楚國哪一位大臣講給楚宣王聽的？",["江乙","昭奚恤","屈原","晏子"],0,"【題解】指出：楚宣王聽說北方各國害怕楚將昭奚恤，大臣江乙便以「狐假虎威」的故事向楚宣王說明真正原因。"],
+  [8,"mc","easy","在《狐假虎威》的歷史背景中，北方各國真正畏懼的是什麼？",["楚宣王背後強大的楚國武力","昭奚恤個人的長相","楚國的地理風景","江乙的口才"],0,"江乙藉故事點醒楚宣王：北方各國畏懼的不是昭奚恤本人，而是他背後楚宣王的強大軍力。"],
+  [8,"tf","easy","【是非題】「狐假虎威」的「假」字，在成語中的意思是「假裝、不真實」。",["○ 正確","✕ 錯誤"],1,"錯誤。「狐假虎威」的「假」是「借用、憑藉」的意思，指狐狸借用老虎的威風來嚇唬百獸。"],
+  [8,"mc","easy","文言文「虎求百獸而食之，得狐」中，「求」字的意思是什麼？",["尋找、捕捉","請求、拜託","原諒、寬恕","逃跑、躲避"],0,"【注釋】①求：尋找、捕捉。整句意思是老虎獵捕各種野獸作為食物，抓到了一隻狐狸。"],
+  [8,"mc","easy","狐狸對老虎說：「天帝使我長百獸。」句中「長」字的讀音與意思為何？",["讀作「ㄓㄤˇ」，動詞，管理、統治的意思","讀作「ㄔㄤˊ」，形容詞，距離很長的意思","讀作「ㄓㄤˇ」，名詞，年紀大的老人","讀作「ㄔㄤˊ」，動詞，擅長的意思"],0,"【注釋】⑧長：讀「ㄓㄤˇ」，動詞，管理、統治。「長百獸」即掌管百獸。"],
+  [8,"tf","easy","【是非題】文言文「今子食我，是逆天帝命也」中的「子」，是第二人稱代名詞，相當於白話文的「你」，在這裡指老虎。",["○ 正確","✕ 錯誤"],0,"正確。【注釋】④子：代名詞，第二人稱，同「你」，在此指老虎。"],
+  [8,"mc","easy","「今子食我，是逆天帝命也。」句中「逆」字的意思是什麼？",["違背、違反","迎接、歡迎","順從、聽從","欺騙、隱瞞"],0,"【注釋】⑨逆：違背。「逆天帝命」就是違背上天的命令。"],
+  [8,"mc","easy","文言文「虎以為然，故遂與之行」中，「然」字的意思是什麼？",["對、正確","燃燒","但是","然後"],0,"【注釋】⑮以為然：認為是對的。然，對、正確。"],
+  [8,"tf","easy","【是非題】「獸見之皆走」中的「走」字，在文言文裡是「逃跑」的意思，而不是現代白話文「慢慢走路」的意思。",["○ 正確","✕ 錯誤"],0,"正確。【注釋】⑭走：逃跑。「獸見之皆走」意為野獸們看到老虎都嚇得逃跑。"],
+  [8,"mc","easy","「故遂與之行」中的「遂」字，應該解釋為什麼？",["就、於是","追逐","成功","終於"],0,"【注釋】⑯遂：就。「故遂與之行」意為所以就跟著狐狸一起走。"],
+  [8,"mc","easy","「獸見之皆走」中的「皆」字是什麼意思？",["都、全","只是","很少","慢慢地"],0,"【注釋】⑲皆：都。指所有的野獸看到都逃跑。"],
+  [8,"tf","easy","【是非題】老虎最後知道野獸們是因為害怕自己才逃跑，所以回頭就把狐狸吃掉了。",["○ 正確","✕ 錯誤"],1,"錯誤。原文結尾：「虎不知獸畏己而走也，以為畏狐也。」老虎從頭到尾都被蒙在鼓裡。"],
+  [8,"mc","easy","「吾為子先行」中的「吾」字，在文言文中是第幾人稱代名詞？",["第一人稱，同「我」","第二人稱，同「你」","第三人稱，同「他」","疑問代名詞，同「誰」"],0,"【注釋】⑫吾：代名詞，第一人稱，同「我」。"],
+  [8,"mc","easy","下列哪一個成語「不是」出自《戰國策》的寓言故事？",["守株待兔","狡兔三窟","鷸蚌相爭","抱薪救火"],0,"「守株待兔」出自《韓非子》；其餘三個皆出自《戰國策》。"],
+  [8,"tf","easy","【是非題】寓言是一種常帶有勸喻或諷刺意味的文學體裁，作者常藉著動物或植物的故事來傳達人生哲理。",["○ 正確","✕ 錯誤"],0,"正確。【賞析】說明寓言常運用借此喻彼、借小喻大的手法表達哲理。"],
+  [8,"mc","easy","「虎不知獸畏己而走也」中的「畏」字是什麼意思？",["害怕、畏懼","餵食","安慰","包圍"],0,"【注釋】⑳畏：害怕。"],
+
+  [8,"mc","medium","「觀百獸之見我而敢不走乎？」這句話運用了哪一種修辭技巧？",["設問（激問／反問）","誇飾","頂真","回文"],0,"句末「敢不走乎（怎敢不逃跑呢）？」答案就在反面（一定會逃跑），屬於設問中的「激問」，能增強語氣與說服力。"],
+  [8,"mc","medium","《狐假虎威》原文中出現了四個「之」字，下列哪一個「之」字的解釋是「助詞，無義，使語氣順暢」？",["觀百獸「之」見我而敢不走乎","虎求百獸而食「之」","故遂與「之」行","獸見「之」皆走"],0,"【注釋】⑬「觀百獸之見我」的「之」是結構助詞，無實義；其餘三個「之」分別代指「百獸」、「狐狸」、「老虎」。"],
+  [8,"mc","medium","分別解釋「故遂與『之』行」與「獸見『之』皆走」這兩句中的「之」字，下列何者正確？",["前者指「狐狸」，後者指「老虎」","前者指「老虎」，後者指「狐狸」","兩個都指「百獸」","兩個都指「天帝」"],0,"【注釋】⑰「與之行」是老虎跟著「狐狸」走；⑱「獸見之皆走」是野獸看見「老虎」才逃跑。"],
+  [8,"tf","medium","【是非題】「虎求百獸而食之」中的「之」字，是代名詞，在這裡代指「百獸」。",["○ 正確","✕ 錯誤"],0,"正確。【注釋】②之：代名詞，在此指「百獸」。"],
+  [8,"mc","medium","狐狸被老虎抓住時，為什麼不直接求饒，反而搬出「天帝使我長百獸」這套說詞？",["因為求饒只會被吃掉，唯有假託更高權威（天帝）並提出現場驗證，才能讓多疑的老虎信以為真","因為狐狸真的剛從天庭下來","因為狐狸知道老虎最喜歡聽神話故事","因為狐狸想跟老虎交朋友"],0,"這展現了狐狸的狡猾與機智：利用老虎對「天帝」的敬畏，並設計「吾為子先行，子隨我後」的視覺盲點來欺騙老虎。"],
+  [8,"mc","medium","在「吾為子先行，子隨我後」這個隊形安排中，狐狸最陰險聰明的地方在哪裡？",["狐狸走前面、老虎緊跟在後，野獸看到後方的老虎嚇得逃跑，在老虎眼中卻像是被前方的狐狸嚇跑的","讓老虎走前面幫狐狸開路","讓百獸排隊跟狐狸握手","方便狐狸隨時爬到樹上"],0,"這個前後站位製造了完美的「因果錯覺」，讓老虎親眼「驗證」了狐狸的謊言。"],
+  [8,"tf","medium","【是非題】「子以我為不信」這句話的意思是：「你認為我的話是不可相信的。」",["○ 正確","✕ 錯誤"],0,"正確。【注釋】⑪以我為不信：認為我的話是不可相信的。「信」在此指真實可信。"],
+  [8,"mc","medium","現代生活中，人們常用「狐假虎威」來諷刺哪一種人？",["自己沒有真本事，卻仗著有權有勢者的名義欺壓別人的人","非常勇敢保護弱小動物的人","聰明機智、幫助朋友脫離險境的人","做事腳踏實地、不愛炫耀的人"],0,"【賞析】指出：「藉著狐狸利用毫不自知的老虎之威，來諷刺那些假借他人權勢欺壓弱小的人。」"],
+  [8,"mc","medium","除了諷刺仗勢欺人者，《狐假虎威》這則寓言也給了我們哪一項重要的處世警惕？",["觀察事物要深入思考、探究真相，才不會被表面的現象所蒙蔽","遇到危險時一定要學會說謊騙人","只要跟在強者後面就永遠不會有事","百獸看到狐狸都應該主動打招呼"],0,"老虎正是因為只看「百獸皆走」的表面現象，沒有深入思考原因，才會被狐狸愚弄。"],
+  [8,"tf","medium","【是非題】文言文「子無敢食我也」中的「無敢」是「不敢」的意思，句末的「也」是語尾助詞，沒有實際意義。",["○ 正確","✕ 錯誤"],0,"正確。【注釋】⑤無敢：不敢；⑥也：語尾助詞，無義。"],
+  [8,"mc","medium","下列文言文句子與白話語譯的配對，哪一項「錯誤」？",["虎以為然 → 老虎認為狐狸在生氣","虎求百獸而食之 → 老虎獵捕各種野獸作為食物","獸見之皆走 → 野獸們看到老虎都嚇得逃跑","以為畏狐也 → 還以為野獸們是害怕狐狸呢"],0,"「虎以為然」的意思是「老虎認為狐狸說的話是對的（有道理）」。"],
+  [8,"mc","medium","下列哪一個句子中的「信」字，與「子以我為不『信』」的「信」意思相同？",["這則消息真實可「信」","我昨天收到一封「信」","做人要講求誠「信」","他對這次比賽很有「信」心"],0,"「子以我為不信」的「信」是「真實、可信」的意思，與「真實可信」相同。"],
+  [8,"tf","medium","【是非題】在《狐假虎威》的楚國典故裡，江乙把「昭奚恤」比喻成故事中的「狐狸」，把「楚宣王」比喻成「老虎」，把「北方各國」比喻成「百獸」。",["○ 正確","✕ 錯誤"],0,"正確。這個精準的比喻讓楚宣王立刻明白大權仍掌握在自己手中。"],
+  [8,"mc","medium","下列哪一個成語與「狐假虎威」的意思最相近？",["仗勢欺人","自力更生","謙沖自牧","推己及人"],0,"「仗勢欺人」指依仗權勢欺壓別人，與「狐假虎威」語意最為貼近。"],
+  [8,"mc","medium","「觀百獸之見我而敢不走乎？」中的「乎」字，相當於現代白話文的哪一個字？",["呢（疑問助詞）","啊（感嘆助詞）","的（結構助詞）","了（動態助詞）"],0,"【注釋】⑭乎：疑問助詞，同「呢」。"],
+  [8,"tf","medium","【是非題】《戰國策》一書的文字風格拖泥帶水、晦澀難懂，很少使用比喻和寓言。",["○ 正確","✕ 錯誤"],1,"錯誤。【題解】指出：《戰國策》的文字明快，以大量的寓言故事表情達理，具有很高的文學價值。"],
+  [8,"mc","medium","分析老虎在故事中的性格弱點，最主要是因為什麼才受騙？",["缺乏獨立思考與判斷力，容易被權威說詞和表面假象所迷惑","因為老虎眼睛近視看不清楚","因為老虎太善良不忍心吃狐狸","因為老虎聽不懂狐狸說的話"],0,"老虎空有百獸之王的武力，卻因思慮不周而被弱小的狐狸玩弄於股掌之間。"],
+
+  [8,"mc","hard","《狐假虎威》全文僅短短七十餘字，卻能成為千古流傳的寓言經典，下列寫作特色分析哪一項最準確？",["情節緊湊、對話生動，運用心理戰術與視覺錯覺製造戲劇張力，結尾點破真相極具諷刺效果","詳細描寫了森林裡的每一種植物與天氣變化","透過長篇大論的道德說教來勸誡讀者","寫了十幾回合老虎與狐狸的激烈打鬥"],0,"全篇起承轉合極為精煉：虎得狐（起）→ 狐設騙局（承）→ 百獸見走（轉）→ 虎以為畏狐（合），言簡意賅。"],
+  [8,"mc","hard","比較《狐假虎威》中「江乙對楚宣王說故事」的勸諫藝術，為什麼江乙不直接說「大王，各國怕的是您而不是昭奚恤」？",["直接進諫容易顯得枯燥或觸怒君王，透過生動寓言讓楚宣王自己悟出道理，既委婉又令人印象深刻","因為江乙不敢在朝廷上說話","因為楚宣王聽不懂白話文","因為昭奚恤就在旁邊偷聽"],0,"這正是《戰國策》策士最擅長的「諷諫」藝術——以故事代說教，讓聽者心悅誠服。"],
+  [8,"tf","hard","【是非題】在《狐假虎威》的寓言結構中，共有三個諷刺對象層次：一是諷刺「狐狸」的狡詐虛張聲勢；二是諷刺「老虎」的愚昧受騙；三是警示旁觀者要看清權力背後的真相。",["○ 正確","✕ 錯誤"],0,"正確。一則短小寓言同時涵蓋了不同角色的盲點，具有多角度的省思價值。"],
+  [8,"mc","hard","下列文言文句中，哪一句的「而」字用法與「虎求百獸『而』食之」的「而」（表順承，接著、就）相同？",["虎不知獸畏己「而」走也","人「而」無信，不知其可","學「而」不思則罔","出淤泥「而」不染"],0,"「虎求百獸而食之」與「畏己而走」的「而」皆表示動作先後順承關係（抓到接著吃、害怕接著逃）。"],
+  [8,"mc","hard","如果狐狸當時提議「子為我先行，吾隨子後（老虎走前面，狐狸跟在後面）」，結果會如何？",["百獸看到老虎逃跑時，老虎會清楚知道是自己嚇跑百獸，狐狸的謊言當場拆穿","百獸會停下來跟狐狸聊天","老虎會更相信狐狸是天帝派來的","百獸會衝上來攻擊老虎"],0,"唯有狐狸走在前方、老虎緊隨其後，才能把「百獸畏虎」偷換概念成「百獸畏狐」。"],
+  [8,"tf","hard","【是非題】《狐假虎威》與第九課《空城計》雖然時代與文體不同，但兩者都運用了「心理戰術（利用對方的認知盲點）」來化解危機。",["○ 正確","✕ 錯誤"],0,"正確。狐狸利用老虎對天帝的敬畏與視覺盲點；諸葛亮則利用司馬懿多疑的性格，兩者皆是經典的智謀展現。"],
+  [8,"mc","hard","下列哪一個句子中的「以」字，與「子『以』我為不信」的「以」（認為、把）意思相同？",["虎「以」為然","不「以」物喜，不以己悲","何「以」解憂","「以」卵擊石"],0,"「子以我為不信」與「虎以為然」的「以」皆當作「認為」解釋。"],
+  [8,"mc","hard","「借物喻人」是寓言常見的寫作手法，下列成語中，哪一個同樣運用了「動物寓言借物喻人」的手法？",["井底之蛙、黔驢技窮","畫龍點睛、葉公好龍","刻舟求劍、掩耳盜鈴","亡羊補牢、拔苗助長"],0,"「井底之蛙」（《莊子》）與「黔驢技窮」（柳宗元）皆以動物行為比喻人的見識短淺或本領有限，與《狐假虎威》同屬動物寓言。"],
+  [8,"tf","hard","【是非題】在《狐假虎威》原文「虎不知獸畏己而走也，以為畏狐也」中，兩個句末的「也」字都帶有肯定的語氣，強化了老虎自以為是的荒謬感。",["○ 正確","✕ 錯誤"],0,"正確。文言文句末用「也」字收尾，常表判斷或肯定語氣，反襯出老虎的愚昧。"],
+  [8,"mc","hard","假如你是一隻躲在草叢裡的「百獸」，親眼看到狐狸昂首闊步走在前面、老虎緊跟在後面，你逃跑的原因是什麼？",["害怕後面的老虎撲上來吃掉自己，根本不是怕前面的狐狸","覺得狐狸長得太可怕了","聽到天帝下凡的聲音","想趕快回家告訴大家狐狸當上百獸之王"],0,"從百獸的視角來看，威脅始終來自凶猛的老虎，這也點出了真相與假象的落差。"],
+  [8,"mc","hard","下列各組文言詞語中，哪一組的意思「完全相同」？",["「曰」 ／ 「云」（說）","「走」 ／ 「步」（走路）","「食」 ／ 「飲」（喝水）","「逆」 ／ 「順」（順從）"],0,"「曰」與「云」在文言文中皆是「說」的意思；「走」是跑，「食」是吃，「逆」是違背。"],
+  [8,"tf","hard","【是非題】楚宣王問大臣北方各國為何害怕昭奚恤，江乙回答時雖然表面上講的是狐狸和老虎，實際上是在提醒楚宣王要看清權力來源，不要被表面輿論誤導。",["○ 正確","✕ 錯誤"],0,"正確。江乙既安撫了楚宣王的疑慮，又巧妙提醒君王不可被假象蒙蔽。"],
+  [8,"mc","hard","「子無敢食我也」在句式上屬於否定句，下列哪一句的語氣最接近這句話？",["你才不敢吃我呢！","請你千萬不要吃我！","你難道不想吃我嗎？","你可以現在就吃掉我！"],0,"狐狸為了鎮住老虎，刻意擺出高高在上的姿態，用「你才不敢吃我呢！」的強硬口吻先聲奪人。"],
+  [8,"mc","hard","閱讀《狐假虎威》後，下列哪一種校園行為最接近「狐假虎威」？",["某位同學自己不守規矩，卻常常搬出「我跟班長／老師很好」來威嚇其他同學","班長認真維持秩序並主動幫助同學","同學遇到霸凌時勇敢向師長報告","大家一起分工合作打掃教室"],0,"自己不努力卻藉著他人名義或權勢欺壓同學，正是現代版的「狐假虎威」。"],
+  [8,"tf","hard","【是非題】文言文翻譯成白話文時，常需要將單音節詞擴充為雙音節詞（例如「虎」譯為「老虎」、「獸」譯為「野獸」、「畏」譯為「害怕」），並補出省略的主語，文意才會通順。",["○ 正確","✕ 錯誤"],0,"正確。掌握文言文「單音節變雙音節」與「補省略」的原則，就能輕鬆讀懂古文。"],
+
+  // ==================== 第九課《空城計》（50題） ====================
+  [9,"mc","easy","《空城計》一課改寫自中國哪一部著名的章回小說？",["《三國演義》第九十五回","《水滸傳》","《西遊記》","《紅樓夢》"],0,"【作者與作品】說明：本課改寫自元末明初羅貫中所撰《三國演義》第九十五回。"],
+  [9,"tf","easy","【是非題】《三國演義》是由元末明初的羅貫中所撰寫，書中記載的歷史事件大多真實可考，但也包含不少誇張、虛構的文學情節。",["○ 正確","✕ 錯誤"],0,"正確。《三國演義》是歷史演義小說，「七分實事，三分虛構」，《空城計》即為著名的文學虛構橋段。"],
+  [9,"mc","easy","在《空城計》中，魏國名將司馬懿率領多少大軍朝西城縣逼近？",["十五萬大軍","五千名士兵","二千五百名士兵","一百萬大軍"],0,"課文第二段：「士兵回報司馬懿率領十五萬大軍朝西城縣而來。」"],
+  [9,"mc","easy","當時孔明（諸葛亮）身邊只剩下多少士兵駐守西城縣？",["二千五百名士兵","十五萬大軍","五萬名精兵","一萬名弓箭手"],0,"孔明先派五千名士兵運糧草，且已有一半出發，城中僅剩下二千五百名士兵，且身邊沒有武將，只有文官。"],
+  [9,"tf","easy","【是非題】聽到司馬懿十五萬大軍壓境的消息時，孔明身邊的文官與士兵全都嚇得驚慌失措。",["○ 正確","✕ 錯誤"],0,"正確。課文第二段：「所有人一聽到這個消息，全都嚇得驚慌失措。」"],
+  [9,"mc","easy","面對大軍逼近，孔明下令將西城縣的四座城門做什麼處理？",["全部打開，並派二十名士兵扮作百姓清掃街道","用巨石與木頭死死封住城門","在城門口點燃大火阻擋魏軍","把城門拆下來當作盾牌"],0,"課文第三段：「孔明接著派士兵把四座城門全都打開，每一座城門由二十名士兵扮作百姓，負責清掃街道。」"],
+  [9,"mc","easy","孔明在城門上的樓臺做什麼舉動，讓司馬懿看了覺得非常可疑？",["緊靠著欄杆端坐，氣定神閒地薰著香、彈著琴","大聲吹響號角並揮舞戰旗","站在城牆上痛罵司馬懿","假裝暈倒在樓臺上"],0,"孔明「披上外衣，戴上頭巾，帶著兩個書僮和一張琴，在城門上的樓臺，緊靠著欄杆端坐，氣定神閒的薰著香、彈著琴。」"],
+  [9,"tf","easy","【是非題】孔明在城樓彈琴時，左邊的書僮捧著寶劍，右邊的書僮拿著麈（ㄓㄨˇ）尾。",["○ 正確","✕ 錯誤"],0,"正確。課文第四段細膩描寫了孔明身旁兩位書僮的神態與器物，營造出從容不迫的氛圍。"],
+  [9,"mc","easy","司馬懿的次子是誰？他在看到城樓景象時提出了什麼疑問？",["司馬昭；他懷疑諸葛亮沒有兵力、故布疑陣，問父親為何輕易撤軍","司馬師；他建議立刻放火燒城","曹操；他下令全軍衝進城門","關興；他問丞相為何不逃跑"],0,"課文第五段：「次子司馬昭問：『說不定是諸葛亮沒有兵力，所以故布疑陣，父親為何就這樣輕易撤軍？』」"],
+  [9,"mc","easy","司馬懿最終決定如何調動軍隊撤退？",["教後軍改作前軍，前軍變為後軍，朝北方山路撤退","讓前鋒部隊先衝進城裡試探","在城外紮營圍困西城縣三個月","分兵包圍西城縣的東南西北四門"],0,"課文第五段：「於是便到中軍，教後軍改作前軍，前軍變為後軍，朝北方山路撤退。」"],
+  [9,"tf","easy","【是非題】孔明在事後坦承，自己使出空城計並不是故意要冒險，而是因為兵力懸殊、迫不得已才這麼做。",["○ 正確","✕ 錯誤"],0,"正確。孔明說：「我絕非想要冒險，實在是迫不得已啊！」"],
+  [9,"mc","easy","孔明預料司馬懿撤軍時必定會走北方山路，所以事先命令哪兩位將軍在那裡埋伏？",["關興、張苞","關羽、張飛","趙雲、黃忠","周瑜、魯肅"],0,"課文第六段：「司馬懿必定率領軍隊前往北方的山路而去，我已經命令關興、張苞二位將軍在那邊埋伏。」"],
+  [9,"mc","easy","下列詞語中，哪一個的意思是「形容神態從容鎮定，一點也不慌亂」？",["氣定神閒","驚慌失措","迫不得已","拍案叫絕"],0,"「氣定神閒」指心氣平定、神態安閒，文中用來形容孔明在城樓彈琴的鎮定模樣。"],
+  [9,"tf","easy","【是非題】「旁若無人」在課文中是指城門內外二十多名扮作百姓的士兵低頭灑掃，神態自然，好像旁邊沒有大軍壓境一樣。",["○ 正確","✕ 錯誤"],0,"正確。「旁若無人」在此形容士兵演得極為逼真鎮定，毫不露餡。"],
+  [9,"mc","easy","下列生字與讀音的配對，哪一個是「正確」的？",["「麈」尾：ㄓㄨˇ","「喧」譁：ㄒㄩㄢˇ","「眺」望：ㄊㄧㄠˇ","「撤」退：ㄔㄜˇ"],0,"「麈」尾讀作「ㄓㄨˇ」（鹿類動物尾巴製成的拂塵）；「喧」讀「ㄒㄩㄢ」；「眺」讀「ㄊㄧㄠˋ」；「撤」讀「ㄔㄜˋ」。"],
+  [9,"mc","easy","「故布疑陣」的意思是什麼？",["故意布置迷惑敵人的陣勢，使敵人不敢輕舉妄動","隨便把舊布料鋪在陣地上","在戰場上畫出許多圓圈","把軍隊全部解散回家"],0,"「故布疑陣」指故意製造假象迷惑對手，正是司馬昭對孔明舉動的猜測。"],
+  [9,"tf","easy","【是非題】孔明最後拍手大笑說：「如果我是司馬懿，就不會輕率的退兵啊！」",["○ 正確","✕ 錯誤"],0,"正確。這句話既點出司馬懿多疑的性格弱點，也展現孔明對自己心理戰術的深刻洞察。"],
+  [9,"mc","easy","本課改寫者黃秀精在【作者與作品】中指出，這篇故事生動描寫了孔明什麼樣的大將之風？",["沉著冷靜，處變不驚","衝動魯莽，喜歡冒險","多疑猶豫，舉棋不定","驕傲自大，輕視敵人"],0,"【作者與作品】指出：「生動的描寫孔明沉著冷靜，處變不驚的大將之風，也表現司馬懿多疑的個性。」"],
+
+  [9,"mc","medium","「我軍如果進攻，必定中計，你們怎麼會知道其中的理由？」與「如此一來，能不被司馬懿捉住嗎？」這兩句都運用了哪一種修辭？",["設問（激問／反問）","誇飾","借代","頂真"],0,"兩句皆以疑問句形式表達強烈肯定的意思（「你們不會知道」、「一定會被司馬懿捉住」），屬於設問修辭中的激問。"],
+  [9,"mc","medium","孔明為什麼能成功用一座空城嚇退司馬懿的十五萬大軍？最關鍵的心理因素是什麼？",["司馬懿深知孔明平生行事謹慎、絕不輕易冒險，因此看到城門大開反而不敢相信是空城，認定必有伏兵","司馬懿視力不好，以為城裡站滿了十萬大軍","司馬懿非常喜歡聽孔明彈琴，聽完就滿足地回家了","魏軍士兵因為走太遠路全部累倒了"],0,"「知己知彼，百戰不殆」，孔明精準利用了自己在對手心中的「謹慎人設」，進行了一場逆向心理博弈。"],
+  [9,"mc","medium","孔明在實施空城計前，下令「藏好所有旗幟，各人堅守崗位，不得隨意走動或高聲喧譁，違抗軍令者立即處死」，這樣做的目的是什麼？",["製造死寂無人的假象，不讓城外魏軍發現城內其實只有少數驚慌的士兵，確保演戲逼真","因為旗幟太舊了需要拿去清洗","為了讓士兵們在城裡安靜睡覺","準備在天黑後偷偷挖地道逃跑"],0,"只要有一絲慌亂或喧譁，司馬懿就能立刻識破城內兵少心虛，因此嚴明軍紀是空城計成敗的基礎。"],
+  [9,"tf","medium","【是非題】面對司馬懿大軍，孔明不選擇「棄城逃跑」的原因是：己方只有二千五百名士兵，根本逃不遠，一旦逃跑必定會被司馬懿追上捉住。",["○ 正確","✕ 錯誤"],0,"正確。課文末段孔明親自解釋了「不逃反守」的戰略考量，顯示他的冷靜理性。"],
+  [9,"mc","medium","司馬懿先鋒部隊來到城下不敢前進並回報後，司馬懿為什麼「笑而不信，親自騎上快馬一探究竟」？",["因為司馬懿經驗豐富、生性多疑，不輕易相信部下的片面之詞，必須親眼確認才做決定","因為司馬懿覺得先鋒部隊在說笑話逗他開心","因為司馬懿想親自上前跟孔明拜師學琴","因為司馬懿打算一個人衝進城裡抓人"],0,"「笑而不信」與「親自一探究竟」刻畫出司馬懿老謀深算的一面，但也正因他親自看到孔明鎮定自若，才更加深了他的懷疑。"],
+  [9,"mc","medium","下列詞語中，哪一個與「驚慌失措」的意思「相反」？",["處變不驚","手足無措","魂飛魄散","心驚膽戰"],0,"「驚慌失措」指因驚恐慌張而舉止失常；「處變不驚」指面對變故能鎮定自若，兩者為反義詞。"],
+  [9,"tf","medium","【是非題】課文中「遠處黃沙滾滾，魏軍兵分兩路正朝西城縣逼近」，這句景物描寫營造出大軍壓境的緊張壓迫感，反襯出下文孔明的鎮定從容。",["○ 正確","✕ 錯誤"],0,"正確。先寫敵軍氣勢洶洶（動、急），再寫孔明薰香彈琴（靜、緩），形成強烈的「映襯（對比）」效果。"],
+  [9,"mc","medium","司馬昭已經猜到「說不定是諸葛亮沒有兵力，所以故布疑陣」，為什麼司馬懿卻不採納兒子的建議進攻？",["因為司馬懿自認比兒子更了解諸葛亮的謹慎性格，過度自信的結果反而陷入自己編織的疑慮中","因為司馬懿沒聽清楚司馬昭說的話","因為司馬昭平時經常說謊","因為魏軍的糧草剛好在那一刻吃完了"],0,"「聰明反被聰明誤」，司馬懿正因為想得太多、太了解對手，才不敢相信對手會做出反常之舉。"],
+  [9,"mc","medium","下列哪一個成語最適合用來形容將士們對孔明智謀的佩服（課文中有出現）？",["神機妙算","弄巧成拙","黔驢技窮","自相矛盾"],0,"課文末段將士高聲讚嘆：「丞相神機妙算，連鬼神也都無法猜測啊！」"],
+  [9,"tf","medium","【是非題】「拍案叫絕」的意思是拍著桌子大聲叫好，形容對非常精妙的事情表示極度讚賞。",["○ 正確","✕ 錯誤"],0,"正確。【作者與作品】中用「讀來令人拍案叫絕」形容這段情節的精彩程度。"],
+  [9,"mc","medium","司馬懿命令「教後軍改作前軍，前軍變為後軍，朝北方山路撤退」，這樣調動軍隊的軍事用意是什麼？",["保持隊形完整、防止在撤退時遭到城內「伏兵」從後方追擊偷襲","因為前軍士兵走累了，換後軍來走前面","因為前軍士兵不認識往北方山路的路","為了在城門前表演軍隊隊形變換"],0,"「後軍改作前軍」是古代行軍撤退時的標準防禦陣法，可見司馬懿此時對城內有伏兵深信不疑。"],
+  [9,"mc","medium","下列句子中，哪一個「教」字的讀音與「教後軍改作前軍」的「教」（讓、令）相同？",["但使龍城飛將在，不「教」胡馬度陰山","因材施「教」","請「教」老師問題","「教」育是百年大計"],0,"「教後軍改作前軍」與「不教胡馬度陰山」的「教」皆讀作「ㄐㄧㄠ」，當作「讓、使、令」解釋；其餘皆讀「ㄐㄧㄠˋ」。"],
+  [9,"tf","medium","【是非題】孔明在城樓彈琴時，琴聲一定非常急促激烈，才能把司馬懿的軍隊嚇跑。",["○ 正確","✕ 錯誤"],1,"錯誤。孔明必須表現出「氣定神閒、態度從容」，若琴聲急促慌亂，反而會讓司馬懿聽出他內心緊張。"],
+  [9,"mc","medium","根據課文情節發展，下列順序哪一項完全正確？\n① 司馬懿親自查看後下令撤退 ② 孔明下令大開四座城門並登樓彈琴 ③ 士兵回報十五萬魏軍逼近西城縣 ④ 孔明解釋不逃反守的原因並拍手大笑",
+    ["③ → ② → ① → ④","② → ③ → ① → ④","③ → ① → ② → ④","① → ③ → ② → ④"],0,"事件發展依序為：敵軍壓境（③）→ 孔明設空城計（②）→ 司馬懿中計退兵（①）→ 孔明剖析原委（④）。"],
+  [9,"mc","medium","「塵尾（麈尾）」在古代文人或名士手中常拿著，在課文中孔明讓書僮拿著麈尾與寶劍，這在視覺上營造出什麼效果？",["展現文人雅士般的閒適與從容，絲毫沒有臨戰的殺氣與緊張感","準備用麈尾當作武器打敗司馬懿","用來幫城樓打掃蜘蛛網","用來指揮士兵放箭"],0,"左手寶劍（象徵威儀）、右手麈尾（象徵清談雅致），搭配薰香撫琴，把「太平無事」的氛圍演到了極致。"],
+  [9,"tf","medium","【是非題】《空城計》的故事告訴我們，遇到看似絕望的危機時，慌亂逃跑往往只會加速失敗；唯有冷靜分析情勢、善用智慧，才有機會反敗為勝。",["○ 正確","✕ 錯誤"],0,"正確。這正是《空城計》千百年來被奉為危機處理經典的核心啟示。"],
+  [9,"mc","medium","下列哪一個詞語與「驚慌失措」的意思最相近？",["手足無措","泰然自若","從容不迫","老神在在"],0,"「驚慌失措」與「手足無措」皆形容遇到突發狀況時慌張不知如何是好的樣子。"],
+
+  [9,"mc","hard","為什麼「空城計」這種計謀在歷史上只能偶爾在絕境中使用一次，而不能當作常規戰術？",["因為空城計完全建立在「對手對自己過往謹慎形象的信任」之上，一旦用過一次，對手便不再相信，下次就會直接進攻","因為每次都要找二十個士兵掃地太麻煩了","因為城門打開太久會被風吹壞","因為薰香和彈琴會消耗太多軍費"],0,"孔明自己也說「絕非想要冒險，實在是迫不得已」，這是一種在極端不對稱情況下的心理奇襲，不可複製。"],
+  [9,"mc","hard","比較司馬懿與司馬昭父子在西城下的表現，下列分析哪一項最深刻？",["司馬昭從「客觀事實（兵力可能空虛）」出發，判斷較直接；司馬懿則從「對手性格（諸葛亮一生謹慎）」推演，反而因思慮過度而中計","司馬昭比司馬懿更害怕諸葛亮","司馬懿其實早就知道是空城，只是故意放過諸葛亮","父子兩人都不認識諸葛亮"],0,"這組父子對話極具戲劇張力：有時直覺式的客觀觀察（司馬昭）反而比過度複雜的經驗推演（司馬懿）更接近真相。"],
+  [9,"tf","hard","【是非題】孔明在撤退路線「北方山路」預先埋伏了關興、張苞二位將軍，這說明孔明的「空城計」並非純粹賭運氣，而是「虛中有實、虛實結合」的周密部署。",["○ 正確","✕ 錯誤"],0,"正確。城內是「虛」，山路伏兵是「實」，當司馬懿退兵經過山路遇到伏兵喊殺，只會更慶幸自己沒有攻城。"],
+  [9,"mc","hard","課文中兩次寫到孔明的「笑」：魏軍遠去時「拍手而笑」、結尾剖析司馬懿時「拍手大笑」，這兩次笑聲分別傳達了什麼情感？",["前者是「危機解除後的欣慰與如釋重負」；後者是「對對手心理完全掌控的自信與豪邁」","兩次都是因為看到士兵掃地很滑稽而發笑","前者是苦笑，後者是哭笑不得","兩次都是為了嚇唬城外的司馬懿"],0,"細節決定人物高度：前一次笑是劫後餘生的釋然，後一次笑則展現了頂級謀略家的胸襟與洞察力。"],
+  [9,"mc","hard","下列哪一句《孫子兵法》的謀略思想，最能概括孔明使出「空城計」的精髓？",["實而虛之，虛而實之（故能而示之不能，用而示之不用）","兵貴神速，先發制人","十則圍之，五則攻之","背水一戰，置之死地而後生"],0,"沒有兵力（虛）卻故意大開城門製造有重兵埋伏的假象（示之以實），正是兵法中「虛實之道」的最高運用。"],
+  [9,"tf","hard","【是非題】如果當時守在西城縣的不是「一生謹慎」的諸葛亮，而是以「魯莽大膽」著稱的張飛，司馬懿看到城門大開很可能會毫不猶豫下令進攻。",["○ 正確","✕ 錯誤"],0,"正確。計謀必須配合施計者的平時形象才能生效，這說明「平日建立的信用與形象」在關鍵時刻會產生巨大的心理影響力。"],
+  [9,"mc","hard","《三國演義》在描寫《空城計》時，運用了大量「對比（映襯）」手法，下列哪一組對比「並未」出現在課文中？",["孔明與司馬懿在城樓上面對面下棋喝酒","十五萬大軍的浩大聲勢 vs. 二千五百名士兵的單薄兵力","眾將士的驚慌失措 vs. 孔明的氣定神閒","魏軍的黃沙滾滾逼近 vs. 城門百姓的低頭灑掃"],0,"課文中司馬懿是在城外遠觀，並沒有上城樓與孔明面對面下棋喝酒。"],
+  [9,"mc","hard","「我方只有二千五百名士兵，如果棄城逃跑，想必無法逃多遠，如此一來，能不被司馬懿捉住嗎？」這段話展現了孔明哪一種思維能力？",["冷靜評估雙方條件與後果的「理性決策能力」","盲目樂觀的幻想能力","推卸責任的辯解能力","只顧個人安危的逃生能力"],0,"在人人只想到「逃跑」的恐慌時刻，孔明能迅速算出「逃跑必敗、守城尚有一線生機」，這才是大將與常人的差距。"],
+  [9,"tf","hard","【是非題】改寫自《三國演義》的《空城計》屬於「章回小說」體裁，特徵是分回敘事、情節曲折生動、人物形象鮮明。",["○ 正確","✕ 錯誤"],0,"正確。【作者與作品】明確指出《三國演義》是中國有名的章回小說。"],
+  [9,"mc","hard","課文中描寫城門內外「有二十多名百姓低頭灑掃，旁若無人」，這二十名士兵扮作百姓時，最難克服的心理考驗是什麼？",["面對十五萬敵軍就在眼前卻不能抬頭張望、不能露出一絲恐懼，必須保持日常掃地的自然節奏","不知道掃把該怎麼拿","怕把街道掃得不夠乾淨被處罰","天氣太熱一直流汗"],0,"這二十名士兵的「神演技」是空城計不可或缺的一環，展現了孔明平時治軍嚴明、訓練有素。"],
+  [9,"mc","hard","下列哪一個成語的典故同樣出自《三國演義》？",["三顧茅廬、草船借箭","負荊請罪、完璧歸趙","破釜沉舟、四面楚歌","畫蛇添足、狐假虎威"],0,"「三顧茅廬」、「草船借箭」、「空城計」皆是《三國演義》中家喻戶曉的諸葛亮經典故事。"],
+  [9,"tf","hard","【是非題】孔明最後說「如果我是司馬懿，就不會輕率的退兵啊！」，這句話表現了孔明既能站在自己角度設謀，又能跳脫出來站在對手角度審視全局的格局。",["○ 正確","✕ 錯誤"],0,"正確。能同時兼顧「局內人」與「局外人」雙重視角，正是智慧的最高表現。"],
+  [9,"mc","hard","在日常學習或比賽中，如果我們遇到實力遠強於自己的對手，從《空城計》中可以學到什麼正面的應對態度？",["不未戰先怯、不自亂陣腳，冷靜觀察局勢並發揮自己的優勢與智慧","用假裝生病來逃避比賽","在比賽前大聲嘲笑對手","完全放棄準備，隨便應付了事"],0,"《空城計》的核心精神在於「處變不驚、以智取勝」，在逆境中保持冷靜頭腦。"],
+  [9,"mc","hard","下列句子中，「之」字的用法與《狐假虎威》「獸見『之』皆走」相同（當代名詞用）的是哪一句？",["虎求百獸而食「之」","大將「之」風","不速「之」客","赤子「之」心"],0,"「虎求百獸而食之」的「之」是代名詞（代指百獸）；其餘三個「之」皆是助詞「的」的意思。"],
+  [9,"tf","hard","【是非題】本課透過「未見敵軍時的慌亂」→「設下空城計的緊張」→「敵軍撤退後的釋然」，讓情節張力一張一弛，緊緊抓住讀者的心。",["○ 正確","✕ 錯誤"],0,"正確。節奏控制得宜是《空城計》百讀不厭的重要文學魅力。"],
+
+  // ==================== 第十課《耶誕節》（50題） ====================
+  [10,"mc","easy","康軒六上國語第十課《耶誕節》改寫自哪一位美國作家的代表作？",["露依莎．奧爾柯特《小婦人》","馬克．吐溫《湯姆歷險記》","海明威《老人與海》","露西．莫德．蒙哥馬利《綠屋的安妮》"],0,"【課文便利貼】說明：本文改寫自美國作家露依莎．奧爾柯特（西元 1832—1888 年）的代表作《小婦人》。"],
+  [10,"tf","easy","【是非題】課文中馬區家的父親因為從軍當牧師，所以許久都沒有回家。",["○ 正確","✕ 錯誤"],0,"正確。課文第一段提到：「他們的父親從軍當牧師，許久都沒有回來了。」"],
+  [10,"mc","easy","課文中，四姐妹的母親「馬區夫人」給人的整體形象是什麼？",["一位慈祥的婦人","一位嚴厲苛刻的管家","一位愛慕虛榮的貴婦","一位冷漠無情的商人"],0,"課文第一段明確指出：「他們的母親馬區夫人是一位慈祥的婦人。」"],
+  [10,"mc","easy","歲末降雪時，四姐妹在房間裡閒聊的最大話題是什麼？",["母親曾說今年耶誕節沒辦法送他們任何禮物","要去哪裡參加豪華的舞會","明年春天要搬到大城市去","學校考試成績不理想"],0,"課文第二段：「今天最大的話題，便是母親曾說，今年的耶誕節沒辦法送他們任何禮物的事了。」"],
+  [10,"tf","easy","【是非題】馬區家的四姐妹依序為：大姐美格、二姐喬、三姐佩斯、妹妹愛米。",["○ 正確","✕ 錯誤"],0,"正確。課文中清楚介紹了大姐美格、二姐喬、三姐佩斯與妹妹愛米。"],
+  [10,"mc","easy","妹妹愛米在聊天時感到委屈，主要是因為什麼事情？",["學校同學都笑她只有一件衣服","姐姐們不讓她吃晚飯","她不會彈家裡的鋼琴","她弄丟了自己的零用錢"],0,"課文中愛米委屈地說：「你們比我幸福多了。學校的同學們都笑我，只有這麼一件衣服！」"],
+  [10,"mc","easy","看到母親的拖鞋太破舊了，二姐喬決定要送什麼給母親當耶誕節禮物？",["一雙新的拖鞋","一頂全新的帽子","一件厚重的毛皮大衣","一條絲質圍巾"],0,"課文提到：「看到母親的拖鞋太破舊了，喬決定要送一雙新的拖鞋給母親當耶誕節禮物。」"],
+  [10,"tf","easy","【是非題】三姐佩斯想起母親快回來時，連忙清掃壁爐，並把母親的拖鞋取來烤暖和。",["○ 正確","✕ 錯誤"],0,"正確。佩斯非常貼心，在母親返家前先清掃壁爐並替母親烤暖拖鞋。"],
+  [10,"mc","easy","佩斯提醒姐妹們對於要送給媽媽的禮物應該怎麼做？",["嚴守祕密，耶誕節當天讓媽媽親手拆開","馬上打電話告訴媽媽","先拿出來放在餐桌上炫耀","等到明年父親回來再送"],0,"佩斯提醒大家：「我們要嚴守祕密，耶誕節當天讓媽媽親手拆開這些禮物。」"],
+  [10,"mc","easy","馬區夫人回家時，臉上露出罕見的微笑，她帶回來讓大家高興的事是什麼？",["孩子父親從軍中寄來的信","一大箱昂貴的糖果和玩具","父親已經退伍回到鎮上的消息","一筆意外獲得的獎金"],0,"喬猜中了：「我知道了！是信，是信！爸爸萬歲！」馬區夫人隨後拿出父親的信與孩子們分享。"],
+  [10,"tf","easy","【是非題】父親在信中不斷抱怨戰場上的危險和困難，讓女兒們感到非常害怕。",["○ 正確","✕ 錯誤"],1,"錯誤。課文指出：「父親的信中並沒有寫戰場上的危險和困難，也沒有感傷的心情，只寫著軍中的生活和其他新聞。」"],
+  [10,"mc","easy","晚上九點時，四姐妹和母親都會一起做什麼例行活動？",["佩斯彈著老舊的鋼琴，姐妹們圍著母親合唱古老的晚安曲","大家一起到鎮上的教堂禱告","四姐妹各自回房間寫日記","輪流朗讀報紙上的戰爭新聞"],0,"課文末段：「到了晚上九點，像平常一樣，佩斯彈著老舊的鋼琴，姐妹們圍著母親合唱一首古老的晚安曲。」"],
+  [10,"mc","easy","下列生字與讀音的配對，哪一個是「錯誤」的？",["「耶」誕節：ㄧㄝˇ","「郊」外：ㄐㄧㄠ","「慈」祥：ㄘˊ","「劈」啪作響：ㄆㄧ"],0,"「耶誕節」的「耶」應讀作「ㄧㄝˊ」（二聲），而非「ㄧㄝˇ」。"],
+  [10,"tf","easy","【是非題】「薄暮時分」指的是太陽快要下山、黃昏傍晚的時候。",["○ 正確","✕ 錯誤"],0,"正確。「薄暮」指傍晚、日落時分，課文「窗外已是薄暮時分」點出故事發生在寒冷的黃昏。"],
+  [10,"mc","easy","下列哪一個詞語的意思是「出於內心深處、誠懇真心」？",["衷心","窺看","辛勞","罕見"],0,"「衷心」指發自內心的誠摯情感，如課文中「衷心覺得對不起父親」。"],
+  [10,"tf","easy","【是非題】馬區家的父親當初之所以破產，是因為他愛賭博又揮霍無度。",["○ 正確","✕ 錯誤"],1,"錯誤。二姐喬為父親辯護：「爸爸不是故意破產的，他是因為設立學校才不幸失敗的，好人絕不該自私自利。」"],
+  [10,"mc","easy","讀完父親的信後，四姐妹內心產生了什麼轉變？",["默默掉下眼淚，覺得對不起父親，決定今後再也不抱怨了","覺得父親在軍中過得很輕鬆，繼續抱怨沒禮物","決定寫信要求父親寄錢回家","覺得家裡比戰場還要寒冷辛苦"],0,"四姐妹想到戰場寒冷、家裡卻很溫暖，因此「默默的掉下眼淚，衷心覺得對不起父親，暗自決定今後再也不抱怨了」。"],
+  [10,"tf","easy","【是非題】《耶誕節》一課的時代背景設定在美國南北戰爭時期。",["○ 正確","✕ 錯誤"],0,"正確。露依莎．奧爾柯特結合自己在美國南北戰爭期間的經歷寫成《小婦人》。"],
+
+  [10,"mc","medium","課文中，二姐喬說：「貧窮有什麼關係？有錢也不見得就會多幸福哇！」這句話在故事中有什麼作用？",["點醒了失望和苦惱的姐妹們，讓大家重新思考幸福的真諦","讓姐妹們更討厭現在的貧窮生活","證明喬其實不喜歡耶誕節","引發四姐妹之間更重的爭吵"],0,"課文明確寫道：「喬的這番話點醒了失望和苦惱的姐妹們。」這也是全課情感由抱怨轉向感恩的重要轉折點。"],
+  [10,"mc","medium","為什麼當馬區夫人念信時，喬要特地走到母親背後，從她的肩頭上「窺看」信上的字？",["怕自己被信感動得落淚時，會被母親看見","因為客廳太暗，只有母親背後看得到字","因為她不想讓其他姐妹看到信的內容","因為她想搶走母親手上的信紙"],0,"課文細膩描寫喬好強又重感情的個性：「不然，假如自己被信感動得落淚，恐怕會被母親看見呢！」"],
+  [10,"tf","medium","【是非題】「外面的雪光照亮著院中的樹影，好像夜神正聆聽著從窗口傳出的歌聲呢！」這句話運用了「轉化（擬人）」修辭。",["○ 正確","✕ 錯誤"],0,"正確。作者將夜晚想像成「夜神」，並賦予它「聆聽歌聲」的人類動作，屬於轉化（擬人）修辭。"],
+  [10,"mc","medium","課文中描寫馬區夫人「從寒冷的外面走入溫暖的家裡」，以及姐妹們對比「戰場上的寒冷」與「家裡的壁爐、熱騰騰晚飯、暖烘烘的床」，這運用了哪一種寫作技巧？",["映襯（對比）法，凸顯親情的溫暖與家人的體貼","誇飾法，放大天氣的惡劣程度","排比法，列舉所有家具的名稱","頂真法，讓句子首尾相連"],0,"透過外在環境（雪夜、戰場）的「冷」與家庭內部（壁爐、親情）的「暖」強烈映襯，深化親情溫暖的感受。"],
+  [10,"mc","medium","下列哪一個詞語在課文中的解釋最正確？",["「窺看」：從縫隙或隱蔽處偷看、暗中察看","「薄暮」：清晨太陽剛升起的時候","「罕見」：每天都看得到、非常普通","「自私自利」：處處替別人著想、犧牲奉獻"],0,"「窺看」指暗中察看，文中喬從母親肩頭窺看信件，既想看信又怕被母親發現自己流淚。"],
+  [10,"tf","medium","【是非題】「難道有不送禮物的耶誕節？」這句話在語氣上屬於「激問（反問）」，表達孩子們一開始覺得耶誕節應該要有禮物的心態。",["○ 正確","✕ 錯誤"],0,"正確。「難道有……？」答案就在問題的反面（認為不該沒有禮物），屬於設問中的「激問」。"],
+  [10,"mc","medium","四姐妹最初決定買禮物送給母親的動機是什麼？",["看到母親的拖鞋太破舊，體會到母親為家庭付出的辛勞","希望用禮物向母親交換更多零用錢","為了在鄰居面前展現馬區家很有錢","因為學校老師規定每個人都要交禮物心得"],0,"佩斯幫母親烤拖鞋時，大家發現母親的拖鞋已十分破舊，這讓她們從「只想到自己沒禮物」轉變為「想替辛勞的母親準備禮物」。"],
+  [10,"mc","medium","課文開頭描寫「房間裡的爐火正燃燒得劈啪作響」，其中「劈啪」屬於哪一類詞語？",["狀聲詞（摹聲詞）","量詞","連接詞","代名詞"],0,"「劈啪」是模擬木柴燃燒爆裂聲音的「狀聲詞」，能讓讀者產生身歷其境的聽覺感受。"],
+  [10,"tf","medium","【是非題】課文中馬區夫人「那一頂過時的帽子和稍微寬長的大衣肩上都落著一層雪」，這段外貌描寫暗示了馬區家的經濟並不寬裕，且母親在寒冬中奔波辛勞。",["○ 正確","✕ 錯誤"],0,"正確。「過時的帽子」、「稍微寬長的大衣」與「落著一層雪」等細節描寫，展現了家境清寒與母愛的堅毅。"],
+  [10,"mc","medium","父親在信中鼓勵四姐妹負起身為「小婦人」的責任，這裡的「小婦人」指的是什麼？",["能體諒家人、分擔家務、在逆境中勇敢成長的女孩","趕快長大結婚嫁人的女孩","只會打扮得像大人一樣的女孩","出門賺大錢養家的成年女性"],0,"「小婦人」象徵女孩們在父親從軍期間學會自律、互助、體貼母親並承擔家庭責任的成熟品格。"],
+  [10,"mc","medium","根據課文情節發展，下列四個事件的先後順序哪一項完全正確？\n① 四姐妹決定偷偷買禮物送母親 ② 姐妹們抱怨沒禮物與生活辛苦 ③ 合唱晚安曲結束溫馨的一天 ④ 馬區夫人帶回父親的信",
+    ["② → ① → ④ → ③","① → ② → ③ → ④","② → ④ → ① → ③","④ → ② → ① → ③"],0,"課文脈絡依序為：姐妹抱怨生活（②）→ 喬點醒大家並決定送母親禮物（①）→ 母親返家並念父親的信（④）→ 晚上九點合唱晚安曲（③）。"],
+  [10,"tf","medium","【是非題】本課透過「對話描寫」來展現四姐妹不同的性格，例如大姐美格感嘆苦日子、二姐喬豪爽講義氣、三姐佩斯溫柔貼心、妹妹愛米愛漂亮又有點愛撒嬌。",["○ 正確","✕ 錯誤"],0,"正確。作者透過每個人的說話內容與動作，讓四姐妹鮮明的個性躍然紙上。"],
+  [10,"mc","medium","下列句子中，哪一個「為」字的讀音與其他三個「不同」？",["負起身「為」小婦人的責任","「為」的就是一個快樂的耶誕節","喬馬上「為」父親辯護","因「為」母親不在家"],0,"「身為」的「為」讀作「ㄨㄟˊ」（作為、當作）；其餘三個「為」皆讀作「ㄨㄟˋ」（為了、替、因為）。"],
+  [10,"mc","medium","「家裡不但有壁爐烤火，有熱騰騰的晚飯吃，還有暖烘烘的床可以睡覺。」這句話運用了哪兩種修辭？",["排比與類疊（疊字）","誇飾與雙關","借代與回文","倒反與引用"],0,"句中「有……有……還有……」結構相似、語氣連貫，屬於「排比」；「熱騰騰、暖烘烘」則運用了ABB式疊字（類疊）。"],
+  [10,"tf","medium","【是非題】在讀完父親的信之後，四姐妹覺得「戰場上很冷吧？那裡不像家裡溫暖」，這是一種「設身處地（同理心）」的表現。",["○ 正確","✕ 錯誤"],0,"正確。姐妹們站在父親的角度體會前線的艱辛，展現了珍貴的同理心。"],
+  [10,"mc","medium","課文最後一段描寫大家合唱古老的晚安曲與窗外的雪光，帶給讀者什麼樣的感受？",["雖然物質不富裕，但家人彼此相愛的心靈卻無比富足與安詳","因為沒收到禮物，大家只好勉強唱歌安慰自己","預示明天將會發生更可怕的暴風雪","顯示四姐妹已經忘記了遠在戰場的父親"],0,"結尾以音樂與雪光收束，呼應前文「有錢也不見得就會多幸福」，展現物質匱乏中精神富足的最高境界。"],
+  [10,"mc","medium","下列哪一組詞語的關係與「寒冷 ／ 溫暖」相同（反義詞）？",["自私 ／ 體貼","辛勞 ／ 辛苦","破舊 ／ 老舊","慈祥 ／ 和藹"],0,"「寒冷」與「溫暖」是反義詞；選項中只有「自私」與「體貼」是反義詞，其餘三組皆為近義詞。"],
+
+  [10,"mc","hard","為什麼父親在給家人的信中「不寫戰場上的危險和困難，也不寫感傷的心情」？下列推論何者最深刻且貼近課文？",["父親深愛家人，不願讓遠方的妻子與女兒為他擔憂害怕，寧可自己承擔前線的苦楚","因為軍隊規定不准在信裡寫到天氣寒冷","因為父親在戰場上完全沒有遇到任何危險","因為父親忘記家裡還有四個女兒"],0,"這正是無聲父愛的展現：報喜不報憂，把苦難留給自己，把希望與鼓勵留給家人，也因此更深深觸動了四姐妹的心。"],
+  [10,"mc","hard","比較課文開頭與結尾的氛圍變化，下列分析哪一項最準確？",["開頭是「外冷內躁（姐妹抱怨嘆氣）」；結尾則是「外冷內暖（家人團聚感恩、心靈平靜）」","開頭非常歡樂熱鬧；結尾卻變得悲傷絕望","開頭與結尾四姐妹的心境完全沒有任何改變","開頭大家都在讚美父親；結尾卻開始埋怨母親"],0,"全篇在「歲末降雪」的同一寒冷背景下，完成了人物內在心境從「浮躁抱怨」到「感恩成熟」的蛻變。"],
+  [10,"tf","hard","【是非題】二姐喬說：「好人絕不該自私自利。」這句話不僅是在替父親辦學破產辯護，同時也反過來提醒了正在為自己沒有耶誕禮物而抱怨的姐妹們。",["○ 正確","✕ 錯誤"],0,"正確。這句話具有雙重深意：既肯定父親無私助人的高尚人格，也像一面鏡子照見姐妹們起初只顧自己享樂的狹隘想法。"],
+  [10,"mc","hard","課文中四姐妹對待「耶誕禮物」的態度前後轉變，最能說明哪一個道理？",["真正的快樂不在於「索取與擁有」，而在於「付出與為所愛的人著想」","只要省下零用錢，就可以買到全世界最好的東西","大人應該無條件滿足小孩的所有物質要求","過節一定要交換禮物才有意義"],0,"從抱怨「沒收到禮物」轉為盤算「要送什麼禮物給母親」，這正是《耶誕節》一課最核心的生命教育主旨。"],
+  [10,"mc","hard","閱讀課文細節：「美格和愛米分別靠在她的兩旁，佩斯坐在她的腳邊，喬則是走到母親背後。」這段站位安排如何呼應四姐妹的性格？",["大姐與小妹依戀母親；內向的佩斯安靜守在腳邊；性格剛強不願輕易示弱的喬則躲在母親身後","因為家裡只有一張椅子，其他人沒地方坐","這是馬區夫人規定的照相隊形","因為喬不喜歡和姐妹們靠在一起"],0,"作者透過極具畫面感的空間站位（兩旁、腳邊、背後），精準刻畫出四姐妹各自不同的情感表達方式。"],
+  [10,"tf","hard","【是非題】本課標題定為《耶誕節》，但全文幾乎沒有描寫耶誕樹、耶誕老人或盛大派對，這是因為作者想帶領讀者超越表面形式，看見節日背後「愛、犧牲與感恩」的本質。",["○ 正確","✕ 錯誤"],0,"正確。不寫繁華排場，反而更能凸顯在困頓環境中家人彼此扶持的真摯情感。"],
+  [10,"mc","hard","下列哪一句名言的涵義，與本課「有錢也不見得就會多幸福哇！」最為相近？",["知足常樂，心靈的富足遠勝過物質的奢華","一寸光陰一寸金，寸金難買寸光陰","失敗為成功之母","讀萬卷書，行萬里路"],0,"「知足常樂」強調不盲目追求物質財富，懂得珍惜身邊擁有的親情與平安，就是最大的幸福。"],
+  [10,"mc","hard","在課文裡，「母親的破舊拖鞋」扮演了什麼樣的關鍵角色（線索物）？",["觸發四姐妹從自我中心轉向體貼母親的催化劑","證明馬區夫人不喜歡穿新鞋子","顯示三姐佩斯非常愛乾淨","用來暗示父親很快就會寄新鞋子回來"],0,"這雙破舊拖鞋是具體的視覺象徵：它讓孩子們親眼看見母親把最好的都留給家人、卻委屈自己的無私母愛。"],
+  [10,"tf","hard","【是非題】「就算停止送禮，對戰爭又會有多少幫助呢？」這句話反映出孩子一開始還無法理解「節約物資支援前線」的意義，只從自己的角度看待問題。",["○ 正確","✕ 錯誤"],0,"正確。這是非常真實的兒童心理描寫，也與後面她們聽完父親來信後的成熟懂事形成強烈成長對比。"],
+  [10,"mc","hard","下列關於《耶誕節》一課的文體與敘事視角分析，哪一項是正確的？",["屬於記敘文（小說改寫），採用「第三人稱全知觀點」敘述","屬於說明文，客觀介紹美國南北戰爭的歷史年表","屬於議論文，嚴厲批判不送耶誕禮物的家長","屬於應用文，教導大家如何寫一封標準的家書"],0,"本文改寫自小說《小婦人》，以第三人稱（「她們」、「喬」）敘述事件，並能洞察喬躲在母親背後怕流淚的內心想法。"],
+  [10,"mc","hard","課文最後寫道：「外面的雪光照亮著院中的樹影，好像夜神正聆聽著從窗口傳出的歌聲呢！」作者用「雪光」而非「黑暗」作結，有何象徵意義？",["象徵希望與祝福的光芒正溫柔守護著這個家，戰場上的父親也彷彿能感受到這份愛","表示半夜突然出大太陽把雪融化了","表示忘記關掉院子裡的路燈","暗示小偷正躲在樹影後面偷聽"],0,"「雪光」帶來清澈明亮的意象，搭配「夜神聆聽歌聲」，讓全家的愛與祝福彷彿隨歌聲傳向遠方，餘韻無窮。"],
+  [10,"tf","hard","【是非題】馬區夫人回家後「親一親每個孩子後，臉上露出罕見的微笑」，「罕見」二字暗示馬區夫人平時獨自撐起家計、掛念丈夫，內心其實承受著極大的壓力。",["○ 正確","✕ 錯誤"],0,"正確。僅用「罕見」兩字，就側面寫出這位堅強母親平日的操勞與憂心。"],
+  [10,"mc","hard","假如要為本課寫一段「課文大意」，下列哪一個版本最完整且重點不遺漏？",["耶誕節前夕，馬區家四姐妹原本抱怨生活辛苦與沒有禮物，但在喬的提醒與讀完戰場父親充滿關愛的來信後，轉而感恩並決定偷偷為母親準備禮物，度過溫馨的夜晚。","耶誕節快到了，美國一個大鎮下起大雪，四姐妹在壁爐旁烤火聊天，後來媽媽回家拿出一封信，晚上九點大家一起彈鋼琴唱晚安曲。","露依莎．奧爾柯特寫了一本《小婦人》，裡面有四個姐妹和一位慈祥的媽媽，她們的爸爸去當牧師破產了，所以今年沒有耶誕禮物。","二姐喬為了替爸爸辯護和姐姐吵架，後來大家發現媽媽的拖鞋破了，就決定用零用錢去買新拖鞋，不要告訴媽媽。"],0,"完整的課文大意需包含「起因（抱怨沒禮物）→ 經過（喬點醒大家、準備母親禮物、讀父親來信）→ 結果（不再抱怨、溫馨合唱）」。"],
+  [10,"mc","hard","課文中四姐妹對父親情感的描寫，並未直接寫出「我們很愛爸爸」，而是透過哪一種方式間接表現？",["透過「聽到有信就跳起來喊萬歲」、「想像戰場寒冷而默默掉淚」等動作與心理活動來表現","透過四姐妹大聲背誦父親寫的書本內容","透過向鄰居炫耀父親是軍中牧師","透過把父親的照片掛在壁爐正上方"],0,"藉由「跳起來喊」、「窺看怕落淚」、「聯想戰場寒冷而掉淚」等具體細節，讓深厚的父女親情自然流露。"],
+  [10,"tf","hard","【是非題】透過《耶誕節》這篇課文，我們可以學到：當生活遭遇困難或不如意時，與其一味羨慕別人或抱怨環境，不如轉念珍惜身邊的家人，並用實際行動去溫暖他人。",["○ 正確","✕ 錯誤"],0,"正確。這正是康軒六上國語選錄《耶誕節》一課最核心的人文素養啟發。"],
+
+  // ==================== 第十一課《下午茶風波》（50題） ====================
+  [11,"mc","easy","康軒六上國語第十一課《下午茶風波》改寫自哪一位加拿大作家的代表作？",["露西．莫德．蒙哥馬利《綠屋的安妮》（又譯《清秀佳人》）","露依莎．奧爾柯特《小婦人》","羅琳《哈利波特》","法蘭西絲．柏納特《秘密花園》"],0,"【課文便利貼】說明：本文改寫自加拿大作家露西．莫德．蒙哥馬利（西元 1874—1942 年）的代表作《綠屋的安妮》。"],
+  [11,"tf","easy","【是非題】《下午茶風波》的故事發生在十月的綠屋，當時楓紅層層，美景如畫。",["○ 正確","✕ 錯誤"],0,"正確。課文第一段開頭點出時間為「十月的綠屋，楓紅層層，美景如畫」。"],
+  [11,"mc","easy","這天，安妮正式邀請哪一位好朋友到綠屋家裡喝下午茶？",["戴安娜","蜜妮","瑪麗亞","巴利夫人"],0,"課文第一段：「這天，安妮正式邀請戴安娜到家裡喝下午茶，她搬出所有的點心及果汁招待她。」"],
+  [11,"mc","easy","戴安娜在喝下午茶時，一連喝了三大杯自以為是「草莓汁」的飲料，結果發生了什麼事？",["頭暈、覺得地面在旋轉，搖晃站起來堅持要回家","覺得肚子非常餓，把所有蛋糕都吃光了","興奮地在客廳裡跳起舞來","馬上趴在桌上睡著了"],0,"課文第三段描寫戴安娜喝了三杯後：「我覺得頭暈，地面好像在旋轉，我想……想回家。」"],
+  [11,"tf","easy","【是非題】戴安娜之所以會「醉倒」，是因為安妮故意拿酒想捉弄她。",["○ 正確","✕ 錯誤"],1,"錯誤。是瑪麗亞跟安妮講錯了草莓汁在架子上的位置，安妮誤把瑪麗亞釀的葡萄酒當成草莓汁招待戴安娜，完全是無心之過。"],
+  [11,"mc","easy","幾天後，安妮從鄰居口中聽到戴安娜的母親「巴利夫人」有什麼反應？",["暴跳如雷，不准戴安娜再和安妮玩","笑著稱讚安妮釀的果汁很好喝","立刻帶著蛋糕來綠屋拜訪安妮","感謝安妮照顧戴安娜回家"],0,"課文第四段：「巴利夫人暴跳如雷，不准戴安娜再和她玩，因為安妮把戴安娜『灌醉』了。」"],
+  [11,"mc","easy","安妮鼓起勇氣頂著寒風奔往巴利家含淚哀求諒解，巴利夫人當時的態度如何？",["仍舊板著一張臉，要安妮不要再來找戴安娜並趕她回家","立刻原諒了安妮並留她吃晚餐","感動得抱住安妮一起哭","把葡萄酒全部買下來"],0,"課文第六段：「巴利夫人仍舊板著一張臉說：『不要再來找戴安娜，你回家去吧！』」"],
+  [11,"tf","easy","【是非題】第二天下午，巴利夫人只准許戴安娜用「十分鐘」跟安妮話別。",["○ 正確","✕ 錯誤"],0,"正確。戴安娜百般乞求母親，才獲得十分鐘跟安妮道別的時間。"],
+  [11,"mc","easy","寒冬的某一天，戴安娜臉色蒼白地衝進綠屋廚房求救，發生了什麼緊急事件？",["妹妹蜜妮得了喉炎，病得不輕，爸媽又不在家","巴利家的房子失火了","戴安娜在雪地裡扭傷了腳","家裡的馬車掉進水溝裡"],0,"課文第九段：「安妮，我妹妹得了喉炎，病得不輕，我爸媽都不在家，沒人能去找醫師，我好害怕！」"],
+  [11,"mc","easy","聽到蜜妮生病的消息後，馬修和安妮分別採取了什麼行動？",["馬修立刻出門去請醫師，安妮則趕去巴利家照顧蜜妮","兩個人一起躲在廚房裡等巴利夫人回家","安妮出門去找醫師，馬修留在家裡泡茶","兩個人先寫信通知鄰居"],0,"課文第九段：「馬修聽了立刻出門去請醫師。安妮也急急忙忙的穿上外套……我們快走！」"],
+  [11,"tf","easy","【是非題】當醫師在半夜三點趕到巴利家時，蜜妮因為安妮的緊急妥善照料，已經度過了危險期。",["○ 正確","✕ 錯誤"],0,"正確。醫師事後稱讚：「綠屋那個女孩真是了不起，幸好有她救了蜜妮一命。」"],
+  [11,"mc","easy","巴利夫人知道真相並得知安妮救了蜜妮一命後，做了什麼決定？",["親自到綠屋表達謝意，也明白上回安妮不是故意的，希望她能與戴安娜和好如初","搬家離開這個小鎮","送給安妮一百瓶草莓汁","要求安妮每天都來家裡當保母"],0,"課文第十一段：「巴利夫人過來表達謝意，也知道上回安妮不是故意的，希望她能與戴安娜和好如初。」"],
+  [11,"mc","easy","下列詞語中，哪一個的意思是「形容大怒、極為生氣的樣子」？",["暴跳如雷","手足無措","神采煥發","垂頭喪氣"],0,"「暴跳如雷」形容生氣到極點，文中用來描寫巴利夫人誤以為安妮故意灌醉女兒時的憤怒。"],
+  [11,"tf","easy","【是非題】「手足無措」的意思是手和腳都不知道擺在哪裡好，形容遇到突發狀況時驚慌失措、不知如何是好。",["○ 正確","✕ 錯誤"],0,"正確。文中安妮看到戴安娜突然頭暈搖晃時「嚇得手足無措」。"],
+  [11,"mc","easy","下列生字與讀音的配對，哪一個是「正確」的？",["「釀」酒：ㄋㄧㄤˋ","「央」求：ㄧㄤˇ","「乞」求：ㄑㄧˋ","「煥」發：ㄏㄨㄢˇ"],0,"「釀」讀作「ㄋㄧㄤˋ」；「央」讀「ㄧㄤ」；「乞」讀「ㄑㄧˇ」；「煥」讀「ㄏㄨㄢˋ」。"],
+  [11,"mc","easy","「和好如初」的意思是什麼？",["彼此重新和好，恢復像當初一樣融洽的感情","第一次見面就成為好朋友","永遠不再和對方說話","假裝沒有發生過任何事"],0,"「和好如初」指化解誤會後重修舊好。"],
+  [11,"tf","easy","【是非題】安妮之所以懂得如何照顧得到喉炎的蜜妮，是因為她以前有照顧病人的經驗。",["○ 正確","✕ 錯誤"],0,"正確。安妮自信地說：「不用怕，我有照顧病人的經驗，知道怎麼處理，我們快走！」"],
+  [11,"mc","easy","課文最後描寫安妮與戴安娜和好後回家時的心情狀態，下列哪一個詞語最貼切？",["神采煥發","無精打采","淚流滿面","臉色蒼白"],0,"課文末段：「直到晚上，她神采煥發的踏著雪地回來。」形容她精神飽滿、喜悅光彩的樣子。"],
+
+  [11,"mc","medium","「夜空裡，珍珠般閃亮的星星發出溫柔的光芒，遠方的雪橇鈴音清脆悅耳。然而這一切，都比不上安妮迴盪在山野間歡喜的歌聲。」這段話運用了哪兩種修辭？",["譬喻與映襯（襯托）","設問與頂真","回文與雙關","借代與倒反"],0,"「珍珠般閃亮的星星」將星星比喻成珍珠（明喻）；再用星光與鈴音的優美來襯托安妮歌聲的歡喜（映襯）。"],
+  [11,"mc","medium","課文中描寫戴安娜喝下午茶時「所有的蛋糕、點心，戴安娜一口也沒吃」，這句細節描寫在情節上有什麼作用？",["伏筆作用——正因為空腹連喝三大杯葡萄酒，酒精發作更快，才導致她頭暈醉倒","說明安妮做的蛋糕非常難吃","顯示戴安娜正在減肥不吃甜食","表示綠屋的餐桌上根本沒有放點心"],0,"空腹飲酒最容易醉，這個看似隨意的細節其實是推動「醉酒風波」合理發生的關鍵伏筆。"],
+  [11,"tf","medium","【是非題】安妮在請求瑪麗亞代為解釋失敗後，雖然害怕，但還是「緊閉雙脣，下了大決心似的，頂著寒風奔往巴利家」，這展現了她勇於承擔責任的勇氣。",["○ 正確","✕ 錯誤"],0,"正確。「緊閉雙脣」與「頂著寒風」的動作描寫，生動刻畫出安妮克服恐懼、親自道歉的決心。"],
+  [11,"mc","medium","比較安妮與戴安娜話別時（第七、八段）與救回蜜妮和好後（第十二段）的景物描寫，作者運用了什麼寫作技巧？",["借景抒情（情景交融）：前有「寒風」襯托悲傷，後有「珍珠般的星星與清脆鈴音」烘托喜悅","純粹記錄當地的氣象報告","為了說明加拿大冬天非常寒冷","用來介紹當地的交通工具雪橇"],0,"環境描寫隨人物心境轉換而改變，是文學作品中「一切景語皆情語」的經典示範。"],
+  [11,"mc","medium","在救治蜜妮的過程中，安妮說：「快去準備熱水。我來幫蜜妮換舒服的衣服……。」這段語言描寫表現出安妮什麼樣的特質？",["臨危不亂、冷靜果斷且富有愛心","愛發號施令、喜歡指揮別人","非常緊張、不知道該做什麼","只顧著自己穿暖和的衣服"],0,"平時活潑愛幻想的安妮，在真正面對生死關頭時展現出驚人的冷靜與專業能力。"],
+  [11,"tf","medium","【是非題】巴利夫人一開始「暴跳如雷」並板著臉趕走安妮，主要是因為站在母親保護女兒的立場，誤以為安妮故意拿酒灌醉孩子，並非天生心腸惡毒。",["○ 正確","✕ 錯誤"],0,"正確。理解巴利夫人作為母親的護女心切，也能讓讀者明白為何後來她得知真相後會主動前來致歉。"],
+  [11,"mc","medium","下列詞語中，哪一組是「近義詞」關係？",["垂頭喪氣 ／ 無精打采","暴跳如雷 ／ 心平氣和","和好如初 ／ 反目成仇","神采煥發 ／ 萎靡不振"],0,"「垂頭喪氣」與「無精打采」皆形容情緒低落、沒有精神的樣子，為近義詞；其餘三組皆為反義詞。"],
+  [11,"mc","medium","「安妮飛也似的跑到戴安娜家」這句話運用了哪一種修辭技巧？",["誇飾（兼譬喻）","設問","排比","頂真"],0,"用「飛也似的」形容奔跑速度極快、心情急切欣喜，屬於誇飾修辭。"],
+  [11,"tf","medium","【是非題】「不眠不休」的意思是連睡覺和休息的時間都沒有，形容非常辛勞或全神貫注地工作、照顧病人。",["○ 正確","✕ 錯誤"],0,"正確。安妮與戴安娜一直守候蜜妮到半夜三點醫師抵達，展現了真摯的關愛。"],
+  [11,"mc","medium","課文一開頭寫兩人喝下午茶時「有模有樣的學著大人互相問候，不一會兒工夫便恢復平日活潑的樣子」，這句話表現出兩個女孩什麼特點？",["天真可愛、充滿童趣與純真的友誼","非常虛偽、喜歡裝模作樣","因為不熟所以很尷尬","對大人的禮儀非常不滿"],0,"小女孩模仿大人喝茶的拘謹與很快破功的活潑形成趣味對比，讓人物顯得格外生動可愛。"],
+  [11,"mc","medium","下列哪一個句子中的「打」字，與「無精『打』采」的「打」意思最接近？",["振作起精神（提振、提起）","「打」破玻璃杯","「打」電話給朋友","「打」算明天去郊遊"],0,"「無精打采」指提不起精神，「打」是提起、振作的意思。"],
+  [11,"tf","medium","【是非題】當安妮看到瑪麗亞的表情便猜出「巴利夫人不肯原諒我，對不對？」，這說明安妮是一個心思細膩、善於觀察表情的女孩。",["○ 正確","✕ 錯誤"],0,"正確。安妮能從大人細微的神情立刻讀出結果，展現她敏銳的觀察力。"],
+  [11,"mc","medium","根據課文情節發展，下列四個事件的先後順序哪一項完全正確？\n① 蜜妮突發喉炎，安妮緊急搶救 ② 戴安娜誤喝葡萄酒醉倒 ③ 巴利夫人致謝並讓兩人重修舊好 ④ 安妮頂著寒風親自道歉遭拒",
+    ["② → ④ → ① → ③","④ → ② → ① → ③","② → ① → ④ → ③","① → ② → ③ → ④"],0,"情節依序為：喝錯酒醉倒（②）→ 親自道歉遭拒（④）→ 搶救蜜妮立功（①）→ 化解誤會和好（③）。"],
+  [11,"mc","medium","「廚房門砰的一聲被推開」中的「砰」字，與第十課《耶誕節》「爐火正燃燒得劈啪作響」中的「劈啪」同屬哪一類詞語？",["狀聲詞（摹聲詞）","形容詞","副詞","介詞"],0,"兩者皆是模擬聲音的「狀聲詞」，「砰」的一聲瞬間營造出緊急突發的緊張感。"],
+  [11,"tf","medium","【是非題】瑪麗亞在發現自己講錯草莓汁位置後，曾替安妮去向巴利夫人解釋，顯示瑪麗亞也是一位願意承擔過失、愛護安妮的長輩。",["○ 正確","✕ 錯誤"],0,"正確。雖然瑪麗亞外表嚴肅，但當知道是自己指錯位置時，立刻出面替安妮澄清。"],
+  [11,"mc","medium","「不論發生什麼事，你和我都不能忘了彼此，好嗎？」安妮在十分鐘話別時說的這句話，展現了什麼？",["對友誼的珍視與深厚的情感承諾","對巴利夫人的怨恨","打算偷偷帶戴安娜離家出走","覺得十分鐘太長不知道要說什麼"],0,"即使被迫分開，安妮仍用真誠的言語守護這份珍貴的友情。"],
+  [11,"mc","medium","閱讀本課後，我們從安妮的經歷中學到什麼處理人際誤會的智慧？",["面對無心之過要勇於道歉，即使一時不被理解也不要放棄善良，真誠與行動終能化解誤會","只要不是故意的，就完全不需要向別人道歉","一旦被誤會就要立刻跟對方絕交","遇到生病的人應該趕快躲開以免惹麻煩"],0,"安妮沒有因為被誤解而變得冷漠，反而在朋友最需要幫助時挺身而出，用行動證明了自己的善良。"],
+
+  [11,"mc","hard","分析《下午茶風波》的戲劇結構，故事從「歡樂的下午茶」急轉直下變成「友誼破裂的危機」，最後又因「半夜搶救蜜妮」迎來大團圓，這種「抑揚頓挫、峰迴路轉」的情節設計有什麼效果？",["讓故事充滿懸念與情感張力，使最後兩人重修舊好時的喜悅更加動人深刻","讓讀者覺得故事太複雜看不懂","為了證明綠屋的葡萄酒品質非常好","說明加拿大冬天的醫療非常落後"],0,"先抑後揚的結構能緊緊牽動讀者的情緒，讓友誼在經歷考驗後顯得更加珍貴。"],
+  [11,"mc","hard","為什麼巴利夫人在安妮第一次親自上門含淚道歉時「仍舊板著一張臉拒絕」，直到蜜妮獲救後才「相信上回安妮不是故意的」？",["因為空口解釋在氣頭上往往難以取信於人，而安妮不計前嫌、冷靜救人的實際行動，才真正讓巴利夫人看見她善良可靠的品格","因為巴利夫人當時耳朵聽不見","因為第一次道歉時瑪麗亞沒有寫保證書","因為巴利夫人害怕安妮再請她喝草莓汁"],0,"這深刻揭示了人際信任的真諦：「言語的辯解有時蒼白無力，唯有危難時的真心與行動才最具說服力。」"],
+  [11,"tf","hard","【是非題】課文題目定為《下午茶風波》，「風波」二字既指下午茶喝錯飲料引發的誤會衝突，也象徵友誼在經歷波折後更加堅定。",["○ 正確","✕ 錯誤"],0,"正確。「風波」一詞精準概括了整個事件的起因與轉折。"],
+  [11,"mc","hard","比較安妮在故事中的兩次「奔跑」：第一次「頂著寒風奔往巴利家道歉」，第二次「飛也似的跑到戴安娜家重聚」，這兩次奔跑在人物刻畫上有何共通點？",["都展現了安妮重情重義、率真熱情、為珍惜的人全力以赴的鮮明個性","都表示安妮非常喜歡在雪地裡賽跑","第一次是因為迷路，第二次是因為遲到","兩次都是為了逃避瑪麗亞的責罵"],0,"作者善用「奔跑」這個動態意象，把安妮不顧一切追求真情與友誼的赤子之心表現得淋漓盡致。"],
+  [11,"mc","hard","在「蜜妮得喉炎」的危機情節中，作者特意安排「巴利夫婦不在家、瑪麗亞也出門辦事、只有馬修和安妮在家」，這樣的安排有什麼寫作用意？",["排除大人的依賴，創造出讓安妮獨立承擔重任、展現智慧與勇氣的舞台","為了批評大人都不喜歡待在家裡","因為這三個人一起去鎮上參加舞會了","為了說明綠屋平時都沒有人看家"],0,"這是兒童文學常見的「成人退場」手法，讓少年主角在關鍵時刻獨當一面，完成自我成長與價值證明。"],
+  [11,"tf","hard","【是非題】課文結尾寫「然而這一切，都比不上安妮迴盪在山野間歡喜的歌聲」，這裡運用了「層遞（襯托）」手法，強調發自內心的快樂與重獲友誼的幸福，遠勝過大自然的美景。",["○ 正確","✕ 錯誤"],0,"正確。星光與鈴音已經很美，但安妮的歌聲更勝一籌，把全文的喜悅氣氛推向最高點。"],
+  [11,"mc","hard","下列哪一句成語或俗諺，最能說明安妮救回蜜妮後與戴安娜和好的結局？",["患難見真情（或：塞翁失馬，焉知非福）","畫蛇添足，多此一舉","井底之蛙，所見有限","守株待兔，不勞而獲"],0,"在蜜妮病危的「患難」時刻，安妮挺身而出展現「真情」，徹底化解了先前的誤會。"],
+  [11,"mc","hard","如果當時安妮因為被巴利夫人冷漠趕回家而心生怨恨，當戴安娜來求救時選擇「冷眼旁觀、拒絕幫忙」，故事將會變成怎樣？",["不僅蜜妮可能會有生命危險，安妮與戴安娜的友誼也將永遠無法挽回","巴利夫人會自己跑來向安妮道歉","戴安娜會覺得安妮做得非常對","安妮會變得更加快樂"],0,"透過反向假設更能看出安妮「以德報怨、不計前嫌」的高尚品格有多麼難能可貴。"],
+  [11,"tf","hard","【是非題】在《下午茶風波》中，瑪麗亞釀的葡萄酒與草莓汁因為色澤相似（都是美麗的紅寶石色）且放錯位置，才釀成這場美麗的誤會。",["○ 正確","✕ 錯誤"],0,"正確。文中戴安娜還特別「一邊欣賞它的美麗色澤，一邊慢慢品嘗」，細節前後緊密呼應。"],
+  [11,"mc","hard","下列關於本課人物性格配對，哪一項「最不準確」？",["馬修：猶豫不決、遇到急事只會慌張發呆","安妮：熱情真誠、勇於認錯、臨危不亂","戴安娜：溫柔重情、珍惜與安妮的友誼","巴利夫人：愛女心切、起初固執但明理知恩"],0,"聽到蜜妮生病時，馬修「立刻出門去請醫師」，行動非常果斷迅速，並非猶豫不決。"],
+  [11,"mc","hard","「安妮淚流滿面，哭倒在沙發上」與「戴安娜傷心的說……說著，戴安娜就哭了起來」，這兩處「哭泣」分別表現了什麼情感？",["前者是「被冤枉又失去好友的委屈與絕望」；後者是「被迫與知己分離的不捨與無奈」","兩次都是因為跌倒受傷覺得很痛","前者是因為喝醉酒想睡覺，後者是因為天氣太冷","兩次都是假裝哭泣想博取大人同情"],0,"同樣是落淚，但因情境不同而蘊含截然不同的心理層次。"],
+  [11,"tf","hard","【是非題】露西．莫德．蒙哥馬利在《綠屋的安妮》中塑造的安妮，雖然常因天真或粗心闖禍，但她的善良、真誠與熱愛生活總能感動身邊的人。",["○ 正確","✕ 錯誤"],0,"正確。安妮不完美卻真實可愛的性格，正是《綠屋的安妮》風靡全球百餘年的魅力所在。"],
+  [11,"mc","hard","下列哪一個句子中的「光」字，與「珍珠般閃亮的星星發出溫柔的光芒」的「光」同樣具有溫暖希望的象徵意味？",["心中升起一道希望的曙「光」","把蛋糕「光」光吃掉","這件事「光」說不練沒有用","地上非常「光」滑"],0,"「希望的曙光」與「溫柔的光芒」皆賦予「光」溫暖、希望的正向意涵。"],
+  [11,"mc","hard","假如要為《下午茶風波》寫一段閱讀心得，下列哪一個觀點最切合課文主旨？",["真正的友誼經得起誤會與時間的考驗，只要懷抱真誠與善良，烏雲終會散去，迎來更璀璨的星空。","喝下午茶之前一定要先看清楚瓶子上的標籤，否則會鬧出笑話。","小孩子生病時不需要看醫師，只要用熱水擦身體就會好。","大人永遠都是對的，小孩子被誤會時只能默默忍受。"],0,"心得應從具體情節昇華到對「友誼、真誠與善良」的生命體悟。"],
+  [11,"tf","hard","【是非題】本課與第十課《耶誕節》皆改寫自歐美經典少女成長小說（《綠屋的安妮》與《小婦人》），兩課都展現了主角在逆境或挫折中展現愛心與勇氣的成長歷程。",["○ 正確","✕ 錯誤"],0,"正確。兩課並列於康軒六上國語，彼此在主題與人文精神上相互輝映。"],
+
+  // ==================== 第十二課《橘子》（50題） ====================
+  [12,"mc","easy","康軒六上國語第十二課《橘子》改寫自哪一位日本作家的同名作品？",["芥川龍之介","夏目漱石","宮澤賢治","川端康成"],0,"【課文便利貼】說明：本文改寫自日本作家芥川龍之介（西元 1892—1927 年）的作品《橘子》。"],
+  [12,"tf","easy","【是非題】《橘子》的故事發生在一個冬天的傍晚，主角「我」坐在火車的二等車廂裡。",["○ 正確","✕ 錯誤"],0,"正確。課文第一段開頭交代了時間（冬天的傍晚）與地點（火車二等車廂）。"],
+  [12,"mc","easy","火車剛開動時，拉開二等車廂門走進來的是一位什麼樣的人物？",["一個十三、四歲、神色慌張的女孩","一位穿著西裝的紳士","一位白髮蒼蒼的老爺爺","三個矮小的紅臉蛋男孩"],0,"課文第二段：「我的車廂門拉開了，一個十三、四歲的女孩，神色慌張的走了進來。」"],
+  [12,"mc","easy","女孩手上緊緊抓著一張什麼顏色的三等車票（因此其實走錯了車廂）？",["紅色的三等車票","藍色的頭等車票","黃色的免費乘車券","綠色的月臺票"],0,"課文第三段：「捧著包袱的那雙手滿是凍瘡，緊緊抓著一張紅色的三等車票。」"],
+  [12,"tf","easy","【是非題】主角「我」一開始看到這個走錯車廂又狼狽的女孩時，對一切感到心灰意冷，覺得她就像這疲憊而又索然無味的現實世界。",["○ 正確","✕ 錯誤"],0,"正確。課文第四段細膩寫出了主角起初冷漠、疲倦、鬱悶的心境。"],
+  [12,"mc","easy","火車準備衝進隧道前，女孩移到主角身邊一個勁兒地想做什麼事？",["用力打開火車車窗","向主角借錢買便當","請主角幫她看管包袱","告訴主角她要去哪裡工作"],0,"課文第四段：「發現那位女孩不知從何時開始，竟然從對面移到我身邊，並且一個勁兒的想要打開車窗。」"],
+  [12,"mc","easy","女孩在火車衝進隧道的同時打開了車窗，結果車廂裡發生了什麼事？",["一股濃黑的煙從窗外湧入車廂，把主角噴了一臉煙，咳到喘不過氣來","冷風把女孩的包袱吹出窗外","車廂裡的電燈突然全部熄滅","窗外的雪花飄進來堆滿了地板"],0,"課文第五段：「一股濃黑的煙從窗外湧入車廂。我來不及用手帕蒙住口鼻，突然被噴了一臉煙，咳到喘不過氣來。」"],
+  [12,"tf","easy","【是非題】火車鑽出隧道經過山嶺岔路時，柵欄後面站著三個紅臉蛋的男孩，正抬頭望著火車並奮力舉手喊叫。",["○ 正確","✕ 錯誤"],0,"正確。這三個男孩是特地跑到鐵道旁為姐姐送行的弟弟們。"],
+  [12,"mc","easy","看到柵欄後的三個男孩時，女孩從窗口扔出了什麼東西送給他們？",["五、六顆鮮豔的橘子","幾顆剛買的糖果","一條淡綠色的毛線圍巾","一張寫滿字的明信片"],0,"課文第七段：「在陽光溫暖的照射下，令人喜愛的五、六顆橘子，忽然朝向孩子們的頭上飛落而下。」"],
+  [12,"mc","easy","主角「我」看到女孩扔橘子給送行的弟弟們後，內心產生了什麼巨大的轉變？",["靈魂深處升起一股莫名的喜悅，用全然不同的眼光注視女孩，忘記了疲倦與鬱悶","生氣地責罵女孩不該亂丟東西出窗外","覺得那些橘子看起來很酸不好吃","決定下一站就立刻下車回家"],0,"課文末段：「我意識到自己的靈魂深處升起了一股莫名的喜悅……直到這時，我才忘記了那無法形容的疲倦，令人鬱悶而又無聊的人生。」"],
+  [12,"tf","easy","【是非題】女孩之所以冒著寒冷與煤煙堅持打開車窗，是為了能親眼看到前來送行的弟弟們，並把懷裡的橘子扔給他們。",["○ 正確","✕ 錯誤"],0,"正確。主角直到看見橘子飛落的那一刻，才恍然大悟女孩開窗的真正原因。"],
+  [12,"mc","easy","下列詞語中，哪一個的意思是「形容枯燥無味、沒有一點興趣或生氣」？",["索然無味","恍然大悟","全神貫注","心灰意冷"],0,"「索然無味」指毫無趣味，課文中用來形容主角起初看待現實世界的沉悶心情。"],
+  [12,"mc","easy","「恍然大悟」的意思是什麼？",["一下子完全明白、醒悟過來","感到非常害怕與驚慌","假裝什麼事都不知道","迷迷糊糊睡著了"],0,"「恍然大悟」形容猛然醒悟，主角看到橘子飛向男孩們時，立刻明白了整件事的來龍去脈。"],
+  [12,"tf","easy","【是非題】課文中描寫女孩的外貌：「乾枯的頭髮盤成一個髮髻，一道道乾裂的痕跡在紅色臉頰上，那雙手滿是凍瘡」，這顯示女孩出身貧寒、生活非常辛苦。",["○ 正確","✕ 錯誤"],0,"正確。這些外貌細節暗示了女孩是窮苦人家出身，正要離鄉背井去外地做工貼補家用。"],
+  [12,"mc","easy","下列生字與讀音的配對，哪一個是「正確」的？",["「木屐」：ㄐㄧ","「髮髻」：ㄐㄧˋ","「岔」路：ㄔㄚˋ","以上三個讀音全部正確"],3,"「屐」讀「ㄐㄧ」，「髻」讀「ㄐㄧˋ」，「岔」讀「ㄔㄚˋ」，三者讀音皆完全正確。"],
+  [12,"mc","easy","「我冷眼旁觀著」中的「冷眼旁觀」是什麼意思？",["用冷靜、漠不關心的態度在旁邊觀看，不參與也不幫忙","眼睛因為天氣太冷而流眼淚","非常熱情地上前幫忙","生氣地瞪著對方"],0,"「冷眼旁觀」刻畫了主角一開始對女孩的漠然與疏離態度。"],
+  [12,"tf","easy","【是非題】女孩離鄉去外地工作，在臨行前還不忘在懷裡珍藏幾顆橘子，在火車經過家鄉岔路時扔給來送行的弟弟們，展現了深厚的姐弟親情。",["○ 正確","✕ 錯誤"],0,"正確。在寒冬貧困中，幾顆橘子就是姐弟之間最珍貴、最溫暖的心意。"],
+  [12,"mc","easy","課文開頭寫「腦中卻擠滿了說不出的疲倦，就像這即將落雪的天空，那樣的沉鬱」，這句話運用了哪一種修辭？",["譬喻（明喻）","設問","誇飾","頂真"],0,"用「就像」把內心的疲倦比喻成即將落雪的沉鬱天空，屬於明喻，奠定了文章前半段壓抑的基調。"],
+
+  [12,"mc","medium","分析《橘子》一文的色彩對比藝術：前半段出現「即將落雪的沉鬱天空、淡綠色很髒的圍巾、濃黑的煙、暗淡的風景」，後半段則出現「陽光溫暖的照射、橘子鮮豔的顏色」，這種色彩變化有什麼作用？",["用前暗後明的強烈色彩對比（映襯），象徵主角的心境從灰暗絕望轉向光明與希望","只是為了記錄火車沿途天氣突然變晴朗","說明火車從山區開到了海邊","為了介紹橘子有多種不同的顏色"],0,"「色彩的點亮」正是《橘子》最著名的文學意象：在蒼茫暗淡的冬日暮色中，幾顆鮮豔的橘子宛如溫暖的火光，照亮了主角原本灰暗的靈魂。"],
+  [12,"mc","medium","為什麼女孩明知火車即將進入隧道、會有濃煙灌入，卻還是在衝進隧道的同時「卯足全力將窗子打開了」？",["因為火車一出隧道就是弟弟們等待的岔路，如果不在進隧道前趁早把難開的車窗打開，出隧道的一瞬間就來不及扔橘子了","因為女孩很喜歡聞火車的煤煙味","因為女孩想把頭伸出窗外看隧道裡有多黑","因為車廂裡暖氣太熱讓她喘不過氣"],0,"這顯示女孩對火車路線與時間點非常熟悉，她不顧一切也要在短暫交會的幾秒鐘內把橘子送到弟弟手中。"],
+  [12,"tf","medium","【是非題】「像小鳥般歡快叫著的三個男孩」運用了「譬喻」修辭，生動描繪出三個弟弟看見姐姐時天真雀躍的聲音與神態。",["○ 正確","✕ 錯誤"],0,"正確。用「像小鳥般」比喻男孩們清脆歡快的喊聲，充滿生命力。"],
+  [12,"mc","medium","課文第四段寫女孩開窗時「乾裂的臉頰顯得更紅了，一陣陣吸鼻涕與喘息的混合聲音，響在我的耳際」，這段描寫表現了什麼？",["女孩年紀雖小、身體寒冷疲憊，卻為了達成心願使出全身力氣的執著","女孩因為生了重病所以呼吸困難","主角非常討厭女孩發出聲音","火車的車窗設計得非常高級"],0,"透過視覺（臉頰更紅）與聽覺（吸鼻涕與喘息聲）的細膩描寫，讓讀者感受到女孩開窗的吃力與堅定。"],
+  [12,"mc","medium","在《橘子》一文中，女孩「走錯車廂（拿三等車票坐進二等車廂）」這個情節有什麼象徵意義？",["暗示她可能是第一次獨自出遠門工作，對陌生環境感到慌張無助，與下文她開窗扔橘子時的果斷形成強烈反差","說明女孩故意想佔火車公司的便宜","證明列車長工作非常不認真","表示二等車廂和三等車廂的票價一樣"],0,"前面越是描寫女孩的卑微、慌張與狼狽，後面她展現出的無私姐愛就越令人震撼感動。"],
+  [12,"tf","medium","【是非題】當主角被黑煙噴了一臉、咳到喘不過氣時，女孩「對我的反應毫不在意，她全神貫注的盯著火車前進的方向」，是因為她滿心都掛念著即將出現的弟弟們，無暇顧及旁人。",["○ 正確","✕ 錯誤"],0,"正確。這種「無暇顧及他人的專注」，恰恰說明了她對弟弟們深沉而純粹的愛。"],
+  [12,"mc","medium","下列詞語中，哪一個與「全神貫注」的意思「相反」？",["漫不經心","聚精會神","專心致志","目不轉睛"],0,"「全神貫注」指精神高度集中；「漫不經心」指隨隨便便、不放在心上，兩者為反義詞。"],
+  [12,"mc","medium","課文第六段寫三個男孩「個子都很矮小，就像是被這陰暗沉重的天空給壓迫的」，這句話傳達出什麼樣的社會背景？",["暗示這個農村家庭生活貧困艱苦，連年幼的孩子都承受著生活的重擔","說明這個鎮上的人基因都長得很矮","表示天空的烏雲真的掉下來壓在他們頭上","用來形容男孩們正在玩蹲下的遊戲"],0,"作者以環境氛圍烘托貧苦底層百姓的生存處境，使下文橘子的出現更顯珍貴。"],
+  [12,"tf","medium","【是非題】「有氣無力的垂掛在包袱上」這句話把「淡綠色的毛線圍巾」擬人化，藉此烘托出女孩旅途的疲憊與家境的清寒。",["○ 正確","✕ 錯誤"],0,"正確。用「有氣無力」形容圍巾，物我交融，進一步強化了前文的沉鬱氣氛。"],
+  [12,"mc","medium","根據課文情節發展，主角「我」對女孩的態度與眼神經歷了怎樣的轉變？",["冷眼旁觀、厭煩 → 咳得喘不過氣、不解 → 停住呼吸、恍然大悟 → 用全然不同的眼光注視，升起莫名喜悅","一開始就非常熱情地幫女孩開窗戶，最後卻生氣地罵她","從頭到尾都閉著眼睛睡覺，完全沒有看女孩","一開始以為女孩是小偷，最後才發現是親戚"],0,"主角心理的逐步轉折是全篇的敘事核心，展現了人性善意如何融化內心的冷漠。"],
+  [12,"mc","medium","「火車發出了淒厲的喊聲衝進隧道」這句話運用了哪一種修辭技巧？",["轉化（擬人）","設問","排比","回文"],0,"賦予火車「淒厲的喊聲」與「衝」的人類或生物動作，營造出進入黑暗隧道前的緊張壓迫感。"],
+  [12,"tf","medium","【是非題】「一切的一切，在轉瞬間就滑過了眼前」中的「轉瞬間」是指時間極為短暫，一眨眼就過去了。",["○ 正確","✕ 錯誤"],0,"正確。火車疾馳而過，送別與扔橘子的畫面雖只有短短幾秒，卻永遠烙印在主角心中。"],
+  [12,"mc","medium","女孩在臨行前沒有把橘子留給自己吃，而是特地從車窗扔給弟弟們，這表現了什麼樣的情感？",["寧可自己忍受離鄉與寒冷，也要把最好的東西分享給家人的無私親情","因為女孩在火車上吃太飽了吃不下","因為二等車廂規定不准吃橘子","因為橘子放在包袱裡太重了"],0,"在貧困環境中，幾顆橘子是難得的美味，女孩捨不得自己吃而留給弟弟，令讀者動容。"],
+  [12,"mc","medium","下列哪一個句子中的「使」字，與「『使』勁的左右擺動」的「使」（用、出）意思相同？",["「使」出渾身解數","天帝「使」我長百獸","出「使」外國","「使」人感動"],0,"「使勁」與「使出渾身解數」的「使」皆當作「運用、發出（力氣）」解釋；其餘為「命令、派遣、讓」。"],
+  [12,"tf","medium","【是非題】課文最後一句「直到這時，我才忘記了那無法形容的疲倦，令人鬱悶而又無聊的人生」，呼應了第一段主角「腦中擠滿了說不出的疲倦」，形成首尾呼應的結構。",["○ 正確","✕ 錯誤"],0,"正確。首尾的「疲倦」從「擠滿」到「忘記」，精準標記出主角精神獲得救贖的過程。"],
+  [12,"mc","medium","在冬天的傍晚「在陽光溫暖的照射下」，為什麼天色已近黃昏卻突然出現「陽光溫暖的照射」？",["既寫出火車鑽出黑暗隧道後夕陽餘暉灑落的真實光線，更象徵主角內心被親情照亮的溫暖感受","因為火車開進了夏天的國度","因為車廂裡有人打開了手電筒","作者寫錯了時間，其實當時是中午十二點"],0,"走出黑暗隧道遇見夕陽與飛落的橘子，自然光線與心靈之光完美合一。"],
+  [12,"mc","medium","閱讀本課後，我們可以體會到日常生活中一個微小的善意或真情舉動，會產生什麼力量？",["能帶給旁觀者深刻的感動與精神鼓舞，讓人重新看見生命的美好與希望","只能解決肚子餓的問題，沒有其他意義","會讓身邊的人覺得很麻煩","只有在坐火車時才會發生這樣的事"],0,"女孩的舉動並非刻意做給主角看，但純粹的真情卻意外治癒了一位陌生旅人灰暗的心靈。"],
+
+  [12,"mc","hard","《橘子》一文在文學史上被譽為芥川龍之介最溫暖動人的短篇傑作，作者採用「第一人稱旁觀者（『我』）視角」來寫這對姐弟的故事，有什麼獨特的藝術效果？",["透過『我』從冷漠厭世到被深深感動的心理轉折，更有力地證明了女孩真情舉動的震撼力與治癒力","因為作者不知道女孩心裡在想什麼，所以只好寫自己","為了炫耀『我』坐得起二等車廂而女孩只能坐三等車廂","讓讀者把注意力全部集中在火車的機械構造上"],0,"如果直接寫女孩如何愛弟弟，只是一則溫馨小品；透過「心灰意冷的知識分子被底層少女的真情救贖」來寫，主題便昇華為「人性之善對抗人生虛無」的深刻哲理。"],
+  [12,"mc","hard","在《橘子》中，「隧道」扮演了極為關鍵的結構與象徵功能，下列分析哪一項最深刻？",["隧道的「黑暗與濃煙」是壓抑與困難的頂點；「鑽出隧道」則象徵衝破人生的鬱悶陰霾，迎來光明與感動","隧道只是為了讓火車司機練習開燈","因為沒有隧道的話火車就無法過山","隧道是用來讓女孩躲避列車長查票的地方"],0,"「進隧道（黑暗窒息）→ 出隧道（陽光與橘子）」是文學中典型的「重生與頓悟」空間意象。"],
+  [12,"tf","hard","【是非題】文章中「二等車廂」與「三等車票」、「我」的冷漠旁觀與「女孩」滿手凍瘡卻奮力揮手，這些階級與處境的對比，凸顯了精神世界的富足並不受物質貧富的限制。",["○ 正確","✕ 錯誤"],0,"正確。坐在舒適二等車廂的「我」精神空虛疲憊，而拿三等車票的貧苦女孩卻擁有最飽滿無私的愛。"],
+  [12,"mc","hard","為什麼主角一開始覺得女孩「正像是這現實世界的樣貌，疲憊而又索然無味」，最後卻「用一種全然不同的眼光注視著那個女孩」？",["因為起初主角只看到女孩外表的貧窮與狼狽（表象），後來才看見她內心對家人炙熱無私的愛（本質）","因為女孩在火車上換了一件全新的漂亮衣服","因為主角發現女孩其實是富豪的女兒","因為女孩送給主角兩顆橘子吃"],0,"這揭示了看人看事的深刻道理：外表的平凡甚至卑微，往往掩蓋不了靈魂深處的光輝。"],
+  [12,"mc","hard","下列哪一組意象在《橘子》中構成了全篇最鮮明的「冷暖對比（映襯）」？",["冬日暮色、落雪天空、滿手凍瘡（冷） vs. 陽光照射、鮮豔橘子、靈魂喜悅（暖）","木屐聲、鳴笛聲 vs. 列車員的催促聲","二等車廂 vs. 火車站月臺","紅色的車票 vs. 淡綠色的圍巾"],0,"全篇貫穿「寒冬冷色調」與「橘子暖色調」的對比，視覺畫面感極強，令人過目難忘。"],
+  [12,"tf","hard","【是非題】課文中「五、六顆橘子，忽然朝向孩子們的頭上飛落而下」，這幅畫面之所以令人難忘，是因為在灰暗貧瘠的冬日山村裡，金黃鮮豔的橘子宛如天降的祝福與希望。",["○ 正確","✕ 錯誤"],0,"正確。動態的「飛落而下」與鮮豔的橘色，成為整篇小說定格的經典畫面。"],
+  [12,"mc","hard","比較第十二課《橘子》與第十課《耶誕節》的共同主題，下列哪一項最準確？",["兩課都描寫在物質貧困或寒冷的環境中，家人之間無私的愛與分享，能帶來超越物質的溫暖與幸福","兩課都在介紹火車旅行的注意事項","兩課的主角都收到了非常昂貴的節日禮物","兩課都發生在炎熱的夏天海邊"],0,"無論是馬區家四姐妹與父母的愛，還是日本貧苦少女扔橘子給弟弟的愛，都證明了「愛與分享」是戰勝寒冷與困頓的最大力量。"],
+  [12,"mc","hard","假如你當時也在那節二等車廂裡，親眼目睹女孩開窗扔橘子的全過程，下列哪一種感受最貼近作者想傳達的情感？",["起初被黑煙嗆到時的煩躁瞬間煙消雲散，取而代之的是對這份純真姐弟情的深深敬意與感動","覺得應該請列車長來罰女孩的款","認為女孩把橘子扔掉非常浪費食物","覺得鄉下小孩子大喊大叫很沒有禮貌"],0,"理解了行為背後的愛，原本的誤解與不快（被黑煙嗆到）便全數化為感動。"],
+  [12,"tf","hard","【是非題】在《橘子》中，女孩從頭到尾沒有說過一句完整的話，作者完全透過她的「外貌、神情與一連串動作（抓車票、用力開窗、揮手扔橘子）」來刻畫人物，這種「無聲勝有聲」的寫法極具感染力。",["○ 正確","✕ 錯誤"],0,"正確。全篇女孩沒有一句臺詞，卻憑藉純粹的行動展現出撼動人心的力量。"],
+  [12,"mc","hard","「令人鬱悶而又無聊的人生」在課文最後出現，這句話的作用是什麼？",["作為反襯，強調僅僅一瞬間真善美的見證，就足以驅散一個人長久以來對人生的消極與疲憊","表示主角決定從此過著無聊的人生","說明主角在火車上睡了一覺之後精神變好了","用來批評火車開得太慢讓人覺得無聊"],0,"正因為之前的人生如此鬱悶無聊，這份突如其來的感動才顯得如此珍貴且具有震撼力。"],
+  [12,"mc","hard","下列哪一個成語最適合用來形容「看到女孩扔橘子後，主角長期鬱結的心情瞬間開朗」？",["豁然開朗（或：陰霾盡掃）","雪上加霜","杞人憂天","畫餅充飢"],0,"「豁然開朗」形容一下子明白過來或心情突然變得開闊明朗，非常貼切。"],
+  [12,"tf","hard","【是非題】芥川龍之介透過《橘子》提醒讀者：當我們感到生活疲憊、對世界失去熱情時，不妨打開心窗去觀察身邊人的真誠與努力，往往能從中獲得重新出發的力量。",["○ 正確","✕ 錯誤"],0,"正確。打開火車的窗戶，也打開了主角封閉已久的心窗。"],
+  [12,"mc","hard","課文中寫男孩們「一起奮力舉高手，扯開嗓子，從小小的身體裡發出尖銳的喊聲」，這些動詞（舉高、扯開、發出）有什麼表達效果？",["展現出弟弟們用盡全身力氣向姐姐道別的熱切期盼，讓送別畫面充滿張力與真情","表示男孩們正在跟火車司機吵架","說明男孩們被火車的聲音嚇哭了","表示他們在向火車上的乘客求救"],0,"精準有力的動詞描寫，把三個小男孩在寒風中等待姐姐火車經過的急切心情刻畫得入木三分。"],
+  [12,"mc","hard","下列關於《橘子》一文的敘事線索，哪一項是貫穿全文的「核心物象（道具）」？",["橘子（與紅色的三等車票、淡綠色圍巾相互映襯）","主角手裡的手帕","火車上的鳴笛器","二等車廂的座位"],0,"「橘子」既是題目，也是揭開謎底、點亮寒冬暮色、溫暖主角心靈的核心象徵物。"],
+  [12,"tf","hard","【是非題】康軒六上國語第七課至第十二課（《大小剛好的鞋子》、《狐假虎威》、《空城計》、《耶誕節》、《下午茶風波》、《橘子》），共同引導我們學習「換位思考、明辨真相、冷靜處變、感恩分享與珍惜真情」的生命智慧。",["○ 正確","✕ 錯誤"],0,"正確。這六課涵蓋中外經典與寓言智慧，構成了六年級上學期最豐富的語文與品格學習饗宴。"]
+];
+
+const QUESTION_BANK = RAW_QUESTIONS.map((item, idx) => ({
+  id: idx + 1,
+  lesson: item[0],
+  type: item[1],
+  diff: item[2],
+  q: item[3],
+  opts: item[4],
+  ans: item[5],
+  exp: "【詳解】" + item[6]
+}));
+
+// ============================================================================
+// 三、10 組「100% 網格中心對齊」陣地配置圖（畫布 760 x 480，每格 40x40）
+// ============================================================================
+const C = (col, row) => [col * 40 + 20, row * 40 + 20];
+
+const ROUTES = [
+  { name: "01. 經典之字防線", pts: [C(0,2), C(4,2), C(4,9), C(9,9), C(9,2), C(14,2), C(14,9), C(18,9)] },
+  { name: "02. 雙層迴廊防線", pts: [C(0,2), C(16,2), C(16,5), C(2,5), C(2,9), C(18,9)] },
+  { name: "03. 螺旋核心防線", pts: [C(0,1), C(17,1), C(17,10), C(1,10), C(1,3), C(14,3), C(14,8), C(4,8), C(4,5), C(10,5)] },
+  { name: "04. 階梯遞進防線", pts: [C(0,1), C(4,1), C(4,3), C(8,3), C(8,5), C(12,5), C(12,7), C(16,7), C(16,9), C(18,9)] },
+  { name: "05. 中央樞紐防線", pts: [C(0,5), C(3,5), C(3,1), C(15,1), C(15,10), C(3,10), C(3,7), C(18,7)] },
+  { name: "06. 縱向波浪防線", pts: [C(1,0), C(1,10), C(5,10), C(5,1), C(9,1), C(9,10), C(13,10), C(13,1), C(17,1), C(17,11)] },
+  { name: "07. 沙漏咽喉防線", pts: [C(0,1), C(8,1), C(8,5), C(10,5), C(10,10), C(18,10)] },
+  { name: "08. 雙子星迴轉防線", pts: [C(0,3), C(6,3), C(6,1), C(2,1), C(2,7), C(15,7), C(15,10), C(11,10), C(11,4), C(18,4)] },
+  { name: "09. 雙環陣地防線", pts: [C(0,1), C(17,1), C(17,4), C(2,4), C(2,7), C(17,7), C(17,10), C(0,10)] },
+  { name: "10. 終極百轉防線", pts: [C(0,1), C(17,1), C(17,3), C(1,3), C(1,5), C(17,5), C(17,7), C(1,7), C(1,9), C(18,9)] }
+];
+
+// ============================================================================
+// 四、8 種課文防禦單元定義
+// ============================================================================
+const UNITS = [
+  { id: 1, name: "字音字形解析塔", cost: 50, unlock: 0, range: 125, dmg: 18, cd: 25, color: "#00f0ff", barrel: "twin", type: "single", desc: "高速雙管脈衝雷射，穩定清除基礎干擾項。" },
+  { id: 2, name: "詞語釋義急凍塔", cost: 75, unlock: 0, range: 120, dmg: 13, cd: 32, color: "#2dd4bf", barrel: "cryo", type: "slow", desc: "發射低溫冰霜光束，使目標減速 50% 並附帶寒霜粒子。" },
+  { id: 3, name: "修辭技巧重砲塔", cost: 110, unlock: 150, range: 135, dmg: 28, cd: 46, color: "#facc15", barrel: "cannon", type: "splash", desc: "高爆震盪砲彈，命中後產生範圍衝擊波。" },
+  { id: 4, name: "段落脈絡電弧塔", cost: 160, unlock: 220, range: 145, dmg: 38, cd: 38, color: "#c084fc", barrel: "tesla", type: "chain", desc: "高壓閃電連鎖傳導，最多連續彈跳 3 個目標。" },
+  { id: 5, name: "讀書筆記反應爐", cost: 130, unlock: 180, range: 85, dmg: 25, cd: 145, color: "#fbbf24", barrel: "reactor", type: "bank", desc: "量子知識反應爐，運行期間定期產出額外資金。" },
+  { id: 6, name: "文意推論磁軌砲", cost: 240, unlock: 320, range: 230, dmg: 95, cd: 58, color: "#4ade80", barrel: "railgun", type: "single", desc: "超遠程重型磁軌狙擊砲，一擊貫穿高血量目標。" },
+  { id: 7, name: "經典文學脈衝環", cost: 340, unlock: 450, range: 145, dmg: 65, cd: 42, color: "#fb923c", barrel: "nova", type: "nova", desc: "360 度全周能量震盪環，同時橫掃射程內所有敵軍。" },
+  { id: 8, name: "語文素養殲星核心", cost: 520, unlock: 680, range: 190, dmg: 150, cd: 28, color: "#f43f5e", barrel: "omega", type: "chain", desc: "終極高能核心，兼具極高射速、毀滅火力與連鎖電弧。" }
+];
+
+// ============================================================================
+// 五、戰術強化晶片（Roguelike 三選一）
+// ============================================================================
+const PERKS = [
+  { id: "dmg", icon: "⚡", title: "高能增幅晶片", desc: "所有防禦單元的基礎火力永久提升 +20%。", apply: s => { s.perks.dmgMul += 0.2; } },
+  { id: "spd", icon: "⏱️", title: "超頻冷卻晶片", desc: "所有防禦單元的攻擊速度永久提升 +18%。", apply: s => { s.perks.cdMul *= 0.82; } },
+  { id: "rng", icon: "📡", title: "全息雷達擴展", desc: "所有防禦單元的偵測射程永久增加 +22 像素。", apply: s => { s.perks.rangeAdd += 22; } },
+  { id: "crit", icon: "💥", title: "量子暴擊核心", desc: "攻擊有 25% 機率觸發 2 倍暴擊傷害。", apply: s => { s.perks.critChance = Math.min(0.85, s.perks.critChance + 0.25); } },
+  { id: "gold", icon: "💎", title: "知識萃取協議", desc: "每次答對題目額外多獲得 +25 元戰術資金。", apply: s => { s.perks.quizGoldBonus += 25; } },
+  { id: "shield", icon: "🛡️", title: "奈米護盾重構", desc: "防線護盾上限 +2，並立即完全恢復護盾值。", apply: s => { s.maxHp += 2; s.hp = s.maxHp; } }
+];
+
+// ============================================================================
+// 六、系統狀態與動態粒子引擎
+// ============================================================================
+let state = {
+  studentName: "六年級 學生",
+  scopeLabel: "全部課程（第 7～12 課）",
+  activeLessons: [7, 8, 9, 10, 11, 12],
+  filteredQuestions: [],
+  routeIdx: 0,
+  stage: 0,
+  maxStage: 100,
+  points: 150,
+  hp: 10,
+  maxHp: 10,
+  speed: 2,
+  autoNext: true,
+  selectedUnitId: 1,
+  inspectedTower: null,
+  stageActive: false,
+  spawnQueue: 0,
+  spawnTimer: 0,
+  towers: [],
+  enemies: [],
+  projectiles: [],
+  beams: [],
+  particles: [],
+  shockwaves: [],
+  orbitals: [],
+  floats: [],
+  stars: [],
+  tick: 0,
+  shake: 0,
+  hoverCell: null,
+  questionPool: [],
+  totalAnswered: 0,
+  totalCorrect: 0,
+  combo: 0,
+  pausedForQuiz: false,
+  currentQuiz: null,
+  gameEnded: false,
+  perks: { dmgMul: 1, cdMul: 1, rangeAdd: 0, critChance: 0, quizGoldBonus: 0, count: 0 }
+};
+
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+const GRID = 40;
+
+for (let i = 0; i < 55; i++) {
+  state.stars.push({
+    x: Math.random() * 760,
+    y: Math.random() * 480,
+    r: Math.random() * 1.5 + 0.4,
+    a: Math.random() * 0.55 + 0.15,
+    spd: Math.random() * 0.18 + 0.05
+  });
+}
+
+(function initMenu() {
+  const sel = document.getElementById("route-select");
+  ROUTES.forEach((r, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = r.name;
+    sel.appendChild(opt);
+  });
+})();
+
+function onScopeChange() {
+  const val = document.getElementById("scope-select").value;
+  document.getElementById("custom-lesson-box").style.display = (val === "custom") ? "block" : "none";
+}
+
+function resolveSelectedScope() {
+  const val = document.getElementById("scope-select").value;
+  if (val === "all") return { lessons: [7, 8, 9, 10, 11, 12], label: "全部課程（第 7～12 課）" };
+  if (val === "7-9") return { lessons: [7, 8, 9], label: "第 7、8、9 課聯合測驗" };
+  if (val === "10-12") return { lessons: [10, 11, 12], label: "第 10、11、12 課聯合測驗" };
+  if (val === "custom") {
+    const chks = Array.from(document.querySelectorAll(".les-chk:checked")).map(el => parseInt(el.value, 10));
+    if (chks.length === 0) return null;
+    return { lessons: chks, label: "自訂範圍（第 " + chks.join("、") + " 課）" };
+  }
+  const num = parseInt(val, 10);
+  return { lessons: [num], label: LESSON_TITLES[num] };
+}
+
+function refillQuestionPool() {
+  const indices = state.filteredQuestions.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  state.questionPool = indices;
+}
+
+function drawNextQuestion() {
+  if (state.questionPool.length === 0) refillQuestionPool();
+  return state.filteredQuestions[state.questionPool.pop()];
+}
+
+function startPractice() {
+  const scopeInfo = resolveSelectedScope();
+  if (!scopeInfo) {
+    alert("請至少勾選一課作為本次練習範圍！");
+    return;
+  }
+
+  const nameInput = document.getElementById("student-name").value.trim();
+  state.studentName = nameInput || "六年級 學生";
+  state.activeLessons = scopeInfo.lessons;
+  state.scopeLabel = scopeInfo.label;
+  state.filteredQuestions = QUESTION_BANK.filter(q => state.activeLessons.includes(q.lesson));
+
+  state.routeIdx = parseInt(document.getElementById("route-select").value, 10) || 0;
+  state.stage = 0;
+  state.points = 150;
+  state.maxHp = 10;
+  state.hp = 10;
+  state.speed = 2;
+  state.autoNext = true;
+  state.selectedUnitId = 1;
+  state.inspectedTower = null;
+  state.stageActive = false;
+  state.spawnQueue = 0;
+  state.towers = [];
+  state.enemies = [];
+  state.projectiles = [];
+  state.beams = [];
+  state.particles = [];
+  state.shockwaves = [];
+  state.orbitals = [];
+  state.floats = [];
+  state.totalAnswered = 0;
+  state.totalCorrect = 0;
+  state.combo = 0;
+  state.pausedForQuiz = false;
+  state.gameEnded = false;
+  state.perks = { dmgMul: 1, cdMul: 1, rangeAdd: 0, critChance: 0, quizGoldBonus: 0, count: 0 };
+  refillQuestionPool();
+
+  document.getElementById("start-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "none";
+  document.getElementById("practice-screen").style.display = "block";
+  document.getElementById("ui-name").textContent = state.studentName;
+  document.getElementById("ui-scope-title").textContent = "練習範圍：" + state.scopeLabel;
+  document.getElementById("ui-pool-info").textContent = `本範圍題庫總數：${state.filteredQuestions.length} 題（不重複輪替）`;
+  document.getElementById("btn-auto").textContent = "自動推進：開啟";
+  updateInspector();
+  updateUI();
+}
+
+function returnToMenu() {
+  state.gameEnded = true;
+  state.stageActive = false;
+  document.getElementById("practice-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "none";
+  document.getElementById("start-screen").style.display = "block";
+}
+
+function toggleSpeed() {
+  state.speed = state.speed === 2 ? 3 : (state.speed === 3 ? 1 : 2);
+  updateUI();
+}
+
+function toggleAuto() {
+  state.autoNext = !state.autoNext;
+  document.getElementById("btn-auto").textContent = `自動推進：${state.autoNext ? "開啟" : "關閉"}`;
+}
+
+function getComboBonusPct() {
+  return Math.min(50, state.combo * 5);
+}
+
+function updateUI() {
+  document.getElementById("ui-stage").textContent = state.stage;
+  document.getElementById("ui-points").textContent = state.points;
+  document.getElementById("ui-hp").textContent = state.hp;
+  document.getElementById("ui-maxhp").textContent = state.maxHp;
+  document.getElementById("ui-combo").textContent = state.combo;
+  document.getElementById("ui-combo-bonus").textContent = getComboBonusPct();
+  document.getElementById("ui-correct").textContent = state.totalCorrect;
+  document.getElementById("ui-total-q").textContent = state.totalAnswered;
+  document.getElementById("ui-speed").textContent = state.speed + "x";
+  document.getElementById("ui-perk-summary").textContent =
+    state.perks.count > 0 ? `已安裝強化晶片：${state.perks.count} 枚` : "目前晶片加成：無";
+  renderUnitList();
+  updateInspector();
+}
+
+function renderUnitList() {
+  const container = document.getElementById("unit-list");
+  container.innerHTML = "";
+  UNITS.forEach((u, idx) => {
+    const unlocked = state.points >= u.unlock || state.towers.some(t => t.unitId === u.id) || u.unlock === 0;
+    const div = document.createElement("div");
+    div.className = "unit-item" + (state.selectedUnitId === u.id ? " active" : "") + (!unlocked ? " locked" : "");
+    div.innerHTML = `
+      <span><span class="hotkey-badge">${idx + 1}</span><strong style="color:${u.color};">◈</strong> ${u.name}</span>
+      <span style="color:${unlocked ? '#facc15' : '#64748b'}; font-weight:700;">${unlocked ? u.cost + " 元" : "需 " + u.unlock + " 元"}</span>
+    `;
+    div.onclick = () => {
+      if (!unlocked) return;
+      state.selectedUnitId = u.id;
+      state.inspectedTower = null;
+      document.getElementById("selected-unit-detail").innerHTML =
+        `已選擇：<strong style="color:${u.color};">${u.name}</strong>（費用 ${u.cost} 元）<br>${u.desc}`;
+      updateInspector();
+      renderUnitList();
+    };
+    container.appendChild(div);
+  });
+}
+
+function updateInspector() {
+  const box = document.getElementById("tower-inspector");
+  const t = state.inspectedTower;
+  if (!t || !state.towers.includes(t)) {
+    state.inspectedTower = null;
+    box.style.display = "none";
+    return;
+  }
+  const u = UNITS.find(item => item.id === t.unitId);
+  const totalDmgMul = state.perks.dmgMul * (1 + getComboBonusPct() / 100);
+  const dmg = Math.round(u.dmg * Math.pow(1.42, t.lv - 1) * totalDmgMul);
+  const rng = u.range + (t.lv - 1) * 14 + state.perks.rangeAdd;
+  const upCost = Math.round(u.cost * 0.8 * t.lv);
+  const totalInvested = u.cost + Array.from({ length: t.lv - 1 }, (_, i) => Math.round(u.cost * 0.8 * (i + 1))).reduce((a, b) => a + b, 0);
+  const sellVal = Math.round(totalInvested * 0.7);
+
+  box.style.display = "block";
+  document.getElementById("insp-title").textContent = `${u.name} Lv.${t.lv}`;
+  document.getElementById("insp-title").style.color = u.color;
+  document.getElementById("insp-stats").textContent = `${u.type === "bank" ? "產能" : "火力"} ${dmg} | 射程 ${rng}`;
+
+  const upBtn = document.getElementById("btn-insp-up");
+  if (t.lv >= 5) {
+    upBtn.textContent = "已達最高 Lv.5";
+    upBtn.disabled = true;
+    upBtn.style.opacity = "0.5";
+  } else {
+    upBtn.textContent = `升級 Lv.${t.lv + 1} (${upCost}元)`;
+    upBtn.disabled = false;
+    upBtn.style.opacity = "1";
+  }
+  document.getElementById("btn-insp-sell").textContent = `回收 (+${sellVal}元)`;
+}
+
+function upgradeSelectedTower() {
+  const t = state.inspectedTower;
+  if (!t || t.lv >= 5) return;
+  const u = UNITS.find(item => item.id === t.unitId);
+  const upCost = Math.round(u.cost * 0.8 * t.lv);
+  if (state.points >= upCost) {
+    state.points -= upCost;
+    t.lv += 1;
+    t.recoil = 6;
+    SFX.upgrade();
+    spawnBurst(t.x, t.y, "#facc15", 16);
+    state.shockwaves.push({ x: t.x, y: t.y, r: 8, maxR: 48, color: "#facc15", life: 16 });
+    addFloatText(t.x, t.y - 20, `升級 Lv.${t.lv}!`, "#facc15");
+    updateUI();
+  } else {
+    addFloatText(t.x, t.y - 18, `資金不足 (需 ${upCost} 元)`, "#f43f5e");
+  }
+}
+
+function sellSelectedTower() {
+  const t = state.inspectedTower;
+  if (!t) return;
+  const idx = state.towers.indexOf(t);
+  if (idx === -1) return;
+  const u = UNITS.find(item => item.id === t.unitId);
+  const totalInvested = u.cost + Array.from({ length: t.lv - 1 }, (_, i) => Math.round(u.cost * 0.8 * (i + 1))).reduce((a, b) => a + b, 0);
+  const sellVal = Math.round(totalInvested * 0.7);
+  state.points += sellVal;
+  state.towers.splice(idx, 1);
+  state.inspectedTower = null;
+  SFX.sell();
+  spawnBurst(t.x, t.y, "#94a3b8", 12);
+  addFloatText(t.x, t.y - 18, `回收 +${sellVal} 元`, "#00f0ff");
+  updateUI();
+}
+
+window.addEventListener("keydown", (e) => {
+  if (document.getElementById("practice-screen").style.display !== "block") return;
+  if (state.pausedForQuiz || state.gameEnded) return;
+  if (e.key >= "1" && e.key <= "8") {
+    const idx = parseInt(e.key, 10) - 1;
+    const u = UNITS[idx];
+    const unlocked = state.points >= u.unlock || state.towers.some(t => t.unitId === u.id) || u.unlock === 0;
+    if (unlocked) {
+      state.selectedUnitId = u.id;
+      state.inspectedTower = null;
+      document.getElementById("selected-unit-detail").innerHTML =
+        `已選擇：<strong style="color:${u.color};">${u.name}</strong>（費用 ${u.cost} 元）<br>${u.desc}`;
+      updateUI();
+    }
+  } else if (e.key.toLowerCase() === "u") {
+    upgradeSelectedTower();
+  } else if (e.key.toLowerCase() === "s") {
+    sellSelectedTower();
+  } else if (e.code === "Space") {
+    e.preventDefault();
+    launchNextStage();
+  }
+});
+
+function launchNextStage() {
+  if (state.stageActive || state.pausedForQuiz || state.gameEnded) return;
+  if (state.stage >= state.maxStage) return;
+
+  state.stage += 1;
+  state.stageActive = true;
+  state.spawnQueue = Math.min(28, 6 + Math.floor(state.stage * 0.25));
+  state.spawnTimer = 0;
+  updateUI();
+}
+
+// ============================================================================
+// 七、每 2 階段隨堂測驗 + 答對觸發「衛星軌道雷射支援」
+// ============================================================================
+function triggerOrbitalStrike() {
+  SFX.orbital();
+  state.shake = 12;
+  const strikeDamage = Math.round((85 + state.stage * 18) * state.perks.dmgMul);
+
+  // 如果場上沒敵人，就轟擊路徑中央製造視覺震撼
+  const targets = state.enemies.length > 0
+    ? state.enemies.slice(0, 3)
+    : [{ x: 380, y: 240, dummy: true }];
+
+  targets.forEach(t => {
+    state.orbitals.push({ x: t.x, y: t.y, life: 22 });
+    state.shockwaves.push({ x: t.x, y: t.y, r: 10, maxR: 110, color: "#00f0ff", life: 20 });
+    spawnBurst(t.x, t.y, "#00f0ff", 22);
+    state.enemies.forEach(en => {
+      if (Math.hypot(en.x - t.x, en.y - t.y) <= 115) {
+        en.hp -= strikeDamage;
+        en.hitFlash = 6;
+      }
+    });
+  });
+
+  addFloatText(380, 190, `衛星軌道支援轟炸 (-${strikeDamage} 傷害)`, "#00f0ff");
+}
+
+function triggerStageQuiz() {
+  state.pausedForQuiz = true;
+  const q = drawNextQuestion();
+  state.currentQuiz = q;
+
+  const bonus = state.perks.quizGoldBonus;
+  const diffMap = {
+    easy:   { label: `基礎題（答對 +${20 + bonus} 元 ／ 答錯 -60 元）`, cls: "diff-easy", gain: 20 + bonus, loss: 60 },
+    medium: { label: `進階題（答對 +${45 + bonus} 元 ／ 答錯 -40 元）`, cls: "diff-med",  gain: 45 + bonus, loss: 40 },
+    hard:   { label: `挑戰題（答對 +${80 + bonus} 元 ／ 答錯 -20 元）`, cls: "diff-hard", gain: 80 + bonus, loss: 20 }
+  };
+  const meta = diffMap[q.diff];
+
+  document.getElementById("quiz-stage-label").textContent = `第 ${state.stage} 階段隨堂檢核（第 ${state.totalAnswered + 1} 題）`;
+  document.getElementById("quiz-lesson-tag").textContent = LESSON_TITLES[q.lesson];
+  const badge = document.getElementById("quiz-diff-badge");
+  badge.textContent = meta.label;
+  badge.className = "diff-badge " + meta.cls;
+
+  document.getElementById("quiz-question").textContent = `${state.totalAnswered + 1}. ${q.q}`;
+  const optBox = document.getElementById("quiz-options");
+  optBox.innerHTML = "";
+  const expBox = document.getElementById("quiz-explain");
+  expBox.style.display = "none";
+  document.getElementById("btn-continue-practice").style.display = "none";
+
+  q.opts.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = q.type === "mc" ? `${["A","B","C","D"][idx]}. ${optText}` : optText;
+    btn.onclick = () => handleQuizAnswer(idx, btn, meta);
+    optBox.appendChild(btn);
+  });
+
+  document.getElementById("quiz-modal").style.display = "flex";
+}
+
+function handleQuizAnswer(chosenIdx, clickedBtn, meta) {
+  const q = state.currentQuiz;
+  const allBtns = document.querySelectorAll("#quiz-options .opt-btn");
+  allBtns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.ans) b.classList.add("correct");
+  });
+
+  state.totalAnswered += 1;
+  const isRight = chosenIdx === q.ans;
+  const expBox = document.getElementById("quiz-explain");
+
+  if (isRight) {
+    SFX.correct();
+    state.totalCorrect += 1;
+    state.combo += 1;
+    state.points += meta.gain;
+    expBox.style.background = "#dcfce7";
+    expBox.style.border = "1px solid #15803d";
+    expBox.innerHTML = `<strong style="color:#15803d;">✓ 回答正確！獲得獎勵 +${meta.gain} 元（${state.combo} 連擊，全場火力 +${getComboBonusPct()}%），關閉後將觸發衛星軌道支援！</strong><br>${q.exp}`;
+  } else {
+    SFX.wrong();
+    clickedBtn.classList.add("wrong");
+    state.combo = 0;
+    state.points -= meta.loss;
+    expBox.style.background = "#fee2e2";
+    expBox.style.border = "1px solid #b91c1c";
+    expBox.innerHTML = `<strong style="color:#b91c1c;">✕ 回答錯誤！依題目難度扣除 ${meta.loss} 元（連擊重置，目前餘額：${state.points} 元）</strong><br>${q.exp}`;
+  }
+
+  state.lastAnswerRight = isRight;
+  expBox.style.display = "block";
+  document.getElementById("btn-continue-practice").style.display = "inline-flex";
+  updateUI();
+}
+
+function closeQuizModal() {
+  document.getElementById("quiz-modal").style.display = "none";
+  state.pausedForQuiz = false;
+
+  if (state.points < 0) {
+    alert("可用資金已不足（低於 0 元），請重新複習課文並再次挑戰！");
+    returnToMenu();
+    return;
+  }
+
+  if (state.lastAnswerRight) {
+    triggerOrbitalStrike();
+  }
+
+  if (state.stage >= state.maxStage) {
+    completeAllStages();
+  } else if (state.autoNext) {
+    launchNextStage();
+  }
+}
+
+// 每 10 階段（5 的偶數倍，或每 5 階段）開啟戰術晶片三選一
+function openPerkSelection() {
+  state.pausedForQuiz = true;
+  const shuffled = [...PERKS].sort(() => Math.random() - 0.5).slice(0, 3);
+  const grid = document.getElementById("perk-grid");
+  grid.innerHTML = "";
+
+  shuffled.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "perk-card";
+    card.innerHTML = `
+      <div class="perk-icon">${p.icon}</div>
+      <div class="perk-title">${p.title}</div>
+      <div class="perk-desc">${p.desc}</div>
+    `;
+    card.onclick = () => {
+      p.apply(state);
+      state.perks.count += 1;
+      SFX.upgrade();
+      document.getElementById("perk-modal").style.display = "none";
+      state.pausedForQuiz = false;
+      addFloatText(380, 220, `已安裝：${p.title}`, "#facc15");
+      updateUI();
+      if (state.stage % 2 === 0) {
+        triggerStageQuiz();
+      } else if (state.autoNext) {
+        launchNextStage();
+      }
+    };
+    grid.appendChild(card);
+  });
+
+  document.getElementById("perk-modal").style.display = "flex";
+}
+
+function completeAllStages() {
+  state.gameEnded = true;
+  state.stageActive = false;
+  document.getElementById("practice-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "block";
+
+  const rate = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 100;
+  const today = new Date();
+  const dateStr = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+
+  document.getElementById("cert-student-name").textContent = state.studentName;
+  document.getElementById("cert-course-scope").textContent = state.scopeLabel;
+  document.getElementById("cert-scope-footer").textContent = state.scopeLabel;
+  document.getElementById("cert-total").textContent = `${state.totalAnswered} 題`;
+  document.getElementById("cert-correct").textContent = `${state.totalCorrect} 題`;
+  document.getElementById("cert-rate").textContent = `${rate}%`;
+  document.getElementById("cert-date").textContent = dateStr;
+}
+
+// ============================================================================
+// 八、網格碰撞與特效工具
+// ============================================================================
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+}
+
+function isOnPath(gx, gy) {
+  const pts = ROUTES[state.routeIdx].pts;
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (distToSegment(gx, gy, pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1]) < 16) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function addFloatText(x, y, text, color) {
+  state.floats.push({ x, y, text, color, life: 38 });
+}
+
+function spawnBurst(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const spd = Math.random() * 2.4 + 0.8;
+    state.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      r: Math.random() * 2.5 + 1.2,
+      color,
+      life: 18 + Math.random() * 10
+    });
+  }
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  const gx = Math.floor(mx / GRID) * GRID + GRID / 2;
+  const gy = Math.floor(my / GRID) * GRID + GRID / 2;
+  if (gx >= 0 && gx <= canvas.width && gy >= 0 && gy <= canvas.height) {
+    state.hoverCell = { gx, gy };
+  } else {
+    state.hoverCell = null;
+  }
+});
+
+canvas.addEventListener("mouseleave", () => { state.hoverCell = null; });
+
+canvas.addEventListener("click", (e) => {
+  if (state.pausedForQuiz || state.gameEnded) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  const gx = Math.floor(mx / GRID) * GRID + GRID / 2;
+  const gy = Math.floor(my / GRID) * GRID + GRID / 2;
+
+  const existing = state.towers.find(t => t.x === gx && t.y === gy);
+  if (existing) {
+    if (state.inspectedTower === existing) {
+      upgradeSelectedTower();
+    } else {
+      state.inspectedTower = existing;
+      updateInspector();
+    }
+    return;
+  }
+
+  state.inspectedTower = null;
+  updateInspector();
+
+  if (isOnPath(gx, gy)) {
+    addFloatText(gx, gy - 16, "航道上無法部署", "#f43f5e");
+    return;
+  }
+
+  const unit = UNITS.find(u => u.id === state.selectedUnitId);
+  if (!unit) return;
+  if (state.points < unit.cost) {
+    addFloatText(gx, gy - 16, `資金不足 (需 ${unit.cost} 元)`, "#f43f5e");
+    return;
+  }
+
+  state.points -= unit.cost;
+  const newTower = { x: gx, y: gy, unitId: unit.id, lv: 1, cd: 0, angle: 0, recoil: 0, flash: 0 };
+  state.towers.push(newTower);
+  SFX.build();
+  spawnBurst(gx, gy, unit.color, 14);
+  state.shockwaves.push({ x: gx, y: gy, r: 6, maxR: 38, color: unit.color, life: 14 });
+  addFloatText(gx, gy - 18, `-${unit.cost} 元`, "#10b981");
+  updateUI();
+});
+
+// ============================================================================
+// 九、主模擬運算（實體能量彈道 + 暴擊 + 受擊閃白）
+// ============================================================================
+function stepSimulation(dt) {
+  state.tick += dt;
+  if (state.shake > 0) state.shake = Math.max(0, state.shake - 0.55 * dt);
+
+  state.stars.forEach(s => {
+    s.x -= s.spd * dt;
+    if (s.x < 0) s.x = canvas.width;
+  });
+
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    p.life -= dt;
+    if (p.life <= 0) state.particles.splice(i, 1);
+  }
+
+  for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+    const sw = state.shockwaves[i];
+    sw.r += ((sw.maxR - sw.r) * 0.22) * dt;
+    sw.life -= dt;
+    if (sw.life <= 0) state.shockwaves.splice(i, 1);
+  }
+
+  for (let i = state.orbitals.length - 1; i >= 0; i--) {
+    state.orbitals[i].life -= dt;
+    if (state.orbitals[i].life <= 0) state.orbitals.splice(i, 1);
+  }
+
+  for (let i = state.floats.length - 1; i >= 0; i--) {
+    state.floats[i].y -= 0.45 * dt;
+    state.floats[i].life -= dt;
+    if (state.floats[i].life <= 0) state.floats.splice(i, 1);
+  }
+
+  if (!state.stageActive || state.pausedForQuiz || state.gameEnded) return;
+
+  if (state.spawnQueue > 0) {
+    state.spawnTimer += dt;
+    if (state.spawnTimer >= 24) {
+      state.spawnTimer = 0;
+      state.spawnQueue -= 1;
+      const startPt = ROUTES[state.routeIdx].pts[0];
+      const baseHp = Math.round(36 * Math.pow(1.045, state.stage - 1));
+      const isMilestone = (state.spawnQueue === 0 && state.stage % 5 === 0);
+      const hp = isMilestone ? baseHp * 4.2 : baseHp;
+      const kind = isMilestone ? "boss" : (state.stage % 3 === 0 ? "fast" : (state.stage % 4 === 0 ? "tank" : "normal"));
+      const spdMul = kind === "fast" ? 1.28 : (kind === "tank" ? 0.85 : 1);
+      const hpMul  = kind === "tank" ? 1.45 : (kind === "fast" ? 0.82 : 1);
+
+      state.enemies.push({
+        x: startPt[0], y: startPt[1],
+        hp: Math.round(hp * hpMul), maxHp: Math.round(hp * hpMul),
+        spd: (1.15 + state.stage * 0.008) * spdMul,
+        reward: Math.round(6 + state.stage * 0.35) + (isMilestone ? 20 : 0),
+        wp: 1,
+        angle: 0,
+        slowTimer: 0,
+        hitFlash: 0,
+        milestone: isMilestone,
+        kind: kind
+      });
+    }
+  } else if (state.enemies.length === 0) {
+    state.stageActive = false;
+    const bonus = Math.round(15 + state.stage * 0.8);
+    state.points += bonus;
+    addFloatText(380, 240, `階段完成 +${bonus} 元`, "#facc15");
+    updateUI();
+
+    if (state.stage >= state.maxStage) {
+      completeAllStages();
+      return;
+    }
+
+    if (state.stage % 5 === 0) {
+      openPerkSelection();
+    } else if (state.stage % 2 === 0) {
+      triggerStageQuiz();
+    } else if (state.autoNext) {
+      launchNextStage();
+    }
+    return;
+  }
+
+  const pts = ROUTES[state.routeIdx].pts;
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const en = state.enemies[i];
+    if (en.hitFlash > 0) en.hitFlash = Math.max(0, en.hitFlash - dt);
+    const target = pts[en.wp];
+    const dx = target[0] - en.x;
+    const dy = target[1] - en.y;
+    const dist = Math.hypot(dx, dy);
+    en.angle = Math.atan2(dy, dx);
+
+    let moveSpd = en.spd * dt;
+    if (en.slowTimer > 0) {
+      en.slowTimer -= dt;
+      moveSpd *= 0.5;
+    }
+
+    if (dist <= moveSpd) {
+      en.x = target[0];
+      en.y = target[1];
+      en.wp += 1;
+      if (en.wp >= pts.length) {
+        state.enemies.splice(i, 1);
+        state.hp -= 1;
+        state.shake = 7;
+        spawnBurst(en.x, en.y, "#f43f5e", 16);
+        if (state.hp <= 0) {
+          if (state.points >= 50) {
+            state.points -= 50;
+            state.hp = state.maxHp;
+            addFloatText(380, 220, "護盾重啟：自動扣除 50 元", "#f43f5e");
+          } else {
+            state.points = 0;
+            state.hp = 0;
+            updateUI();
+            alert("防線護盾歸零，且可用資金不足 50 元無法重啟，請重新開始課文練習！");
+            returnToMenu();
+            return;
+          }
+        }
+        updateUI();
+      }
+    } else {
+      en.x += (dx / dist) * moveSpd;
+      en.y += (dy / dist) * moveSpd;
+    }
+  }
+
+  const totalDmgMul = state.perks.dmgMul * (1 + getComboBonusPct() / 100);
+
+  state.towers.forEach(t => {
+    const u = UNITS.find(item => item.id === t.unitId);
+    const baseDmg = u.dmg * Math.pow(1.42, t.lv - 1) * totalDmgMul;
+    const rng = u.range + (t.lv - 1) * 14 + state.perks.rangeAdd;
+    if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - 0.6 * dt);
+    if (t.flash > 0) t.flash = Math.max(0, t.flash - dt);
+
+    if (u.type === "bank") {
+      t.angle += 0.03 * dt;
+      if (t.cd > 0) { t.cd -= dt; return; }
+      const gain = Math.round(u.dmg * Math.pow(1.42, t.lv - 1) * state.perks.dmgMul);
+      state.points += gain;
+      t.cd = u.cd * state.perks.cdMul;
+      state.shockwaves.push({ x: t.x, y: t.y, r: 6, maxR: 34, color: "#facc15", life: 14 });
+      addFloatText(t.x, t.y - 16, `+${gain} 元`, "#facc15");
+      updateUI();
+      return;
+    }
+
+    const inRange = state.enemies.filter(en => Math.hypot(en.x - t.x, en.y - t.y) <= rng);
+    if (inRange.length === 0) {
+      if (t.cd > 0) t.cd -= dt;
+      return;
+    }
+
+    const primary = inRange[0];
+    t.angle = Math.atan2(primary.y - t.y, primary.x - t.x);
+
+    if (t.cd > 0) {
+      t.cd -= dt;
+      return;
+    }
+
+    t.cd = u.cd * state.perks.cdMul;
+    t.recoil = 5;
+    t.flash = 4;
+
+    const isCrit = Math.random() < state.perks.critChance;
+    const finalDmg = isCrit ? baseDmg * 2 : baseDmg;
+
+    if (u.type === "single" || u.type === "slow" || u.type === "splash") {
+      // 發射帶拖尾的高速電漿彈道
+      state.projectiles.push({
+        x: t.x + Math.cos(t.angle) * 14,
+        y: t.y + Math.sin(t.angle) * 14,
+        target: primary,
+        spd: u.barrel === "railgun" ? 16 : 11,
+        dmg: finalDmg,
+        crit: isCrit,
+        kind: u.type,
+        color: u.color,
+        trail: []
+      });
+      if (u.barrel === "railgun") SFX.snipe(); else SFX.shoot();
+    } else if (u.type === "chain") {
+      let cur = primary;
+      const hit = [cur];
+      cur.hp -= finalDmg;
+      cur.hitFlash = 4;
+      state.beams.push({ x1: t.x, y1: t.y, x2: cur.x, y2: cur.y, color: u.color, width: 2.6, life: 10, jagged: true });
+      spawnBurst(cur.x, cur.y, u.color, 5);
+      for (let c = 0; c < 2; c++) {
+        const nextTarget = state.enemies.find(en => !hit.includes(en) && Math.hypot(en.x - cur.x, en.y - cur.y) <= 125);
+        if (!nextTarget) break;
+        nextTarget.hp -= finalDmg * 0.78;
+        nextTarget.hitFlash = 4;
+        state.beams.push({ x1: cur.x, y1: cur.y, x2: nextTarget.x, y2: nextTarget.y, color: u.color, width: 2.2, life: 10, jagged: true });
+        spawnBurst(nextTarget.x, nextTarget.y, u.color, 4);
+        hit.push(nextTarget);
+        cur = nextTarget;
+      }
+      SFX.shoot();
+    } else if (u.type === "nova") {
+      inRange.forEach(en => {
+        en.hp -= finalDmg;
+        en.hitFlash = 4;
+        spawnBurst(en.x, en.y, u.color, 4);
+      });
+      state.shockwaves.push({ x: t.x, y: t.y, r: 12, maxR: rng, color: u.color, life: 16 });
+      SFX.nova();
+    }
+  });
+
+  // 更新飛行電漿彈道
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const pr = state.projectiles[i];
+    pr.trail.push({ x: pr.x, y: pr.y });
+    if (pr.trail.length > 5) pr.trail.shift();
+
+    const dx = pr.target.x - pr.x;
+    const dy = pr.target.y - pr.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist <= pr.spd * dt || pr.target.hp <= 0) {
+      if (pr.target.hp > 0) {
+        if (pr.kind === "splash") {
+          state.enemies.forEach(en => {
+            if (Math.hypot(en.x - pr.target.x, en.y - pr.target.y) <= 80) {
+              en.hp -= pr.dmg;
+              en.hitFlash = 4;
+            }
+          });
+          state.shockwaves.push({ x: pr.target.x, y: pr.target.y, r: 8, maxR: 80, color: pr.color, life: 14 });
+          SFX.nova();
+        } else {
+          pr.target.hp -= pr.dmg;
+          pr.target.hitFlash = 4;
+          if (pr.kind === "slow") pr.target.slowTimer = 80;
+        }
+        if (pr.crit) addFloatText(pr.target.x, pr.target.y - 14, `暴擊 -${Math.round(pr.dmg)}`, "#facc15");
+        spawnBurst(pr.target.x, pr.target.y, pr.color, 6);
+      }
+      state.projectiles.splice(i, 1);
+    } else {
+      pr.x += (dx / dist) * pr.spd * dt;
+      pr.y += (dy / dist) * pr.spd * dt;
+    }
+  }
+
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    if (state.enemies[i].hp <= 0) {
+      const dead = state.enemies[i];
+      state.points += dead.reward;
+      spawnBurst(dead.x, dead.y, dead.milestone ? "#f43f5e" : "#00f0ff", dead.milestone ? 26 : 12);
+      if (dead.milestone) {
+        state.shockwaves.push({ x: dead.x, y: dead.y, r: 10, maxR: 70, color: "#f43f5e", life: 18 });
+        addFloatText(dead.x, dead.y - 14, `擊破首領 +${dead.reward} 元`, "#facc15");
+      }
+      state.enemies.splice(i, 1);
+      updateUI();
+    }
+  }
+
+  for (let i = state.beams.length - 1; i >= 0; i--) {
+    state.beams[i].life -= dt;
+    if (state.beams[i].life <= 0) state.beams.splice(i, 1);
+  }
+}
+
+// ============================================================================
+// 十、星際全息戰術指揮艙渲染引擎
+// ============================================================================
+function drawOctagon(x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI / 4) * i + Math.PI / 8;
+    const px = x + Math.cos(a) * r;
+    const py = y + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawBoard() {
+  ctx.save();
+  if (state.shake > 0) {
+    ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 1. 深空星塵與全息雷達同心圓背景
+  state.stars.forEach(s => {
+    ctx.fillStyle = `rgba(125, 211, 252, ${s.a})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.05)";
+  ctx.lineWidth = 1;
+  [120, 220, 320].forEach(rad => {
+    ctx.beginPath(); ctx.arc(380, 240, rad, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  // 2. 戰術甲板格線與十字錨點
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.07)";
+  for (let x = 0; x <= canvas.width; x += GRID) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y <= canvas.height; y += GRID) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  // 3. 全息雙層裝甲航道
+  const pts = ROUTES[state.routeIdx].pts;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.22)";
+  ctx.lineWidth = 36;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#0b1426";
+  ctx.lineWidth = 28;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+
+  // 全息能量流向線
+  ctx.save();
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.55)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([12, 14]);
+  ctx.lineDashOffset = -state.tick * 0.9;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+  ctx.restore();
+
+  // 起點傳送門 & 終點核心
+  const startP = pts[0];
+  const endP = pts[pts.length - 1];
+  const pulse = Math.sin(state.tick * 0.1) * 3;
+
+  ctx.strokeStyle = "rgba(244, 63, 94, 0.75)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(startP[0], startP[1], 13 + pulse, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#f43f5e";
+  ctx.beginPath(); ctx.arc(startP[0], startP[1], 8, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = "rgba(16, 185, 129, 0.75)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(endP[0], endP[1], 13 - pulse, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#10b981";
+  ctx.beginPath(); ctx.arc(endP[0], endP[1], 8, 0, Math.PI * 2); ctx.fill();
+
+  // 4. 射程圈預覽
+  if (state.inspectedTower) {
+    const it = state.inspectedTower;
+    const iu = UNITS.find(item => item.id === it.unitId);
+    const irng = iu.range + (it.lv - 1) * 14 + state.perks.rangeAdd;
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.75)";
+    ctx.fillStyle = "rgba(250, 204, 21, 0.08)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(it.x, it.y, irng, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  if (state.hoverCell && !state.pausedForQuiz && !state.gameEnded) {
+    const { gx, gy } = state.hoverCell;
+    const existing = state.towers.find(t => t.x === gx && t.y === gy);
+    const blocked = isOnPath(gx, gy);
+
+    if (existing) {
+      const u = UNITS.find(item => item.id === existing.unitId);
+      const rng = u.range + (existing.lv - 1) * 14 + state.perks.rangeAdd;
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.65)";
+      ctx.fillStyle = "rgba(0, 240, 255, 0.08)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(gx, gy, rng, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#00f0ff";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx - 18, gy - 18, 36, 36);
+    } else if (!blocked) {
+      const u = UNITS.find(item => item.id === state.selectedUnitId);
+      const rng = u.range + state.perks.rangeAdd;
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
+      ctx.fillStyle = "rgba(16, 185, 129, 0.07)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(gx, gy, rng, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx - 18, gy - 18, 36, 36);
+    } else {
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx - 18, gy - 18, 36, 36);
+    }
+  }
+
+  // 5. 精細機甲砲塔渲染
+  state.towers.forEach(t => {
+    const u = UNITS.find(item => item.id === t.unitId);
+
+    ctx.fillStyle = "#030712";
+    drawOctagon(t.x, t.y, 17);
+    ctx.fill();
+
+    ctx.strokeStyle = state.inspectedTower === t ? "#facc15" : u.color;
+    ctx.lineWidth = t.lv === 5 ? 2.5 : 1.5;
+    drawOctagon(t.x, t.y, 15.5);
+    ctx.stroke();
+
+    ctx.fillStyle = "#111c33";
+    drawOctagon(t.x, t.y, 13.5);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.rotate(t.angle);
+    const rec = t.recoil || 0;
+
+    if (u.barrel === "twin") {
+      ctx.fillStyle = u.color;
+      ctx.fillRect(2 - rec, -6, 15, 3.8);
+      ctx.fillRect(2 - rec, 2.2, 15, 3.8);
+    } else if (u.barrel === "cryo") {
+      ctx.fillStyle = u.color;
+      ctx.beginPath();
+      ctx.moveTo(4 - rec, -6); ctx.lineTo(18 - rec, 0); ctx.lineTo(4 - rec, 6);
+      ctx.closePath(); ctx.fill();
+    } else if (u.barrel === "cannon") {
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(0 - rec, -5, 16, 10);
+      ctx.fillStyle = u.color;
+      ctx.fillRect(13 - rec, -6, 5, 12);
+    } else if (u.barrel === "railgun") {
+      ctx.fillStyle = u.color;
+      ctx.fillRect(0 - rec, -3.5, 21, 7);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(4 - rec, -1, 16, 2);
+    } else if (u.barrel === "tesla" || u.barrel === "omega") {
+      ctx.strokeStyle = u.color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = u.color;
+      ctx.fillRect(4 - rec, -3, 13, 6);
+    } else if (u.barrel === "reactor" || u.barrel === "nova") {
+      ctx.strokeStyle = u.color;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-8, -8, 16, 16);
+    }
+
+    // 砲口槍焰（Muzzle Flash）
+    if (t.flash > 0 && u.barrel !== "reactor" && u.barrel !== "nova") {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(18 - rec, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = u.color;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#030712";
+    ctx.font = "900 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(t.lv, t.x, t.y + 3.5);
+  });
+
+  // 6. 敵軍機甲渲染（含受擊閃白）
+  state.enemies.forEach(en => {
+    const r = en.milestone ? 14 : 9.5;
+    ctx.save();
+    ctx.translate(en.x, en.y);
+    ctx.rotate(en.angle);
+
+    const baseColor = en.slowTimer > 0 ? "#2dd4bf" : (en.milestone ? "#f43f5e" : (en.kind === "fast" ? "#38bdf8" : (en.kind === "tank" ? "#facc15" : "#e2e8f0")));
+    ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : baseColor;
+    ctx.strokeStyle = "#030712";
+    ctx.lineWidth = 2;
+
+    if (en.kind === "fast") {
+      ctx.beginPath();
+      ctx.moveTo(r + 2, 0); ctx.lineTo(-r, -r * 0.85); ctx.lineTo(-r * 0.5, 0); ctx.lineTo(-r, r * 0.85);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (en.kind === "tank" || en.milestone) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(r + 1, 0); ctx.lineTo(0, -r * 0.85); ctx.lineTo(-r, 0); ctx.lineTo(0, r * 0.85);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    const bw = en.milestone ? 32 : 22;
+    ctx.fillStyle = "#090d16";
+    ctx.fillRect(en.x - bw / 2, en.y - r - 8, bw, 4);
+    ctx.fillStyle = en.milestone ? "#f43f5e" : "#10b981";
+    ctx.fillRect(en.x - bw / 2, en.y - r - 8, bw * Math.max(0, en.hp / en.maxHp), 4);
+  });
+
+  // 7. 飛行電漿彈道與拖尾
+  state.projectiles.forEach(pr => {
+    if (pr.trail.length > 1) {
+      ctx.strokeStyle = pr.color;
+      ctx.lineWidth = pr.crit ? 3.5 : 2;
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(pr.trail[0].x, pr.trail[0].y);
+      for (let i = 1; i < pr.trail.length; i++) ctx.lineTo(pr.trail[i].x, pr.trail[i].y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(pr.x, pr.y, pr.crit ? 3.8 : 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 8. 閃電光束
+  state.beams.forEach(b => {
+    ctx.save();
+    ctx.strokeStyle = b.color;
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = b.width || 2.5;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    if (b.jagged) {
+      const mx = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 16;
+      const my = (b.y1 + b.y2) / 2 + (Math.random() - 0.5) * 16;
+      ctx.lineTo(mx, my);
+    }
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // 9. 衛星軌道天基雷射光柱
+  state.orbitals.forEach(ob => {
+    const alpha = Math.max(0, ob.life / 22);
+    const w = 28 * alpha;
+    ctx.save();
+    const grad = ctx.createLinearGradient(ob.x - w, 0, ob.x + w, 0);
+    grad.addColorStop(0, "rgba(0, 240, 255, 0)");
+    grad.addColorStop(0.5, `rgba(0, 240, 255, ${alpha * 0.95})`);
+    grad.addColorStop(1, "rgba(0, 240, 255, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(ob.x - w, 0, w * 2, ob.y);
+
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.fillRect(ob.x - w * 0.25, 0, w * 0.5, ob.y);
+    ctx.restore();
+  });
+
+  // 10. 衝擊波擴散環與火花粒子
+  state.shockwaves.forEach(sw => {
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = Math.max(0, sw.life / 18);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  state.particles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, p.life / 24);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  state.floats.forEach(f => {
+    ctx.fillStyle = f.color;
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(f.text, f.x, f.y);
+  });
+
+  ctx.restore();
+}
+
+function mainLoop() {
+  if (!state.gameEnded) {
+    for (let s = 0; s < state.speed; s++) {
+      stepSimulation(1);
+    }
+    if (document.getElementById("practice-screen").style.display === "block") {
+      drawBoard();
+    }
+  }
+  requestAnimationFrame(mainLoop);
+}
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
