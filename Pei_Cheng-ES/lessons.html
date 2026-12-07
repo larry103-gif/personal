@@ -536,7 +536,7 @@
     <div class="quiz-options" id="quiz-options"></div>
     <div class="explain-box" id="quiz-explain"></div>
     <div style="text-align: right;">
-      <button class="btn btn-holo" style="background:#0284c7;" id="btn-continue-practice" style="display: none;" onclick="closeQuizModal()">確認詳解並繼續</button>
+      <button class="btn btn-holo" style="background:#0284c7; display: none;" id="btn-continue-practice" onclick="closeQuizModal()">確認詳解並繼續</button>
     </div>
   </div>
 </div>
@@ -897,7 +897,7 @@ const RAW_QUESTIONS = [
   [12,"mc","easy","下列詞語中，哪一個的意思是「形容枯燥無味、沒有一點興趣或生氣」？",["索然無味","恍然大悟","全神貫注","心灰意冷"],0,"「索然無味」指毫無趣味，課文中用來形容主角起初看待現實世界的沉悶心情。"],
   [12,"mc","easy","「恍然大悟」的意思是什麼？",["一下子完全明白、醒悟過來","感到非常害怕與驚慌","假裝什麼事都不知道","迷迷糊糊睡著了"],0,"「恍然大悟」形容猛然醒悟，主角看到橘子飛向男孩們時，立刻明白了整件事的來龍去脈。"],
   [12,"tf","easy","【是非題】課文中描寫女孩的外貌：「乾枯的頭髮盤成一個髮髻，一道道乾裂的痕跡在紅色臉頰上，那雙手滿是凍瘡」，這顯示女孩出身貧寒、生活非常辛苦。",["○ 正確","✕ 錯誤"],0,"正確。這些外貌細節暗示了女孩是窮苦人家出身，正要離鄉背井去外地做工貼補家用。"],
-  [12,"mc","easy","下列生字與讀音的配對，哪一個是「正確」的？",["「木屐」：ㄐㄧ","「髮髻」：ㄐㄧˋ","「岔」路：ㄔㄚˋ","以上三個讀音全部正確"],3,"「屐」讀「ㄐㄧ」，「髻」讀「ㄐㄧˋ」，「岔」讀「ㄔㄚˋ」，三者讀音皆完全正確。"],
+  [12,"mc","easy","下列生字與讀音的配對，哪一個是「正確」的？",["「木屐」：ㄐㄧ","「髮髻」：ㄐㄧˇ","「岔」路：ㄘㄚˋ","「包袱」：ㄈㄨˇ"],0,"「木屐」的「屐」讀作「ㄐㄧ」；「髮髻」的「髻」讀「ㄐㄧˋ」；「岔」路讀「ㄔㄚˋ」；「包袱」的「袱」讀輕聲「˙ㄈㄨ」。"],
   [12,"mc","easy","「我冷眼旁觀著」中的「冷眼旁觀」是什麼意思？",["用冷靜、漠不關心的態度在旁邊觀看，不參與也不幫忙","眼睛因為天氣太冷而流眼淚","非常熱情地上前幫忙","生氣地瞪著對方"],0,"「冷眼旁觀」刻畫了主角一開始對女孩的漠然與疏離態度。"],
   [12,"tf","easy","【是非題】女孩離鄉去外地工作，在臨行前還不忘在懷裡珍藏幾顆橘子，在火車經過家鄉岔路時扔給來送行的弟弟們，展現了深厚的姐弟親情。",["○ 正確","✕ 錯誤"],0,"正確。在寒冬貧困中，幾顆橘子就是姐弟之間最珍貴、最溫暖的心意。"],
   [12,"mc","easy","課文開頭寫「腦中卻擠滿了說不出的疲倦，就像這即將落雪的天空，那樣的沉鬱」，這句話運用了哪一種修辭？",["譬喻（明喻）","設問","誇飾","頂真"],0,"用「就像」把內心的疲倦比喻成即將落雪的沉鬱天空，屬於明喻，奠定了文章前半段壓抑的基調。"],
@@ -1311,14 +1311,13 @@ function launchNextStage() {
 }
 
 // ============================================================================
-// 七、每 2 階段隨堂測驗 + 答對觸發「衛星軌道雷射支援」
+// 七、每 2 階段隨堂測驗（含選擇題選項自動隨機洗牌）+ 衛星軌道雷射支援
 // ============================================================================
 function triggerOrbitalStrike() {
   SFX.orbital();
   state.shake = 12;
   const strikeDamage = Math.round((85 + state.stage * 18) * state.perks.dmgMul);
 
-  // 如果場上沒敵人，就轟擊路徑中央製造視覺震撼
   const targets = state.enemies.length > 0
     ? state.enemies.slice(0, 3)
     : [{ x: 380, y: 240, dummy: true }];
@@ -1340,7 +1339,19 @@ function triggerOrbitalStrike() {
 
 function triggerStageQuiz() {
   state.pausedForQuiz = true;
-  const q = drawNextQuestion();
+  const rawQ = drawNextQuestion();
+
+  // 複製題目並針對選擇題（mc）進行選項順序隨機洗牌，是非題（tf）維持「○ 正確 / ✕ 錯誤」固定順序
+  const q = { ...rawQ, opts: [...rawQ.opts] };
+  if (q.type === "mc") {
+    const paired = q.opts.map((text, idx) => ({ text, isCorrect: idx === rawQ.ans }));
+    for (let i = paired.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [paired[i], paired[j]] = [paired[j], paired[i]];
+    }
+    q.opts = paired.map(p => p.text);
+    q.ans = paired.findIndex(p => p.isCorrect);
+  }
   state.currentQuiz = q;
 
   const bonus = state.perks.quizGoldBonus;
@@ -1432,7 +1443,7 @@ function closeQuizModal() {
   }
 }
 
-// 每 10 階段（5 的偶數倍，或每 5 階段）開啟戰術晶片三選一
+// 每 5 階段開啟戰術晶片三選一
 function openPerkSelection() {
   state.pausedForQuiz = true;
   const shuffled = [...PERKS].sort(() => Math.random() - 0.5).slice(0, 3);
@@ -1765,7 +1776,6 @@ function stepSimulation(dt) {
     const finalDmg = isCrit ? baseDmg * 2 : baseDmg;
 
     if (u.type === "single" || u.type === "slow" || u.type === "splash") {
-      // 發射帶拖尾的高速電漿彈道
       state.projectiles.push({
         x: t.x + Math.cos(t.angle) * 14,
         y: t.y + Math.sin(t.angle) * 14,
@@ -1899,7 +1909,7 @@ function drawBoard() {
     ctx.beginPath(); ctx.arc(380, 240, rad, 0, Math.PI * 2); ctx.stroke();
   });
 
-  // 2. 戰術甲板格線與十字錨點
+  // 2. 戰術甲板格線
   ctx.strokeStyle = "rgba(0, 240, 255, 0.07)";
   for (let x = 0; x <= canvas.width; x += GRID) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
@@ -2052,7 +2062,6 @@ function drawBoard() {
       ctx.strokeRect(-8, -8, 16, 16);
     }
 
-    // 砲口槍焰（Muzzle Flash）
     if (t.flash > 0 && u.barrel !== "reactor" && u.barrel !== "nova") {
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
