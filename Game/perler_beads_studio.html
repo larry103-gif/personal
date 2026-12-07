@@ -890,6 +890,7 @@
             lastCell: null,
             isIroned: false,
             ironRewardedThisBoard: false,
+            templateRewardedThisBoard: false,
             history: [],
             redoStack: [],
             templateIndex: 0,
@@ -1360,6 +1361,7 @@
             state.mode = mode;
             state.isIroned = false;
             state.ironRewardedThisBoard = false;
+            state.templateRewardedThisBoard = false;
             state.challengeCompleted = false;
             clearInterval(state.timerInterval);
 
@@ -1442,9 +1444,9 @@
             state.redoStack = [];
             state.isIroned = false;
             state.ironRewardedThisBoard = false;
-            updateUndoRedoButtons();
-            updateStats();
-            updateIronUI();
+            state.templateRewardedThisBoard = false;
+            state.challengeCompleted = false;
+            updateTemplateSubmitBtnUI();
         }
 
         function changeGridSize(newSize) {
@@ -1906,13 +1908,33 @@
         }
 
         /* -------------------- 圖案臨摹驗收與限時挑戰手動結算 -------------------- */
+        function updateTemplateSubmitBtnUI() {
+            const btn = document.getElementById('submitTemplateBtn');
+            if (!btn) return;
+            if (state.templateRewardedThisBoard) {
+                btn.disabled = true;
+                btn.className = 'bead-btn bg-stone-400 text-white px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-sm';
+                btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> 已領取本局 EXP';
+            } else {
+                btn.disabled = false;
+                btn.className = 'bead-btn bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-sm';
+                btn.innerHTML = '<i class="fa-solid fa-award"></i> 驗收領取 EXP';
+            }
+        }
+
         function finishTemplateNow() {
             if (state.mode !== 'template') return;
+            if (state.templateRewardedThisBoard) {
+                showToast('本張圖稿已經領取過經驗值囉！請切換下一張圖稿繼續挑戰', 'fa-circle-check text-amber-300');
+                return;
+            }
             const metrics = calculateAccuracyMetrics();
             if (metrics.accuracy < 60) {
                 showToast(`目前完成度 ${metrics.accuracy}%，至少需達 60% 才能驗收領取 EXP 喔！`, 'fa-circle-info text-sky-300');
                 return;
             }
+            state.templateRewardedThisBoard = true;
+            updateTemplateSubmitBtnUI();
             const expGain = metrics.isPerfect ? 65 : Math.max(25, Math.round(metrics.accuracy * 0.5));
             addPlayerExp(expGain, `圖案臨摹驗收通過 (${metrics.accuracy}%)`);
             if (!state.isIroned) {
