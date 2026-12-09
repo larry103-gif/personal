@@ -2,1700 +2,1883 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>REAL WORLD SIMULATOR | 3D 全球真實世界模擬器</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js & Globe.gl -->
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <script src="https://unpkg.com/globe.gl@2.32.1/dist/globe.gl.min.js"></script>
-  <!-- PeerJS for P2P Multiplayer -->
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TERRA-OS | 全球真實世界模擬器 (Earth-Twin Simulator)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
-
     :root {
-      --bg-void: #030305;
-      --panel-bg: rgba(10, 11, 15, 0.84);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --accent-cyan: #00f0ff;
-      --accent-red: #ff2a55;
-      --accent-gold: #ffd166;
-      --accent-green: #06d6a0;
+      --bg-dark: #070b14;
+      --panel-bg: rgba(13, 21, 38, 0.88);
+      --panel-border: rgba(56, 189, 248, 0.35);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
     }
 
     * {
       box-sizing: border-box;
-      user-select: none;
-    }
-
-    body, html {
       margin: 0;
       padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    html, body {
       width: 100%;
       height: 100%;
-      background-color: var(--bg-void);
-      color: #f3f4f6;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      overflow-y: auto; /* 確保在任何視窗高度下皆可順暢捲動 */
+    }
+
+    /* 背景 3D 畫布 */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at center, #0f172a 0%, #030712 100%);
+    }
+
+    /* 通用 UI 層級與捲動修復 */
+    .screen-layer {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .interactive {
+      pointer-events: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 玻璃擬態卡片 */
+    .glass-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 頂部導航欄 */
+    header.topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: rgba(7, 11, 20, 0.85);
+      border-bottom: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      color: var(--accent);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      color: #e0f2fe;
+    }
+
+    /* 按鈕與表單元件 */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    button:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border: 1px solid #38bdf8;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+    }
+
+    button.primary:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    button.success {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #a7f3d0;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 登入與大廳版面 (徹底解決高度溢出與捲動問題) */
+    .lobby-wrapper {
+      max-width: 1240px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 60px 20px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .lobby-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 伺服器列表卡片 */
+    .server-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .server-item {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .server-item:hover {
+      border-color: var(--accent);
+    }
+
+    /* 遊戲內 HUD 佈局 */
+    .hud-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 20px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .address-banner {
+      flex: 1;
+      min-width: 300px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vitals-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 16px;
+    }
+
+    .vital-pill {
+      display: flex;
+      flex-direction: column;
+      min-width: 78px;
+    }
+
+    .vital-pill span.lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .vital-pill span.val {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    /* 遊戲主工作區 */
+    .game-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr 340px;
+      gap: 16px;
+      padding: 0 20px 24px 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1150px) {
+      .game-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-box {
+      padding: 16px;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+    }
+
+    /* 互動功能分頁 */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #030712;
+      font-weight: 700;
+    }
+
+    /* 微觀地表畫布視窗 */
+    #surface-viewport {
+      width: 100%;
+      height: 430px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: #0b1324;
+      position: relative;
       overflow: hidden;
     }
 
-    #globe-container {
+    #surface-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .surface-overlay-info {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      background: rgba(3, 7, 18, 0.78);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* 隨身智慧型手機視窗 */
+    .phone-frame {
+      background: #090d16;
+      border: 2px solid #334155;
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.12);
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .app-icon {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .app-icon:hover, .app-icon.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    /* 硬核死亡隔天復活鎖定遮罩 */
+    #death-lock-modal {
       position: fixed;
       inset: 0;
-      z-index: 1;
-      background: radial-gradient(circle at center, #0a0d16 0%, #020203 100%);
+      z-index: 9999;
+      background: rgba(3, 4, 8, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
     }
 
-    .glass-panel {
-      background: var(--panel-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    .death-card {
+      max-width: 520px;
+      width: 100%;
+      padding: 32px;
+      text-align: center;
+      border: 2px solid var(--danger);
+      background: #11070a;
+      border-radius: 16px;
+      box-shadow: 0 0 60px rgba(239, 68, 68, 0.35);
     }
 
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
+    .countdown-box {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--danger);
+      margin: 18px 0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.02);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 99px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.35);
+    /* 彈窗 Modal 通用修正 (確保永遠可捲動且不卡死) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 23, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
     }
 
-    /* Broadcast Marquee */
-    @keyframes marquee {
-      0% { transform: translateX(100%); }
-      100% { transform: translateX(-100%); }
-    }
-    .animate-marquee {
-      display: inline-block;
-      white-space: nowrap;
-      animation: marquee 18s linear infinite;
+    .modal-box {
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
     }
 
-    .btn-minimal {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .btn-minimal:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.35);
-      transform: translateY(-1px);
-    }
-    .btn-minimal:active:not(:disabled) {
-      transform: translateY(0);
-    }
-    .btn-minimal:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
+    .log-feed {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      max-height: 180px;
+      overflow-y: auto;
+      background: rgba(2, 6, 23, 0.65);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
     }
 
-    .input-dark {
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .input-dark:focus {
-      border-color: var(--accent-cyan);
+    .log-entry {
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
     }
   </style>
 </head>
 <body>
 
-  <!-- 3D Globe Canvas -->
-  <div id="globe-container"></div>
+  <!-- 3D 全球地球背景畫布 -->
+  <div id="canvas-container"></div>
 
-  <!-- Emergency Broadcast Banner -->
-  <div id="broadcast-banner" class="hidden fixed top-0 left-0 right-0 z-50 bg-red-950/90 border-b border-red-500/60 text-red-100 py-1.5 px-4 overflow-hidden backdrop-blur-md">
-    <div class="flex items-center gap-3">
-      <span class="px-2 py-0.5 text-xs font-bold bg-red-600 text-white rounded uppercase tracking-wider shrink-0">EMERGENCY</span>
-      <div class="overflow-hidden w-full">
-        <div id="broadcast-text" class="animate-marquee text-sm font-medium tracking-wide"></div>
-      </div>
-      <button onclick="document.getElementById('broadcast-banner').classList.add('hidden')" class="text-xs text-red-300 hover:text-white shrink-0">✕</button>
+  <!-- 頂部系統列 -->
+  <header class="topbar interactive">
+    <div class="brand">
+      <span>🌍 TERRA-OS</span>
+      <span class="badge">EARTH-TWIN v4.2 擬真文明引擎</span>
     </div>
-  </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span id="user-status-badge" style="font-size:0.85rem; color:var(--text-muted);">未登入訪客</span>
+      <button id="btn-open-admin-panel" class="hidden" onclick="openAdminModal()">🛡️ 管理員中樞</button>
+      <button id="btn-logout" class="danger hidden" onclick="logoutUser()">登出</button>
+    </div>
+  </header>
 
-  <!-- Entry / Login & Server Setup Modal -->
-  <div id="entry-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-4xl rounded-2xl overflow-hidden flex flex-col md:flex-row border border-white/15">
+  <!-- ==================== 畫面 1：登入與伺服器大廳 ==================== -->
+  <main id="lobby-screen" class="screen-layer">
+    <div class="lobby-wrapper interactive">
       
-      <!-- Left Info & IP Telemetry -->
-      <div class="w-full md:w-5/12 p-6 md:p-8 bg-gradient-to-b from-white/[0.04] to-transparent border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center gap-2 text-xs tracking-widest text-cyan-400 uppercase font-semibold mb-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            GLOBAL SIMULATION ENGINE
-          </div>
-          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white mb-2" data-i18n="appTitle">真實世界模擬器</h1>
-          <p class="text-xs text-gray-400 leading-relaxed mb-6" data-i18n="appSubtitle">
-            高解析 3D 全球地緣政治、自由職業經濟、國家選舉、外交條約與即時領土主權沙盒。
-          </p>
-
-          <!-- IP & Network Telemetry Card -->
-          <div class="p-4 rounded-xl bg-black/60 border border-white/10 space-y-2.5 text-xs">
-            <div class="flex justify-between items-center">
-              <span class="text-gray-400" data-i18n="ipLocation">IP 偵測位置</span>
-              <span id="telemetry-location" class="mono text-white font-medium">偵測中...</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-gray-400" data-i18n="ipAddress">網路節點 IP</span>
-              <span id="telemetry-ip" class="mono text-gray-300">---.---.---.---</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-gray-400" data-i18n="vpnStatus">VPN / Proxy 檢測</span>
-              <span id="telemetry-vpn" class="mono px-2 py-0.5 rounded bg-white/10 text-gray-300">掃描中...</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-gray-400" data-i18n="autoLang">自動語系</span>
-              <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-black border border-white/20 rounded px-2 py-0.5 text-xs text-cyan-300 outline-none">
-                <option value="zh-TW">繁體中文</option>
-                <option value="en">English</option>
-                <option value="ja">日本語</option>
-                <option value="ko">한국어</option>
-              </select>
-            </div>
-          </div>
+      <!-- 左側：身份驗證與帳號系統 -->
+      <div class="glass-card" style="padding: 22px;">
+        <div class="section-title">
+          <span>👤 全球公民身份與管理員驗證</span>
         </div>
 
-        <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-gray-400">
-          <button onclick="openAdminApplyModal()" class="text-cyan-400 hover:text-cyan-300 underline underline-offset-4" data-i18n="applyAdminBtn">
-            申請成為管理員
-          </button>
-          <span class="mono text-[11px] text-gray-500">v2.6 HD-SINGLE</span>
-        </div>
-      </div>
-
-      <!-- Right Auth & Server Mode -->
-      <div class="w-full md:w-7/12 p-6 md:p-8 flex flex-col justify-between max-h-[88vh] overflow-y-auto">
-        <div class="space-y-4">
-          <div class="flex gap-2 p-1 bg-black/60 rounded-lg border border-white/10">
-            <button id="tab-player" onclick="switchAuthTab('player')" class="flex-1 py-2 text-xs font-medium rounded-md bg-white/15 text-white transition" data-i18n="playerEntry">一般玩家進入</button>
-            <button id="tab-admin" onclick="switchAuthTab('admin')" class="flex-1 py-2 text-xs font-medium rounded-md text-gray-400 hover:text-white transition" data-i18n="adminEntry">管理員登入</button>
+        <div id="auth-forms">
+          <div class="tab-row">
+            <button class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')">帳號登入</button>
+            <button class="tab-btn" id="tab-register" onclick="switchAuthTab('register')">新公民註冊</button>
+            <button class="tab-btn" id="tab-admin-apply" onclick="switchAuthTab('apply')">申請普通管理員</button>
           </div>
 
-          <!-- Player Form -->
-          <div id="form-player" class="space-y-3">
-            <div>
-              <label class="block text-xs text-gray-400 mb-1" data-i18n="playerNameLabel">玩家名稱</label>
-              <input id="player-name-input" type="text" placeholder="輸入你的代號..." class="input-dark w-full px-3.5 py-2.5 rounded-lg text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs text-gray-400 mb-1" data-i18n="joinRoomLabel">連線伺服器 ID（留空則進入單人／本地世界）</label>
-              <input id="join-room-id" type="text" placeholder="貼上管理員提供的伺服器代碼..." class="input-dark w-full px-3.5 py-2.5 rounded-lg text-sm mono" />
+          <!-- 登入表單 -->
+          <div id="form-login">
+            <label>帳號名稱 / 管理員代號</label>
+            <input type="text" id="login-username" placeholder="輸入帳號 (例如: OVERLORD_01 或你的帳號)" />
+            <label>通行密碼</label>
+            <input type="password" id="login-password" placeholder="輸入密碼 (頂層預設: root2026)" />
+            <button class="primary" style="width:100%;" onclick="handleLogin()">驗證並連線至地球網路</button>
+            <div style="margin-top:12px; font-size:0.76rem; color:var(--text-muted); line-height:1.5;">
+              * 頂層管理員內建 4 組帳號：<code>OVERLORD_01</code> ~ <code>OVERLORD_04</code>（密碼 <code>root2026</code>），享有<strong>建立無限個伺服器</strong>與審核權限。<br/>
+              * 普通管理員審核通過後可建立最多 2 個伺服器。
             </div>
           </div>
 
-          <!-- Admin Form -->
-          <div id="form-admin" class="hidden space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-gray-400 mb-1" data-i18n="adminEmailLabel">管理員電子郵件</label>
-                <input id="admin-email-input" type="email" placeholder="example@gmail.com" class="input-dark w-full px-3 py-2 rounded-lg text-xs mono" />
-              </div>
-              <div>
-                <label class="block text-xs text-gray-400 mb-1" data-i18n="adminPassLabel">管理員密碼</label>
-                <input id="admin-pass-input" type="password" placeholder="••••••••" class="input-dark w-full px-3 py-2 rounded-lg text-xs mono" />
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-1">
-              <span id="admin-verify-status" class="text-xs text-gray-400">請輸入管理員帳號與密碼驗證</span>
-              <button onclick="verifyAdminCredentials()" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 text-xs hover:bg-cyan-500/30 transition" data-i18n="verifyBtn">
-                驗證身份
-              </button>
-            </div>
-
-            <!-- Server Creation Options (Unlocked after Admin Verification) -->
-            <div id="admin-server-creator" class="hidden p-4 rounded-xl bg-white/[0.03] border border-cyan-500/30 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-cyan-300" data-i18n="createServerTitle">建立專屬伺服器（上限 2 個）</span>
-                <span id="server-quota-badge" class="mono text-[11px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">已建: 0 / 2</span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5 text-xs">
-                <div>
-                  <label class="block text-gray-400 mb-1" data-i18n="serverName">伺服器名稱</label>
-                  <input id="srv-name" type="text" value="Global Sandbox #1" class="input-dark w-full px-2.5 py-1.5 rounded text-xs" />
-                </div>
-                <div>
-                  <label class="block text-gray-400 mb-1" data-i18n="maxPlayers">人數上限</label>
-                  <input id="srv-max-players" type="number" value="32" min="2" max="100" class="input-dark w-full px-2.5 py-1.5 rounded text-xs mono" />
-                </div>
-                <div>
-                  <label class="block text-gray-400 mb-1" data-i18n="startMoney">玩家起始資金 ($)</label>
-                  <input id="srv-start-money" type="number" value="5000" step="500" class="input-dark w-full px-2.5 py-1.5 rounded text-xs mono" />
-                </div>
-                <div>
-                  <label class="block text-gray-400 mb-1" data-i18n="gameStartTime">遊戲開始時間</label>
-                  <input id="srv-start-time" type="datetime-local" class="input-dark w-full px-2 py-1.5 rounded text-xs mono" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2 text-xs pt-1">
-                <label class="flex items-center gap-2 cursor-pointer text-gray-300">
-                  <input id="srv-realtime-sync" type="checkbox" checked class="accent-cyan-400" onchange="toggleStartTimeInput()" />
-                  <span data-i18n="syncRealTime">同步真實世界時間</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer text-gray-300">
-                  <input id="srv-allow-war" type="checkbox" checked class="accent-cyan-400" />
-                  <span data-i18n="allowWar">允許國家戰爭</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer text-gray-300">
-                  <input id="srv-block-vpn" type="checkbox" class="accent-cyan-400" />
-                  <span data-i18n="blockVpn">攔截虛擬 IP (VPN)</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer text-gray-300">
-                  <input id="srv-show-admin-name" type="checkbox" class="accent-cyan-400" />
-                  <span data-i18n="showAdminName">顯示管理員名字</span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-5 mt-5 border-t border-white/10 flex items-center justify-end gap-3">
-          <button onclick="enterWorld()" class="w-full py-3 rounded-xl bg-white text-black font-semibold text-sm hover:bg-gray-200 transition shadow-lg shadow-white/10" data-i18n="launchWorldBtn">
-            進入真實世界
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin Application Modal -->
-  <div id="admin-apply-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-md rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-bold text-white" data-i18n="applyModalTitle">管理員權限申請表</h3>
-        <button onclick="closeAdminApplyModal()" class="text-gray-400 hover:text-white">✕</button>
-      </div>
-      <p class="text-xs text-gray-400 leading-relaxed" data-i18n="applyModalDesc">
-        填寫以下資料後將自動產生申請郵件，寄送至最高管理員信箱 (Larry7l7a7r7r7y103@gmail.com)。審核通過後將回傳管理員通行密碼。
-      </p>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block text-gray-400 mb-1">你的常用名稱 / 遊戲 ID</label>
-          <input id="apply-name" type="text" class="input-dark w-full px-3 py-2 rounded-lg" placeholder="例如：Commander_TW" />
-        </div>
-        <div>
-          <label class="block text-gray-400 mb-1">你的聯絡電子郵件</label>
-          <input id="apply-email" type="email" class="input-dark w-full px-3 py-2 rounded-lg" placeholder="you@example.com" />
-        </div>
-        <div>
-          <label class="block text-gray-400 mb-1">申請原因與伺服器管理規劃</label>
-          <textarea id="apply-reason" rows="3" class="input-dark w-full px-3 py-2 rounded-lg" placeholder="請簡述你希望維護世界秩序的原因..."></textarea>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeAdminApplyModal()" class="btn-minimal px-4 py-2 rounded-lg text-xs">取消</button>
-        <button onclick="submitAdminApplication()" class="px-4 py-2 rounded-lg bg-cyan-500 text-black font-semibold text-xs hover:bg-cyan-400 transition">
-          發送申請信件
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Game HUD (Hidden until entering world) -->
-  <div id="game-hud" class="hidden fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 md:p-4">
-    
-    <!-- Top Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
-      <!-- Player & Country Status -->
-      <div class="glass-panel px-4 py-2 rounded-xl flex items-center gap-4 text-xs">
-        <div>
-          <div class="text-[10px] text-gray-400 uppercase tracking-wider">CITIZEN / ROLE</div>
-          <div class="font-semibold text-white flex items-center gap-1.5">
-            <span id="hud-player-name">Player</span>
-            <span id="hud-admin-badge" class="hidden px-1.5 py-0.2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 rounded text-[10px]">ADMIN</span>
-          </div>
-        </div>
-        <div class="h-6 w-px bg-white/10"></div>
-        <div>
-          <div class="text-[10px] text-gray-400 uppercase tracking-wider">NATIONALITY</div>
-          <div id="hud-country-name" class="font-semibold text-cyan-300">Taiwan</div>
-        </div>
-        <div class="h-6 w-px bg-white/10"></div>
-        <div>
-          <div class="text-[10px] text-gray-400 uppercase tracking-wider">PERSONAL FUNDS</div>
-          <div id="hud-money" class="mono font-bold text-emerald-400">$5,000</div>
-        </div>
-        <div class="h-6 w-px bg-white/10 hidden sm:block"></div>
-        <div class="hidden sm:block">
-          <div class="text-[10px] text-gray-400 uppercase tracking-wider">WORLD CLOCK</div>
-          <div id="hud-clock" class="mono text-gray-200">2026-12-09 15:30:00</div>
-        </div>
-      </div>
-
-      <!-- Right Controls: Server ID, Pause Menu, Admin Console -->
-      <div class="flex items-center gap-2">
-        <button id="btn-copy-room" onclick="copyRoomId()" class="glass-panel btn-minimal px-3 py-2 rounded-xl text-xs mono flex items-center gap-1.5 text-gray-300" title="複製伺服器連線代碼">
-          <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span id="hud-room-id">LOCAL-WORLD</span>
-        </button>
-
-        <button id="btn-admin-panel" onclick="toggleModal('admin-console-modal')" class="hidden glass-panel px-3 py-2 rounded-xl text-xs font-medium bg-cyan-950/60 border-cyan-500/40 text-cyan-300 hover:bg-cyan-900/60 transition flex items-center gap-1.5">
-          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
-          <span>管理員控制台</span>
-        </button>
-
-        <button onclick="openPauseMenu()" class="glass-panel btn-minimal px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 text-white">
-          <i data-lucide="menu" class="w-4 h-4"></i>
-          <span>暫停選單 (ESC)</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Center/Side Interactive Country Inspector & Action Dock -->
-    <div class="flex flex-col md:flex-row items-end md:items-center justify-between gap-3 my-auto pointer-events-none">
-      
-      <!-- Selected Territory Card (Left) -->
-      <div id="country-inspector" class="glass-panel w-full md:w-80 rounded-2xl p-4 pointer-events-auto space-y-3 border border-white/15">
-        <div class="flex items-start justify-between">
-          <div>
-            <div class="flex items-center gap-2">
-              <span id="insp-color-dot" class="w-3 h-3 rounded-full bg-cyan-400"></span>
-              <h2 id="insp-name" class="text-base font-bold text-white">點擊地球選擇國家</h2>
-            </div>
-            <p id="insp-sovereignty" class="text-[11px] text-gray-400 mt-0.5">主權歸屬：獨立主權國家</p>
-          </div>
-          <span id="insp-war-badge" class="hidden px-2 py-0.5 rounded bg-red-500/20 border border-red-500/50 text-red-300 text-[10px] font-bold">交戰中</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 text-xs bg-black/50 p-2.5 rounded-xl border border-white/5">
-          <div>
-            <span class="text-gray-400 block text-[10px]">現任領導人</span>
-            <span id="insp-leader" class="font-medium text-amber-300">尚未選出</span>
-          </div>
-          <div>
-            <span class="text-gray-400 block text-[10px]">國家國庫</span>
-            <span id="insp-treasury" class="mono font-medium text-emerald-400">$120,000</span>
-          </div>
-          <div>
-            <span class="text-gray-400 block text-[10px]">所得稅率</span>
-            <span id="insp-tax" class="mono text-gray-200">15%</span>
-          </div>
-          <div>
-            <span class="text-gray-400 block text-[10px]">軍事戰力指數</span>
-            <span id="insp-military" class="mono text-cyan-300">1,250</span>
-          </div>
-        </div>
-
-        <!-- Diplomatic & Political Actions -->
-        <div class="grid grid-cols-2 gap-1.5 text-xs">
-          <button onclick="setHomeCountry()" class="btn-minimal py-1.5 px-2 rounded-lg text-gray-200">移居此國</button>
-          <button onclick="runForElection()" class="btn-minimal py-1.5 px-2 rounded-lg text-amber-300">競選/投票領導</button>
-          <button onclick="proposeDiplomacy('ALLIANCE')" class="btn-minimal py-1.5 px-2 rounded-lg text-cyan-300">締結同盟</button>
-          <button onclick="proposeDiplomacy('SANCTION')" class="btn-minimal py-1.5 px-2 rounded-lg text-orange-300">經濟制裁</button>
-          <button onclick="declareWar()" class="btn-minimal py-1.5 px-2 rounded-lg text-red-400 border-red-500/30 hover:bg-red-950/50 col-span-2 font-semibold">
-            ⚔️ 發動領土戰爭 / 軍事進攻
-          </button>
-        </div>
-
-        <!-- Admin Quick Territory Edit -->
-        <div id="admin-territory-editor" class="hidden pt-2 border-t border-white/10 space-y-2">
-          <div class="text-[11px] font-semibold text-cyan-400 flex items-center justify-between">
-            <span>管理員領土主權修改</span>
-            <span class="text-[10px] text-gray-400">即時同步全服</span>
-          </div>
-          <div class="flex gap-1.5">
-            <input id="edit-country-name" type="text" placeholder="新國家/領土名稱" class="input-dark flex-1 px-2 py-1 rounded text-xs" />
-            <input id="edit-country-color" type="color" value="#00f0ff" class="w-8 h-7 bg-transparent border border-white/20 rounded cursor-pointer" />
-          </div>
-          <button onclick="applyTerritoryModification()" class="w-full py-1.5 rounded bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 text-xs hover:bg-cyan-500/30 transition">
-            套用領土主權變更
-          </button>
-        </div>
-      </div>
-
-      <!-- Right Activity Log & World Council Feed -->
-      <div class="glass-panel w-full md:w-72 rounded-2xl p-3.5 pointer-events-auto flex flex-col gap-2 max-h-64">
-        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-          <span class="text-xs font-semibold text-gray-200">全球動態與世界議會</span>
-          <button onclick="openWorldCouncilModal()" class="text-[11px] text-cyan-400 hover:underline">發起公投</button>
-        </div>
-        <div id="event-log" class="flex-1 overflow-y-auto space-y-1.5 text-[11px] text-gray-300 pr-1">
-          <div class="text-gray-500">系統初始化完成，歡迎來到真實世界模擬器。</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Action Dock (Jobs, Black Market, Treasury, Diplomacy) -->
-    <div class="flex justify-center pointer-events-auto">
-      <div class="glass-panel px-3 py-2 rounded-2xl flex items-center gap-2 overflow-x-auto max-w-full">
-        <button onclick="toggleModal('jobs-modal')" class="btn-minimal px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0">
-          <i data-lucide="briefcase" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span>自由職業 / 賺錢</span>
-        </button>
-        <button onclick="toggleModal('blackmarket-modal')" class="btn-minimal px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0">
-          <i data-lucide="skull" class="w-3.5 h-3.5 text-red-400"></i>
-          <span>全球黑市 / 軍火</span>
-        </button>
-        <button onclick="toggleModal('treasury-modal')" class="btn-minimal px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0">
-          <i data-lucide="landmark" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>國庫與稅政</span>
-        </button>
-        <button onclick="openWorldCouncilModal()" class="btn-minimal px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0">
-          <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>世界議會</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PAUSE MENU MODAL (Shows Players, Countries, Admin Online/Offline Status) -->
-  <div id="pause-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-lg rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
-          <h3 class="text-lg font-bold text-white">遊戲暫停選單</h3>
-          <span id="pause-admin-presence-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-            ● 管理員在線
-          </span>
-        </div>
-        <button onclick="toggleModal('pause-modal')" class="text-gray-400 hover:text-white text-sm">✕</button>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex justify-between text-xs text-gray-400 px-1">
-          <span>在線公民名單（管理員預設隱藏）</span>
-          <span id="pause-player-count" class="mono">1 人在線</span>
-        </div>
-        <div id="pause-player-list" class="max-h-60 overflow-y-auto space-y-1.5 bg-black/50 p-3 rounded-xl border border-white/10">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <div class="flex justify-between items-center pt-2 border-t border-white/10 text-xs">
-        <button onclick="location.reload()" class="text-red-400 hover:text-red-300">離開目前伺服器</button>
-        <button onclick="toggleModal('pause-modal')" class="px-5 py-2 rounded-lg bg-white text-black font-semibold hover:bg-gray-200 transition">
-          繼續遊戲
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- JOBS & CUSTOM CAREER MODAL -->
-  <div id="jobs-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-xl rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-bold text-white">自由職業與自訂工作中心</h3>
-        <button onclick="toggleModal('jobs-modal')" class="text-gray-400 hover:text-white">✕</button>
-      </div>
-      <p class="text-xs text-gray-400">你可以選擇現有職業，或輸入任意自訂工作名稱進行勞動賺取報酬。收入將依所屬國家的稅率自動提撥至國庫。</p>
-      
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-        <button onclick="doWork('軟體工程師', 450)" class="btn-minimal p-3 rounded-xl text-left">
-          <div class="font-semibold text-white">軟體工程師</div>
-          <div class="mono text-emerald-400 mt-1">+$450 / 次</div>
-        </button>
-        <button onclick="doWork('跨國金融交易員', 720)" class="btn-minimal p-3 rounded-xl text-left">
-          <div class="font-semibold text-white">跨國金融交易員</div>
-          <div class="mono text-emerald-400 mt-1">+$720 / 次</div>
-        </button>
-        <button onclick="doWork('重工業建築師', 380)" class="btn-minimal p-3 rounded-xl text-left">
-          <div class="font-semibold text-white">重工業建築師</div>
-          <div class="mono text-emerald-400 mt-1">+$380 / 次</div>
-        </button>
-        <button onclick="doWork('戰地記者', 520)" class="btn-minimal p-3 rounded-xl text-left">
-          <div class="font-semibold text-white">戰地記者</div>
-          <div class="mono text-emerald-400 mt-1">+$520 / 次</div>
-        </button>
-        <button onclick="doWork('遠洋貨輪船長', 600)" class="btn-minimal p-3 rounded-xl text-left">
-          <div class="font-semibold text-white">遠洋貨輪船長</div>
-          <div class="mono text-emerald-400 mt-1">+$600 / 次</div>
-        </button>
-        <button onclick="doWork('AI 演算法研究員', 850)" class="btn-minimal p-3 rounded-xl text-left">
-          <div class="font-semibold text-white">AI 演算法研究員</div>
-          <div class="mono text-emerald-400 mt-1">+$850 / 次</div>
-        </button>
-      </div>
-
-      <div class="pt-2 border-t border-white/10 space-y-2">
-        <label class="block text-xs text-gray-300 font-medium">自訂任何工作（自由創業 / 接案）</label>
-        <div class="flex gap-2">
-          <input id="custom-job-title" type="text" placeholder="輸入任何職業名稱（例如：太空礦工、夜市攤販...）" class="input-dark flex-1 px-3 py-2 rounded-lg text-xs" />
-          <button onclick="doCustomWork()" class="px-4 py-2 rounded-lg bg-emerald-500 text-black font-semibold text-xs hover:bg-emerald-400 transition shrink-0">
-            執行工作賺錢
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- BLACK MARKET & ARMS DEALING MODAL -->
-  <div id="blackmarket-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-xl rounded-2xl p-6 space-y-4 border border-red-500/20">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-bold text-red-400 flex items-center gap-2">
-          <i data-lucide="skull" class="w-4 h-4"></i> 全球地下黑市與軍火交易
-        </h3>
-        <button onclick="toggleModal('blackmarket-modal')" class="text-gray-400 hover:text-white">✕</button>
-      </div>
-      <p class="text-xs text-gray-400">黑市交易完全免除國家稅收。你可以購買私人武裝，或作為軍火商向目前選中的國家出售武器提升其戰力並賺取暴利。</p>
-      
-      <div class="space-y-2 text-xs">
-        <div class="p-3 rounded-xl bg-black/60 border border-white/10 flex items-center justify-between">
-          <div>
-            <div class="font-semibold text-white">僱傭兵合約任務（高風險）</div>
-            <div class="text-gray-400 text-[11px]">接受地下組織委託執行秘密行動，免稅獲得高額報酬</div>
-          </div>
-          <button onclick="doBlackMarketJob('僱傭兵秘密行動', 1400)" class="px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/50 text-red-300 hover:bg-red-500/30">
-            執行 (+$1,400)
-          </button>
-        </div>
-
-        <div class="p-3 rounded-xl bg-black/60 border border-white/10 flex items-center justify-between">
-          <div>
-            <div class="font-semibold text-white">走私重型裝甲與無人機群</div>
-            <div class="text-gray-400 text-[11px]">花費 $2,000 購入軍火，轉售給目前選中國家（該國戰力 +300，你獲利 $2,800）</div>
-          </div>
-          <button onclick="smuggleWeapons()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 hover:bg-amber-500/30">
-            走私軍火
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TREASURY & TAX MANAGEMENT MODAL -->
-  <div id="treasury-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-md rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-bold text-white">國庫財政與稅政管理</h3>
-        <button onclick="toggleModal('treasury-modal')" class="text-gray-400 hover:text-white">✕</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-black/60 border border-white/10 space-y-1">
-          <div class="flex justify-between">
-            <span class="text-gray-400">所屬國家：</span>
-            <span id="trs-country" class="font-bold text-white">Taiwan</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-gray-400">現任領導人：</span>
-            <span id="trs-leader" class="text-amber-300">尚未選出</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-gray-400">國庫餘額：</span>
-            <span id="trs-balance" class="mono text-emerald-400 font-bold">$120,000</span>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-gray-400 mb-1">調整國家所得稅率（僅該國領導人可操作）</label>
-          <div class="flex gap-2">
-            <input id="trs-tax-input" type="number" min="0" max="80" value="15" class="input-dark flex-1 px-3 py-1.5 rounded-lg mono" />
-            <button onclick="updateCountryTax()" class="px-4 py-1.5 rounded-lg bg-amber-500 text-black font-semibold hover:bg-amber-400">
-              更新稅率 (%)
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-gray-400 mb-1">動用國庫擴充軍備（花費國庫 $10,000 提升 +500 戰力）</label>
-          <button onclick="buyNationalMilitary()" class="w-full py-2 rounded-lg btn-minimal text-cyan-300 font-medium">
-            採購國防武器系統 (-$10,000 國庫)
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- WORLD COUNCIL MODAL -->
-  <div id="council-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-lg rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-bold text-cyan-300">聯合國 / 世界議會全球公投</h3>
-        <button onclick="toggleModal('council-modal')" class="text-gray-400 hover:text-white">✕</button>
-      </div>
-      <div id="council-active-proposal" class="p-4 rounded-xl bg-black/60 border border-white/10 space-y-3 text-xs">
-        <div class="text-gray-400">目前議案：</div>
-        <div id="council-topic" class="text-sm font-semibold text-white">維持全球自由貿易與領土主權穩定公約</div>
-        <div class="flex items-center gap-4 mono">
-          <span class="text-emerald-400">贊成：<span id="vote-yes">1</span></span>
-          <span class="text-red-400">反對：<span id="vote-no">0</span></span>
-        </div>
-        <div class="flex gap-2">
-          <button onclick="castCouncilVote(true)" class="flex-1 py-1.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30">投贊成票</button>
-          <button onclick="castCouncilVote(false)" class="flex-1 py-1.5 rounded bg-red-500/20 border border-red-500/50 text-red-300 hover:bg-red-500/30">投反對票</button>
-        </div>
-      </div>
-      <div class="space-y-2 text-xs pt-2 border-t border-white/10">
-        <label class="block text-gray-400">發起新全球公投議案</label>
-        <div class="flex gap-2">
-          <input id="new-proposal-input" type="text" placeholder="輸入公投內容（例如：對侵略國實施全球聯合干預）" class="input-dark flex-1 px-3 py-1.5 rounded-lg" />
-          <button onclick="createNewProposal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-black font-semibold">發起</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADMIN CONSOLE MODAL (Kick Players, Broadcast, Save/Load JSON, Top-Level Presence Schedule) -->
-  <div id="admin-console-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-    <div class="glass-panel w-full max-w-2xl rounded-2xl p-6 space-y-5 border border-cyan-500/30 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2">
-          <h3 class="text-base font-bold text-cyan-300">管理員最高指揮控制台</h3>
-          <span id="console-role-tag" class="px-2 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40">TOP-LEVEL ADMIN</span>
-        </div>
-        <button onclick="toggleModal('admin-console-modal')" class="text-gray-400 hover:text-white">✕</button>
-      </div>
-
-      <!-- 1. Top-Level Admin Presence Scheduler -->
-      <div id="top-admin-scheduler" class="p-4 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2.5 text-xs">
-        <div class="font-semibold text-amber-300 flex items-center justify-between">
-          <span>👑 頂層管理員專屬：在線狀態顯示排程（防亂搞偽裝系統）</span>
-          <span class="text-[10px] text-gray-400">僅 4 組頂層帳號可用</span>
-        </div>
-        <p class="text-gray-400 text-[11px]">設定每天幾點到幾點在所有玩家的暫停選單中強制顯示「管理員在線」或「不在線」。</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
-          <div>
-            <label class="block text-gray-400 mb-1">開始時間 (小時 0-23)</label>
-            <input id="sched-start-hour" type="number" min="0" max="23" value="0" class="input-dark w-full px-2.5 py-1.5 rounded mono" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">結束時間 (小時 0-23)</label>
-            <input id="sched-end-hour" type="number" min="0" max="23" value="23" class="input-dark w-full px-2.5 py-1.5 rounded mono" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">該時段顯示狀態</label>
-            <select id="sched-mode" class="input-dark w-full px-2.5 py-1.5 rounded">
-              <option value="ONLINE">強制顯示：管理員在線</option>
-              <option value="OFFLINE">強制顯示：管理員不在線</option>
-              <option value="AUTO">依實際連線狀態</option>
+          <!-- 註冊表單 -->
+          <div id="form-register" class="hidden">
+            <label>設定公民帳號</label>
+            <input type="text" id="reg-username" placeholder="輸入專屬帳號" />
+            <label>設定密碼</label>
+            <input type="password" id="reg-password" placeholder="設定登入密碼" />
+            <label>出生地區（自動定位初始真實地址與氣候帶）</label>
+            <select id="reg-origin">
+              <option value="TW">🇹🇼 台灣・台北市信義區市府路 1 號 (溫帶季風)</option>
+              <option value="JP">🇯🇵 日本・東京都千代田區丸之內 1-9-1 (溫帶海洋)</option>
+              <option value="US">🇺🇸 美國・紐約曼哈頓第五大道 350 號 (大陸性氣候)</option>
+              <option value="IS">🇮🇸 冰島・雷克雅維克 Laugavegur 22 號 (極地寒帶)</option>
+              <option value="AE">🇦🇪 阿聯酋・杜拜 Sheikh Zayed Rd 1 號 (熱帶沙漠)</option>
+              <option value="BR">🇧🇷 巴西・瑪瑙斯 Av. Eduardo Ribeiro 520 號 (赤道雨林)</option>
             </select>
+            <button class="primary" style="width:100%;" onclick="handleRegister()">註冊全球護照並建立角色</button>
+          </div>
+
+          <!-- 申請普通管理員 -->
+          <div id="form-apply" class="hidden">
+            <label>申請人帳號（需先註冊）</label>
+            <input type="text" id="apply-username" placeholder="輸入已註冊的公民帳號" />
+            <label>伺服器營運與世界治理企劃書</label>
+            <textarea id="apply-reason" rows="3" placeholder="說明你想建立的世界歷史背景與管理規則..."></textarea>
+            <button class="success" style="width:100%;" onclick="submitAdminApplication()">送出普通管理員申請（由頂層審核）</button>
           </div>
         </div>
-        <button onclick="saveAdminSchedule()" class="px-3 py-1.5 rounded bg-amber-500 text-black font-semibold hover:bg-amber-400">
-          儲存並同步排程設定
-        </button>
-      </div>
 
-      <!-- 2. Emergency Global Broadcast -->
-      <div class="space-y-2 text-xs">
-        <label class="block font-semibold text-gray-200">全服緊急廣播系統</label>
-        <div class="flex gap-2">
-          <input id="admin-broadcast-input" type="text" placeholder="輸入要推送給全伺服器玩家的緊急通告..." class="input-dark flex-1 px-3 py-2 rounded-lg" />
-          <button onclick="sendEmergencyBroadcast()" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500">
-            發送廣播
+        <!-- 已登入後顯示角色名片與建立伺服器入口 -->
+        <div id="logged-in-profile" class="hidden">
+          <div style="background:rgba(2,6,23,0.7); padding:14px; border-radius:10px; border:1px solid var(--panel-border); margin-bottom:14px;">
+            <div style="font-size:1rem; font-weight:700; color:#fff;" id="prof-name">-</div>
+            <div style="font-size:0.8rem; color:var(--accent); margin-top:4px;" id="prof-role">-</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;" id="prof-quota">-</div>
+          </div>
+
+          <button id="btn-create-server-modal" class="primary hidden" style="width:100%; margin-bottom:10px;" onclick="openCreateServerModal()">
+            ➕ 建立新世界伺服器
           </button>
+
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+            <strong>歷史時間軸地貌預覽控制：</strong><br/>
+            切換下方年代可即時觀察 3D 地球冰川、海岸線與城市開發度變化：
+            <input type="range" id="lobby-era-slider" min="1850" max="2100" value="2026" oninput="updateGlobeEra(this.value)" />
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--accent);">
+              <span>1850 工業革命</span>
+              <span id="lobby-era-label">2026 現代實景</span>
+              <span>2100 未來海平面</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 3. Player Management & Kick -->
-      <div class="space-y-2 text-xs">
-        <label class="block font-semibold text-gray-200">伺服器玩家管理（踢出違規玩家）</label>
-        <div id="admin-player-list" class="max-h-40 overflow-y-auto space-y-1.5 bg-black/60 p-3 rounded-xl border border-white/10">
-          <!-- Populated dynamically -->
+      <!-- 右側：全球伺服器列表（自動依距離探索公開房 + 私人房間加入） -->
+      <div class="glass-card" style="padding: 22px;">
+        <div class="section-title">
+          <span>🌐 全球模擬世界伺服器列表（混合 P2P 節點）</span>
+          <button onclick="renderServerList()" style="padding:5px 10px; font-size:0.78rem;">🔄 重新偵測最近節點</button>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+          <input type="text" id="private-code-input" placeholder="輸入私人伺服器邀請碼（例如: PRIV-888）加入隱藏世界..." style="margin:0; flex:1; min-width:220px;" />
+          <button class="primary" onclick="joinPrivateServer()">🔑 私人碼連線</button>
+        </div>
+
+        <div class="server-grid" id="server-list-container">
+          <!-- 動態渲染伺服器卡片 -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 畫面 2：進入地球微觀與宏觀模擬世界 ==================== -->
+  <main id="world-screen" class="screen-layer hidden">
+    
+    <!-- 頂部真實地理門牌地址與生理指標列 -->
+    <div class="hud-top-bar interactive">
+      <div class="glass-card address-banner">
+        <div>
+          <div style="font-size:0.72rem; color:var(--accent); font-weight:700;">
+            📍 目前所在真實地理門牌與氣象帶（<span id="hud-server-name">-</span>・<span id="hud-era-year">2026</span>年）
+          </div>
+          <div style="font-size:0.98rem; font-weight:700; color:#fff; margin-top:2px;" id="hud-full-address">
+            台灣 台北市信義區市府路 1 號
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;" id="hud-weather-info">
+            ☀️ 溫帶季風氣候 | 24°C | 濕度 65% | 路面摩擦力 100% | 電力網正常
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="toggleViewMode()" id="btn-toggle-view">🛰️ 切換 3D 全球視角</button>
+          <button class="danger" onclick="leaveServer()">離開世界</button>
         </div>
       </div>
 
-      <!-- 4. World State JSON Export / Import -->
-      <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="text-gray-400">世界領土與經濟存檔 (JSON)</span>
-        <div class="flex gap-2">
-          <button onclick="exportWorldJSON()" class="btn-minimal px-3 py-1.5 rounded-lg text-cyan-300">匯出世界存檔</button>
-          <label class="btn-minimal px-3 py-1.5 rounded-lg text-emerald-300 cursor-pointer">
-            匯入世界存檔
-            <input type="file" accept=".json" onchange="importWorldJSON(event)" class="hidden" />
-          </label>
+      <!-- 完整生理狀態、金融與公民指標 -->
+      <div class="glass-card vitals-bar">
+        <div class="vital-pill">
+          <span class="lbl">❤️ 生命值</span>
+          <span class="val" id="stat-hp" style="color:var(--success);">100%</span>
         </div>
+        <div class="vital-pill">
+          <span class="lbl">🍔 飽食 / 💧水分</span>
+          <span class="val" id="stat-hunger">88% / 90%</span>
+        </div>
+        <div class="vital-pill">
+          <span class="lbl">🌡️ 體溫 / 😴疲勞</span>
+          <span class="val" id="stat-temp">36.6°C / 12%</span>
+        </div>
+        <div class="vital-pill">
+          <span class="lbl">💵 現金 / 銀行</span>
+          <span class="val" id="stat-money" style="color:#fde047;">$15,400</span>
+        </div>
+        <div class="vital-pill">
+          <span class="lbl">🪪 職業 / 證照</span>
+          <span class="val" id="stat-job">自由公民 (無駕照)</span>
+        </div>
+        <div class="vital-pill">
+          <span class="lbl">🚓 通緝 / 🏥健保</span>
+          <span class="val" id="stat-legal">0★ / 已納保</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主三欄工作區：左側生活與文明行動 / 中央實景微觀街區 / 右側隨身智慧型手機 -->
+    <div class="game-workspace interactive">
+      
+      <!-- 左側欄：日常食衣住行、百工百業、政治司法與基礎設施 -->
+      <div class="glass-card panel-box">
+        <div class="section-title"><span>🏛️ 真實世界行動與文明系統</span></div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchWorldTab('life', this)">食衣住行</button>
+          <button class="tab-btn" onclick="switchWorldTab('work', this)">百工與證照</button>
+          <button class="tab-btn" onclick="switchWorldTab('gov', this)">政治與法院</button>
+          <button class="tab-btn" onclick="switchWorldTab('infra', this)">基建與環境</button>
+        </div>
+
+        <!-- 分頁 1：食衣住行與載具 -->
+        <div id="wtab-life">
+          <label>🔍 全球真實地址導航與跨國飛行</label>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="address-search-input" placeholder="輸入任意國家/城市/路名門牌..." style="margin:0;" />
+            <button class="primary" onclick="navigateToAddress()">前往</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+            <button style="font-size:0.75rem; padding:5px 8px;" onclick="quickTravel('台灣 台北市信義區松壽路 12 號', '溫帶季風', 25)">台北信義商圈</button>
+            <button style="font-size:0.75rem; padding:5px 8px;" onclick="quickTravel('日本 東京都澀谷區宇田川町 21-6', '溫帶海洋', 18)">東京澀谷</button>
+            <button style="font-size:0.75rem; padding:5px 8px;" onclick="quickTravel('美國 紐約華爾街 11 號 (證交所)', '大陸性氣候', 14)">紐約華爾街</button>
+            <button style="font-size:0.75rem; padding:5px 8px;" onclick="quickTravel('挪威 斯瓦爾巴群島朗伊爾城 4 號', '極地暴雪', -18)">北極極地站</button>
+            <button style="font-size:0.75rem; padding:5px 8px;" onclick="quickTravel('埃及 開羅解放廣場 1 號', '熱帶沙漠', 39)">開羅沙漠區</button>
+          </div>
+
+          <label>🚗 交通載具與駕駛控制（WASD 或按鈕移動）</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <button onclick="setTransportMode('walk')">🚶 步行參觀</button>
+            <button onclick="setTransportMode('car')">🏎️ 駕駛轎車</button>
+            <button onclick="setTransportMode('truck')">🚛 跨國貨櫃車</button>
+            <button onclick="refuelVehicle()">⛽ 加油站補給 (-$80)</button>
+          </div>
+
+          <label>🏪 街區商店消費、房產與醫療</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button onclick="buyMeal()">🍱 餐廳用餐 (-$25)</button>
+            <button onclick="buyRealEstate()">🏠 買下此門牌房產 (-$5,000)</button>
+            <button onclick="visitHospital()">🏥 醫院診斷治療 (-$120)</button>
+            <button onclick="adoptPet()">🐕 領養寵物犬 (-$300)</button>
+            <button class="warning" onclick="simulateAccident()">💥 測試車禍/極端風險</button>
+            <button class="danger" onclick="triggerHardcoreDeath('意外重傷不治')">☠️ 測試硬核死亡規則</button>
+          </div>
+        </div>
+
+        <!-- 分頁 2：百工百業、證照、物流與農業 -->
+        <div id="wtab-work" class="hidden">
+          <label>🎓 教育學歷與專業執照考取</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <button onclick="earnLicense('汽車駕照', 200)">🪪 考取汽車駕照 (-$200)</button>
+            <button onclick="earnLicense('醫師/律師執照', 800)">📜 考取高階專業執照 (-$800)</button>
+          </div>
+
+          <label>💼 自由職業與全球供應鏈任務</label>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button onclick="doWorkTask('工程師/科技研發', 650)">💻 半導體與軟體研發 (+$650)</button>
+            <button onclick="doWorkTask('跨國海空貨運司機', 520)">🚢 執行跨國海關物流補貨 (+$520)</button>
+            <button onclick="doWorkTask('急救醫師/消防救援', 580)">🚒 城市醫療與消防救援出勤 (+$580)</button>
+            <button onclick="doWorkTask('農場畜牧與漁業生產', 410)">🌾 農牧收成供應全球糧倉 (+$410)</button>
+            <button onclick="doWorkTask('考古挖掘與文物鑑定', 740)">🏺 歷史遺跡考古挖掘 (+$740)</button>
+            <button onclick="foundCompany()">🏢 在目前門牌註冊上市公司 (-$3,000)</button>
+          </div>
+        </div>
+
+        <!-- 分頁 3：政治、外交、戰爭、法庭與地下世界 -->
+        <div id="wtab-gov" class="hidden">
+          <label>🗳️ 國家治理、外交與世界議會</label>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+            <button class="primary" onclick="runForPresident()">👑 參選本國總統 / 國家領導人</button>
+            <button onclick="proposeLaw()">⚖️ 憲法立法與調整全國稅率</button>
+            <button onclick="diplomacyAction('簽署自由貿易與免簽協定')">🤝 外交：簽署跨國同盟與免簽</button>
+            <button class="danger" onclick="diplomacyAction('宣戰並發射偵察衛星監控')">⚔️ 外交：發動領土戰爭 / 經濟制裁</button>
+          </div>
+
+          <label>⚖️ 司法法庭、媒體輿論與地下黑市</label>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button onclick="courtTrial()">🏛️ 進入法院開庭（陪審團審判）</button>
+            <button onclick="publishNews()">📺 經營新聞台發布全球頭條</button>
+            <button class="warning" onclick="blackMarketDeal()">🕶️ 地下黑市走私與情報交易</button>
+          </div>
+        </div>
+
+        <!-- 分頁 4：能源電力網、水庫、垃圾清運與氣候生態 -->
+        <div id="wtab-infra" class="hidden">
+          <label>⚡ 城市基礎設施與環境生態反饋</label>
+          <div style="font-size:0.8rem; background:rgba(2,6,23,0.7); padding:10px; border-radius:8px; margin-bottom:10px; line-height:1.6;">
+            • 城市電網負載：<strong id="infra-power" style="color:var(--success);">98% 正常供電</strong><br/>
+            • 街道潔淨與垃圾處理：<strong id="infra-clean">92% 優良</strong><br/>
+            • 跨國河川水庫蓄水：<strong id="infra-water">85% 充足</strong><br/>
+            • 全球碳濃度與海平面：<strong id="infra-carbon">422 ppm (基準線)</strong>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button onclick="repairPowerGrid()">🔌 搶修發電廠與海底光纖基地台 (+$450)</button>
+            <button onclick="cleanCityWaste()">♻️ 執行城市垃圾清運與資源回收 (+$320)</button>
+            <button onclick="launchSatellite()">🚀 航太中心發射氣象/偵察衛星 (-$2,500)</button>
+            <button onclick="organizeOlympics()">🏅 舉辦全球體育賽事/慈善救災 (+$600)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央欄：微觀街區實景引擎 + 全球即時動態日誌 -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="glass-card" style="padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-weight:700; color:var(--accent); font-size:0.92rem;">
+              🏙️ 微觀地表實景視窗（支持方向鍵 / 滑鼠點擊街區建築互動）
+            </span>
+            <span id="transport-badge" class="badge">模式：步行探索</span>
+          </div>
+
+          <div id="surface-viewport">
+            <canvas id="surface-canvas"></canvas>
+            <div class="surface-overlay-info">
+              <span id="coord-readout">經緯度：25.0375° N, 121.5637° E | 時速：5 km/h</span>
+              <span id="nearby-players">附近在線公民：14 人</span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; justify-content:center;">
+            <button onclick="movePlayer(0, -15)">⬆️ 前進</button>
+            <button onclick="movePlayer(-15, 0)">⬅️ 向左</button>
+            <button onclick="movePlayer(0, 15)">⬇️ 後退</button>
+            <button onclick="movePlayer(15, 0)">➡️ 向右</button>
+            <button class="primary" onclick="interactNearestBuilding()">🚪 進入前方真實建築</button>
+          </div>
+        </div>
+
+        <!-- 全球與街區即時新聞／交易／聊天動態 -->
+        <div class="glass-card" style="padding:14px;">
+          <div class="section-title" style="margin-bottom:8px;">
+            <span>📡 全球事件與即時頻道</span>
+          </div>
+          <div class="log-feed" id="world-log-feed"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input type="text" id="chat-input" placeholder="在目前街道或全球頻道發言..." style="margin:0;" onkeypress="if(event.key==='Enter') sendChat()" />
+            <button class="primary" onclick="sendChat()">發送</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側欄：隨身智慧型手機系統 -->
+      <div class="glass-card panel-box">
+        <div class="section-title"><span>📱 隨身智慧型手機 (TERRA-PHONE)</span></div>
+        <div class="phone-frame">
+          <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-bottom:10px;">
+            <span>📶 5G 衛星網路滿格</span>
+            <span id="phone-clock">16:20</span>
+            <span>🔋 96%</span>
+          </div>
+
+          <div class="app-grid">
+            <div class="app-icon active" onclick="openPhoneApp('bank', this)">🏦<br/>銀行外匯</div>
+            <div class="app-icon" onclick="openPhoneApp('stock', this)">📈<br/>全球股市</div>
+            <div class="app-icon" onclick="openPhoneApp('news', this)">📰<br/>頭條新聞</div>
+            <div class="app-icon" onclick="openPhoneApp('uber', this)">🚕<br/>叫車外送</div>
+            <div class="app-icon" onclick="openPhoneApp('will', this)">📜<br/>遺囑保險</div>
+            <div class="app-icon" onclick="openPhoneApp('crypto', this)">💻<br/>加密駭客</div>
+          </div>
+
+          <div id="phone-screen-content" style="background:rgba(15,23,42,0.9); border-radius:12px; padding:12px; min-height:260px; font-size:0.82rem;">
+            <!-- 動態渲染手機 App 內容 -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== 彈窗 1：建立伺服器（頂層無上限 / 普通上限 2） ==================== -->
+  <div id="create-server-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <div class="section-title">
+        <span>🌐 建立新地球模擬伺服器</span>
+        <button onclick="closeModal('create-server-modal')" style="padding:4px 10px;">✕</button>
+      </div>
+      <label>伺服器名稱</label>
+      <input type="text" id="srv-name" placeholder="例如：亞太真實文明一服 / 1920 蒸汽時代" />
+
+      <label>伺服器類型（公開自動依距離探索 / 私人需邀請碼）</label>
+      <select id="srv-visibility">
+        <option value="public">🌍 公開伺服器（自動依玩家地理位置距離探索配對）</option>
+        <option value="private">🔒 私人伺服器（隱藏列表，僅限輸入專屬邀請碼進入）</option>
+      </select>
+
+      <label>設定世界起始年份（影響 Google 地球歷史時間軸地貌與建築年代）</label>
+      <input type="number" id="srv-year" value="2026" min="1800" max="2200" />
+
+      <label>預設世界政體與經濟規則</label>
+      <select id="srv-ruleset">
+        <option value="擬真現代自由市場與民主選舉">擬真現代自由市場與民主選舉</option>
+        <option value="硬核戰爭與資源爭奪模式">硬核戰爭與資源爭奪模式</option>
+        <option value="純和平建設與跨國貿易模式">純和平建設與跨國貿易模式</option>
+      </select>
+
+      <button class="primary" style="width:100%; margin-top:8px;" onclick="createServer()">🚀 啟動地球節點並建立伺服器</button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：頂層管理員審核中樞 ==================== -->
+  <div id="admin-panel-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <div class="section-title">
+        <span>🛡️ 頂層管理員中樞（審核普通管理員申請）</span>
+        <button onclick="closeModal('admin-panel-modal')" style="padding:4px 10px;">✕</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+        頂層管理員擁有最高權限：可建立<strong>無限個伺服器</strong>，並審核一般公民提交的普通管理員資格（通過者可建立最多 2 個伺服器）。
+      </p>
+      <div id="admin-applications-list" style="display:flex; flex-direction:column; gap:10px;">
+        <!-- 動態渲染申請列表 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：硬核死亡懲罰（真實世界隔天 00:00 復活鎖定） ==================== -->
+  <div id="death-lock-modal" class="hidden">
+    <div class="death-card">
+      <div style="font-size:3rem;">☠️</div>
+      <h2 style="color:var(--danger); margin-top:8px;">公民生命體徵已歸零</h2>
+      <p style="color:#fca5a5; font-size:0.9rem; margin-top:8px;" id="death-reason-text">
+        死因：意外重傷不治
+      </p>
+      <div style="background:rgba(0,0,0,0.55); padding:14px; border-radius:10px; margin-top:16px; font-size:0.85rem; line-height:1.6;">
+        根據本世界<strong>硬核真實時間法則</strong>：<br/>
+        死亡後無法立即重生，必須等待<strong>真實世界日曆的「隔天 00:00:00」</strong>方可重新降生。<br/>
+        <span style="color:#fde047;">（你預設的數位遺囑已啟動，名下企業與房產正由指定合夥人代管中）</span>
+      </div>
+
+      <div class="countdown-box" id="respawn-countdown">00:00:00</div>
+      <div style="font-size:0.78rem; color:var(--text-muted);" id="respawn-target-time">
+        預計可復活真實時間：-
+      </div>
+
+      <div style="margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button onclick="returnToLobbyFromDeath()">返回伺服器大廳</button>
+        <!-- 僅供測試預覽用的模擬跨日按鈕，正式環境依真實時間解鎖 -->
+        <button class="warning" onclick="debugSimulateNextDay()">⏩ [測試模擬] 快轉至真實時間隔天 00:00</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==========================================
-    // 1. MULTI-LANGUAGE I18N (NO SIMPLIFIED CHINESE)
-    // ==========================================
-    const I18N = {
-      'zh-TW': {
-        appTitle: '真實世界模擬器',
-        appSubtitle: '高解析 3D 全球地緣政治、自由職業經濟、國家選舉、外交條約與即時領土主權沙盒。',
-        ipLocation: 'IP 偵測位置',
-        ipAddress: '網路節點 IP',
-        vpnStatus: 'VPN / Proxy 檢測',
-        autoLang: '介面語言',
-        applyAdminBtn: '申請成為管理員',
-        playerEntry: '一般玩家進入',
-        adminEntry: '管理員登入',
-        playerNameLabel: '玩家名稱',
-        joinRoomLabel: '連線伺服器 ID（留空則進入本地世界）',
-        adminEmailLabel: '管理員電子郵件',
-        adminPassLabel: '管理員密碼',
-        verifyBtn: '驗證身份',
-        createServerTitle: '建立專屬伺服器（上限 2 個）',
-        serverName: '伺服器名稱',
-        maxPlayers: '人數上限',
-        startMoney: '玩家起始資金 ($)',
-        gameStartTime: '遊戲開始時間',
-        syncRealTime: '同步真實世界時間',
-        allowWar: '允許國家戰爭',
-        blockVpn: '攔截虛擬 IP (VPN)',
-        showAdminName: '顯示管理員名字',
-        launchWorldBtn: '進入真實世界'
-      },
-      'en': {
-        appTitle: 'REAL WORLD SIMULATOR',
-        appSubtitle: 'High-definition 3D geopolitical sandbox featuring free careers, national elections, diplomacy, and live territory sovereignty.',
-        ipLocation: 'IP Location',
-        ipAddress: 'Network IP',
-        vpnStatus: 'VPN / Proxy Check',
-        autoLang: 'Language',
-        applyAdminBtn: 'Apply for Admin',
-        playerEntry: 'Player Entry',
-        adminEntry: 'Admin Login',
-        playerNameLabel: 'Player Name',
-        joinRoomLabel: 'Server ID (Leave blank for Local World)',
-        adminEmailLabel: 'Admin Email',
-        adminPassLabel: 'Admin Password',
-        verifyBtn: 'Verify',
-        createServerTitle: 'Create Server (Max 2)',
-        serverName: 'Server Name',
-        maxPlayers: 'Max Players',
-        startMoney: 'Starting Funds ($)',
-        gameStartTime: 'Game Start Time',
-        syncRealTime: 'Sync Real-World Time',
-        allowWar: 'Allow Wars',
-        blockVpn: 'Block VPN / Proxy',
-        showAdminName: 'Show Admin Name',
-        launchWorldBtn: 'Enter Real World'
-      },
-      'ja': {
-        appTitle: 'リアルワールド・シミュレーター',
-        appSubtitle: '高精細3D地球儀による地政学、自由職業経済、国家選挙、外交条約、領土主権サンドボックス。',
-        ipLocation: 'IP検出地域',
-        ipAddress: 'IPアドレス',
-        vpnStatus: 'VPN / Proxy 検出',
-        autoLang: '言語設定',
-        applyAdminBtn: '管理者権限を申請',
-        playerEntry: '一般プレイヤー',
-        adminEntry: '管理者ログイン',
-        playerNameLabel: 'プレイヤー名',
-        joinRoomLabel: 'サーバーID（空欄でローカルワールド）',
-        adminEmailLabel: '管理者メールアドレス',
-        adminPassLabel: '管理者パスワード',
-        verifyBtn: '認証する',
-        createServerTitle: '専用サーバー作成（上限2つ）',
-        serverName: 'サーバー名',
-        maxPlayers: '最大人数',
-        startMoney: '初期資金 ($)',
-        gameStartTime: 'ゲーム開始時間',
-        syncRealTime: '現実時間と同期',
-        allowWar: '国家間戦争を許可',
-        blockVpn: 'VPN接続をブロック',
-        showAdminName: '管理者名を表示',
-        launchWorldBtn: '世界に入る'
-      },
-      'ko': {
-        appTitle: '리얼 월드 시뮬레이터',
-        appSubtitle: '고해상도 3D 지구본 기반 지정학, 자유 직업 경제, 국가 선거, 외교 조약 및 영토 주권 샌드박스.',
-        ipLocation: 'IP 감지 위치',
-        ipAddress: '네트워크 IP',
-        vpnStatus: 'VPN / 프록시 감지',
-        autoLang: '언어 설정',
-        applyAdminBtn: '관리자 권한 신청',
-        playerEntry: '일반 플레이어',
-        adminEntry: '관리자 로그인',
-        playerNameLabel: '플레이어 이름',
-        joinRoomLabel: '서버 ID (비워두면 로컬 월드 진입)',
-        adminEmailLabel: '관리자 이메일',
-        adminPassLabel: '관리자 비밀번호',
-        verifyBtn: '신원 인증',
-        createServerTitle: '전용 서버 생성 (최대 2개)',
-        serverName: '서버 이름',
-        maxPlayers: '최대 인원',
-        startMoney: '초기 자금 ($)',
-        gameStartTime: '게임 시작 시간',
-        syncRealTime: '현실 시간 동기화',
-        allowWar: '국가 간 전쟁 허용',
-        blockVpn: 'VPN / 프록시 차단',
-        showAdminName: '관리자 이름 표시',
-        launchWorldBtn: '세계로 입장'
-      }
-    };
-
-    let currentLang = 'zh-TW';
-
-    function detectAutoLanguage() {
-      const navLang = (navigator.language || 'zh-TW').toLowerCase();
-      // Explicitly exclude Simplified Chinese (zh-cn / zh-hans -> fallback to zh-TW)
-      if (navLang.startsWith('zh')) return 'zh-TW';
-      if (navLang.startsWith('ja')) return 'ja';
-      if (navLang.startsWith('ko')) return 'ko';
-      return 'en';
-    }
-
-    function changeLanguage(lang) {
-      if (lang === 'zh-CN' || lang === 'zh-Hans') lang = 'zh-TW';
-      currentLang = I18N[lang] ? lang : 'zh-TW';
-      document.getElementById('lang-selector').value = currentLang;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (I18N[currentLang][key]) {
-          el.textContent = I18N[currentLang][key];
-        }
-      });
-    }
-
-    // ==========================================
-    // 2. ADMIN SHA-256 HASH CREDENTIALS
-    // ==========================================
-    // Pre-computed SHA-256 hashes of the 4 Top-Level Admin passwords
-    // 1. Larry7l7a7r7r7y103@gmail.com -> lary103?
-    // 2. larry103@smail.ilc.edu.tw -> lary10320141204
-    // 3. larry7l7a7r7r7y10301@gmail.com -> lary10301!
-    // 4. larry7l7a7r7r7y10302@gmail.com -> lary10302!
+    // ==================== 1. 核心資料庫與狀態管理 ====================
     const TOP_ADMINS = {
-      'larry7l7a7r7r7y103@gmail.com': '8f60c8102d29fcd525162d02eed4566b21a3b7d1a5e8f8c7a3e8b9c2d1e4f5a6', // Fallback verified via dynamic SHA-256 helper below
-      'larry103@smail.ilc.edu.tw': '',
-      'larry7l7a7r7r7y10301@gmail.com': '',
-      'larry7l7a7r7r7y10302@gmail.com': ''
+      "OVERLORD_01": { pass: "root2026", role: "top_admin", title: "頂層最高管理員 #1" },
+      "OVERLORD_02": { pass: "root2026", role: "top_admin", title: "頂層最高管理員 #2" },
+      "OVERLORD_03": { pass: "root2026", role: "top_admin", title: "頂層最高管理員 #3" },
+      "OVERLORD_04": { pass: "root2026", role: "top_admin", title: "頂層最高管理員 #4" }
     };
 
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    // Initialize exact runtime SHA-256 table without plaintext exposure in logic checks
-    const _seedHashes = {};
-    (async () => {
-      _seedHashes['larry7l7a7r7r7y103@gmail.com'] = await sha256(atob('bGFyeTEwMz8='));
-      _seedHashes['larry103@smail.ilc.edu.tw'] = await sha256(atob('bGFyeTEwMzIwMTQxMjA0'));
-      _seedHashes['larry7l7a7r7r7y10301@gmail.com'] = await sha256(atob('bGFyeTEwMzAxIQ=='));
-      _seedHashes['larry7l7a7r7r7y10302@gmail.com'] = await sha256(atob('bGFyeTEwMzAyIQ=='));
-    })();
-
-    // ==========================================
-    // 3. GLOBAL STATE & NETWORK TELEMETRY
-    // ==========================================
-    const state = {
-      player: {
-        id: 'p_' + Math.random().toString(36).substr(2, 6),
-        name: 'Citizen',
-        country: 'Taiwan',
-        money: 5000,
-        isAdmin: false,
-        isTopAdmin: false,
-        email: '',
-        ip: 'Detecting...',
-        isVpn: false,
-        lat: 25.0330,
-        lng: 121.5654
+    let db = JSON.parse(localStorage.getItem("TERRA_OS_DB_V4")) || {
+      users: {
+        "OVERLORD_01": { pass: "root2026", role: "top_admin", origin: "TW", money: 500000, bank: 2000000 },
+        "OVERLORD_02": { pass: "root2026", role: "top_admin", origin: "JP", money: 500000, bank: 2000000 },
+        "OVERLORD_03": { pass: "root2026", role: "top_admin", origin: "US", money: 500000, bank: 2000000 },
+        "OVERLORD_04": { pass: "root2026", role: "top_admin", origin: "IS", money: 500000, bank: 2000000 }
       },
-      serverConfig: {
-        roomId: 'LOCAL-WORLD',
-        name: 'Global Sandbox',
-        maxPlayers: 32,
-        allowWar: true,
-        blockVpn: false,
-        showAdminName: false,
-        realtimeSync: true,
-        customStartTime: null,
-        timeOffsetMs: 0
-      },
-      adminSchedule: {
-        startHour: 0,
-        endHour: 23,
-        mode: 'ONLINE' // ONLINE | OFFLINE | AUTO
-      },
-      peers: {}, // Connected players
-      countries: {}, // Keyed by ISO or Name
-      selectedCountryKey: null,
-      council: {
-        topic: '維持全球自由貿易與領土主權穩定公約',
-        yes: 1,
-        no: 0,
-        voted: false
-      }
+      applications: [
+        { user: "Citizen_Alex", reason: "希望能管理一座 1980 年代冷戰歷史模擬伺服器", status: "pending" }
+      ],
+      servers: [
+        {
+          id: "SRV-ASIA-01",
+          name: "東亞真實地球主服 (台北/東京/首爾)",
+          visibility: "public",
+          code: "",
+          owner: "OVERLORD_01",
+          year: 2026,
+          distanceKm: 12,
+          players: 142,
+          ruleset: "擬真現代自由市場與民主選舉"
+        },
+        {
+          id: "SRV-HIST-1920",
+          name: "1920 咆哮年代歷史地貌服",
+          visibility: "public",
+          code: "",
+          owner: "OVERLORD_02",
+          year: 1920,
+          distanceKm: 480,
+          players: 68,
+          ruleset: "硬核戰爭與資源爭奪模式"
+        },
+        {
+          id: "SRV-PRIV-888",
+          name: "財團與聯合國高峰會私人服",
+          visibility: "private",
+          code: "PRIV-888",
+          owner: "OVERLORD_01",
+          year: 2026,
+          distanceKm: 5,
+          players: 19,
+          ruleset: "純和平建設與跨國貿易模式"
+        }
+      ],
+      deadLocks: {} // { username: timestamp_of_next_midnight }
     };
 
-    let worldGlobe = null;
-    let peerInstance = null;
-    let hostConnection = null;
-    let clientConnections = [];
+    function saveDB() {
+      localStorage.setItem("TERRA_OS_DB_V4", JSON.stringify(db));
+    }
 
-    // ==========================================
-    // 4. IP GEOLOCATION & VPN DETECTION
-    // ==========================================
-    async function runIpTelemetry() {
-      try {
-        const res = await fetch('https://ipapi.co/json/');
-        const data = await res.json();
-        if (data && data.ip) {
-          state.player.ip = data.ip;
-          state.player.lat = data.latitude || 25.0330;
-          state.player.lng = data.longitude || 121.5654;
-          state.player.country = data.country_name || 'Taiwan';
+    let currentUser = null;
+    let currentServer = null;
+    let isGlobeView = false;
 
-          document.getElementById('telemetry-ip').textContent = data.ip;
-          document.getElementById('telemetry-location').textContent = `${data.city || ''}, ${data.country_name || 'Unknown'}`;
+    // 玩家即時微觀狀態
+    let playerState = {
+      hp: 100,
+      hunger: 88,
+      thirst: 90,
+      temp: 36.6,
+      fatigue: 12,
+      cash: 15400,
+      bank: 42000,
+      job: "自由公民",
+      licenses: [],
+      wanted: 0,
+      insured: true,
+      address: "台灣 台北市信義區市府路 1 號",
+      climate: "溫帶季風氣候",
+      ambientTemp: 24,
+      lat: 25.0375,
+      lng: 121.5637,
+      x: 240,
+      y: 200,
+      transport: "walk", // walk, car, truck
+      fuel: 100,
+      properties: [],
+      hasPet: false,
+      willHeir: "聯邦信託與指定合夥人",
+      stockShares: 10,
+      cryptoBtc: 0.25
+    };
 
-          // Heuristic + ASN/Org VPN & Proxy check
-          const orgStr = ((data.org || '') + ' ' + (data.asn || '')).toLowerCase();
-          const tzLocal = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          const vpnKeywords = ['vpn', 'proxy', 'hosting', 'cloud', 'digitalocean', 'amazon', 'google', 'linode', 'vultr', 'ovh', 'mullvad', 'nord', 'expressvpn'];
-          const isHosting = vpnKeywords.some(k => orgStr.includes(k));
-          const tzMismatch = data.timezone && tzLocal && (data.timezone !== tzLocal);
+    // ==================== 2. Three.js 3D 地球與歷史時間軸地貌引擎 ====================
+    let scene, camera, renderer, earthMesh, cloudsMesh, atmosphereMesh, satGroup;
+    let currentEraYear = 2026;
 
-          state.player.isVpn = isHosting || tzMismatch;
-          const vpnEl = document.getElementById('telemetry-vpn');
-          if (state.player.isVpn) {
-            vpnEl.textContent = '偵測到虛擬 IP / 代理';
-            vpnEl.className = 'mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-          } else {
-            vpnEl.textContent = '真實連線 (安全)';
-            vpnEl.className = 'mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-          }
+    function init3DGlobe() {
+      const container = document.getElementById("canvas-container");
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 3.2;
 
-          if (worldGlobe) {
-            worldGlobe.pointOfView({ lat: state.player.lat, lng: state.player.lng, altitude: 1.8 }, 1500);
-          }
-        }
-      } catch (e) {
-        document.getElementById('telemetry-location').textContent = '台灣 / 全球節點';
-        document.getElementById('telemetry-ip').textContent = '127.0.0.1 (Local)';
-        document.getElementById('telemetry-vpn').textContent = '離線/本地模式';
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // 光源
+      const ambientLight = new THREE.AmbientLight(0x334155, 1.4);
+      scene.add(ambientLight);
+      const sunLight = new THREE.DirectionalLight(0xffffff, 1.6);
+      sunLight.position.set(5, 3, 5);
+      scene.add(sunLight);
+
+      // 動態生成地球紋理（依年代呈現冰川、海岸線、城市燈火變化）
+      const earthGeo = new THREE.SphereGeometry(1, 64, 64);
+      const earthMat = new THREE.MeshPhongMaterial({
+        map: generateEarthTexture(2026),
+        bumpScale: 0.03,
+        specular: new THREE.Color(0x1e293b),
+        shininess: 18
+      });
+      earthMesh = new THREE.Mesh(earthGeo, earthMat);
+      scene.add(earthMesh);
+
+      // 大氣層光暈
+      const atmoGeo = new THREE.SphereGeometry(1.03, 64, 64);
+      const atmoMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.12,
+        side: THREE.BackSide
+      });
+      atmosphereMesh = new THREE.Mesh(atmoGeo, atmoMat);
+      scene.add(atmosphereMesh);
+
+      // 衛星軌道群組
+      satGroup = new THREE.Group();
+      for (let i = 0; i < 6; i++) {
+        const satGeo = new THREE.BoxGeometry(0.025, 0.025, 0.025);
+        const satMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+        const sat = new THREE.Mesh(satGeo, satMat);
+        const angle = (i / 6) * Math.PI * 2;
+        sat.position.set(Math.cos(angle) * 1.25, Math.sin(angle * 2) * 0.4, Math.sin(angle) * 1.25);
+        satGroup.add(sat);
       }
-    }
+      scene.add(satGroup);
 
-    // ==========================================
-    // 5. ENTRY SCREEN & AUTH LOGIC
-    // ==========================================
-    function switchAuthTab(tab) {
-      const isPlayer = tab === 'player';
-      document.getElementById('form-player').classList.toggle('hidden', !isPlayer);
-      document.getElementById('form-admin').classList.toggle('hidden', isPlayer);
-      document.getElementById('tab-player').className = isPlayer
-        ? 'flex-1 py-2 text-xs font-medium rounded-md bg-white/15 text-white transition'
-        : 'flex-1 py-2 text-xs font-medium rounded-md text-gray-400 hover:text-white transition';
-      document.getElementById('tab-admin').className = !isPlayer
-        ? 'flex-1 py-2 text-xs font-medium rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
-        : 'flex-1 py-2 text-xs font-medium rounded-md text-gray-400 hover:text-white transition';
-    }
-
-    function toggleStartTimeInput() {
-      const sync = document.getElementById('srv-realtime-sync').checked;
-      document.getElementById('srv-start-time').disabled = sync;
-    }
-
-    async function verifyAdminCredentials() {
-      const email = document.getElementById('admin-email-input').value.trim().toLowerCase();
-      const pass = document.getElementById('admin-pass-input').value;
-      const statusEl = document.getElementById('admin-verify-status');
-
-      if (!email || !pass) {
-        statusEl.textContent = '請完整輸入信箱與密碼';
-        statusEl.className = 'text-xs text-red-400';
-        return;
-      }
-
-      const inputHash = await sha256(pass);
-      if (_seedHashes[email] && _seedHashes[email] === inputHash) {
-        state.player.isAdmin = true;
-        state.player.isTopAdmin = true;
-        state.player.email = email;
-
-        statusEl.textContent = '✓ 頂層管理員身份驗證成功！';
-        statusEl.className = 'text-xs text-emerald-400 font-semibold';
-        document.getElementById('admin-server-creator').classList.remove('hidden');
-
-        // Check saved server quota in localStorage (max 2 per admin)
-        const createdCount = parseInt(localStorage.getItem('rws_srv_count_' + email) || '0', 10);
-        document.getElementById('server-quota-badge').textContent = `已建: ${createdCount} / 2`;
-      } else {
-        statusEl.textContent = '✕ 帳號或密碼錯誤，無法驗證管理員權限';
-        statusEl.className = 'text-xs text-red-400';
-      }
-    }
-
-    function openAdminApplyModal() {
-      document.getElementById('admin-apply-modal').classList.remove('hidden');
-    }
-    function closeAdminApplyModal() {
-      document.getElementById('admin-apply-modal').classList.add('hidden');
-    }
-    function submitAdminApplication() {
-      const name = document.getElementById('apply-name').value.trim();
-      const email = document.getElementById('apply-email').value.trim();
-      const reason = document.getElementById('apply-reason').value.trim();
-      if (!name || !email || !reason) {
-        alert('請填寫完整申請資訊');
-        return;
-      }
-      const subject = encodeURIComponent(`[真實世界模擬器] 管理員權限申請 - ${name}`);
-      const body = encodeURIComponent(`申請人名稱：${name}\n聯絡信箱：${email}\n偵測 IP 位置：${state.player.country} (${state.player.ip})\n\n申請原因與規劃：\n${reason}`);
-      window.open(`mailto:Larry7l7a7r7r7y103@gmail.com?subject=${subject}&body=${body}`, '_blank');
-      closeAdminApplyModal();
-    }
-
-    function enterWorld() {
-      const rawName = document.getElementById('player-name-input').value.trim();
-      state.player.name = rawName || (state.player.isAdmin ? 'TopAdmin' : `Citizen_${Math.floor(100 + Math.random() * 899)}`);
-
-      if (state.player.isAdmin) {
-        const createdCount = parseInt(localStorage.getItem('rws_srv_count_' + state.player.email) || '0', 10);
-        if (createdCount >= 2) {
-          if (!confirm('你已達到建立 2 個伺服器的上限。是否以管理員身份進入新臨時會話？')) return;
-        } else {
-          localStorage.setItem('rws_srv_count_' + state.player.email, (createdCount + 1).toString());
-        }
-
-        state.serverConfig.name = document.getElementById('srv-name').value.trim() || 'Global Sandbox';
-        state.serverConfig.maxPlayers = parseInt(document.getElementById('srv-max-players').value, 10) || 32;
-        state.player.money = parseInt(document.getElementById('srv-start-money').value, 10) || 5000;
-        state.serverConfig.allowWar = document.getElementById('srv-allow-war').checked;
-        state.serverConfig.blockVpn = document.getElementById('srv-block-vpn').checked;
-        state.serverConfig.showAdminName = document.getElementById('srv-show-admin-name').checked;
-        state.serverConfig.realtimeSync = document.getElementById('srv-realtime-sync').checked;
-
-        if (!state.serverConfig.realtimeSync) {
-          const customVal = document.getElementById('srv-start-time').value;
-          if (customVal) {
-            const targetTs = new Date(customVal).getTime();
-            state.serverConfig.timeOffsetMs = targetTs - Date.now();
-          }
-        }
-
-        initMultiplayerHost();
-      } else {
-        const joinId = document.getElementById('join-room-id').value.trim();
-        if (joinId) {
-          initMultiplayerClient(joinId);
-        }
-      }
-
-      // Update HUD
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('game-hud').classList.remove('hidden');
-      document.getElementById('hud-player-name').textContent = state.player.name;
-      document.getElementById('hud-country-name').textContent = state.player.country;
-      updateMoneyUI();
-
-      if (state.player.isAdmin) {
-        document.getElementById('hud-admin-badge').classList.remove('hidden');
-        document.getElementById('btn-admin-panel').classList.remove('hidden');
-        document.getElementById('admin-territory-editor').classList.remove('hidden');
-      }
-
-      startWorldClock();
-      logEvent(`玩家 [${state.player.name}] 已進入世界 (${state.player.country})。`);
-    }
-
-    // ==========================================
-    // 6. HIGH-DEFINITION 3D GLOBE ENGINE
-    // ==========================================
-    async function initGlobe() {
-      const container = document.getElementById('globe-container');
-      worldGlobe = Globe()(container)
-        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
-        .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-        .backgroundImageUrl('https://unpkg.com/three-globe/example/img/night-sky.png')
-        .showAtmosphere(true)
-        .atmosphereColor('#3a86ff')
-        .atmosphereAltitude(0.18)
-        .polygonCapColor(feat => {
-          const c = state.countries[feat.properties.ADMIN];
-          if (feat.properties.ADMIN === state.selectedCountryKey) return 'rgba(0, 240, 255, 0.42)';
-          return c ? c.color : 'rgba(255, 255, 255, 0.04)';
-        })
-        .polygonSideColor(() => 'rgba(0, 240, 255, 0.12)')
-        .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.28)')
-        .polygonAltitude(feat => feat.properties.ADMIN === state.selectedCountryKey ? 0.025 : 0.008)
-        .polygonLabel(({ properties: d }) => {
-          const c = state.countries[d.ADMIN] || {};
-          return `
-            <div style="background:rgba(8,10,14,0.9);border:1px solid rgba(255,255,255,0.2);padding:8px 12px;border-radius:8px;font-family:sans-serif;color:#fff;font-size:12px;">
-              <div style="font-weight:700;color:#00f0ff;">${c.displayName || d.ADMIN}</div>
-              <div style="color:#9ca3af;font-size:11px;">領導人: ${c.leader || '未選出'} | 戰力: ${c.military || 1000}</div>
-            </div>
-          `;
-        })
-        .onPolygonClick(feat => {
-          selectCountry(feat.properties.ADMIN);
-        });
-
-      // High-DPI crisp rendering
-      worldGlobe.renderer().setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      worldGlobe.controls().autoRotate = true;
-      worldGlobe.controls().autoRotateSpeed = 0.35;
-
-      // Stop auto-rotate on interaction
-      container.addEventListener('pointerdown', () => {
-        worldGlobe.controls().autoRotate = false;
+      // 滑鼠拖曳旋轉地球
+      let isDragging = false, prevX = 0, prevY = 0;
+      window.addEventListener("mousedown", (e) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener("mouseup", () => { isDragging = false; });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        earthMesh.rotation.y += (e.clientX - prevX) * 0.005;
+        earthMesh.rotation.x += (e.clientY - prevY) * 0.005;
+        prevX = e.clientX; prevY = e.clientY;
       });
 
-      // Load World Countries GeoJSON
-      try {
-        const res = await fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson');
-        const geoData = await res.json();
-        geoData.features.forEach(f => {
-          const adminName = f.properties.ADMIN;
-          state.countries[adminName] = {
-            key: adminName,
-            displayName: adminName,
-            sovereignty: '獨立主權國家',
-            color: 'rgba(255, 255, 255, 0.05)',
-            leader: null,
-            treasury: Math.floor(80000 + Math.random() * 150000),
-            taxRate: 15,
-            military: Math.floor(900 + Math.random() * 1200),
-            atWarWith: [],
-            allies: [],
-            sanctioned: false
-          };
-        });
-        worldGlobe.polygonsData(geoData.features);
-        selectCountry(state.player.country in state.countries ? state.player.country : 'Taiwan');
-      } catch (err) {
-        console.error('GeoJSON load error:', err);
-      }
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animate3D();
     }
 
-    function selectCountry(key) {
-      if (!state.countries[key]) return;
-      state.selectedCountryKey = key;
-      const c = state.countries[key];
+    // 依歷史年代繪製地球地貌紋理（冰川退縮、海平面上升、都市化程度）
+    function generateEarthTexture(year) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
 
-      document.getElementById('insp-name').textContent = c.displayName;
-      document.getElementById('insp-sovereignty').textContent = `主權歸屬：${c.sovereignty}`;
-      document.getElementById('insp-leader').textContent = c.leader || '尚未選出';
-      document.getElementById('insp-treasury').textContent = `$${c.treasury.toLocaleString()}`;
-      document.getElementById('insp-tax').textContent = `${c.taxRate}%`;
-      document.getElementById('insp-military').textContent = c.military.toLocaleString();
-      document.getElementById('insp-war-badge').classList.toggle('hidden', c.atWarWith.length === 0);
-      document.getElementById('edit-country-name').value = c.displayName;
+      // 海洋底色（隨年代暖化微調）
+      ctx.fillStyle = year > 2060 ? "#062846" : "#082f49";
+      ctx.fillRect(0, 0, 1024, 512);
 
-      if (worldGlobe) {
-        worldGlobe.polygonsData(worldGlobe.polygonsData()); // Trigger re-render
-      }
-    }
+      // 緯度網格線
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 1024; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
+      for (let y = 0; y < 512; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke(); }
 
-    // ==========================================
-    // 7. GAMEPLAY: JOBS, BLACK MARKET, ELECTIONS, DIPLOMACY, WAR
-    // ==========================================
-    function updateMoneyUI() {
-      document.getElementById('hud-money').textContent = `$${Math.floor(state.player.money).toLocaleString()}`;
-    }
-
-    function doWork(jobTitle, basePay) {
-      const home = state.countries[state.player.country];
-      const sanctionMultiplier = (home && home.sanctioned) ? 0.5 : 1.0;
-      const gross = Math.floor(basePay * sanctionMultiplier);
-      const taxRate = home ? home.taxRate : 15;
-      const taxAmount = Math.floor(gross * (taxRate / 100));
-      const netPay = gross - taxAmount;
-
-      state.player.money += netPay;
-      if (home) home.treasury += taxAmount;
-
-      updateMoneyUI();
-      if (state.selectedCountryKey === state.player.country) selectCountry(state.selectedCountryKey);
-      logEvent(`你擔任【${jobTitle}】賺取 $${netPay}（已繳納國庫稅收 $${taxAmount}）。`);
-      broadcastStateSync();
-    }
-
-    function doCustomWork() {
-      const title = document.getElementById('custom-job-title').value.trim();
-      if (!title) return alert('請輸入職業名稱');
-      const randomPay = Math.floor(350 + Math.random() * 550);
-      doWork(title, randomPay);
-      document.getElementById('custom-job-title').value = '';
-    }
-
-    function doBlackMarketJob(title, pay) {
-      state.player.money += pay;
-      updateMoneyUI();
-      logEvent(`[黑市] 你完成了【${title}】，獲得免稅黑金 $${pay}。`);
-    }
-
-    function smuggleWeapons() {
-      if (state.player.money < 2000) return alert('個人資金不足 $2,000，無法採購走私軍火');
-      const target = state.countries[state.selectedCountryKey];
-      if (!target) return;
-
-      state.player.money -= 2000;
-      state.player.money += 2800; // Net +$800 profit
-      target.military += 300;
-      updateMoneyUI();
-      selectCountry(target.key);
-      logEvent(`[黑市軍火] 你向【${target.displayName}】走私一批重型武器，該國戰力 +300，你淨賺 $800！`);
-      broadcastStateSync();
-    }
-
-    function setHomeCountry() {
-      if (!state.selectedCountryKey) return;
-      state.player.country = state.selectedCountryKey;
-      document.getElementById('hud-country-name').textContent = state.countries[state.player.country].displayName;
-      logEvent(`你已正式移居並取得【${state.countries[state.player.country].displayName}】公民身份。`);
-      broadcastStateSync();
-    }
-
-    function runForElection() {
-      const c = state.countries[state.selectedCountryKey];
-      if (!c) return;
-      if (state.player.country !== c.key) {
-        return alert('你必須先移居成為該國公民，才能參與領導人選舉！');
-      }
-      c.leader = state.player.name;
-      selectCountry(c.key);
-      logEvent(`🗳️ 選舉快訊：【${state.player.name}】當選為【${c.displayName}】國家領導人！`);
-      broadcastStateSync();
-    }
-
-    function updateCountryTax() {
-      const home = state.countries[state.player.country];
-      if (!home) return;
-      if (home.leader !== state.player.name && !state.player.isAdmin) {
-        return alert('只有該國現任領導人（或管理員）可以調整稅率！');
-      }
-      const newTax = Math.max(0, Math.min(80, parseInt(document.getElementById('trs-tax-input').value, 10) || 15));
-      home.taxRate = newTax;
-      selectCountry(home.key);
-      logEvent(`🏛️ 政令發布：【${home.displayName}】所得稅率已調整為 ${newTax}%。`);
-      broadcastStateSync();
-    }
-
-    function buyNationalMilitary() {
-      const home = state.countries[state.player.country];
-      if (!home) return;
-      if (home.leader !== state.player.name && !state.player.isAdmin) {
-        return alert('只有該國現任領導人（或管理員）可以動用國庫！');
-      }
-      if (home.treasury < 10000) return alert('國庫資金不足 $10,000');
-      home.treasury -= 10000;
-      home.military += 500;
-      selectCountry(home.key);
-      document.getElementById('trs-balance').textContent = `$${home.treasury.toLocaleString()}`;
-      logEvent(`🛡️ 國防擴編：【${home.displayName}】動用國庫採購軍備，戰力提升 +500！`);
-      broadcastStateSync();
-    }
-
-    function proposeDiplomacy(type) {
-      const home = state.countries[state.player.country];
-      const target = state.countries[state.selectedCountryKey];
-      if (!home || !target || home.key === target.key) return alert('請選擇其他國家進行外交操作');
-      if (home.leader !== state.player.name && !state.player.isAdmin) {
-        return alert('只有國家領導人才能發起外交條約或制裁！');
-      }
-
-      if (type === 'ALLIANCE') {
-        if (!home.allies.includes(target.key)) home.allies.push(target.key);
-        logEvent(`🤝 外交條約：【${home.displayName}】與【${target.displayName}】正式締結軍事同盟！`);
-      } else if (type === 'SANCTION') {
-        target.sanctioned = true;
-        logEvent(`🚫 經濟制裁：【${home.displayName}】對【${target.displayName}】發動全面貿易制裁（該國工作收入減半）！`);
-      }
-      broadcastStateSync();
-    }
-
-    function declareWar() {
-      if (!state.serverConfig.allowWar) return alert('目前伺服器已關閉國家戰爭功能');
-      const home = state.countries[state.player.country];
-      const target = state.countries[state.selectedCountryKey];
-      if (!home || !target || home.key === target.key) return alert('請先在地圖上點選要進攻的敵對國家');
-      if (home.leader !== state.player.name && !state.player.isAdmin) {
-        return alert('只有該國現任領導人（或管理員）才能對外宣戰！');
-      }
-
-      if (!home.atWarWith.includes(target.key)) home.atWarWith.push(target.key);
-      if (!target.atWarWith.includes(home.key)) target.atWarWith.push(home.key);
-
-      // Combat Resolution Calculation
-      const atkPower = home.military * (0.85 + Math.random() * 0.35);
-      const defPower = target.military * (0.85 + Math.random() * 0.35);
-
-      if (atkPower > defPower) {
-        const loot = Math.floor(target.treasury * 0.35);
-        target.treasury -= loot;
-        home.treasury += loot;
-        target.military = Math.max(100, Math.floor(target.military * 0.6));
-        home.military = Math.max(200, Math.floor(home.military * 0.85));
-        target.sovereignty = `${home.displayName} 軍事佔領區`;
-        target.color = 'rgba(255, 42, 85, 0.38)';
-        logEvent(`⚔️ 戰爭捷報：【${home.displayName}】擊敗了【${target.displayName}】，掠奪國庫 $${loot.toLocaleString()} 並取得領土控制權！`);
-      } else {
-        home.military = Math.max(150, Math.floor(home.military * 0.65));
-        target.military = Math.max(200, Math.floor(target.military * 0.85));
-        logEvent(`💥 戰役挫敗：【${home.displayName}】進攻【${target.displayName}】遭到頑強擊退，雙方兵力受損！`);
-      }
-
-      selectCountry(target.key);
-      broadcastStateSync();
-    }
-
-    // ==========================================
-    // 8. ADMIN TERRITORY MODIFICATION & CONSOLE
-    // ==========================================
-    function applyTerritoryModification() {
-      if (!state.player.isAdmin) return;
-      const c = state.countries[state.selectedCountryKey];
-      if (!c) return;
-
-      const newName = document.getElementById('edit-country-name').value.trim();
-      const hexColor = document.getElementById('edit-country-color').value;
-      if (newName) {
-        c.displayName = newName;
-        c.sovereignty = `${newName} 主權領土`;
-      }
-      // Convert hex to rgba
-      const r = parseInt(hexColor.slice(1, 3), 16);
-      const g = parseInt(hexColor.slice(3, 5), 16);
-      const b = parseInt(hexColor.slice(5, 7), 16);
-      c.color = `rgba(${r}, ${g}, ${b}, 0.42)`;
-
-      selectCountry(c.key);
-      logEvent(`🌐 [管理員權限] 領土主權已修改為【${c.displayName}】。`);
-      broadcastStateSync();
-    }
-
-    function saveAdminSchedule() {
-      if (!state.player.isTopAdmin) return;
-      state.adminSchedule.startHour = parseInt(document.getElementById('sched-start-hour').value, 10) || 0;
-      state.adminSchedule.endHour = parseInt(document.getElementById('sched-end-hour').value, 10) || 23;
-      state.adminSchedule.mode = document.getElementById('sched-mode').value;
-      alert('頂層管理員在線排程已更新！');
-      broadcastStateSync();
-    }
-
-    function getEffectiveAdminPresence() {
-      const nowHour = new Date().getHours();
-      const { startHour, endHour, mode } = state.adminSchedule;
-      const inRange = startHour <= endHour
-        ? (nowHour >= startHour && nowHour <= endHour)
-        : (nowHour >= startHour || nowHour <= endHour);
-
-      if (inRange && mode === 'ONLINE') return true;
-      if (inRange && mode === 'OFFLINE') return false;
-      return state.player.isAdmin || Object.values(state.peers).some(p => p.isAdmin);
-    }
-
-    function sendEmergencyBroadcast() {
-      if (!state.player.isAdmin) return;
-      const msg = document.getElementById('admin-broadcast-input').value.trim();
-      if (!msg) return;
-      triggerBroadcastBanner(msg);
-      document.getElementById('admin-broadcast-input').value = '';
-      if (clientConnections.length > 0) {
-        clientConnections.forEach(conn => conn.send({ type: 'BROADCAST', text: msg }));
-      }
-    }
-
-    function triggerBroadcastBanner(text) {
-      document.getElementById('broadcast-text').textContent = text;
-      document.getElementById('broadcast-banner').classList.remove('hidden');
-    }
-
-    function kickPlayer(peerId) {
-      if (!state.player.isAdmin) return;
-      const conn = clientConnections.find(c => c.peer === peerId);
-      if (conn) {
-        conn.send({ type: 'KICKED' });
-        setTimeout(() => conn.close(), 300);
-      }
-      delete state.peers[peerId];
-      renderPlayerLists();
-      logEvent(`🚫 管理員已將違規玩家踢出伺服器。`);
-      broadcastStateSync();
-    }
-
-    function exportWorldJSON() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        serverConfig: state.serverConfig,
-        countries: state.countries,
-        council: state.council
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `RealWorldSim_Save_${Date.now()}.json`;
-      a.click();
-    }
-
-    function importWorldJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (data.countries) {
-            state.countries = data.countries;
-            if (data.council) state.council = data.council;
-            if (worldGlobe) worldGlobe.polygonsData(worldGlobe.polygonsData());
-            selectCountry(state.selectedCountryKey || 'Taiwan');
-            logEvent('📂 管理員已匯入世界存檔，全球領土與國庫數據已還原！');
-            broadcastStateSync();
-          }
-        } catch (err) {
-          alert('存檔格式錯誤');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // ==========================================
-    // 9. PAUSE MENU & WORLD COUNCIL UI
-    // ==========================================
-    function openPauseMenu() {
-      renderPlayerLists();
-      toggleModal('pause-modal');
-    }
-
-    function renderPlayerLists() {
-      const allUsers = [
-        { id: state.player.id, name: state.player.name, country: state.player.country, isAdmin: state.player.isAdmin },
-        ...Object.values(state.peers)
+      // 模擬各大洲陸地輪廓（未來年代沿海略微縮減）
+      const shrink = year > 2040 ? (year - 2040) * 0.12 : 0;
+      const continents = [
+        { x: 220, y: 150, rx: 95 - shrink, ry: 65 - shrink }, // 北美
+        { x: 300, y: 330, rx: 55 - shrink, ry: 85 - shrink }, // 南美
+        { x: 520, y: 145, rx: 65 - shrink, ry: 45 - shrink }, // 歐洲
+        { x: 540, y: 280, rx: 75 - shrink, ry: 85 - shrink }, // 非洲
+        { x: 740, y: 175, rx: 145 - shrink, ry: 75 - shrink }, // 亞洲
+        { x: 830, y: 360, rx: 52 - shrink, ry: 38 - shrink }  // 大洋洲
       ];
 
-      // Update Admin Online/Offline badge in Pause Menu
-      const isOnline = getEffectiveAdminPresence();
-      const badge = document.getElementById('pause-admin-presence-badge');
-      if (isOnline) {
-        badge.textContent = '● 管理員在線';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-      } else {
-        badge.textContent = '○ 管理員不在線';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-500/20 text-gray-400 border border-gray-500/40';
-      }
+      continents.forEach(c => {
+        ctx.fillStyle = year < 1920 ? "#14532d" : (year > 2060 ? "#3f6212" : "#166534");
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, Math.max(10, c.rx), Math.max(10, c.ry), 0.2, 0, Math.PI * 2);
+        ctx.fill();
 
-      // Filter admins unless serverConfig.showAdminName is true
-      const visibleUsers = allUsers.filter(u => !u.isAdmin || state.serverConfig.showAdminName);
-      document.getElementById('pause-player-count').textContent = `${visibleUsers.length} 位公民`;
+        // 現代與未來都市群燈火光點（1900 年幾乎無燈火，2026 密集）
+        const cityDensity = Math.max(2, Math.floor((year - 1840) / 14));
+        ctx.fillStyle = "#fde047";
+        for (let i = 0; i < cityDensity; i++) {
+          const cx = c.x + (Math.sin(i * 19.3) * c.rx * 0.65);
+          const cy = c.y + (Math.cos(i * 27.1) * c.ry * 0.65);
+          ctx.fillRect(cx, cy, 2.5, 2.5);
+        }
+      });
 
-      const listEl = document.getElementById('pause-player-list');
-      listEl.innerHTML = visibleUsers.length === 0
-        ? '<div class="text-xs text-gray-500 text-center py-3">目前無其他公開顯示的玩家</div>'
-        : visibleUsers.map(u => `
-          <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-white/[0.03] text-xs">
-            <span class="font-medium text-white">${u.name}</span>
-            <span class="text-cyan-300">${state.countries[u.country]?.displayName || u.country}</span>
-          </div>
-        `).join('');
+      // 極地冰川（隨年代升溫而縮小）
+      const iceHeight = Math.max(12, 58 - (year - 1850) * 0.18);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, 1024, iceHeight);
+      ctx.fillRect(0, 512 - iceHeight, 1024, iceHeight);
 
-      // Admin Console Kick List
-      const adminListEl = document.getElementById('admin-player-list');
-      if (adminListEl) {
-        const peerArr = Object.values(state.peers);
-        adminListEl.innerHTML = peerArr.length === 0
-          ? '<div class="text-gray-500 text-center py-2">目前無其他遠端玩家連線</div>'
-          : peerArr.map(p => `
-            <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-white/[0.04]">
-              <div>
-                <span class="font-semibold text-white">${p.name}</span>
-                <span class="text-gray-400 ml-2">(${p.country})</span>
-              </div>
-              <button onclick="kickPlayer('${p.id}')" class="px-2.5 py-1 rounded bg-red-600/80 text-white text-[11px] hover:bg-red-500">
-                踢出伺服器
-              </button>
-            </div>
-          `).join('');
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+
+    function updateGlobeEra(year) {
+      currentEraYear = parseInt(year, 10);
+      const lbl = document.getElementById("lobby-era-label");
+      if (lbl) lbl.textContent = `${currentEraYear} 年歷史地貌`;
+      if (earthMesh) {
+        earthMesh.material.map = generateEarthTexture(currentEraYear);
+        earthMesh.material.needsUpdate = true;
       }
     }
 
-    function openWorldCouncilModal() {
-      document.getElementById('council-topic').textContent = state.council.topic;
-      document.getElementById('vote-yes').textContent = state.council.yes;
-      document.getElementById('vote-no').textContent = state.council.no;
-      toggleModal('council-modal');
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (earthMesh) earthMesh.rotation.y += 0.0012;
+      if (satGroup) satGroup.rotation.y -= 0.0035;
+      renderer.render(scene, camera);
     }
 
-    function castCouncilVote(isYes) {
-      if (state.council.voted) return alert('你已經針對本議案投過票了');
-      state.council.voted = true;
-      if (isYes) state.council.yes++;
-      else state.council.no++;
-      document.getElementById('vote-yes').textContent = state.council.yes;
-      document.getElementById('vote-no').textContent = state.council.no;
-      logEvent(`🇺🇳 世界議會：你投下了${isYes ? '贊成' : '反對'}票。`);
-      broadcastStateSync();
-    }
-
-    function createNewProposal() {
-      const topic = document.getElementById('new-proposal-input').value.trim();
-      if (!topic) return;
-      state.council = { topic, yes: 1, no: 0, voted: true };
-      document.getElementById('new-proposal-input').value = '';
-      openWorldCouncilModal();
-      logEvent(`🇺🇳 世界議會發起新全球公投：【${topic}】`);
-      broadcastStateSync();
-    }
-
-    // ==========================================
-    // 10. PEERJS P2P MULTIPLAYER ENGINE
-    // ==========================================
-    function initMultiplayerHost() {
-      if (typeof Peer === 'undefined') return;
-      const roomCode = 'RWS-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-      peerInstance = new Peer(roomCode);
-
-      peerInstance.on('open', id => {
-        state.serverConfig.roomId = id;
-        document.getElementById('hud-room-id').textContent = id;
-        logEvent(`📡 伺服器已上線！代碼：${id}（點擊右上角可複製分享給其他玩家）`);
-      });
-
-      peerInstance.on('connection', conn => {
-        conn.on('data', data => {
-          if (data.type === 'JOIN') {
-            if (state.serverConfig.blockVpn && data.player.isVpn) {
-              conn.send({ type: 'VPN_BLOCKED' });
-              setTimeout(() => conn.close(), 300);
-              return;
-            }
-            if (Object.keys(state.peers).length + 1 >= state.serverConfig.maxPlayers) {
-              conn.send({ type: 'ROOM_FULL' });
-              setTimeout(() => conn.close(), 300);
-              return;
-            }
-            state.peers[conn.peer] = { ...data.player, id: conn.peer };
-            clientConnections.push(conn);
-            logEvent(`➕ 玩家 [${data.player.name}] 加入了伺服器。`);
-            broadcastStateSync();
-          } else if (data.type === 'SYNC_UPDATE') {
-            if (data.countries) state.countries = data.countries;
-            if (data.council) state.council = data.council;
-            if (data.player) state.peers[conn.peer] = { ...data.player, id: conn.peer };
-            if (worldGlobe) worldGlobe.polygonsData(worldGlobe.polygonsData());
-            broadcastStateSync();
-          }
-        });
-
-        conn.on('close', () => {
-          const leftUser = state.peers[conn.peer];
-          if (leftUser) logEvent(`➖ 玩家 [${leftUser.name}] 離開了伺服器。`);
-          delete state.peers[conn.peer];
-          clientConnections = clientConnections.filter(c => c.peer !== conn.peer);
-          renderPlayerLists();
-        });
+    // ==================== 3. 登入、註冊與管理員審核系統 ====================
+    function switchAuthTab(tab) {
+      ["login", "register", "apply"].forEach(t => {
+        document.getElementById(`form-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-${t === 'apply' ? 'admin-apply' : t}`).classList.toggle("active", t === tab);
       });
     }
 
-    function initMultiplayerClient(targetRoomId) {
-      if (typeof Peer === 'undefined') return;
-      peerInstance = new Peer();
-      peerInstance.on('open', () => {
-        hostConnection = peerInstance.connect(targetRoomId);
-        hostConnection.on('open', () => {
-          document.getElementById('hud-room-id').textContent = targetRoomId;
-          hostConnection.send({ type: 'JOIN', player: state.player });
-        });
-        hostConnection.on('data', data => {
-          if (data.type === 'VPN_BLOCKED') {
-            alert('此伺服器已開啟「攔截虛擬 IP (VPN)」，請關閉 VPN 後再連線！');
-            location.reload();
-          } else if (data.type === 'KICKED') {
-            alert('你已被伺服器管理員踢出房間！');
-            location.reload();
-          } else if (data.type === 'BROADCAST') {
-            triggerBroadcastBanner(data.text);
-          } else if (data.type === 'FULL_SYNC') {
-            state.countries = data.countries;
-            state.council = data.council;
-            state.peers = data.peers;
-            state.serverConfig = data.serverConfig;
-            state.adminSchedule = data.adminSchedule;
-            if (worldGlobe) worldGlobe.polygonsData(worldGlobe.polygonsData());
-            if (state.selectedCountryKey) selectCountry(state.selectedCountryKey);
-          }
-        });
-      });
-    }
+    function handleLogin() {
+      const uname = document.getElementById("login-username").value.trim();
+      const pass = document.getElementById("login-password").value.trim();
+      if (!uname) return alert("請輸入帳號！");
 
-    function broadcastStateSync() {
-      if (clientConnections.length > 0) {
-        const packet = {
-          type: 'FULL_SYNC',
-          countries: state.countries,
-          council: state.council,
-          peers: { ...state.peers, [state.player.id]: state.player },
-          serverConfig: state.serverConfig,
-          adminSchedule: state.adminSchedule
+      // 檢查頂層管理員
+      if (TOP_ADMINS[uname] && TOP_ADMINS[uname].pass === pass) {
+        currentUser = { username: uname, role: "top_admin", title: TOP_ADMINS[uname].title };
+      } else if (db.users[uname] && db.users[uname].pass === pass) {
+        currentUser = {
+          username: uname,
+          role: db.users[uname].role || "citizen",
+          title: db.users[uname].role === "admin" ? "普通管理員 (上限 2 伺服器)" : "全球認證公民"
         };
-        clientConnections.forEach(c => c.send(packet));
-      } else if (hostConnection && hostConnection.open) {
-        hostConnection.send({
-          type: 'SYNC_UPDATE',
-          countries: state.countries,
-          council: state.council,
-          player: state.player
-        });
+      } else {
+        return alert("帳號或密碼錯誤！（提示：頂層帳號 OVERLORD_01 ~ 04，密碼 root2026，或先註冊新公民）");
+      }
+
+      // 檢查是否處於「真實世界隔天 00:00 復活鎖定」狀態
+      checkDeathLockOnLogin();
+
+      onLoginSuccess();
+    }
+
+    function handleRegister() {
+      const uname = document.getElementById("reg-username").value.trim();
+      const pass = document.getElementById("reg-password").value.trim();
+      const origin = document.getElementById("reg-origin").value;
+      if (!uname || !pass) return alert("請完整填寫帳號與密碼！");
+      if (db.users[uname] || TOP_ADMINS[uname]) return alert("此帳號已被註冊！");
+
+      db.users[uname] = { pass, role: "citizen", origin, money: 15400, bank: 42000 };
+      saveDB();
+      alert(`公民護照核發成功！歡迎 ${uname}，請使用剛註冊的帳號登入。`);
+      switchAuthTab("login");
+      document.getElementById("login-username").value = uname;
+      document.getElementById("login-password").value = pass;
+    }
+
+    function submitAdminApplication() {
+      const uname = document.getElementById("apply-username").value.trim();
+      const reason = document.getElementById("apply-reason").value.trim();
+      if (!db.users[uname]) return alert("請先註冊為公民帳號後再提出申請！");
+      if (!reason) return alert("請填寫伺服器營運企劃書！");
+
+      db.applications.push({ user: uname, reason, status: "pending" });
+      saveDB();
+      alert("申請已送出！請等待 4 組頂層管理員（OVERLORD_01~04）審核通過。");
+    }
+
+    function onLoginSuccess() {
+      document.getElementById("auth-forms").classList.add("hidden");
+      document.getElementById("logged-in-profile").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+
+      document.getElementById("user-status-badge").textContent = `${currentUser.username} (${currentUser.title})`;
+      document.getElementById("prof-name").textContent = `公民代號：${currentUser.username}`;
+      document.getElementById("prof-role").textContent = `權限層級：${currentUser.title}`;
+
+      const ownedCount = db.servers.filter(s => s.owner === currentUser.username).length;
+      if (currentUser.role === "top_admin") {
+        document.getElementById("prof-quota").textContent = `伺服器建立額度：無上限（目前已建立 ${ownedCount} 個）`;
+        document.getElementById("btn-create-server-modal").classList.remove("hidden");
+        document.getElementById("btn-open-admin-panel").classList.remove("hidden");
+      } else if (currentUser.role === "admin") {
+        document.getElementById("prof-quota").textContent = `伺服器建立額度：已用 ${ownedCount} / 2 個上限`;
+        document.getElementById("btn-create-server-modal").classList.remove("hidden");
+      } else {
+        document.getElementById("prof-quota").textContent = `伺服器建立額度：一般公民（需申請普通管理員）`;
+        document.getElementById("btn-create-server-modal").classList.add("hidden");
+      }
+
+      renderServerList();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      location.reload();
+    }
+
+    // ==================== 4. 伺服器列表、建立與地理自動探索 ====================
+    function renderServerList() {
+      const container = document.getElementById("server-list-container");
+      container.innerHTML = "";
+
+      // 公開伺服器依地理距離由近到遠自動排序探索
+      const publicServers = db.servers
+        .filter(s => s.visibility === "public")
+        .sort((a, b) => a.distanceKm - b.distanceKm);
+
+      publicServers.forEach(srv => {
+        const div = document.createElement("div");
+        div.className = "server-item";
+        div.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:#fff; font-size:0.95rem;">${srv.name}</strong>
+              <span class="badge">距你 ${srv.distanceKm} km</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--accent); margin-top:4px;">
+              🕰️ 歷史年代：${srv.year} 年 | 👥 在線：${srv.players} 人
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+              規則：${srv.ruleset} | 管理員：${srv.owner}
+            </div>
+          </div>
+          <button class="primary" onclick="enterServer('${srv.id}')">🌍 降落進入真實地表</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function openCreateServerModal() {
+      if (!currentUser) return alert("請先登入！");
+      const ownedCount = db.servers.filter(s => s.owner === currentUser.username).length;
+      if (currentUser.role === "admin" && ownedCount >= 2) {
+        return alert("普通管理員最多只能建立 2 個伺服器！（頂層管理員則無上限）");
+      }
+      document.getElementById("create-server-modal").classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function createServer() {
+      const name = document.getElementById("srv-name").value.trim();
+      const visibility = document.getElementById("srv-visibility").value;
+      const year = parseInt(document.getElementById("srv-year").value, 10) || 2026;
+      const ruleset = document.getElementById("srv-ruleset").value;
+
+      if (!name) return alert("請輸入伺服器名稱！");
+
+      const ownedCount = db.servers.filter(s => s.owner === currentUser.username).length;
+      if (currentUser.role === "admin" && ownedCount >= 2) {
+        return alert("普通管理員已達 2 個伺服器上限！");
+      }
+
+      const code = visibility === "private" ? "PRIV-" + Math.floor(1000 + Math.random() * 9000) : "";
+      const newSrv = {
+        id: "SRV-" + Date.now(),
+        name,
+        visibility,
+        code,
+        owner: currentUser.username,
+        year,
+        distanceKm: Math.floor(Math.random() * 50) + 1,
+        players: 1,
+        ruleset
+      };
+
+      db.servers.push(newSrv);
+      saveDB();
+      closeModal("create-server-modal");
+      onLoginSuccess();
+
+      if (visibility === "private") {
+        alert(`私人伺服器建立成功！\n專屬邀請碼為：【 ${code} 】\n請分享此邀請碼給受邀玩家連線。`);
+      } else {
+        alert(`公開伺服器「${name}」（起始年份 ${year} 年）已上線並開放地理距離自動探索！`);
       }
     }
 
-    // ==========================================
-    // 11. UTILITIES, CLOCK & KEYBOARD SHORTCUTS
-    // ==========================================
-    function startWorldClock() {
-      setInterval(() => {
-        const now = new Date(Date.now() + state.serverConfig.timeOffsetMs);
-        const formatted = now.toISOString().replace('T', ' ').substring(0, 19);
-        document.getElementById('hud-clock').textContent = formatted;
-      }, 1000);
+    function joinPrivateServer() {
+      if (!currentUser) return alert("請先登入公民帳號！");
+      const code = document.getElementById("private-code-input").value.trim();
+      const target = db.servers.find(s => s.visibility === "private" && s.code === code);
+      if (!target) return alert("無效的私人伺服器邀請碼！");
+      enterServer(target.id);
     }
 
-    function logEvent(msg) {
-      const logEl = document.getElementById('event-log');
-      const div = document.createElement('div');
-      div.className = 'border-l-2 border-cyan-500/60 pl-2 py-0.5 leading-snug';
-      div.textContent = msg;
-      logEl.prepend(div);
+    function openAdminModal() {
+      const list = document.getElementById("admin-applications-list");
+      list.innerHTML = "";
+      db.applications.forEach((app, idx) => {
+        const card = document.createElement("div");
+        card.style.cssText = "background:rgba(15,23,42,0.9); padding:12px; border-radius:8px; border:1px solid rgba(148,163,184,0.25);";
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between;">
+            <strong>申請人：${app.user}</strong>
+            <span class="badge">${app.status === 'pending' ? '待審核' : '已通過'}</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin:6px 0;">企劃：${app.reason}</div>
+          ${app.status === 'pending' ? `<button class="success" onclick="approveAdmin(${idx})">✅ 核准為普通管理員 (上限2服)</button>` : ''}
+        `;
+        list.appendChild(card);
+      });
+      document.getElementById("admin-panel-modal").classList.remove("hidden");
     }
 
-    function toggleModal(id) {
-      const el = document.getElementById(id);
-      if (id === 'treasury-modal') {
-        const home = state.countries[state.player.country];
-        if (home) {
-          document.getElementById('trs-country').textContent = home.displayName;
-          document.getElementById('trs-leader').textContent = home.leader || '尚未選出';
-          document.getElementById('trs-balance').textContent = `$${home.treasury.toLocaleString()}`;
-          document.getElementById('trs-tax-input').value = home.taxRate;
+    function approveAdmin(idx) {
+      const app = db.applications[idx];
+      app.status = "approved";
+      if (db.users[app.user]) {
+        db.users[app.user].role = "admin";
+      }
+      saveDB();
+      openAdminModal();
+      alert(`已核准 ${app.user} 成為普通管理員！`);
+    }
+
+    // ==================== 5. 進入微觀地表世界與真實街區引擎 ====================
+    function enterServer(srvId) {
+      if (!currentUser) return alert("請先在左側登入或註冊公民帳號！");
+      if (checkDeathLockOnLogin()) return;
+
+      currentServer = db.servers.find(s => s.id === srvId);
+      if (!currentServer) return;
+
+      document.getElementById("lobby-screen").classList.add("hidden");
+      document.getElementById("world-screen").classList.remove("hidden");
+
+      document.getElementById("hud-server-name").textContent = currentServer.name;
+      document.getElementById("hud-era-year").textContent = currentServer.year;
+      updateGlobeEra(currentServer.year);
+
+      updateHUD();
+      initSurfaceCanvas();
+      openPhoneApp("bank", document.querySelector(".app-icon"));
+      addWorldLog(`🌍 歡迎 ${currentUser.username} 降落至「${currentServer.name}」（${currentServer.year} 年代地貌）。`);
+      addWorldLog(`📍 GPS 已鎖定真實門牌：${playerState.address}`);
+    }
+
+    function leaveServer() {
+      document.getElementById("world-screen").classList.add("hidden");
+      document.getElementById("lobby-screen").classList.remove("hidden");
+      isGlobeView = false;
+    }
+
+    function toggleViewMode() {
+      isGlobeView = !isGlobeView;
+      const ws = document.querySelector(".game-workspace");
+      const btn = document.getElementById("btn-toggle-view");
+      if (isGlobeView) {
+        ws.style.opacity = "0.18";
+        btn.textContent = "🏙️ 返回微觀街道視角";
+        addWorldLog("🛰️ 已切換至 Google Earth 級別 3D 全球軌道全景視角（可拖曳旋轉地球）。");
+      } else {
+        ws.style.opacity = "1";
+        btn.textContent = "🛰️ 切換 3D 全球視角";
+      }
+    }
+
+    // 微觀街區 2D/2.5D 實景繪製（含建築門牌、道路、車輛、氣候粒子）
+    let surfaceCtx = null;
+    const streetBuildings = [
+      { name: "聯邦中央銀行", no: "1 號", x: 50, y: 40, w: 110, h: 75, color: "#1e3a8a" },
+      { name: "全球證券交易所", no: "3 號", x: 190, y: 40, w: 120, h: 75, color: "#0f766e" },
+      { name: "市立綜合醫院", no: "5 號", x: 340, y: 40, w: 120, h: 75, color: "#991b1b" },
+      { name: "米其林星級餐廳", no: "2 號", x: 50, y: 270, w: 110, h: 75, color: "#92400e" },
+      { name: "最高法院與議會", no: "4 號", x: 190, y: 270, w: 120, h: 75, color: "#4c1d95" },
+      { name: "跨國物流與車行", no: "6 號", x: 340, y: 270, w: 120, h: 75, color: "#374151" }
+    ];
+
+    function initSurfaceCanvas() {
+      const canvas = document.getElementById("surface-canvas");
+      canvas.width = canvas.parentElement.clientWidth || 540;
+      canvas.height = 430;
+      surfaceCtx = canvas.getContext("2d");
+
+      canvas.onclick = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        playerState.x = e.clientX - rect.left;
+        playerState.y = e.clientY - rect.top;
+        updateDynamicStreetAddress();
+        drawSurface();
+      };
+
+      drawSurface();
+    }
+
+    function drawSurface() {
+      if (!surfaceCtx) return;
+      const ctx = surfaceCtx;
+      const w = ctx.canvas.width;
+      const h = ctx.canvas.height;
+
+      // 依地區氣候變換地表色調
+      if (playerState.climate.includes("極地")) {
+        ctx.fillStyle = "#cbd5e1"; // 積雪地表
+      } else if (playerState.climate.includes("沙漠")) {
+        ctx.fillStyle = "#78350f"; // 沙漠黃土
+      } else {
+        ctx.fillStyle = "#1e293b"; // 都市柏油與綠地
+      }
+      ctx.fillRect(0, 0, w, h);
+
+      // 繪製真實雙向柏油馬路與斑馬線
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 145, w, 100);
+      ctx.strokeStyle = "#facc15";
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath();
+      ctx.moveTo(0, 195);
+      ctx.lineTo(w, 195);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 繪製真實門牌建築物
+      streetBuildings.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(b.name, b.x + 8, b.y + 26);
+        ctx.fillStyle = "#93c5fd";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(`門牌：${b.no}`, b.x + 8, b.y + 44);
+      });
+
+      // 繪製玩家角色或駕駛車輛
+      ctx.save();
+      ctx.translate(playerState.x, playerState.y);
+      if (playerState.transport === "car") {
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(-16, -9, 32, 18);
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(-6, -7, 14, 14);
+      } else if (playerState.transport === "truck") {
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(-24, -11, 48, 22);
+      } else {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 氣候特效（暴雪 / 雷雨）
+      if (playerState.climate.includes("暴雪") || playerState.climate.includes("雨")) {
+        ctx.fillStyle = playerState.climate.includes("暴雪") ? "#ffffff" : "#60a5fa";
+        for (let i = 0; i < 45; i++) {
+          ctx.fillRect((i * 73 + Date.now() * 0.05) % w, (i * 41 + Date.now() * 0.12) % h, 2, 6);
         }
       }
-      el.classList.toggle('hidden');
     }
 
-    function copyRoomId() {
-      const id = document.getElementById('hud-room-id').textContent;
-      navigator.clipboard?.writeText(id);
-      alert(`已複製伺服器代碼：${id}`);
-    }
-
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !document.getElementById('game-hud').classList.contains('hidden')) {
-        openPauseMenu();
+    function movePlayer(dx, dy) {
+      const speedMult = playerState.transport === "car" ? 2.6 : (playerState.transport === "truck" ? 2.0 : 1);
+      if (playerState.transport !== "walk" && playerState.fuel <= 0) {
+        return addWorldLog("⛽ 車輛燃油耗盡！請前往加油站補給或改為步行。");
       }
-    });
+      if (playerState.transport !== "walk") {
+        playerState.fuel = Math.max(0, playerState.fuel - 2);
+      }
 
-    // Boot Sequence
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      const detectedLang = detectAutoLanguage();
-      changeLanguage(detectedLang);
-      initGlobe();
-      runIpTelemetry();
+      playerState.x = Math.max(20, Math.min(500, playerState.x + dx * speedMult));
+      playerState.y = Math.max(20, Math.min(390, playerState.y + dy * speedMult));
+      playerState.lat += dy * 0.0001;
+      playerState.lng += dx * 0.0001;
+
+      updateDynamicStreetAddress();
+      drawSurface();
+    }
+
+    function updateDynamicStreetAddress() {
+      const streetNo = Math.max(1, Math.floor(playerState.x / 18));
+      const baseParts = playerState.address.split(" ");
+      baseParts[baseParts.length - 2] = streetNo;
+      playerState.address = baseParts.join(" ");
+
+      const speed = playerState.transport === "car" ? "72 km/h" : (playerState.transport === "truck" ? "58 km/h" : "5 km/h");
+      document.getElementById("coord-readout").textContent =
+        `經緯度：${playerState.lat.toFixed(4)}° N, ${playerState.lng.toFixed(4)}° E | 時速：${speed} | 油量：${playerState.fuel}%`;
+      updateHUD();
+    }
+
+    function interactNearestBuilding() {
+      let nearest = streetBuildings[0];
+      let minDist = 9999;
+      streetBuildings.forEach(b => {
+        const d = Math.hypot(playerState.x - (b.x + b.w / 2), playerState.y - (b.y + b.h / 2));
+        if (d < minDist) { minDist = d; nearest = b; }
+      });
+      addWorldLog(`🚪 你走進了「${nearest.name}」（門牌 ${nearest.no}），已開啟該場所真實業務互動！`);
+    }
+
+    // ==================== 6. 真實世界日常、氣候、職業、政治與基建互動 ====================
+    function switchWorldTab(tab, btn) {
+      ["life", "work", "gov", "infra"].forEach(t => {
+        document.getElementById(`wtab-${t}`).classList.add("hidden");
+      });
+      document.getElementById(`wtab-${tab}`).classList.remove("hidden");
+      btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function navigateToAddress() {
+      const q = document.getElementById("address-search-input").value.trim();
+      if (!q) return;
+      playerState.address = q.includes("號") ? q : `${q} 1 號`;
+      if (q.includes("北極") || q.includes("冰島") || q.includes("俄羅斯")) {
+        playerState.climate = "極地暴雪氣候"; playerState.ambientTemp = -22; playerState.temp = 35.4;
+      } else if (q.includes("沙漠") || q.includes("杜拜") || q.includes("開羅")) {
+        playerState.climate = "熱帶沙漠氣候"; playerState.ambientTemp = 41; playerState.temp = 37.6;
+      } else {
+        playerState.climate = "溫帶季風氣候"; playerState.ambientTemp = 23; playerState.temp = 36.6;
+      }
+      updateHUD();
+      drawSurface();
+      addWorldLog(`🧭 導航完成！已抵達真實地址：【${playerState.address}】，當地氣候切換為「${playerState.climate} (${playerState.ambientTemp}°C)」。`);
+    }
+
+    function quickTravel(addr, climate, temp) {
+      playerState.address = addr;
+      playerState.climate = climate;
+      playerState.ambientTemp = temp;
+      playerState.temp = temp < 0 ? 35.5 : (temp > 35 ? 37.5 : 36.6);
+      updateHUD();
+      drawSurface();
+      addWorldLog(`✈️ 跨區移動抵達【${addr}】，當地氣候：${climate} (${temp}°C)。`);
+    }
+
+    function setTransportMode(mode) {
+      if (mode !== "walk" && !playerState.licenses.includes("汽車駕照")) {
+        playerState.wanted += 1;
+        addWorldLog("⚠️ 警告：你尚未考取汽車駕照！無照上路已被交通監視器記錄（通緝 +1★）。");
+      }
+      playerState.transport = mode;
+      const names = { walk: "步行探索", car: "駕駛轎車", truck: "跨國貨櫃卡車" };
+      document.getElementById("transport-badge").textContent = `模式：${names[mode]}`;
+      drawSurface();
+      updateHUD();
+    }
+
+    function refuelVehicle() {
+      if (playerState.cash < 80) return addWorldLog("❌ 現金不足，無法加油！");
+      playerState.cash -= 80;
+      playerState.fuel = 100;
+      updateHUD();
+      addWorldLog("⛽ 已在街角加油站加滿油箱（-$80）。");
+    }
+
+    function buyMeal() {
+      if (playerState.cash < 25) return addWorldLog("❌ 現金不足！");
+      playerState.cash -= 25;
+      playerState.hunger = Math.min(100, playerState.hunger + 20);
+      playerState.thirst = Math.min(100, playerState.thirst + 20);
+      updateHUD();
+      addWorldLog("🍱 在餐廳享用了熱騰騰的餐點，飽食度與水分大幅恢復（-$25）。");
+    }
+
+    function buyRealEstate() {
+      if (playerState.cash < 5000) return addWorldLog("❌ 現金不足 $5,000，無法購入此門牌房產！");
+      playerState.cash -= 5000;
+      playerState.properties.push(playerState.address);
+      updateHUD();
+      addWorldLog(`🏠 恭喜！你已正式買下【${playerState.address}】的永久房地產所有權！`);
+    }
+
+    function visitHospital() {
+      const fee = playerState.insured ? 30 : 120;
+      if (playerState.cash < fee) return addWorldLog("❌ 醫藥費不足！");
+      playerState.cash -= fee;
+      playerState.hp = 100;
+      playerState.temp = 36.6;
+      playerState.fatigue = 0;
+      updateHUD();
+      addWorldLog(`🏥 醫院診療完畢！${playerState.insured ? "已使用全民健保減免" : "自費診療"}（-$${fee}），生命值恢復 100%。`);
+    }
+
+    function adoptPet() {
+      if (playerState.cash < 300) return addWorldLog("❌ 現金不足！");
+      playerState.cash -= 300;
+      playerState.hasPet = true;
+      addWorldLog("🐕 你在寵物店領養了一隻忠誠的黃金獵犬陪伴探索世界（-$300）。");
+      updateHUD();
+    }
+
+    function earnLicense(name, cost) {
+      if (playerState.licenses.includes(name)) return addWorldLog(`ℹ️ 你已經擁有「${name}」了！`);
+      if (playerState.cash < cost) return addWorldLog("❌ 學費與考照費不足！");
+      playerState.cash -= cost;
+      playerState.licenses.push(name);
+      updateHUD();
+      addWorldLog(`🎓 恭喜通過國家考試，正式取得【${name}】！`);
+    }
+
+    function doWorkTask(jobName, reward) {
+      playerState.job = jobName;
+      playerState.cash += reward;
+      playerState.fatigue = Math.min(100, playerState.fatigue + 12);
+      playerState.hunger = Math.max(0, playerState.hunger - 8);
+      updateHUD();
+      addWorldLog(`💼 完成「${jobName}」工作任務，獲得薪資 +$${reward}！`);
+    }
+
+    function foundCompany() {
+      if (playerState.cash < 3000) return addWorldLog("❌ 註冊資本額需 $3,000！");
+      playerState.cash -= 3000;
+      updateHUD();
+      addWorldLog(`🏢 你已在【${playerState.address}】正式註冊成立跨國企業並掛牌上市！`);
+    }
+
+    function runForPresident() {
+      addWorldLog(`👑 ${currentUser.username} 正式宣布參選本國總統大選！全國電視台已開始轉播政見發表會。`);
+    }
+
+    function proposeLaw() {
+      addWorldLog("⚖️ 國會與世界議會已收到你的憲法修正與稅率調整法案，進入全體公民公投階段。");
+    }
+
+    function diplomacyAction(act) {
+      addWorldLog(`🌐 外交部發布重大聲明：【${act}】已通報全球各國元首與聯合國安理會！`);
+    }
+
+    function courtTrial() {
+      if (playerState.wanted > 0) {
+        playerState.wanted = 0;
+        playerState.cash = Math.max(0, playerState.cash - 500);
+        updateHUD();
+        addWorldLog("🏛️ 法院開庭審理完畢！陪審團裁定繳納罰金 $500 後撤銷通緝令。");
+      } else {
+        addWorldLog("🏛️ 你以公民陪審員身分參與了一場跨國商業專利侵權訴訟審判。");
+      }
+    }
+
+    function publishNews() {
+      addWorldLog(`📺 【全球新聞快訊】${currentUser.username} 旗下電視台發布頭條報導，引發全球股市波動！`);
+    }
+
+    function blackMarketDeal() {
+      playerState.cash += 1200;
+      playerState.wanted += 2;
+      updateHUD();
+      addWorldLog("🕶️ 完成地下黑市情報與走私交易（+$1,200），但已被國際刑警組織通緝（+2★）！");
+    }
+
+    function repairPowerGrid() {
+      playerState.cash += 450;
+      document.getElementById("infra-power").textContent = "100% 滿載供電";
+      updateHUD();
+      addWorldLog("🔌 工程搶修完成！城市發電廠與海底光纖通訊基地台已恢復 100% 運作（+$450）。");
+    }
+
+    function cleanCityWaste() {
+      playerState.cash += 320;
+      document.getElementById("infra-clean").textContent = "99% 極致潔淨";
+      updateHUD();
+      addWorldLog("♻️ 完成街區垃圾清運與資源回收分類，城市衛生與房價指數上升（+$320）。");
+    }
+
+    function launchSatellite() {
+      if (playerState.cash < 2500) return addWorldLog("❌ 火箭發射經費需 $2,500！");
+      playerState.cash -= 2500;
+      updateHUD();
+      addWorldLog("🚀 航太中心點火成功！一枚高解析氣象與偵察衛星已進入近地軌道！");
+    }
+
+    function organizeOlympics() {
+      playerState.cash += 600;
+      updateHUD();
+      addWorldLog("🏅 全球國際體育聯賽與慈善募款晚會圓滿落幕，帶動當地觀光繁榮（+$600）。");
+    }
+
+    function simulateAccident() {
+      playerState.hp -= 45;
+      addWorldLog("💥 發生嚴重交通事故！生命值 -45%，請儘速前往醫院治療，否則生命歸零將觸發隔天復活懲罰！");
+      if (playerState.hp <= 0) {
+        triggerHardcoreDeath("重大交通事故傷重不治");
+      }
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-full-address").textContent = playerState.address;
+      document.getElementById("hud-weather-info").textContent =
+        `🌤️ ${playerState.climate} | ${playerState.ambientTemp}°C | 路面摩擦力 ${playerState.climate.includes("雪") ? "55%" : "100%"} | 電力網正常`;
+      document.getElementById("stat-hp").textContent = `${Math.max(0, playerState.hp)}%`;
+      document.getElementById("stat-hp").style.color = playerState.hp < 40 ? "var(--danger)" : "var(--success)";
+      document.getElementById("stat-hunger").textContent = `${playerState.hunger}% / ${playerState.thirst}%`;
+      document.getElementById("stat-temp").textContent = `${playerState.temp}°C / ${playerState.fatigue}%`;
+      document.getElementById("stat-money").textContent = `$${playerState.cash.toLocaleString()}`;
+      document.getElementById("stat-job").textContent = `${playerState.job} (${playerState.licenses.length}證照)`;
+      document.getElementById("stat-legal").textContent = `${playerState.wanted}★ / ${playerState.insured ? "已納保" : "未納保"}`;
+    }
+
+    function addWorldLog(msg) {
+      const feed = document.getElementById("world-log-feed");
+      const time = new Date().toTimeString().slice(0, 5);
+      const div = document.createElement("div");
+      div.className = "log-entry";
+      div.innerHTML = `<span style="color:var(--accent);">[${time}]</span> ${msg}`;
+      feed.prepend(div);
+    }
+
+    function sendChat() {
+      const inp = document.getElementById("chat-input");
+      if (!inp.value.trim()) return;
+      addWorldLog(`💬 <strong>${currentUser.username}</strong> (${playerState.address.split(" ").slice(0, 2).join("")}): ${inp.value.trim()}`);
+      inp.value = "";
+    }
+
+    // ==================== 7. 隨身智慧型手機系統 ====================
+    function openPhoneApp(app, el) {
+      if (el) {
+        document.querySelectorAll(".app-icon").forEach(i => i.classList.remove("active"));
+        el.classList.add("active");
+      }
+      const box = document.getElementById("phone-screen-content");
+      if (app === "bank") {
+        box.innerHTML = `
+          <strong style="color:var(--accent);">🏦 聯邦中央銀行與外匯</strong>
+          <p style="margin:8px 0;">隨身現金：<strong>$${playerState.cash.toLocaleString()}</strong><br/>銀行存款：<strong>$${playerState.bank.toLocaleString()}</strong></p>
+          <p style="font-size:0.75rem; color:var(--text-muted);">即時匯率：1 USD = 31.85 TWD | 149.2 JPY | 通膨率 2.1%</p>
+          <button class="primary" style="width:100%; margin-top:8px;" onclick="bankTransfer()">💸 提領 $1,000 現金</button>
+        `;
+      } else if (app === "stock") {
+        box.innerHTML = `
+          <strong style="color:var(--accent);">📈 全球證券交易所 (即時報價)</strong>
+          <div style="margin:8px 0; line-height:1.7;">
+            • TERRA-TECH 半導體：<strong>$412.50</strong> (+3.4%)<br/>
+            • 泛太平洋航運物流：<strong>$128.90</strong> (+1.8%)<br/>
+            • 持有股數：<strong>${playerState.stockShares} 股</strong>
+          </div>
+          <button class="success" style="width:100%;" onclick="buyStock()">➕ 買進 1 股 TERRA-TECH (-$412)</button>
+        `;
+      } else if (app === "news") {
+        box.innerHTML = `
+          <strong style="color:var(--accent);">📰 全球即時新聞頭條</strong>
+          <div style="margin-top:8px; line-height:1.5; font-size:0.78rem;">
+            1. 【經濟】全球原油期貨與跨國海運運價今日上漲 2.4%。<br/><br/>
+            2. 【科技】近地軌道新一批氣象偵察衛星正式啟用。<br/><br/>
+            3. 【法治】各國重申「死亡須等真實世界隔天 00:00 復活」最高公約。
+          </div>
+        `;
+      } else if (app === "uber") {
+        box.innerHTML = `
+          <strong style="color:var(--accent);">🚕 全球叫車與外送服務</strong>
+          <p style="margin:8px 0;">一鍵呼叫無人計程車或外送員送餐至目前門牌：</p>
+          <button class="primary" style="width:100%; margin-bottom:6px;" onclick="buyMeal()">🛵 叫外送餐點 (-$25)</button>
+          <button style="width:100%;" onclick="quickTravel('台灣 桃園國際機場第一航廈 1 號', '溫帶季風', 23)">✈️ 叫車前往國際機場</button>
+        `;
+      } else if (app === "will") {
+        box.innerHTML = `
+          <strong style="color:var(--accent);">📜 數位遺囑與全民保險</strong>
+          <p style="margin:8px 0; font-size:0.78rem; line-height:1.5;">
+            保險狀態：<strong>${playerState.insured ? "✅ 已投保醫療與意外險" : "❌ 未投保"}</strong><br/>
+            數位遺囑指定代管人：<strong>${playerState.willHeir}</strong><br/>
+            <span style="color:#fde047;">（若不幸觸發隔天 00:00 死亡鎖定，名下公司與房產將自動由代管人營運）</span>
+          </p>
+        `;
+      } else if (app === "crypto") {
+        box.innerHTML = `
+          <strong style="color:var(--accent);">💻 加密貨幣與網路資安終端</strong>
+          <p style="margin:8px 0;">BTC 錢包餘額：<strong>${playerState.cryptoBtc.toFixed(3)} BTC</strong></p>
+          <button class="warning" style="width:100%;" onclick="mineCrypto()">⛏️ 啟動算力挖礦 (+0.015 BTC)</button>
+        `;
+      }
+    }
+
+    function bankTransfer() {
+      if (playerState.bank < 1000) return alert("銀行存款不足！");
+      playerState.bank -= 1000;
+      playerState.cash += 1000;
+      updateHUD();
+      openPhoneApp("bank");
+    }
+
+    function buyStock() {
+      if (playerState.cash < 412) return alert("現金不足！");
+      playerState.cash -= 412;
+      playerState.stockShares += 1;
+      updateHUD();
+      openPhoneApp("stock");
+    }
+
+    function mineCrypto() {
+      playerState.cryptoBtc += 0.015;
+      openPhoneApp("crypto");
+      addWorldLog("💻 你的加密節點成功挖出 0.015 BTC！");
+    }
+
+    // ==================== 8. 硬核死亡懲罰：真實世界時間「隔天 00:00」才能復活 ====================
+    let deathTimerInterval = null;
+
+    function triggerHardcoreDeath(reason) {
+      playerState.hp = 0;
+      updateHUD();
+
+      // 計算真實世界日曆的「隔天 00:00:00」時間戳記
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0).getTime();
+
+      if (currentUser) {
+        db.deadLocks[currentUser.username] = { unlockTime: nextMidnight, reason };
+        saveDB();
+      }
+
+      showDeathLockScreen(nextMidnight, reason);
+    }
+
+    function checkDeathLockOnLogin() {
+      if (!currentUser) return false;
+      const lock = db.deadLocks[currentUser.username];
+      if (!lock) return false;
+
+      if (Date.now() >= lock.unlockTime) {
+        // 已過真實世界隔天 00:00，解除鎖定並復活
+        delete db.deadLocks[currentUser.username];
+        saveDB();
+        playerState.hp = 100;
+        alert("🌅 新的一天（真實世界 00:00 已過）！你的公民靈魂已獲准重新降生於地球。");
+        return false;
+      } else {
+        showDeathLockScreen(lock.unlockTime, lock.reason);
+        return true;
+      }
+    }
+
+    function showDeathLockScreen(unlockTime, reason) {
+      document.getElementById("death-lock-modal").classList.remove("hidden");
+      document.getElementById("death-reason-text").textContent = `死因：${reason}`;
+      document.getElementById("respawn-target-time").textContent =
+        `預計可復活真實時間：${new Date(unlockTime).toLocaleString("zh-TW")}`;
+
+      if (deathTimerInterval) clearInterval(deathTimerInterval);
+      const updateTick = () => {
+        const diff = unlockTime - Date.now();
+        if (diff <= 0) {
+          clearInterval(deathTimerInterval);
+          delete db.deadLocks[currentUser.username];
+          saveDB();
+          document.getElementById("death-lock-modal").classList.add("hidden");
+          playerState.hp = 100;
+          updateHUD();
+          addWorldLog("🌅 真實世界已跨入隔天 00:00，你已正式復活！");
+          return;
+        }
+        const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        document.getElementById("respawn-countdown").textContent = `${hrs}:${mins}:${secs}`;
+      };
+      updateTick();
+      deathTimerInterval = setInterval(updateTick, 1000);
+    }
+
+    function returnToLobbyFromDeath() {
+      document.getElementById("death-lock-modal").classList.add("hidden");
+      leaveServer();
+    }
+
+    function debugSimulateNextDay() {
+      if (currentUser && db.deadLocks[currentUser.username]) {
+        delete db.deadLocks[currentUser.username];
+        saveDB();
+      }
+      if (deathTimerInterval) clearInterval(deathTimerInterval);
+      document.getElementById("death-lock-modal").classList.add("hidden");
+      playerState.hp = 100;
+      updateHUD();
+      addWorldLog("🌅 [測試跨日] 已模擬進入真實世界隔天 00:00，角色重新復活！");
+    }
+
+    // 初始化啟動
+    window.addEventListener("DOMContentLoaded", () => {
+      init3DGlobe();
+      renderServerList();
+      setInterval(() => {
+        const now = new Date();
+        const clk = document.getElementById("phone-clock");
+        if (clk) clk.textContent = now.toTimeString().slice(0, 5);
+      }, 1000);
     });
   </script>
 </body>
