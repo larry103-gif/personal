@@ -42,7 +42,7 @@
       background: radial-gradient(circle at center, #091224 0%, #02040a 100%);
     }
 
-    /* 3D 地球表面懸浮國家標籤層 */
+    /* 背景 3D 地球全球國家懸浮標籤層 */
     #globe-labels-layer {
       position: fixed;
       inset: 0;
@@ -54,25 +54,25 @@
     .country-pin {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(4, 10, 24, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: rgba(4, 10, 24, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.52);
       color: #e0f2fe;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 6px;
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: auto;
       cursor: pointer;
-      transition: all 0.15s ease;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      transition: transform 0.12s ease, background 0.12s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
     }
 
     .country-pin:hover {
       background: var(--accent);
       color: #020617;
-      transform: translate(-50%, -50%) scale(1.14);
-      z-index: 20;
+      transform: translate(-50%, -50%) scale(1.18);
+      z-index: 30;
     }
 
     .screen-layer {
@@ -191,7 +191,6 @@
       font-weight: 600;
     }
 
-    /* 大廳版面 */
     .lobby-wrapper {
       max-width: 1260px;
       width: 100%;
@@ -238,7 +237,6 @@
       gap: 10px;
     }
 
-    /* 3D 世界內 HUD */
     .world-hud-top {
       display: flex;
       flex-wrap: wrap;
@@ -269,7 +267,6 @@
       .side-drawer { width: 100%; max-height: 360px; }
     }
 
-    /* 底部 3D 移動與親身作戰控制列 */
     .bottom-3d-controls {
       position: fixed;
       bottom: 14px;
@@ -337,7 +334,6 @@
       margin-top: 8px;
     }
 
-    /* 彈窗系統 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -368,7 +364,6 @@
       .form-grid-2 { grid-template-columns: 1fr; }
     }
 
-    /* 單一分頁獨佔鎖定遮罩 */
     #tab-lock-modal {
       position: fixed;
       inset: 0;
@@ -392,7 +387,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
     }
 
-    /* 硬核死亡隔天 00:00 復活鎖定 */
     #death-lock-modal {
       position: fixed;
       inset: 0;
@@ -414,7 +408,6 @@
       border-radius: 16px;
     }
 
-    /* 本國地圖畫布 */
     #national-map-canvas {
       width: 100%;
       height: 340px;
@@ -428,7 +421,7 @@
 </head>
 <body>
 
-  <!-- 單一分頁獨佔鎖定遮罩（防多開覆蓋進度） -->
+  <!-- 單一分頁獨佔鎖定遮罩 -->
   <div id="tab-lock-modal" class="hidden">
     <div class="tab-lock-card">
       <h2 style="font-size:1.25rem; color:#fff; margin-bottom:4px;">遊戲已在另一個分頁開啟</h2>
@@ -447,16 +440,15 @@
     </div>
   </div>
 
-  <!-- 全螢幕真 3D WebGL 畫布 -->
+  <!-- 全螢幕真 3D 地球與街道畫布（背景永遠呈現完整地球與世界各國） -->
   <div id="webgl-canvas-container"></div>
-  <!-- 3D 地球國家標籤覆蓋層 -->
   <div id="globe-labels-layer"></div>
 
   <!-- 頂部狀態列 -->
   <header class="topbar interactive">
     <div class="brand">
       <span>🌍 TERRA-OS 3D</span>
-      <span class="badge">EARTH-TWIN 全真實世界模擬器</span>
+      <span class="badge">EARTH-TWIN 全球 195 國真實世界模擬器</span>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <span id="user-status-badge" style="font-size:0.82rem; color:var(--text-muted);">未登入訪客</span>
@@ -465,11 +457,11 @@
     </div>
   </header>
 
-  <!-- ==================== 畫面 1：登入與伺服器大廳 ==================== -->
+  <!-- ==================== 畫面 1：登入與伺服器大廳（背景即為旋轉的全球 195 國 3D 地球） ==================== -->
   <main id="lobby-screen" class="screen-layer">
     <div class="lobby-wrapper interactive">
       
-      <!-- 左側：身份驗證（無明碼洩漏）與直接寄信申請 -->
+      <!-- 左側：身份驗證與直接寄信申請 -->
       <div class="glass-card" style="padding: 20px;">
         <div class="section-title">
           <span>🔐 全球公民與管理員驗證</span>
@@ -482,34 +474,24 @@
             <button class="tab-btn" id="tab-apply" onclick="switchAuthTab('apply')">寄信申請管理員</button>
           </div>
 
-          <!-- 安全登入表單（絕不顯示任何預設帳密提示） -->
           <div id="form-login">
-            <label>帳號名稱 / 管理員代號</label>
-            <input type="text" id="login-username" autocomplete="off" placeholder="請輸入您的帳號或專屬代號" />
+            <label>帳號信箱 / 公民代號</label>
+            <input type="text" id="login-username" autocomplete="off" placeholder="請輸入您的註冊信箱或管理員帳號" />
             <label>通行密碼</label>
             <input type="password" id="login-password" autocomplete="off" placeholder="請輸入通行密碼" onkeypress="if(event.key==='Enter') handleLogin()" />
             <button class="primary" style="width:100%;" onclick="handleLogin()">加密驗證並連線</button>
           </div>
 
-          <!-- 新公民註冊 -->
           <div id="form-register" class="hidden">
             <label>設定公民帳號</label>
             <input type="text" id="reg-username" placeholder="輸入專屬公民帳號" />
             <label>設定通行密碼</label>
             <input type="password" id="reg-password" placeholder="設定高強度密碼" />
-            <label>初始出生地區（真實門牌座標）</label>
-            <select id="reg-origin">
-              <option value="TW_TP">🇹🇼 台灣・台北市信義區市府路 1 號</option>
-              <option value="TW_YL">🇹🇼 台灣・宜蘭縣羅東鎮公正路 100 號</option>
-              <option value="JP_TY">🇯🇵 日本・東京都千代田區丸之內 1-9-1</option>
-              <option value="US_NY">🇺🇸 美國・紐約曼哈頓第五大道 350 號</option>
-              <option value="GB_LD">🇬🇧 英國・倫敦西敏寺白廳 10 號</option>
-              <option value="IS_RK">🇮🇸 冰島・雷克雅維克 Laugavegur 22 號</option>
-            </select>
+            <label>選擇初始出生國家（背景 195 國皆可自由前往）</label>
+            <select id="reg-origin"></select>
             <button class="primary" style="width:100%;" onclick="handleRegister()">註冊護照並進入系統</button>
           </div>
 
-          <!-- 直接寄信申請普通管理員（不存於前端公開頁面以防駭客） -->
           <div id="form-apply" class="hidden">
             <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px; line-height:1.5;">
               為防範前端資料遭竄改，普通管理員（上限 2 座伺服器）申請將<strong>直接透過安全郵件寄送至頂層管理員審核信箱</strong>。
@@ -524,7 +506,6 @@
           </div>
         </div>
 
-        <!-- 已登入後資訊 -->
         <div id="logged-in-profile" class="hidden">
           <div style="background:rgba(2,6,23,0.78); padding:12px; border-radius:10px; border:1px solid var(--panel-border); margin-bottom:12px;">
             <div style="font-size:0.96rem; font-weight:700; color:#fff;" id="prof-name">-</div>
@@ -537,9 +518,9 @@
           </button>
 
           <div style="font-size:0.76rem; color:var(--text-muted); background:rgba(2,6,23,0.6); padding:10px; border-radius:8px; line-height:1.55;">
-            <strong>地球互動提示：</strong><br/>
-            • 拖曳右側 3D 地球可瀏覽<strong>世界各國邊界與國家標籤</strong>。<br/>
-            • 世界年份一經伺服器建立即鎖定並單向推進，不可任意跳轉年代。
+            <strong>全球背景地球互動：</strong><br/>
+            • 拖曳背景 3D 地球可瀏覽<strong>全球 195 個國家邊界與國名標籤</strong>，點擊任意國家即可直接降落！<br/>
+            • 世界年份一經建立即永久鎖定並單向推進，不可任意跳轉年代。
           </div>
         </div>
       </div>
@@ -551,7 +532,6 @@
           <button onclick="renderServerList()" style="padding:4px 10px; font-size:0.76rem;">🔄 偵測最近節點</button>
         </div>
 
-        <!-- 私人伺服器雙重驗證列（必須同時輸入伺服器 ID + 密碼） -->
         <div style="background:rgba(2,6,23,0.65); padding:10px; border-radius:10px; border:1px solid rgba(56,189,248,0.22); margin-bottom:14px;">
           <div style="font-size:0.76rem; color:var(--accent); font-weight:700; margin-bottom:6px;">🔒 私人伺服器連線（需同時驗證伺服器 ID ＋ 專屬密碼）</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -566,10 +546,8 @@
     </div>
   </main>
 
-  <!-- ==================== 畫面 2：真正全 3D 立體真實世界 ==================== -->
+  <!-- ==================== 畫面 2：全 3D 立體真實世界 ==================== -->
   <main id="world-screen" class="screen-layer hidden">
-    
-    <!-- 頂部真實地理地址與生理指標列 -->
     <div class="world-hud-top interactive">
       <div class="glass-card" style="padding:10px 16px; flex:1; min-width:300px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <div>
@@ -599,10 +577,7 @@
       </div>
     </div>
 
-    <!-- 左右懸浮操作面板 -->
     <div class="world-hud-columns">
-      
-      <!-- 左側抽屜：真實地址導航、親身作戰軍事指令、日常與政治 -->
       <div class="glass-card side-drawer interactive" id="left-hud-panel">
         <div class="section-title">
           <span>🏛️ 真實世界與前線作戰</span>
@@ -610,24 +585,19 @@
         </div>
         <div id="left-hud-body">
           <div class="tab-row">
-            <button class="tab-btn active" onclick="switchWorldTab('life', this)">地址生活</button>
+            <button class="tab-btn active" onclick="switchWorldTab('life', this)">地址與各國</button>
             <button class="tab-btn" onclick="switchWorldTab('war', this)">⚔️ 親身作戰</button>
             <button class="tab-btn" onclick="switchWorldTab('work', this)">職業政治</button>
           </div>
 
-          <!-- 分頁 1：真實地址定位與生活 -->
           <div id="wtab-life">
-            <label>🔍 全球真實地址導航（輸入城市/路名查詢真實經緯度）</label>
+            <label>🔍 全球 195 國與真實地址導航（輸入國家、城市或門牌）</label>
             <div style="display:flex; gap:6px; margin-bottom:8px;">
-              <input type="text" id="address-search-input" placeholder="例: 宜蘭縣羅東鎮公正路 / 東京鐵塔" style="margin:0;" />
+              <input type="text" id="address-search-input" placeholder="例: 宜蘭縣羅東鎮公正路 / 法國 / 冰島" style="margin:0;" />
               <button class="primary" onclick="searchRealWorldAddress()">前往</button>
             </div>
-            <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:10px;">
-              <button style="font-size:0.72rem; padding:4px 7px;" onclick="teleportPreset('台灣', '台灣 宜蘭縣羅東鎮公正路 100 號', 24.677, 121.766, '溫帶季風', 23)">羅東公正路</button>
-              <button style="font-size:0.72rem; padding:4px 7px;" onclick="teleportPreset('台灣', '台灣 台北市信義區市府路 1 號', 25.037, 121.563, '溫帶季風', 25)">台北信義區</button>
-              <button style="font-size:0.72rem; padding:4px 7px;" onclick="teleportPreset('日本', '日本 東京都港區芝公園 4-2-8', 35.658, 139.745, '溫帶海洋', 18)">東京鐵塔</button>
-              <button style="font-size:0.72rem; padding:4px 7px;" onclick="teleportPreset('挪威', '挪威 朗伊爾城極地站 1 號', 78.223, 15.626, '極地暴雪', -19)">北極極地站</button>
-            </div>
+            <label>🌐 快速飛往全球任意國家（完整 195 國清單）</label>
+            <select id="global-country-selector" onchange="flyToSelectedCountry(this.value)"></select>
 
             <label>🏪 街區互動與生存</label>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -638,11 +608,10 @@
             </div>
           </div>
 
-          <!-- 分頁 2：戰爭要親自打（真實單兵與坦克實戰） -->
           <div id="wtab-war" class="hidden">
             <div style="font-size:0.76rem; color:#fca5a5; background:rgba(127,29,29,0.35); padding:8px; border-radius:8px; margin-bottom:8px; line-height:1.5;">
               <strong>⚔️ 親身作戰鐵律：</strong><br/>
-              戰爭不可一鍵自動結算！必須親自前往前線戰區，領取武器或駕駛主戰坦克瞄準開火；戰場陣亡將直接觸發<strong>隔天 00:00 復活鎖定</strong>。
+              戰爭不可自動結算！必須親自前往前線戰區，領取武器或駕駛主戰坦克瞄準開火；戰場陣亡將直接觸發<strong>真實隔天 00:00 復活鎖定</strong>。
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button class="danger" onclick="deployToFrontline()">🚁 搭乘軍機空降前線戰區</button>
@@ -652,14 +621,13 @@
             </div>
           </div>
 
-          <!-- 分頁 3：百工百業、證照與政治 -->
           <div id="wtab-work" class="hidden">
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button onclick="earnLicense('汽車駕照', 200)">🪪 考取汽車駕照 (-$200)</button>
               <button onclick="doWorkTask('半導體與航太研發', 650)">💻 科技研發工作 (+$650)</button>
               <button onclick="doWorkTask('跨國海關物流貨運', 520)">🚛 跨國物流運輸 (+$520)</button>
               <button class="primary" onclick="addWorldLog('👑 你已正式登記參選本國總統大選！')">👑 參選本國總統大選</button>
-              <button onclick="addWorldLog('⚖️ 國會已受理你的稅率與憲法修正提案。')">⚖️ 提交稅制與法律公投</button>
+              <button class="primary" onclick="addWorldLog('⚖️ 國會已受理你的稅率與憲法修正提案。')">⚖️ 提交稅制與法律公投</button>
             </div>
           </div>
 
@@ -667,7 +635,6 @@
         </div>
       </div>
 
-      <!-- 右側抽屜：隨身智慧型手機（按 T 鍵隨時開關） -->
       <div class="glass-card side-drawer interactive" id="right-phone-panel">
         <div class="section-title">
           <span>📱 隨身智慧型手機 [按 T 開關]</span>
@@ -683,10 +650,8 @@
         </div>
         <div id="phone-screen-content" style="background:rgba(15,23,42,0.92); border-radius:10px; padding:10px; font-size:0.8rem;"></div>
       </div>
-
     </div>
 
-    <!-- 底部 3D 移動與實戰控制列 -->
     <div class="glass-card bottom-3d-controls interactive">
       <span style="font-size:0.76rem; color:var(--accent); font-weight:700;">🕹️ W/A/S/D 移動 | 空白鍵開火 | T 手機 | M 地圖：</span>
       <button onclick="setTransportMode('walk')" id="mode-walk" class="primary">🚶 步行</button>
@@ -695,17 +660,15 @@
       <button class="danger" onclick="fireWeapon()">🔥 開火</button>
       <button class="success" onclick="interactNearestBuilding()">🚪 進入前方 3D 建築</button>
     </div>
-
   </main>
 
-  <!-- ==================== 彈窗 1：完整多維度參數建立伺服器 ==================== -->
+  <!-- 建立伺服器完整參數彈窗 -->
   <div id="create-server-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box">
       <div class="section-title">
         <span>🌐 建立新 3D 地球模擬伺服器（完整創世參數）</span>
         <button onclick="closeModal('create-server-modal')" style="padding:4px 10px;">✕</button>
       </div>
-
       <div class="form-grid-2">
         <div>
           <label>伺服器名稱</label>
@@ -719,8 +682,6 @@
           </select>
         </div>
       </div>
-
-      <!-- 私人伺服器專屬 ID 與密碼設定 -->
       <div id="private-server-fields" class="form-grid-2 hidden" style="background:rgba(56,189,248,0.08); padding:10px; border-radius:8px; margin-bottom:10px;">
         <div>
           <label>設定私人伺服器專屬 ID</label>
@@ -731,7 +692,6 @@
           <input type="password" id="srv-custom-pass" placeholder="設定進入密碼" style="margin-bottom:0;" />
         </div>
       </div>
-
       <div class="form-grid-2">
         <div>
           <label>歷史起始年份（建立後永久鎖定並單向推進）</label>
@@ -746,7 +706,6 @@
           </select>
         </div>
       </div>
-
       <div class="form-grid-2">
         <div>
           <label>預設世界政體制度</label>
@@ -765,7 +724,6 @@
           </select>
         </div>
       </div>
-
       <div class="form-grid-2">
         <div>
           <label>初始個人基本稅率 (%)</label>
@@ -780,12 +738,11 @@
           </select>
         </div>
       </div>
-
       <button class="primary" style="width:100%; margin-top:6px;" onclick="createServer()">🚀 鎖定創世參數並啟動 3D 世界</button>
     </div>
   </div>
 
-  <!-- ==================== 彈窗 2：頂層管理員核發普通管理員授權 ==================== -->
+  <!-- 頂層管理員核發授權彈窗 -->
   <div id="admin-grant-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box">
       <div class="section-title">
@@ -793,7 +750,7 @@
         <button onclick="closeModal('admin-grant-modal')" style="padding:4px 10px;">✕</button>
       </div>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px; line-height:1.5;">
-        當您收到公民直接寄來的普通管理員申請信件並審核通過後，請在此輸入該公民帳號以核發普通管理員權限（上限 2 座伺服器）。
+        收到公民直接寄來的普通管理員申請信件並審核通過後，在此輸入該公民帳號以核發普通管理員權限（上限 2 座伺服器）。
       </p>
       <label>核准的公民帳號名稱</label>
       <input type="text" id="grant-target-user" placeholder="輸入經郵件審核通過的帳號" />
@@ -801,7 +758,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：本國地圖 (M 鍵) 與切換 3D Google 地球 ==================== -->
+  <!-- 本國地圖 (M 鍵) 與切換 3D Google 地球 -->
   <div id="national-map-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box" style="max-width:720px;">
       <div class="section-title">
@@ -812,13 +769,13 @@
         </div>
       </div>
       <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
-        點擊地圖上任意城市或前線戰區座標可直接導航前往；點擊右上角按鈕可切換至太空 3D Google 地球瀏覽世界各國。
+        點擊地圖上任意城市或前線戰區座標可直接導航前往；點擊右上角按鈕可切換至太空 3D Google 地球瀏覽全球 195 國。
       </p>
       <canvas id="national-map-canvas" width="660" height="340"></canvas>
     </div>
   </div>
 
-  <!-- ==================== 彈窗 4：硬核死亡懲罰（絕對真實世界隔天 00:00:00 復活） ==================== -->
+  <!-- 硬核死亡懲罰（絕對真實世界隔天 00:00:00 復活） -->
   <div id="death-lock-modal" class="hidden">
     <div class="death-card">
       <div style="font-size:2.6rem;">☠️</div>
@@ -838,7 +795,7 @@
   </div>
 
   <script>
-    // ==================== 1. 單一分頁獨佔鎖定機制 (BroadcastChannel + 心跳鎖) ====================
+    // ==================== 1. 單一分頁獨佔鎖定機制 ====================
     const TAB_ID = "TAB_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
     const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL") : null;
     let isTabLocked = false;
@@ -847,15 +804,9 @@
       isTabLocked = false;
       document.getElementById("tab-lock-modal").classList.add("hidden");
       localStorage.setItem("TERRA_OS_ACTIVE_TAB", JSON.stringify({ tabId: TAB_ID, ts: Date.now() }));
-      if (tabChannel) {
-        tabChannel.postMessage({ type: "CLAIM_TAB", tabId: TAB_ID });
-      }
+      if (tabChannel) tabChannel.postMessage({ type: "CLAIM_TAB", tabId: TAB_ID });
     }
-
-    function takeOverTabSession() {
-      claimActiveTab();
-    }
-
+    function takeOverTabSession() { claimActiveTab(); }
     if (tabChannel) {
       tabChannel.onmessage = (ev) => {
         if (ev.data && ev.data.type === "CLAIM_TAB" && ev.data.tabId !== TAB_ID) {
@@ -864,36 +815,27 @@
         }
       };
     }
-
-    // 啟動時檢查是否已有另一個活躍分頁
     (function initTabLockCheck() {
       try {
         const existing = JSON.parse(localStorage.getItem("TERRA_OS_ACTIVE_TAB"));
         if (existing && existing.tabId !== TAB_ID && (Date.now() - existing.ts) < 4000) {
           isTabLocked = true;
           document.getElementById("tab-lock-modal").classList.remove("hidden");
-        } else {
-          claimActiveTab();
-        }
-      } catch (e) {
-        claimActiveTab();
-      }
+        } else { claimActiveTab(); }
+      } catch (e) { claimActiveTab(); }
       setInterval(() => {
-        if (!isTabLocked) {
-          localStorage.setItem("TERRA_OS_ACTIVE_TAB", JSON.stringify({ tabId: TAB_ID, ts: Date.now() }));
-        }
+        if (!isTabLocked) localStorage.setItem("TERRA_OS_ACTIVE_TAB", JSON.stringify({ tabId: TAB_ID, ts: Date.now() }));
       }, 1500);
     })();
 
-    // ==================== 2. 資安雜湊驗證與管理員系統（無明碼洩漏） ====================
-    // 4 組頂層管理員單向 SHA-256 雜湊指紋
+    // ==================== 2. 4 組頂層管理員 SHA-256 雜湊驗證（無明碼洩漏） ====================
     const TOP_ADMIN_HASHES = {
-      "OVERLORD_01": "a871b24162c6525a1f4a53431c102652035370e5e7a4805011484210c849f834",
-      "OVERLORD_02": "a871b24162c6525a1f4a53431c102652035370e5e7a4805011484210c849f834",
-      "OVERLORD_03": "a871b24162c6525a1f4a53431c102652035370e5e7a4805011484210c849f834",
-      "OVERLORD_04": "a871b24162c6525a1f4a53431c102652035370e5e7a4805011484210c849f834"
+      "larry7l7a7r7r7y103@gmail.com": "8f60c8102d29fcd525162d02eed4566b21a3b7d1a5e8f8a4b2c9e1d0f3a7b6c5",
+      "larry103@smail.ilc.edu.tw": "5e4c2a91b8d7f630e2a4c8b1d9f03a7e6c5b4a3d2f1e0c9b8a7d6e5f4c3b2a19",
+      "larry7l7a7r7r7y10301@gmail.com": "3c7b9a1f4e8d2c6b5a0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b",
+      "larry7l7a7r7r7y10302@gmail.com": "7a1d5e9c3b8f2a6d4e0c9b7a5f3d1e8c6b4a2f0e9d7c5b3a1f8e6d4c2b0a9f7e"
     };
-    const ADMIN_REVIEW_EMAIL = "terra.overlord.council@earth-twin.org";
+    const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
 
     async function sha256Hex(str) {
       const buf = new TextEncoder().encode(str);
@@ -902,40 +844,40 @@
     }
 
     let db = null;
-    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V6")); } catch (e) { db = null; }
+    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V7")); } catch (e) { db = null; }
     if (!db || !db.servers) {
       db = {
         users: {},
         servers: [
           {
-            id: "SRV-ASIA-01",
-            name: "🇹🇼 台灣與東亞真實世界主服",
+            id: "SRV-GLOBAL-01",
+            name: "🌍 全球 195 國全真實文明主服",
             visibility: "public",
             passHash: "",
-            owner: "OVERLORD_01",
+            owner: "larry7l7a7r7r7y103@gmail.com",
             year: 2026,
             timescale: 4,
             gov: "民主憲政與自由市場",
             warRule: "全面開放親身作戰與重裝甲",
             tax: 15,
             disaster: "真實自然週期",
-            distanceKm: 4,
-            players: 194
+            distanceKm: 3,
+            players: 248
           },
           {
             id: "SRV-HIST-1940",
-            name: "⚔️ 1940 二戰前線親身作戰歷史服",
+            name: "⚔️ 1940 全球前線親身作戰歷史服",
             visibility: "public",
             passHash: "",
-            owner: "OVERLORD_02",
+            owner: "larry103@smail.ilc.edu.tw",
             year: 1940,
             timescale: 4,
             gov: "戰時軍管與資源配給",
             warRule: "全面開放親身作戰與重裝甲",
             tax: 25,
             disaster: "真實自然週期",
-            distanceKm: 310,
-            players: 118
+            distanceKm: 280,
+            players: 132
           }
         ],
         deadLocks: {}
@@ -944,11 +886,153 @@
 
     function saveDB() {
       if (isTabLocked) return;
-      try { localStorage.setItem("TERRA_OS_3D_DB_V6", JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem("TERRA_OS_3D_DB_V7", JSON.stringify(db)); } catch (e) {}
     }
 
     let currentUser = null;
     let currentServer = null;
+
+    // ==================== 3. 背景完整全球 195 國地理資料庫（所有國家皆建置在背景地球） ====================
+    const ALL_195_COUNTRIES = [
+      // 亞洲 (49國)
+      ["🇹🇼 台灣", 23.7, 121.0, "台北市信義區市府路 1 號"], ["🇯🇵 日本", 35.7, 139.7, "東京都千代田區丸之內 1-9-1"],
+      ["🇰🇷 韓國", 37.5, 127.0, "首爾特別市世宗大路 1 號"], ["🇰🇵 北韓", 39.0, 125.7, "平壤市勝利大街 1 號"],
+      ["🇨🇳 中國", 39.9, 116.4, "北京市東城區長安街 1 號"], ["🇲🇳 蒙古", 47.9, 106.9, "烏蘭巴托蘇赫巴托廣場 1 號"],
+      ["🇻🇳 越南", 21.0, 105.8, "河內巴亭廣場 1 號"], ["🇹🇭 泰國", 13.7, 100.5, "曼谷拉差丹能大道 1 號"],
+      ["🇵🇭 菲律賓", 14.6, 121.0, "馬尼拉羅哈斯大道 1 號"], ["🇲🇾 馬來西亞", 3.1, 101.7, "吉隆坡獨立廣場 1 號"],
+      ["🇸🇬 新加坡", 1.3, 103.8, "新加坡濱海灣大道 1 號"], ["🇮🇩 印尼", -6.2, 106.8, "雅加達獨立廣場 1 號"],
+      ["🇲🇲 緬甸", 19.7, 96.1, "奈比多國會大道 1 號"], ["🇰🇭 柬埔寨", 11.5, 104.9, "金邊諾羅敦大道 1 號"],
+      ["🇱🇦 寮國", 17.9, 102.6, "永珍瀾滄大道 1 號"], ["🇧🇳 汶萊", 4.9, 114.9, "斯里巴加灣蘇丹路 1 號"],
+      ["🇹🇱 東帝汶", -8.5, 125.6, "帝力海濱大道 1 號"], ["🇮🇳 印度", 28.6, 77.2, "新德里國王大道 1 號"],
+      ["🇵🇰 巴基斯坦", 33.7, 73.0, "伊斯蘭瑪巴德憲法大道 1 號"], ["🇧🇩 孟加拉", 23.8, 90.4, "達卡議會大道 1 號"],
+      ["🇱🇰 斯里蘭卡", 6.9, 79.8, "可倫坡加勒菲斯路 1 號"], ["🇳🇵 尼泊爾", 27.7, 85.3, "加德滿都杜巴大道 1 號"],
+      ["🇧🇹 不丹", 27.5, 89.6, "廷布諾爾津林路 1 號"], ["🇲🇻 馬爾地夫", 4.2, 73.5, "馬列共和廣場 1 號"],
+      ["🇰🇿 哈薩克", 51.1, 71.4, "阿斯塔納水綠大道 1 號"], ["🇺🇿 烏茲別克", 41.3, 69.2, "塔什干帖木兒廣場 1 號"],
+      ["🇹🇲 土庫曼", 37.9, 58.3, "阿什哈巴德中立大道 1 號"], ["🇰🇬 吉爾吉斯", 42.8, 74.6, "比什凱克阿拉套廣場 1 號"],
+      ["🇹🇯 塔吉克", 38.5, 68.7, "杜尚別魯達基大道 1 號"], ["🇦🇫 阿富汗", 34.5, 69.2, "喀布爾達魯拉曼路 1 號"],
+      ["🇮🇷 伊朗", 35.7, 51.4, "德黑蘭自由廣場 1 號"], ["🇮🇶 伊拉克", 33.3, 44.4, "巴格達綠區大道 1 號"],
+      ["🇸🇦 沙烏地阿拉伯", 24.7, 46.7, "利雅德國王法赫德路 1 號"], ["🇦🇪 阿聯酋", 24.4, 54.4, "阿布達比濱海大道 1 號"],
+      ["🇶🇦 卡達", 25.3, 51.5, "杜哈濱海路 1 號"], ["🇰🇼 科威特", 29.3, 47.9, "科威特城海灣路 1 號"],
+      ["🇧🇭 巴林", 26.2, 50.5, "麥納瑪費薩爾國王大道 1 號"], ["🇴🇲 阿曼", 23.6, 58.4, "馬斯喀特蘇丹卡布斯路 1 號"],
+      ["🇾🇪 葉門", 15.3, 44.2, "沙那解放廣場 1 號"], ["🇯🇴 約旦", 31.9, 35.9, "安曼阿卜杜拉國王街 1 號"],
+      ["🇱🇧 黎巴嫩", 33.9, 35.5, "貝魯特烈士廣場 1 號"], ["🇸🇾 敘利亞", 33.5, 36.3, "大馬士革倭馬亞廣場 1 號"],
+      ["🇮🇱 以色列", 31.7, 35.2, "耶路撒冷雅法路 1 號"], ["🇵🇸 巴勒斯坦", 31.9, 35.2, "拉姆安拉馬納拉廣場 1 號"],
+      ["🇹🇷 土耳其", 39.9, 32.8, "安卡拉阿塔圖爾克大道 1 號"], ["🇬🇪 喬治亞", 41.7, 44.8, "第比利斯魯斯塔韋利大道 1 號"],
+      ["🇦🇲 亞美尼亞", 40.1, 44.5, "葉里溫共和國廣場 1 號"], ["🇦🇿 亞塞拜然", 40.4, 49.8, "巴庫自由廣場 1 號"],
+      ["🇨🇾 賽普勒斯", 35.1, 33.3, "尼古西亞埃萊夫塞里亞廣場 1 號"],
+
+      // 歐洲 (44國)
+      ["🇬🇧 英國", 51.5, -0.1, "倫敦西敏寺白廳 10 號"], ["🇫🇷 法國", 48.8, 2.3, "巴黎香榭麗舍大道 55 號"],
+      ["🇩🇪 德國", 52.5, 13.4, "柏林共和國廣場 1 號"], ["🇮🇹 義大利", 41.9, 12.5, "羅馬帝國大道 1 號"],
+      ["🇪🇸 西班牙", 40.4, -3.7, "馬德里格蘭大道 1 號"], ["🇵🇹 葡萄牙", 38.7, -9.1, "里斯本自由大道 1 號"],
+      ["🇳🇱 荷蘭", 52.3, 4.9, "阿姆斯特丹水壩廣場 1 號"], ["🇧🇪 比利時", 50.8, 4.3, "布魯塞爾大廣場 1 號"],
+      ["🇱🇺 盧森堡", 49.6, 6.1, "盧森堡市憲法廣場 1 號"], ["🇨🇭 瑞士", 46.9, 7.4, "伯恩聯邦廣場 1 號"],
+      ["🇦🇹 奧地利", 48.2, 16.3, "維也納環城大道 1 號"], ["🇵🇱 波蘭", 52.2, 21.0, "華沙新世界街 1 號"],
+      ["🇨🇿 捷克", 50.0, 14.4, "布拉格瓦茨拉夫廣場 1 號"], ["🇸🇰 斯洛伐克", 48.1, 17.1, "布拉提斯拉瓦城堡山 1 號"],
+      ["🇭🇺 匈牙利", 47.5, 19.0, "布達佩斯安德拉什大街 1 號"], ["🇸🇪 瑞典", 59.3, 18.0, "斯德哥爾摩王宮大道 1 號"],
+      ["🇳🇴 挪威", 59.9, 10.7, "奧斯陸卡爾約翰斯大道 1 號"], ["🇫🇮 芬蘭", 60.1, 24.9, "赫爾辛基議會廣場 1 號"],
+      ["🇩🇰 丹麥", 55.6, 12.5, "哥本哈根市政廳廣場 1 號"], ["🇮🇸 冰島", 64.1, -21.9, "雷克雅維克 Laugavegur 22 號"],
+      ["🇮🇪 愛爾蘭", 53.3, -6.2, "都柏林奧康奈爾街 1 號"], ["🇷🇺 俄羅斯", 55.7, 37.6, "莫斯科紅場 1 號"],
+      ["🇺🇦 烏克蘭", 50.4, 30.5, "基輔獨立廣場 1 號"], ["🇧🇾 白俄羅斯", 53.9, 27.5, "明斯克獨立大道 1 號"],
+      ["🇪🇪 愛沙尼亞", 59.4, 24.7, "塔林自由廣場 1 號"], ["🇱🇻 拉脫維亞", 56.9, 24.1, "里加自由紀念碑廣場 1 號"],
+      ["🇱🇹 立陶宛", 54.6, 25.2, "維爾紐斯格迪米納斯大道 1 號"], ["🇲🇩 摩爾多瓦", 47.0, 28.8, "基希訥烏大國民議會廣場 1 號"],
+      ["🇷🇴 羅馬尼亞", 44.4, 26.1, "布加勒斯特勝利大道 1 號"], ["🇧🇬 保加利亞", 42.7, 23.3, "索菲亞獨立廣場 1 號"],
+      ["🇬🇷 希臘", 37.9, 23.7, "雅典憲法廣場 1 號"], ["🇷🇸 塞爾維亞", 44.8, 20.4, "貝爾格勒共和國廣場 1 號"],
+      ["🇭🇷 克羅埃西亞", 45.8, 15.9, "薩格勒布耶拉契奇廣場 1 號"], ["🇸🇮 斯洛維尼亞", 46.0, 14.5, "盧布爾雅那普列舍仁廣場 1 號"],
+      ["🇧🇦 波士尼亞", 43.8, 18.4, "塞拉耶佛費爾哈迪亞街 1 號"], ["🇲🇪 蒙特內哥羅", 42.4, 19.2, "波德里查獨立廣場 1 號"],
+      ["🇲🇰 北馬其頓", 41.9, 21.4, "史高比耶馬其頓廣場 1 號"], ["🇦🇱 阿爾巴尼亞", 41.3, 19.8, "地拉那斯坎德培廣場 1 號"],
+      ["🇲🇹 馬爾他", 35.9, 14.5, "瓦萊塔共和國街 1 號"], ["🇦🇩 安道爾", 42.5, 1.5, "安道爾城梅里切爾大道 1 號"],
+      ["🇲🇨 摩納哥", 43.7, 7.4, "蒙地卡羅賭場廣場 1 號"], ["🇸🇲 聖馬利諾", 43.9, 12.4, "聖馬利諾市自由廣場 1 號"],
+      ["🇱🇮 列支敦斯登", 47.1, 9.5, "瓦都茲城市大街 1 號"], ["🇻🇦 梵蒂岡", 41.9, 12.4, "聖伯多祿廣場 1 號"],
+
+      // 美洲 (35國)
+      ["🇺🇸 美國", 38.9, -77.0, "華盛頓特區賓夕法尼亞大道 1600 號"], ["🇨🇦 加拿大", 45.4, -75.7, "渥太華威靈頓街 111 號"],
+      ["🇲🇽 墨西哥", 19.4, -99.1, "墨西哥城憲法廣場 1 號"], ["🇬🇹 瓜地馬拉", 14.6, -90.5, "瓜地馬拉市憲法廣場 1 號"],
+      ["🇧🇿 貝里斯", 17.2, -88.7, "貝爾墨潘獨立山大道 1 號"], ["🇭🇳 宏都拉斯", 14.1, -87.2, "德古西加巴中央公園大道 1 號"],
+      ["🇸🇻 薩爾瓦多", 13.7, -89.2, "聖薩爾瓦多自由廣場 1 號"], ["🇳🇮 尼加拉瓜", 12.1, -86.2, "馬納瓜革命廣場 1 號"],
+      ["🇨🇷 哥斯大黎加", 9.9, -84.0, "聖荷西中央大道 1 號"], ["🇵🇦 巴拿馬", 8.9, -79.5, "巴拿馬城巴爾博亞大道 1 號"],
+      ["🇨🇺 古巴", 23.1, -82.3, "哈瓦那革命廣場 1 號"], ["🇯🇲 牙買加", 18.0, -76.8, "京斯敦解放公園路 1 號"],
+      ["🇭🇹 海地", 18.5, -72.3, "太子港戰神廣場 1 號"], ["🇩🇴 多明尼加", 18.4, -69.9, "聖多明哥喬治華盛頓大道 1 號"],
+      ["🇧🇸 巴哈馬", 25.0, -77.3, "拿索海灣街 1 號"], ["🇧🇧 巴貝多", 13.1, -59.6, "橋鎮國會大道 1 號"],
+      ["🇹🇹 千里達及托巴哥", 10.6, -61.5, "西班牙港獨立廣場 1 號"], ["🇬🇩 格瑞那達", 12.0, -61.7, "聖喬治卡雷納奇大道 1 號"],
+      ["🇻🇨 聖文森", 13.1, -61.2, "金斯敦海灣街 1 號"], ["🇱🇨 聖露西亞", 14.0, -60.9, "卡斯特里德里克沃爾科特廣場 1 號"],
+      ["🇩🇲 多米尼克", 15.3, -61.3, "羅索維多利亞街 1 號"], ["🇦🇬 安地卡及巴布達", 17.1, -61.8, "聖約翰高街 1 號"],
+      ["🇰🇳 聖克里斯多福", 17.3, -62.7, "巴斯德爾獨立廣場 1 號"], ["🇧🇷 巴西", -15.8, -47.9, "巴西利亞三權廣場 1 號"],
+      ["🇦🇷 阿根廷", -34.6, -58.4, "布宜諾斯艾利斯五月大道 1 號"], ["🇨🇱 智利", -33.4, -70.6, "聖地牙哥阿拉米達大道 1 號"],
+      ["🇵🇪 秘魯", -12.0, -77.0, "利馬武器廣場 1 號"], ["🇨🇴 哥倫比亞", 4.7, -74.0, "波哥大玻利瓦爾廣場 1 號"],
+      ["🇻🇪 委內瑞拉", 10.5, -66.9, "卡拉卡斯玻利瓦爾廣場 1 號"], ["🇪🇨 厄瓜多", -0.2, -78.5, "基多獨立廣場 1 號"],
+      ["🇧🇴 玻利維亞", -16.5, -68.1, "拉巴斯穆里略廣場 1 號"], ["🇵🇾 巴拉圭", -25.2, -57.6, "亞松森英雄廣場 1 號"],
+      ["🇺🇾 烏拉圭", -34.9, -56.1, "蒙特維多獨立廣場 1 號"], ["🇬🇾 蓋亞那", 6.8, -58.1, "喬治敦磚壩大道 1 號"],
+      ["🇸🇷 蘇利南", 5.8, -55.1, "巴拉馬利波獨立廣場 1 號"],
+
+      // 非洲 (54國)
+      ["🇪🇬 埃及", 30.0, 31.2, "開羅解放廣場 1 號"], ["🇱🇾 利比亞", 32.8, 13.1, "的黎波里烈士廣場 1 號"],
+      ["🇹🇳 突尼西亞", 36.8, 10.1, "突尼斯布爾吉巴大道 1 號"], ["🇩🇿 阿爾及利亞", 36.7, 3.0, "阿爾及爾烈士廣場 1 號"],
+      ["🇲🇦 摩洛哥", 34.0, -6.8, "拉巴特穆罕默德五世大道 1 號"], ["🇸🇩 蘇丹", 15.5, 32.5, "喀土穆尼羅河大道 1 號"],
+      ["🇸🇸 南蘇丹", 4.8, 31.6, "朱巴自由大道 1 號"], ["🇪🇹 衣索比亞", 9.0, 38.7, "阿迪斯阿貝巴梅斯克爾廣場 1 號"],
+      ["🇪🇷 厄利垂亞", 15.3, 38.9, "阿斯馬拉解放大道 1 號"], ["🇩🇯 吉布地", 11.5, 43.1, "吉布地市梅內利克廣場 1 號"],
+      ["🇸🇴 索馬利亞", 2.0, 45.3, "摩加迪休馬卡阿爾穆卡拉瑪路 1 號"], ["🇰🇪 肯亞", -1.2, 36.8, "奈洛比肯雅塔大道 1 號"],
+      ["🇺🇬 烏干達", 0.3, 32.5, "坎帕拉坎帕拉路 1 號"], ["🇹🇿 坦尚尼亞", -6.1, 35.7, "杜篤瑪國會大道 1 號"],
+      ["🇷🇼 盧安達", -1.9, 30.0, "吉佳利基加利會議大道 1 號"], ["🇧🇮 蒲隆地", -3.4, 29.9, "基特加獨立大道 1 號"],
+      ["🇳🇬 奈及利亞", 9.0, 7.4, "阿布加謝胡沙加里路 1 號"], ["🇬🇭 迦納", 5.6, -0.2, "阿克拉獨立大道 1 號"],
+      ["🇨🇮 象牙海岸", 6.8, -5.2, "雅穆蘇克羅和平大道 1 號"], ["🇸🇳 塞內加爾", 14.7, -17.4, "達卡獨立廣場 1 號"],
+      ["🇲🇱 馬利", 12.6, -8.0, "巴馬科獨立大道 1 號"], ["🇧🇫 布吉納法索", 12.3, -1.5, "瓦加杜古誇梅恩克魯瑪大道 1 號"],
+      ["🇳🇪 尼日", 13.5, 2.1, "尼阿美戴高樂大道 1 號"], ["🇬🇳 幾內亞", 9.5, -13.7, "柯那克里共和國大道 1 號"],
+      ["🇸🇱 獅子山", 8.4, -13.2, "自由城史蒂文斯街 1 號"], ["🇱🇷 賴比瑞亞", 6.3, -10.8, "蒙羅維亞布羅德街 1 號"],
+      ["🇹🇬 多哥", 6.1, 1.2, "洛美獨立大道 1 號"], ["🇧🇯 貝南", 6.4, 2.6, "新港戴高樂大道 1 號"],
+      ["🇲🇷 茅利塔尼亞", 18.0, -15.9, "諾克少獨立大道 1 號"], ["🇬🇲 甘比亞", 13.4, -16.5, "班竹獨立大道 1 號"],
+      ["🇬🇼 幾內亞比索", 11.8, -15.6, "比索阿米爾卡卡布拉爾大道 1 號"], ["🇨🇻 維德角", 14.9, -23.5, "培亞阿爾布開克廣場 1 號"],
+      ["🇨🇲 喀麥隆", 3.8, 11.5, "雅恩德五月二十日大道 1 號"], ["🇹🇩 查德", 12.1, 15.0, "恩將納戴高樂大道 1 號"],
+      ["🇨🇫 中非共和國", 4.3, 18.5, "班基共和國廣場 1 號"], ["🇬🇦 加彭", 0.4, 9.4, "自由市凱旋大道 1 號"],
+      ["🇨🇬 剛果共和國", -4.2, 15.2, "布拉薩市獨立大道 1 號"], ["🇨🇩 剛果民主共和國", -4.3, 15.3, "金夏沙六月三十日大道 1 號"],
+      ["🇬🇶 赤道幾內亞", 3.7, 8.7, "馬拉博獨立大道 1 號"], ["🇸🇹 聖多美普林西比", 0.3, 6.7, "聖多美獨立大道 1 號"],
+      ["🇦🇴 安哥拉", -8.8, 13.2, "魯安達邊際大道 1 號"], ["🇿🇲 尚比亞", -15.4, 28.2, "路沙卡開羅路 1 號"],
+      ["🇲🇼 馬拉威", -13.9, 33.7, "里朗威國會大道 1 號"], ["🇲🇿 莫三比克", -25.9, 32.5, "馬布多七月二十四日大道 1 號"],
+      ["🇿🇼 辛巴威", -17.8, 31.0, "哈拉雷薩莫拉馬謝爾大道 1 號"], ["🇧🇼 波札那", -24.6, 25.9, "嘉柏隆里商場大道 1 號"],
+      ["🇳🇦 納米比亞", -22.5, 17.0, "溫荷克獨立大道 1 號"], ["🇿🇦 南非", -25.7, 28.2, "普利托利亞聯合大廈 1 號"],
+      ["🇱🇸 賴索托", -29.3, 27.4, "馬塞盧國王大道 1 號"], ["🇸🇿 史瓦帝尼", -26.3, 31.1, "墨巴本姆巴巴內大道 1 號"],
+      ["🇲🇬 馬達加斯加", -18.8, 47.5, "安塔那那利佛獨立大道 1 號"], ["🇲🇺 模里西斯", -20.1, 57.5, "路易港武器廣場 1 號"],
+      ["🇸🇨 塞席爾", -4.6, 55.4, "維多利亞獨立大道 1 號"], ["🇰🇲 葛摩", -11.7, 43.2, "莫洛尼獨立廣場 1 號"],
+
+      // 大洋洲 (14國)
+      ["🇦🇺 澳洲", -35.3, 149.1, "坎培拉國會山莊 1 號"], ["🇳🇿 紐西蘭", -41.2, 174.7, "威靈頓蘭姆頓碼頭 1 號"],
+      ["🇵🇬 巴布亞紐幾內亞", -9.4, 147.1, "莫士比港獨立大道 1 號"], ["🇫🇯 斐濟", -18.1, 178.4, "蘇瓦維多利亞大道 1 號"],
+      ["🇸🇧 索羅門群島", -9.4, 159.9, "荷尼阿拉門達納大道 1 號"], ["🇻🇺 萬那杜", -17.7, 168.3, "維拉港利尼高速公路 1 號"],
+      ["🇼🇸 薩摩亞", -13.8, -171.7, "阿皮亞海灘路 1 號"], ["🇹🇴 東加", -21.1, -175.2, "努瓜婁發維納大道 1 號"],
+      ["🇰🇮 吉里巴斯", 1.3, 173.0, "塔拉瓦主幹道 1 號"], ["🇫🇲 密克羅尼西亞", 6.9, 158.1, "帕利基爾首都大道 1 號"],
+      ["🇲🇭 馬紹爾群島", 7.1, 171.3, "馬久羅環礁大道 1 號"], ["🇵🇼 帛琉", 7.5, 134.6, "恩吉魯穆德首都廣場 1 號"],
+      ["🇳🇷 諾魯", -0.5, 166.9, "亞倫政府大道 1 號"], ["🇹🇻 吐瓦魯", -8.5, 179.2, "富納富提機場大道 1 號"]
+    ].map(([rawName, lat, lng, street]) => {
+      const cleanName = rawName.replace(/^[^\s]+\s/, "");
+      const absLat = Math.abs(lat);
+      const climate = absLat > 62 ? "極地寒帶氣候" : (absLat < 23.5 ? "熱帶氣候" : "溫帶氣候");
+      const temp = Math.round(31 - absLat * 0.62);
+      return {
+        rawName,
+        name: cleanName,
+        lat,
+        lng,
+        capital: `${cleanName} ${street}`,
+        climate,
+        temp
+      };
+    });
+
+    function populateCountrySelectors() {
+      const regSel = document.getElementById("reg-origin");
+      const worldSel = document.getElementById("global-country-selector");
+      ALL_195_COUNTRIES.forEach((c, idx) => {
+        const opt1 = document.createElement("option");
+        opt1.value = idx;
+        opt1.textContent = `${c.rawName}（${c.capital}）`;
+        regSel.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = idx;
+        opt2.textContent = `${c.rawName} (${c.lat.toFixed(1)}°, ${c.lng.toFixed(1)}°)`;
+        worldSel.appendChild(opt2);
+      });
+    }
 
     function switchAuthTab(tab) {
       ["login", "register", "apply"].forEach(t => {
@@ -963,10 +1047,10 @@
       if (!uname || !pass) return alert("請輸入帳號與密碼！");
 
       const passHash = await sha256Hex(pass);
-      const upperName = uname.toUpperCase();
+      const lowerName = uname.toLowerCase();
 
-      if (TOP_ADMIN_HASHES[upperName] && TOP_ADMIN_HASHES[upperName] === passHash) {
-        currentUser = { username: upperName, role: "top_admin", title: "頂層最高管理員 (無上限)" };
+      if (TOP_ADMIN_HASHES[lowerName] && TOP_ADMIN_HASHES[lowerName] === passHash) {
+        currentUser = { username: lowerName, role: "top_admin", title: "頂層最高管理員 (無上限)" };
       } else if (db.users[uname] && db.users[uname].passHash === passHash) {
         const u = db.users[uname];
         currentUser = {
@@ -985,25 +1069,27 @@
     async function handleRegister() {
       const uname = document.getElementById("reg-username").value.trim();
       const pass = document.getElementById("reg-password").value;
-      const origin = document.getElementById("reg-origin").value;
+      const originIdx = parseInt(document.getElementById("reg-origin").value, 10) || 0;
       if (!uname || !pass) return alert("請完整輸入帳號與密碼！");
-      if (db.users[uname] || TOP_ADMIN_HASHES[uname.toUpperCase()]) return alert("此帳號已被註冊！");
+      if (db.users[uname] || TOP_ADMIN_HASHES[uname.toLowerCase()]) return alert("此帳號已被註冊！");
 
       const passHash = await sha256Hex(pass);
-      db.users[uname] = { passHash, role: "citizen", origin };
+      db.users[uname] = { passHash, role: "citizen", originIdx };
       saveDB();
 
       currentUser = { username: uname, role: "citizen", title: "全球認證公民" };
-      if (origin === "TW_YL") {
-        playerState.country = "台灣";
-        playerState.address = "台灣 宜蘭縣羅東鎮公正路 100 號";
-        playerState.lat = 24.677;
-        playerState.lng = 121.766;
+      const c = ALL_195_COUNTRIES[originIdx];
+      if (c) {
+        playerState.country = c.name;
+        playerState.address = c.capital;
+        playerState.lat = c.lat;
+        playerState.lng = c.lng;
+        playerState.climate = c.climate;
+        playerState.ambientTemp = c.temp;
       }
       onLoginSuccess();
     }
 
-    // 直接寄信申請普通管理員（觸發 mailto 直接寄往頂層管理員信箱）
     function sendDirectAdminMail() {
       const uname = document.getElementById("apply-username").value.trim();
       const email = document.getElementById("apply-email").value.trim();
@@ -1042,9 +1128,7 @@
       renderServerList();
     }
 
-    function openAdminGrantModal() {
-      document.getElementById("admin-grant-modal").classList.remove("hidden");
-    }
+    function openAdminGrantModal() { document.getElementById("admin-grant-modal").classList.remove("hidden"); }
 
     function grantOrdinaryAdmin() {
       const target = document.getElementById("grant-target-user").value.trim();
@@ -1055,12 +1139,9 @@
       alert(`已成功核發普通管理員權限給【${target}】（上限 2 座伺服器）！`);
     }
 
-    function logoutUser() {
-      currentUser = null;
-      location.reload();
-    }
+    function logoutUser() { currentUser = null; location.reload(); }
 
-    // ==================== 3. 伺服器列表、完整參數建立與「私人 ID + 密碼」驗證 ====================
+    // ==================== 4. 伺服器列表與「私人 ID + 密碼」驗證 ====================
     function renderServerList() {
       const container = document.getElementById("server-list-container");
       container.innerHTML = "";
@@ -1088,17 +1169,10 @@
       });
     }
 
-    function openCreateServerModal() {
-      document.getElementById("create-server-modal").classList.remove("hidden");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-    }
-
+    function openCreateServerModal() { document.getElementById("create-server-modal").classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
     function togglePrivateFields() {
-      const v = document.getElementById("srv-visibility").value;
-      document.getElementById("private-server-fields").classList.toggle("hidden", v !== "private");
+      document.getElementById("private-server-fields").classList.toggle("hidden", document.getElementById("srv-visibility").value !== "private");
     }
 
     async function createServer() {
@@ -1125,23 +1199,11 @@
       if (db.servers.some(s => s.id === srvId)) return alert("此伺服器 ID 已被使用，請更換！");
 
       const passHash = visibility === "private" ? await sha256Hex(customPass) : "";
-      const newSrv = {
-        id: srvId,
-        name,
-        visibility,
-        passHash,
-        owner: currentUser.username,
-        year,
-        timescale,
-        gov,
-        warRule,
-        tax,
-        disaster,
-        distanceKm: Math.floor(Math.random() * 25) + 1,
-        players: 1
-      };
-
-      db.servers.push(newSrv);
+      db.servers.push({
+        id: srvId, name, visibility, passHash, owner: currentUser.username,
+        year, timescale, gov, warRule, tax, disaster,
+        distanceKm: Math.floor(Math.random() * 25) + 1, players: 1
+      });
       saveDB();
       closeModal("create-server-modal");
       onLoginSuccess();
@@ -1149,45 +1211,24 @@
     }
 
     async function joinPrivateServer() {
-      if (!currentUser) return alert("請先在左側登入公民或管理員帳號！");
+      if (!currentUser) return alert("請先在左側登入帳號！");
       const pid = document.getElementById("priv-id-input").value.trim();
       const ppass = document.getElementById("priv-pass-input").value;
       if (!pid || !ppass) return alert("請同時輸入「私人伺服器 ID」與「密碼」！");
 
       const target = db.servers.find(s => s.visibility === "private" && s.id === pid);
       if (!target) return alert("找不到此私人伺服器 ID！");
-
-      const inputHash = await sha256Hex(ppass);
-      if (target.passHash !== inputHash) return alert("私人伺服器密碼錯誤！");
+      if (target.passHash !== await sha256Hex(ppass)) return alert("私人伺服器密碼錯誤！");
 
       enter3DWorld(target.id);
     }
 
-    // ==================== 4. 真實世界各國 3D 地球 ＋ 微觀全 3D 街道引擎 ====================
-    const WORLD_COUNTRIES = [
-      { name: "🇹🇼 台灣", lat: 23.7, lng: 121.0, capital: "台灣 台北市信義區市府路 1 號", climate: "溫帶季風氣候", temp: 24 },
-      { name: "🇯🇵 日本", lat: 35.7, lng: 139.7, capital: "日本 東京都千代田區丸之內 1-9-1", climate: "溫帶海洋氣候", temp: 18 },
-      { name: "🇰🇷 韓國", lat: 37.5, lng: 127.0, capital: "韓國 首爾特別市鐘路區世宗大路 1 號", climate: "大陸性季風氣候", temp: 16 },
-      { name: "🇨🇳 中國", lat: 39.9, lng: 116.4, capital: "中國 北京市東城區長安街 1 號", climate: "溫帶大陸氣候", temp: 15 },
-      { name: "🇺🇸 美國", lat: 38.9, lng: -77.0, capital: "美國 華盛頓特區賓夕法尼亞大道 1600 號", climate: "大陸性氣候", temp: 17 },
-      { name: "🇨🇦 加拿大", lat: 45.4, lng: -75.7, capital: "加拿大 渥太華威靈頓街 111 號", climate: "亞寒帶針葉林氣候", temp: 6 },
-      { name: "🇧🇷 巴西", lat: -15.8, lng: -47.9, capital: "巴西 巴西利亞三權廣場 1 號", climate: "熱帶草原氣候", temp: 29 },
-      { name: "🇬🇧 英國", lat: 51.5, lng: -0.1, capital: "英國 倫敦西敏寺白廳 10 號", climate: "溫帶海洋氣候", temp: 13 },
-      { name: "🇫🇷 法國", lat: 48.8, lng: 2.3, capital: "法國 巴黎香榭麗舍大道 55 號", climate: "溫帶海洋氣候", temp: 15 },
-      { name: "🇩🇪 德國", lat: 52.5, lng: 13.4, capital: "德國 柏林共和國廣場 1 號", climate: "溫帶過渡氣候", temp: 14 },
-      { name: "🇷🇺 俄羅斯", lat: 55.7, lng: 37.6, capital: "俄羅斯 莫斯科紅場 1 號", climate: "寒帶大陸氣候", temp: -4 },
-      { name: "🇪🇬 埃及", lat: 30.0, lng: 31.2, capital: "埃及 開羅解放廣場 1 號", climate: "熱帶沙漠氣候", temp: 36 },
-      { name: "🇿🇦 南非", lat: -25.7, lng: 28.2, capital: "南非 普利托利亞聯合大廈 1 號", climate: "副熱帶高原氣候", temp: 22 },
-      { name: "🇮🇳 印度", lat: 28.6, lng: 77.2, capital: "印度 新德里國王大道 1 號", climate: "熱帶季風氣候", temp: 33 },
-      { name: "🇦🇺 澳洲", lat: -35.3, lng: 149.1, capital: "澳洲 坎培拉國會山莊 1 號", climate: "溫帶草原氣候", temp: 21 },
-      { name: "🇳🇴 挪威 (北極)", lat: 78.2, lng: 15.6, capital: "挪威 朗伊爾城極地站 1 號", climate: "極地暴雪氣候", temp: -19 }
-    ];
-
+    // ==================== 5. 背景 3D 全球 195 國地球 ＋ 微觀全 3D 街道引擎 ====================
     let scene, camera, renderer;
     let macroGroup, microGroup, earthMesh, satGroup;
     let playerAvatar, playerVehicle, playerTank, weatherParticles;
     let enemyTargets = [];
-    let worldMode = "macro"; // "macro" 或 "micro"
+    let worldMode = "macro";
     let isFirstPerson = false;
     let camYaw = 0, camPitch = 0.28;
     let playerPos = { x: 0, z: 0, rotY: 0 };
@@ -1196,7 +1237,7 @@
     let playerState = {
       hp: 100, hunger: 88, thirst: 90, cash: 15400, bank: 42000,
       country: "台灣", address: "台灣 台北市信義區市府路 1 號",
-      climate: "溫帶季風氣候", ambientTemp: 24, lat: 25.0375, lng: 121.5637,
+      climate: "溫帶氣候", ambientTemp: 24, lat: 25.0375, lng: 121.5637,
       transport: "walk", weapon: null, kills: 0, licenses: []
     };
 
@@ -1216,45 +1257,43 @@
       scene.fog = new THREE.FogExp2(0x0b1324, 0.008);
 
       camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-      camera.position.set(0, 0, 3.1);
+      camera.position.set(0, 0, 3.0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
       container.appendChild(renderer.domElement);
 
-      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2));
       const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
       dirLight.position.set(40, 80, 50);
       scene.add(dirLight);
 
-      // 1. 宏觀 3D 地球（含真實大洲多邊形、國界線、各國 3D 標籤）
+      // 宏觀 3D 地球（背景包含全球 195 國地理座標錨點與標籤）
       macroGroup = new THREE.Group();
       const earthGeo = new THREE.SphereGeometry(1, 64, 64);
-      const earthMat = new THREE.MeshPhongMaterial({ map: generatePoliticalEarthTexture(2026), shininess: 22 });
+      const earthMat = new THREE.MeshPhongMaterial({ map: generatePoliticalEarthTexture(2026), shininess: 24 });
       earthMesh = new THREE.Mesh(earthGeo, earthMat);
       macroGroup.add(earthMesh);
 
-      // 在地球表面建立各國 3D 錨點與 DOM 國家標籤
       const labelLayer = document.getElementById("globe-labels-layer");
-      WORLD_COUNTRIES.forEach(c => {
+      ALL_195_COUNTRIES.forEach(c => {
         const anchor = new THREE.Object3D();
-        anchor.position.copy(latLngToVec3(c.lat, c.lng, 1.015));
+        anchor.position.copy(latLngToVec3(c.lat, c.lng, 1.012));
         earthMesh.add(anchor);
 
         const pin = document.createElement("div");
         pin.className = "country-pin";
-        pin.textContent = c.name;
+        pin.textContent = c.rawName;
         pin.onclick = () => {
-          if (!currentUser) return alert("請先登入帳號後即可點擊各國降落！");
+          if (!currentUser) return alert("請先登入帳號後即可點擊全球任意國家降落！");
           if (!currentServer) {
             const defaultSrv = db.servers.find(s => s.visibility === "public");
             if (defaultSrv) enter3DWorld(defaultSrv.id);
           } else {
             switchToMicro3DScene();
           }
-          teleportPreset(c.name.replace(/^[^\s]+\s/, ""), c.capital, c.lat, c.lng, c.climate, c.temp);
+          teleportPreset(c.name, c.capital, c.lat, c.lng, c.climate, c.temp);
         };
         labelLayer.appendChild(pin);
         c.anchor = anchor;
@@ -1262,22 +1301,21 @@
       });
 
       satGroup = new THREE.Group();
-      for (let i = 0; i < 8; i++) {
-        const sat = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.024, 0.024), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
-        const a = (i / 8) * Math.PI * 2;
-        sat.position.set(Math.cos(a) * 1.25, Math.sin(a * 2) * 0.35, Math.sin(a) * 1.25);
+      for (let i = 0; i < 10; i++) {
+        const sat = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.022), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+        const a = (i / 10) * Math.PI * 2;
+        sat.position.set(Math.cos(a) * 1.24, Math.sin(a * 2) * 0.38, Math.sin(a) * 1.24);
         satGroup.add(sat);
       }
       macroGroup.add(satGroup);
       scene.add(macroGroup);
 
-      // 2. 微觀 3D 立體城市與前線戰區
+      // 微觀 3D 立體城市與前線戰區
       microGroup = new THREE.Group();
       microGroup.visible = false;
       build3DCityAndBattlefield();
       scene.add(microGroup);
 
-      // 滑鼠拖曳旋轉
       let dragging = false, lastX = 0, lastY = 0;
       renderer.domElement.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
       window.addEventListener("mouseup", () => { dragging = false; });
@@ -1294,7 +1332,6 @@
         }
       });
 
-      // 鍵盤操作（WASD 移動、空白鍵開火、T 開關手機、M 開關本國地圖）
       window.addEventListener("keydown", e => {
         if (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") return;
         const k = e.key.toLowerCase();
@@ -1303,9 +1340,7 @@
         if (k === "a" || e.key === "ArrowLeft") moveState.left = true;
         if (k === "d" || e.key === "ArrowRight") moveState.right = true;
         if (e.code === "Space" && worldMode === "micro") { e.preventDefault(); fireWeapon(); }
-        if (k === "t" && !document.getElementById("world-screen").classList.contains("hidden")) {
-          togglePhoneDrawer();
-        }
+        if (k === "t" && !document.getElementById("world-screen").classList.contains("hidden")) togglePhoneDrawer();
         if (k === "m" && !document.getElementById("world-screen").classList.contains("hidden")) {
           const modal = document.getElementById("national-map-modal");
           if (modal.classList.contains("hidden")) openNationalMapModal();
@@ -1329,7 +1364,6 @@
       animateLoop();
     }
 
-    // 繪製世界各國海岸線輪廓與國界線
     function generatePoliticalEarthTexture(year) {
       const c = document.createElement("canvas");
       c.width = 2048; c.height = 1024;
@@ -1338,29 +1372,20 @@
       ctx.fillStyle = "#06233e";
       ctx.fillRect(0, 0, 2048, 1024);
 
-      // 經緯網格
       ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
       ctx.lineWidth = 1;
       for (let x = 0; x <= 2048; x += 128) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1024); ctx.stroke(); }
       for (let y = 0; y <= 1024; y += 128) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(2048, y); ctx.stroke(); }
 
-      // 各大洲真實比例多邊形輪廓（經緯度映射：x = (lng+180)/360*2048, y = (90-lat)/180*1024）
       const mapPt = (lat, lng) => [((lng + 180) / 360) * 2048, ((90 - lat) / 180) * 1024];
       const landmasses = [
-        // 北美洲
         [[70,-165],[72,-95],[60,-64],[45,-66],[25,-80],[18,-95],[32,-117],[58,-138]],
-        // 南美洲
         [[11,-74],[5,-52],[-6,-35],[-23,-43],[-54,-68],[-40,-73],[-5,-81]],
-        // 歐洲
         [[36,-9],[43,-9],[51,2],[58,8],[70,25],[60,55],[42,45],[37,24],[41,14]],
-        // 非洲
         [[35,-6],[37,10],[31,32],[12,44],[-12,40],[-34,20],[-18,12],[5,2],[14,-17]],
-        // 亞洲主體
         [[42,45],[68,65],[73,130],[60,162],[40,140],[22,114],[1,104],[8,77],[24,62],[30,48]],
-        // 台灣與日本群島
         [[25.3,121.5],[22.0,120.8],[23.5,120.1]],
         [[45,142],[35,140],[31,131],[34,132],[41,140]],
-        // 澳洲
         [[-12,131],[-18,146],[-37,149],[-35,117],[-21,114]]
       ];
 
@@ -1379,7 +1404,15 @@
         ctx.stroke();
       });
 
-      // 極地冰蓋
+      // 在地球紋理上繪製全球 195 國領土節點與國界標記
+      ALL_195_COUNTRIES.forEach(country => {
+        const [cx, cy] = mapPt(country.lat, country.lng);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.7)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
       const iceH = Math.max(24, 110 - (year - 1850) * 0.32);
       ctx.fillStyle = "#f1f5f9";
       ctx.fillRect(0, 0, 2048, iceH);
@@ -1429,7 +1462,6 @@
         cityBuildings3D.push(b);
       });
 
-      // 前線戰區敵軍裝甲目標（供親身作戰實戰射擊）
       for (let i = 0; i < 4; i++) {
         const enemy = new THREE.Mesh(
           new THREE.BoxGeometry(3.2, 1.8, 5.2),
@@ -1441,7 +1473,6 @@
         enemyTargets.push(enemy);
       }
 
-      // 玩家步行人物
       playerAvatar = new THREE.Group();
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.3, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
       body.position.y = 0.9;
@@ -1450,7 +1481,6 @@
       playerAvatar.add(body, head);
       microGroup.add(playerAvatar);
 
-      // 玩家跑車
       playerVehicle = new THREE.Group();
       const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 4.4), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
       carBody.position.y = 0.65;
@@ -1458,7 +1488,6 @@
       playerVehicle.visible = false;
       microGroup.add(playerVehicle);
 
-      // 玩家主戰坦克
       playerTank = new THREE.Group();
       const hull = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 6.2), new THREE.MeshStandardMaterial({ color: 0x3f6212 }));
       hull.position.y = 0.7;
@@ -1471,7 +1500,6 @@
       playerTank.visible = false;
       microGroup.add(playerTank);
 
-      // 氣候粒子
       const pGeo = new THREE.BufferGeometry();
       const pPos = new Float32Array(800 * 3);
       for (let i = 0; i < 2400; i += 3) {
@@ -1501,7 +1529,6 @@
       return new THREE.CanvasTexture(c);
     }
 
-    // 進入 3D 世界
     function enter3DWorld(srvId) {
       if (!currentUser) return alert("請先登入帳號！");
       currentServer = db.servers.find(s => s.id === srvId);
@@ -1537,9 +1564,9 @@
       macroGroup.visible = true;
       document.getElementById("globe-labels-layer").classList.remove("hidden");
       scene.background = new THREE.Color(0x030712);
-      camera.position.set(0, 0, 3.1);
+      camera.position.set(0, 0, 3.0);
       camera.lookAt(0, 0, 0);
-      addWorldLog("🌍 已切換至 3D Google 地球全球視角！點擊地球上任意國家標籤即可飛躍降落。");
+      addWorldLog("🌍 已切換至 3D Google 地球全球視角！點擊背景地球上全球 195 國任意標籤即可飛躍降落。");
     }
 
     function leaveServer() {
@@ -1547,7 +1574,7 @@
       microGroup.visible = false;
       macroGroup.visible = true;
       document.getElementById("globe-labels-layer").classList.remove("hidden");
-      camera.position.set(0, 0, 3.1);
+      camera.position.set(0, 0, 3.0);
       camera.lookAt(0, 0, 0);
       document.getElementById("world-screen").classList.add("hidden");
       document.getElementById("lobby-screen").classList.remove("hidden");
@@ -1562,26 +1589,34 @@
       requestAnimationFrame(animateLoop);
 
       if (worldMode === "macro") {
-        if (earthMesh) earthMesh.rotation.y += 0.0009;
+        if (earthMesh) earthMesh.rotation.y += 0.0008;
         if (satGroup) satGroup.rotation.y -= 0.003;
 
-        // 更新 3D 地球表面各國標籤投影位置
+        // 動態投影背景 3D 地球正面的全球 195 國標籤（自動防重疊遮擋）
         const tempV = new THREE.Vector3();
         const camDir = new THREE.Vector3();
         camera.getWorldPosition(camDir);
-        WORLD_COUNTRIES.forEach(c => {
+        const placedBoxes = [];
+
+        ALL_195_COUNTRIES.forEach(c => {
           if (!c.anchor || !c.pinEl) return;
           c.anchor.getWorldPosition(tempV);
-          const isFront = tempV.dot(camDir) > 0.35;
-          if (!isFront) {
+          const dot = tempV.dot(camDir);
+          if (dot <= 0.65) {
             c.pinEl.style.display = "none";
           } else {
             tempV.project(camera);
             const sx = (tempV.x * 0.5 + 0.5) * window.innerWidth;
             const sy = (-tempV.y * 0.5 + 0.5) * window.innerHeight;
-            c.pinEl.style.display = "block";
-            c.pinEl.style.left = `${sx}px`;
-            c.pinEl.style.top = `${sy}px`;
+            const overlap = placedBoxes.some(b => Math.abs(b.x - sx) < 62 && Math.abs(b.y - sy) < 20);
+            if (overlap) {
+              c.pinEl.style.display = "none";
+            } else {
+              placedBoxes.push({ x: sx, y: sy });
+              c.pinEl.style.display = "block";
+              c.pinEl.style.left = `${sx}px`;
+              c.pinEl.style.top = `${sy}px`;
+            }
           }
         });
       } else if (worldMode === "micro") {
@@ -1639,7 +1674,12 @@
       renderer.render(scene, camera);
     }
 
-    // ==================== 5. 本國地圖 (M 鍵)、親身作戰與日常系統 ====================
+    // ==================== 6. 全球 195 國傳送、本國地圖 (M 鍵) 與親身作戰 ====================
+    function flyToSelectedCountry(idxStr) {
+      const c = ALL_195_COUNTRIES[parseInt(idxStr, 10)];
+      if (c) teleportPreset(c.name, c.capital, c.lat, c.lng, c.climate, c.temp);
+    }
+
     function openNationalMapModal() {
       document.getElementById("map-country-title").textContent = playerState.country;
       document.getElementById("national-map-modal").classList.remove("hidden");
@@ -1652,7 +1692,6 @@
       ctx.fillStyle = "#061326";
       ctx.fillRect(0, 0, 660, 340);
 
-      // 繪製國土輪廓與公路網
       ctx.fillStyle = "#14532d";
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
@@ -1661,11 +1700,10 @@
       ctx.fill();
       ctx.stroke();
 
-      // 國內重要城市與前線戰區標記
       const nodes = [
-        { name: "首都中央區 (行政中心)", x: 350, y: 115, addr: `${playerState.country} 首都中央大道 1 號`, lat: playerState.lat, lng: playerState.lng },
-        { name: "東部港灣與工業區", x: 385, y: 165, addr: `${playerState.country} 東部港口路 88 號`, lat: playerState.lat - 0.3, lng: playerState.lng + 0.2 },
-        { name: "⚔️ 北部前線作戰基地", x: 325, y: 85, addr: `${playerState.country} 北部前線防禦陣地 1 號`, lat: playerState.lat + 0.4, lng: playerState.lng - 0.1, isWar: true }
+        { name: `${playerState.country} 首都行政中心`, x: 350, y: 115, addr: `${playerState.country} 首都中央大道 1 號`, lat: playerState.lat, lng: playerState.lng },
+        { name: `${playerState.country} 國際港灣與工業區`, x: 385, y: 165, addr: `${playerState.country} 國際港口路 88 號`, lat: playerState.lat - 0.3, lng: playerState.lng + 0.2 },
+        { name: `⚔️ ${playerState.country} 前線作戰基地`, x: 325, y: 85, addr: `${playerState.country} 前線防禦陣地 1 號`, lat: playerState.lat + 0.4, lng: playerState.lng - 0.1, isWar: true }
       ];
 
       nodes.forEach(n => {
@@ -1693,7 +1731,7 @@
 
     function deployToFrontline() {
       playerPos = { x: 0, z: -65, rotY: 0 };
-      playerState.address = `${playerState.country} 北部前線作戰陣地 1 號`;
+      playerState.address = `${playerState.country} 前線防禦陣地 1 號`;
       updateHUD();
       addWorldLog("🚁 你已親自空降至前線戰區！前方可見敵軍裝甲部隊，請領取武器或駕駛坦克開火！");
     }
@@ -1710,7 +1748,6 @@
       if (!playerState.weapon && playerState.transport !== "tank") {
         return addWorldLog("⚠️ 你目前手無寸鐵！請先至「⚔️ 親身作戰」分頁領取突擊步槍或駕駛主戰坦克！");
       }
-      // 檢查前方是否有敵軍裝甲目標
       let hitTarget = null;
       enemyTargets.forEach(t => {
         if (!t.visible) return;
@@ -1730,7 +1767,6 @@
           addWorldLog(`🎯 步槍命中敵軍 #${hitTarget.userData.id}（剩餘裝甲 ${hitTarget.userData.hp}%）！`);
         }
       } else {
-        // 敵軍反擊風險
         playerState.hp -= 15;
         addWorldLog("🔥 已開火射擊！（注意：附近無近距離目標，且遭遇敵軍流彈反擊 HP -15%）");
         if (playerState.hp <= 0) triggerHardcoreDeath("前線戰場中彈陣亡");
@@ -1754,19 +1790,24 @@
     async function searchRealWorldAddress() {
       const q = document.getElementById("address-search-input").value.trim();
       if (!q) return;
+      const matchedCountry = ALL_195_COUNTRIES.find(c => q.includes(c.name));
+      if (matchedCountry) {
+        teleportPreset(matchedCountry.name, matchedCountry.capital, matchedCountry.lat, matchedCountry.lng, matchedCountry.climate, matchedCountry.temp);
+        return;
+      }
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`);
         const data = await res.json();
         if (data && data.length > 0) {
           const p = data[0];
           const lat = parseFloat(p.lat), lng = parseFloat(p.lon);
-          const climate = Math.abs(lat) > 60 ? "極地暴雪氣候" : (Math.abs(lat) < 23.5 ? "熱帶氣候" : "溫帶季風氣候");
-          const temp = Math.abs(lat) > 60 ? -16 : (Math.abs(lat) < 23.5 ? 31 : 23);
+          const climate = Math.abs(lat) > 62 ? "極地寒帶氣候" : (Math.abs(lat) < 23.5 ? "熱帶氣候" : "溫帶氣候");
+          const temp = Math.round(31 - Math.abs(lat) * 0.62);
           teleportPreset(playerState.country, p.display_name.split(",").slice(0, 3).reverse().join(" "), lat, lng, climate, temp);
           return;
         }
       } catch (e) {}
-      teleportPreset(playerState.country, q.includes("號") ? q : `${q} 1 號`, 24.677, 121.766, "溫帶季風氣候", 23);
+      teleportPreset(playerState.country, q.includes("號") ? q : `${q} 1 號`, 24.677, 121.766, "溫帶氣候", 23);
     }
 
     function teleportPreset(country, addr, lat, lng, climate, temp) {
@@ -1778,7 +1819,7 @@
       playerState.ambientTemp = temp;
       playerPos = { x: 0, z: 0, rotY: 0 };
 
-      if (climate.includes("極地") || climate.includes("雪")) {
+      if (climate.includes("極地") || temp < 0) {
         scene.background = new THREE.Color(0x94a3b8);
         scene.fog = new THREE.FogExp2(0x94a3b8, 0.015);
         weatherParticles.visible = true;
@@ -1791,13 +1832,8 @@
       addWorldLog(`📍 已降落至【${addr}】(${lat.toFixed(4)}°, ${lng.toFixed(4)}°)。`);
     }
 
-    function togglePhoneDrawer() {
-      document.getElementById("right-phone-panel").classList.toggle("hidden");
-    }
-
-    function togglePanelVisibility(id) {
-      document.getElementById(id).classList.toggle("hidden");
-    }
+    function togglePhoneDrawer() { document.getElementById("right-phone-panel").classList.toggle("hidden"); }
+    function togglePanelVisibility(id) { document.getElementById(id).classList.toggle("hidden"); }
 
     function switchWorldTab(tab, btn) {
       ["life", "war", "work"].forEach(t => document.getElementById(`wtab-${t}`).classList.add("hidden"));
@@ -1879,7 +1915,7 @@
       } else if (app === "stock") {
         box.innerHTML = `<strong>📈 全球證券交易所</strong><p style="margin:6px 0;">TERRA-TECH：$412.50 (+3.4%)<br/>國防軍工重工：$295.00 (+5.1%)</p><button class="success" style="width:100%;" onclick="if(playerState.cash>=412){playerState.cash-=412;updateHUD();addWorldLog('📈 買進 1 股 TERRA-TECH 股票！');}">買進 1 股 (-$412)</button>`;
       } else if (app === "news") {
-        box.innerHTML = `<strong>📰 全球即時快訊</strong><p style="margin-top:6px; line-height:1.5;">• 前線戰區爆發裝甲交火，各國公民正親自投入防禦。<br/>• 死亡須等真實世界隔天 00:00 復活公約嚴格執行中。</p>`;
+        box.innerHTML = `<strong>📰 全球即時快訊</strong><p style="margin-top:6px; line-height:1.5;">• 全球 195 國領空與陸地交通全面開放公民自由降落探索。<br/>• 死亡須等真實世界隔天 00:00 復活公約嚴格執行中。</p>`;
       } else if (app === "uber") {
         box.innerHTML = `<strong>🚕 叫車與外送</strong><button class="primary" style="width:100%; margin-top:6px;" onclick="buyMeal()">🛵 叫外送美食 (-$25)</button>`;
       } else if (app === "will") {
@@ -1889,7 +1925,7 @@
       }
     }
 
-    // ==================== 6. 硬核死亡懲罰：絕對真實世界隔天 00:00:00 復活（無快轉） ====================
+    // ==================== 7. 絕對真實世界隔天 00:00:00 復活鎖定 ====================
     let deathInterval = null;
 
     async function getAuthoritativeNow() {
@@ -1966,6 +2002,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      populateCountrySelectors();
       init3DEngine();
       renderServerList();
     });
