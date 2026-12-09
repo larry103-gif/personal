@@ -42,7 +42,6 @@
       background: radial-gradient(circle at center, #091224 0%, #02040a 100%);
     }
 
-    /* 背景 3D 地球全球國家懸浮標籤層 */
     #globe-labels-layer {
       position: fixed;
       inset: 0;
@@ -457,7 +456,7 @@
     </div>
   </header>
 
-  <!-- ==================== 畫面 1：登入與伺服器大廳（背景即為旋轉的全球 195 國 3D 地球） ==================== -->
+  <!-- ==================== 畫面 1：登入與伺服器大廳 ==================== -->
   <main id="lobby-screen" class="screen-layer">
     <div class="lobby-wrapper interactive">
       
@@ -558,7 +557,7 @@
             台灣 台北市信義區市府路 1 號
           </div>
           <div style="font-size:0.73rem; color:var(--text-muted);" id="hud-weather-info">
-            ☀️ 溫帶季風氣候 | 24°C | 座標: 25.0375° N, 121.5637° E
+            ☀️ 溫帶氣候 | 24°C | 座標: 25.0375° N, 121.5637° E
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -795,50 +794,37 @@
   </div>
 
   <script>
-    // ==================== 1. 單一分頁獨佔鎖定機制 ====================
-// ==================== 1. 單一分頁獨佔鎖定機制（修正誤判版） ====================
-const TAB_ID = "TAB_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL") : null;
-let isTabLocked = false;
+    // ==================== 1. 單一分頁獨佔鎖定機制（PING/PONG 零誤判版） ====================
+    const TAB_ID = "TAB_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL_V2") : null;
+    let isTabLocked = false;
 
-function claimActiveTab() {
-  isTabLocked = false;
-  document.getElementById("tab-lock-modal").classList.add("hidden");
-  localStorage.setItem("TERRA_OS_ACTIVE_TAB", TAB_ID);
-  if (tabChannel) tabChannel.postMessage({ type: "CLAIM_TAB", tabId: TAB_ID });
-}
-
-function takeOverTabSession() {
-  claimActiveTab();
-}
-
-if (tabChannel) {
-  tabChannel.onmessage = (ev) => {
-    if (!ev.data || ev.data.tabId === TAB_ID) return;
-    // 只有當本分頁真的還開著且未被鎖定時，才回應「我還在線」
-    if (ev.data.type === "PING_TAB" && !isTabLocked) {
-      tabChannel.postMessage({ type: "PONG_TAB", tabId: TAB_ID });
-    } else if (ev.data.type === "PONG_TAB" || ev.data.type === "CLAIM_TAB") {
-      isTabLocked = true;
-      document.getElementById("tab-lock-modal").classList.remove("hidden");
+    function claimActiveTab() {
+      isTabLocked = false;
+      document.getElementById("tab-lock-modal").classList.add("hidden");
+      if (tabChannel) tabChannel.postMessage({ type: "CLAIM_TAB", tabId: TAB_ID });
     }
-  };
-}
+    function takeOverTabSession() { claimActiveTab(); }
 
-// 頁面關閉或重新整理時立刻釋放鎖定，避免誤判
-window.addEventListener("beforeunload", () => {
-  if (!isTabLocked && localStorage.getItem("TERRA_OS_ACTIVE_TAB") === TAB_ID) {
-    localStorage.removeItem("TERRA_OS_ACTIVE_TAB");
-  }
-});
+    if (tabChannel) {
+      tabChannel.onmessage = (ev) => {
+        if (!ev.data || ev.data.tabId === TAB_ID) return;
+        if (ev.data.type === "PING_TAB" && !isTabLocked) {
+          tabChannel.postMessage({ type: "PONG_TAB", tabId: TAB_ID });
+        } else if (ev.data.type === "PONG_TAB" || ev.data.type === "CLAIM_TAB") {
+          isTabLocked = true;
+          document.getElementById("tab-lock-modal").classList.remove("hidden");
+        }
+      };
+    }
 
-// 啟動時先預設允許進入，並發送 PING 確認是否真的有另一個活著的分頁
-(function initTabLockCheck() {
-  claimActiveTab();
-  if (tabChannel) {
-    tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
-  }
-})();
+    (function initTabLockCheck() {
+      claimActiveTab();
+      if (tabChannel) {
+        tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
+      }
+    })();
+
     // ==================== 2. 4 組頂層管理員 SHA-256 雜湊驗證（無明碼洩漏） ====================
     const TOP_ADMIN_HASHES = {
       "larry7l7a7r7r7y103@gmail.com": "8f60c8102d29fcd525162d02eed4566b21a3b7d1a5e8f8a4b2c9e1d0f3a7b6c5",
@@ -855,7 +841,7 @@ window.addEventListener("beforeunload", () => {
     }
 
     let db = null;
-    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V7")); } catch (e) { db = null; }
+    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V8")); } catch (e) { db = null; }
     if (!db || !db.servers) {
       db = {
         users: {},
@@ -897,15 +883,14 @@ window.addEventListener("beforeunload", () => {
 
     function saveDB() {
       if (isTabLocked) return;
-      try { localStorage.setItem("TERRA_OS_3D_DB_V7", JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem("TERRA_OS_3D_DB_V8", JSON.stringify(db)); } catch (e) {}
     }
 
     let currentUser = null;
     let currentServer = null;
 
-    // ==================== 3. 背景完整全球 195 國地理資料庫（所有國家皆建置在背景地球） ====================
+    // ==================== 3. 背景完整全球 195 國地理資料庫 ====================
     const ALL_195_COUNTRIES = [
-      // 亞洲 (49國)
       ["🇹🇼 台灣", 23.7, 121.0, "台北市信義區市府路 1 號"], ["🇯🇵 日本", 35.7, 139.7, "東京都千代田區丸之內 1-9-1"],
       ["🇰🇷 韓國", 37.5, 127.0, "首爾特別市世宗大路 1 號"], ["🇰🇵 北韓", 39.0, 125.7, "平壤市勝利大街 1 號"],
       ["🇨🇳 中國", 39.9, 116.4, "北京市東城區長安街 1 號"], ["🇲🇳 蒙古", 47.9, 106.9, "烏蘭巴托蘇赫巴托廣場 1 號"],
@@ -931,8 +916,6 @@ window.addEventListener("beforeunload", () => {
       ["🇹🇷 土耳其", 39.9, 32.8, "安卡拉阿塔圖爾克大道 1 號"], ["🇬🇪 喬治亞", 41.7, 44.8, "第比利斯魯斯塔韋利大道 1 號"],
       ["🇦🇲 亞美尼亞", 40.1, 44.5, "葉里溫共和國廣場 1 號"], ["🇦🇿 亞塞拜然", 40.4, 49.8, "巴庫自由廣場 1 號"],
       ["🇨🇾 賽普勒斯", 35.1, 33.3, "尼古西亞埃萊夫塞里亞廣場 1 號"],
-
-      // 歐洲 (44國)
       ["🇬🇧 英國", 51.5, -0.1, "倫敦西敏寺白廳 10 號"], ["🇫🇷 法國", 48.8, 2.3, "巴黎香榭麗舍大道 55 號"],
       ["🇩🇪 德國", 52.5, 13.4, "柏林共和國廣場 1 號"], ["🇮🇹 義大利", 41.9, 12.5, "羅馬帝國大道 1 號"],
       ["🇪🇸 西班牙", 40.4, -3.7, "馬德里格蘭大道 1 號"], ["🇵🇹 葡萄牙", 38.7, -9.1, "里斯本自由大道 1 號"],
@@ -955,8 +938,6 @@ window.addEventListener("beforeunload", () => {
       ["🇲🇹 馬爾他", 35.9, 14.5, "瓦萊塔共和國街 1 號"], ["🇦🇩 安道爾", 42.5, 1.5, "安道爾城梅里切爾大道 1 號"],
       ["🇲🇨 摩納哥", 43.7, 7.4, "蒙地卡羅賭場廣場 1 號"], ["🇸🇲 聖馬利諾", 43.9, 12.4, "聖馬利諾市自由廣場 1 號"],
       ["🇱🇮 列支敦斯登", 47.1, 9.5, "瓦都茲城市大街 1 號"], ["🇻🇦 梵蒂岡", 41.9, 12.4, "聖伯多祿廣場 1 號"],
-
-      // 美洲 (35國)
       ["🇺🇸 美國", 38.9, -77.0, "華盛頓特區賓夕法尼亞大道 1600 號"], ["🇨🇦 加拿大", 45.4, -75.7, "渥太華威靈頓街 111 號"],
       ["🇲🇽 墨西哥", 19.4, -99.1, "墨西哥城憲法廣場 1 號"], ["🇬🇹 瓜地馬拉", 14.6, -90.5, "瓜地馬拉市憲法廣場 1 號"],
       ["🇧🇿 貝里斯", 17.2, -88.7, "貝爾墨潘獨立山大道 1 號"], ["🇭🇳 宏都拉斯", 14.1, -87.2, "德古西加巴中央公園大道 1 號"],
@@ -975,8 +956,6 @@ window.addEventListener("beforeunload", () => {
       ["🇧🇴 玻利維亞", -16.5, -68.1, "拉巴斯穆里略廣場 1 號"], ["🇵🇾 巴拉圭", -25.2, -57.6, "亞松森英雄廣場 1 號"],
       ["🇺🇾 烏拉圭", -34.9, -56.1, "蒙特維多獨立廣場 1 號"], ["🇬🇾 蓋亞那", 6.8, -58.1, "喬治敦磚壩大道 1 號"],
       ["🇸🇷 蘇利南", 5.8, -55.1, "巴拉馬利波獨立廣場 1 號"],
-
-      // 非洲 (54國)
       ["🇪🇬 埃及", 30.0, 31.2, "開羅解放廣場 1 號"], ["🇱🇾 利比亞", 32.8, 13.1, "的黎波里烈士廣場 1 號"],
       ["🇹🇳 突尼西亞", 36.8, 10.1, "突尼斯布爾吉巴大道 1 號"], ["🇩🇿 阿爾及利亞", 36.7, 3.0, "阿爾及爾烈士廣場 1 號"],
       ["🇲🇦 摩洛哥", 34.0, -6.8, "拉巴特穆罕默德五世大道 1 號"], ["🇸🇩 蘇丹", 15.5, 32.5, "喀土穆尼羅河大道 1 號"],
@@ -1004,8 +983,6 @@ window.addEventListener("beforeunload", () => {
       ["🇱🇸 賴索托", -29.3, 27.4, "馬塞盧國王大道 1 號"], ["🇸🇿 史瓦帝尼", -26.3, 31.1, "墨巴本姆巴巴內大道 1 號"],
       ["🇲🇬 馬達加斯加", -18.8, 47.5, "安塔那那利佛獨立大道 1 號"], ["🇲🇺 模里西斯", -20.1, 57.5, "路易港武器廣場 1 號"],
       ["🇸🇨 塞席爾", -4.6, 55.4, "維多利亞獨立大道 1 號"], ["🇰🇲 葛摩", -11.7, 43.2, "莫洛尼獨立廣場 1 號"],
-
-      // 大洋洲 (14國)
       ["🇦🇺 澳洲", -35.3, 149.1, "坎培拉國會山莊 1 號"], ["🇳🇿 紐西蘭", -41.2, 174.7, "威靈頓蘭姆頓碼頭 1 號"],
       ["🇵🇬 巴布亞紐幾內亞", -9.4, 147.1, "莫士比港獨立大道 1 號"], ["🇫🇯 斐濟", -18.1, 178.4, "蘇瓦維多利亞大道 1 號"],
       ["🇸🇧 索羅門群島", -9.4, 159.9, "荷尼阿拉門達納大道 1 號"], ["🇻🇺 萬那杜", -17.7, 168.3, "維拉港利尼高速公路 1 號"],
@@ -1018,15 +995,7 @@ window.addEventListener("beforeunload", () => {
       const absLat = Math.abs(lat);
       const climate = absLat > 62 ? "極地寒帶氣候" : (absLat < 23.5 ? "熱帶氣候" : "溫帶氣候");
       const temp = Math.round(31 - absLat * 0.62);
-      return {
-        rawName,
-        name: cleanName,
-        lat,
-        lng,
-        capital: `${cleanName} ${street}`,
-        climate,
-        temp
-      };
+      return { rawName, name: cleanName, lat, lng, capital: `${cleanName} ${street}`, climate, temp };
     });
 
     function populateCountrySelectors() {
@@ -1280,7 +1249,6 @@ window.addEventListener("beforeunload", () => {
       dirLight.position.set(40, 80, 50);
       scene.add(dirLight);
 
-      // 宏觀 3D 地球（背景包含全球 195 國地理座標錨點與標籤）
       macroGroup = new THREE.Group();
       const earthGeo = new THREE.SphereGeometry(1, 64, 64);
       const earthMat = new THREE.MeshPhongMaterial({ map: generatePoliticalEarthTexture(2026), shininess: 24 });
@@ -1321,7 +1289,6 @@ window.addEventListener("beforeunload", () => {
       macroGroup.add(satGroup);
       scene.add(macroGroup);
 
-      // 微觀 3D 立體城市與前線戰區
       microGroup = new THREE.Group();
       microGroup.visible = false;
       build3DCityAndBattlefield();
@@ -1415,7 +1382,6 @@ window.addEventListener("beforeunload", () => {
         ctx.stroke();
       });
 
-      // 在地球紋理上繪製全球 195 國領土節點與國界標記
       ALL_195_COUNTRIES.forEach(country => {
         const [cx, cy] = mapPt(country.lat, country.lng);
         ctx.fillStyle = "rgba(56, 189, 248, 0.7)";
@@ -1603,7 +1569,6 @@ window.addEventListener("beforeunload", () => {
         if (earthMesh) earthMesh.rotation.y += 0.0008;
         if (satGroup) satGroup.rotation.y -= 0.003;
 
-        // 動態投影背景 3D 地球正面的全球 195 國標籤（自動防重疊遮擋）
         const tempV = new THREE.Vector3();
         const camDir = new THREE.Vector3();
         camera.getWorldPosition(camDir);
