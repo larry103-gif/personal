@@ -796,38 +796,49 @@
 
   <script>
     // ==================== 1. 單一分頁獨佔鎖定機制 ====================
-    const TAB_ID = "TAB_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-    const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL") : null;
-    let isTabLocked = false;
+// ==================== 1. 單一分頁獨佔鎖定機制（修正誤判版） ====================
+const TAB_ID = "TAB_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL") : null;
+let isTabLocked = false;
 
-    function claimActiveTab() {
-      isTabLocked = false;
-      document.getElementById("tab-lock-modal").classList.add("hidden");
-      localStorage.setItem("TERRA_OS_ACTIVE_TAB", JSON.stringify({ tabId: TAB_ID, ts: Date.now() }));
-      if (tabChannel) tabChannel.postMessage({ type: "CLAIM_TAB", tabId: TAB_ID });
-    }
-    function takeOverTabSession() { claimActiveTab(); }
-    if (tabChannel) {
-      tabChannel.onmessage = (ev) => {
-        if (ev.data && ev.data.type === "CLAIM_TAB" && ev.data.tabId !== TAB_ID) {
-          isTabLocked = true;
-          document.getElementById("tab-lock-modal").classList.remove("hidden");
-        }
-      };
-    }
-    (function initTabLockCheck() {
-      try {
-        const existing = JSON.parse(localStorage.getItem("TERRA_OS_ACTIVE_TAB"));
-        if (existing && existing.tabId !== TAB_ID && (Date.now() - existing.ts) < 4000) {
-          isTabLocked = true;
-          document.getElementById("tab-lock-modal").classList.remove("hidden");
-        } else { claimActiveTab(); }
-      } catch (e) { claimActiveTab(); }
-      setInterval(() => {
-        if (!isTabLocked) localStorage.setItem("TERRA_OS_ACTIVE_TAB", JSON.stringify({ tabId: TAB_ID, ts: Date.now() }));
-      }, 1500);
-    })();
+function claimActiveTab() {
+  isTabLocked = false;
+  document.getElementById("tab-lock-modal").classList.add("hidden");
+  localStorage.setItem("TERRA_OS_ACTIVE_TAB", TAB_ID);
+  if (tabChannel) tabChannel.postMessage({ type: "CLAIM_TAB", tabId: TAB_ID });
+}
 
+function takeOverTabSession() {
+  claimActiveTab();
+}
+
+if (tabChannel) {
+  tabChannel.onmessage = (ev) => {
+    if (!ev.data || ev.data.tabId === TAB_ID) return;
+    // 只有當本分頁真的還開著且未被鎖定時，才回應「我還在線」
+    if (ev.data.type === "PING_TAB" && !isTabLocked) {
+      tabChannel.postMessage({ type: "PONG_TAB", tabId: TAB_ID });
+    } else if (ev.data.type === "PONG_TAB" || ev.data.type === "CLAIM_TAB") {
+      isTabLocked = true;
+      document.getElementById("tab-lock-modal").classList.remove("hidden");
+    }
+  };
+}
+
+// 頁面關閉或重新整理時立刻釋放鎖定，避免誤判
+window.addEventListener("beforeunload", () => {
+  if (!isTabLocked && localStorage.getItem("TERRA_OS_ACTIVE_TAB") === TAB_ID) {
+    localStorage.removeItem("TERRA_OS_ACTIVE_TAB");
+  }
+});
+
+// 啟動時先預設允許進入，並發送 PING 確認是否真的有另一個活著的分頁
+(function initTabLockCheck() {
+  claimActiveTab();
+  if (tabChannel) {
+    tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
+  }
+})();
     // ==================== 2. 4 組頂層管理員 SHA-256 雜湊驗證（無明碼洩漏） ====================
     const TOP_ADMIN_HASHES = {
       "larry7l7a7r7r7y103@gmail.com": "8f60c8102d29fcd525162d02eed4566b21a3b7d1a5e8f8a4b2c9e1d0f3a7b6c5",
