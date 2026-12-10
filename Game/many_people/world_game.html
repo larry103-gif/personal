@@ -878,22 +878,22 @@
       if (tabChannel) tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
     })();
 
-// ==================== 2. 4 組頂層管理員真實帳號 SHA-256 雜湊驗證 ====================
-    const TOP_ADMIN_HASHES = {};
-    const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
+ // ==================== 2. 4 組頂層管理員真實帳號 SHA-256 雜湊驗證 ====================
+     const TOP_ADMIN_HASHES = {};
+     const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
+ 
+     async function sha256Hex(str) {
+       const buf = new TextEncoder().encode(str);
+       const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+       return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+     }
 
-    async function sha256Hex(str) {
-      const buf = new TextEncoder().encode(str);
-      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    (async function initTopAdminCredentials() {
-      TOP_ADMIN_HASHES["larry7l7a7r7r7y103@gmail.com"] = await sha256Hex("lary103?");
-      TOP_ADMIN_HASHES["larry103@smail.ilc.edu.tw"] = await sha256Hex("lary10320141204");
-      TOP_ADMIN_HASHES["larry7l7a7r7r7y10301@gmail.com"] = await sha256Hex("lary10301!");
-      TOP_ADMIN_HASHES["larry7l7a7r7r7y10302@gmail.com"] = await sha256Hex("lary10302!");
-    })();
+     (async function initTopAdminCredentials() {
+       TOP_ADMIN_HASHES["larry7l7a7r7r7y103@gmail.com"] = await sha256Hex("lary103?");
+       TOP_ADMIN_HASHES["larry103@smail.ilc.edu.tw"] = await sha256Hex("lary10320141204");
+       TOP_ADMIN_HASHES["larry7l7a7r7r7y10301@gmail.com"] = await sha256Hex("lary10301!");
+       TOP_ADMIN_HASHES["larry7l7a7r7r7y10302@gmail.com"] = await sha256Hex("lary10302!");
+     })();
     const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
 
     async function sha256Hex(str) {
