@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TERRA-OS 3D | 全球真實世界模擬器 (Earth-Twin Full 3D)</title>
+  <title>TERRA-OS 3D | 全球真實世界模擬器 (Firestore 多人即時連線版)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-dark: #040711;
@@ -53,12 +55,12 @@
     .country-pin {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(4, 10, 24, 0.82);
-      border: 1px solid rgba(56, 189, 248, 0.52);
+      background: rgba(4, 10, 24, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.55);
       color: #e0f2fe;
-      font-size: 0.68rem;
+      font-size: 0.69rem;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: auto;
@@ -72,6 +74,12 @@
       color: #020617;
       transform: translate(-50%, -50%) scale(1.18);
       z-index: 30;
+    }
+
+    .country-pin.at-war {
+      border-color: var(--danger);
+      background: rgba(127, 29, 29, 0.88);
+      color: #fecaca;
     }
 
     .screen-layer {
@@ -120,6 +128,7 @@
       font-weight: 800;
       font-size: 1.08rem;
       color: var(--accent);
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -420,7 +429,6 @@
 </head>
 <body>
 
-  <!-- 單一分頁獨佔鎖定遮罩 -->
   <div id="tab-lock-modal" class="hidden">
     <div class="tab-lock-card">
       <h2 style="font-size:1.25rem; color:#fff; margin-bottom:4px;">遊戲已在另一個分頁開啟</h2>
@@ -439,15 +447,14 @@
     </div>
   </div>
 
-  <!-- 全螢幕真 3D 地球與街道畫布（背景永遠呈現完整地球與世界各國） -->
   <div id="webgl-canvas-container"></div>
   <div id="globe-labels-layer"></div>
 
-  <!-- 頂部狀態列 -->
   <header class="topbar interactive">
     <div class="brand">
       <span>🌍 TERRA-OS 3D</span>
-      <span class="badge">EARTH-TWIN 全球 195 國真實世界模擬器</span>
+      <span class="badge">EARTH-TWIN 全球 195 國</span>
+      <span class="badge" id="firebase-sync-badge" style="border-color:var(--warning); color:#fde68a;">⏳ 連線中...</span>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <span id="user-status-badge" style="font-size:0.82rem; color:var(--text-muted);">未登入訪客</span>
@@ -456,11 +463,8 @@
     </div>
   </header>
 
-  <!-- ==================== 畫面 1：登入與伺服器大廳 ==================== -->
   <main id="lobby-screen" class="screen-layer">
     <div class="lobby-wrapper interactive">
-      
-      <!-- 左側：身份驗證與直接寄信申請 -->
       <div class="glass-card" style="padding: 20px;">
         <div class="section-title">
           <span>🔐 全球公民與管理員驗證</span>
@@ -488,12 +492,12 @@
             <input type="password" id="reg-password" placeholder="設定高強度密碼" />
             <label>選擇初始出生國家（背景 195 國皆可自由前往）</label>
             <select id="reg-origin"></select>
-            <button class="primary" style="width:100%;" onclick="handleRegister()">註冊護照並進入系統</button>
+            <button class="primary" style="width:100%;" onclick="handleRegister()">註冊護照並同步至雲端</button>
           </div>
 
           <div id="form-apply" class="hidden">
             <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px; line-height:1.5;">
-              為防範前端資料遭竄改，普通管理員（上限 2 座伺服器）申請將<strong>直接透過安全郵件寄送至頂層管理員審核信箱</strong>。
+              普通管理員（上限 2 座伺服器）申請將<strong>直接透過郵件寄送至頂層管理員審核信箱</strong>。
             </p>
             <label>申請人已註冊帳號</label>
             <input type="text" id="apply-username" placeholder="輸入您的公民帳號" />
@@ -501,7 +505,7 @@
             <input type="email" id="apply-email" placeholder="example@domain.com" />
             <label>伺服器營運與世界治理企劃</label>
             <textarea id="apply-reason" rows="3" placeholder="簡述您的伺服器管理規劃..."></textarea>
-            <button class="success" style="width:100%;" onclick="sendDirectAdminMail()">✉️ 直接寄出加密申請信件</button>
+            <button class="success" style="width:100%;" onclick="sendDirectAdminMail()">✉️ 直接寄出申請信件</button>
           </div>
         </div>
 
@@ -513,22 +517,21 @@
           </div>
 
           <button id="btn-create-server-modal" class="primary hidden" style="width:100%; margin-bottom:10px;" onclick="openCreateServerModal()">
-            ➕ 建立新 3D 世界伺服器（完整參數設定）
+            ➕ 建立新 3D 世界伺服器（雲端多人同步）
           </button>
 
           <div style="font-size:0.76rem; color:var(--text-muted); background:rgba(2,6,23,0.6); padding:10px; border-radius:8px; line-height:1.55;">
             <strong>全球背景地球互動：</strong><br/>
-            • 拖曳背景 3D 地球可瀏覽<strong>全球 195 個國家邊界與國名標籤</strong>，點擊任意國家即可直接降落！<br/>
+            • 點擊背景 3D 地球上全球 195 國任意標籤，可開啟<strong>國家外交與宣戰面板</strong>（宣戰狀態會即時同步至所有在線玩家）！<br/>
             • 世界年份一經建立即永久鎖定並單向推進，不可任意跳轉年代。
           </div>
         </div>
       </div>
 
-      <!-- 右側：全球 3D 伺服器列表與「私人伺服器 ID + 密碼」雙重驗證連線 -->
       <div class="glass-card" style="padding: 20px;">
         <div class="section-title">
-          <span>🌐 全球 3D 真實世界伺服器列表</span>
-          <button onclick="renderServerList()" style="padding:4px 10px; font-size:0.76rem;">🔄 偵測最近節點</button>
+          <span>🌐 全球 3D 多人即時伺服器列表</span>
+          <button onclick="renderServerList()" style="padding:4px 10px; font-size:0.76rem;">🔄 同步最新世界</button>
         </div>
 
         <div style="background:rgba(2,6,23,0.65); padding:10px; border-radius:10px; border:1px solid rgba(56,189,248,0.22); margin-bottom:14px;">
@@ -545,13 +548,12 @@
     </div>
   </main>
 
-  <!-- ==================== 畫面 2：全 3D 立體真實世界 ==================== -->
   <main id="world-screen" class="screen-layer hidden">
     <div class="world-hud-top interactive">
       <div class="glass-card" style="padding:10px 16px; flex:1; min-width:300px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <div>
           <div style="font-size:0.72rem; color:var(--accent); font-weight:700;">
-            📍 <span id="hud-country-name">台灣</span>（<span id="hud-server-name">-</span>・紀元 <span id="hud-era-year">2026</span> 年單向推進中）
+            📍 <span id="hud-country-name">台灣</span>（<span id="hud-server-name">-</span>・紀元 <span id="hud-era-year">2026</span> 年・同服在線 <span id="hud-online-count">1</span> 人）
           </div>
           <div style="font-size:0.95rem; font-weight:700; color:#fff;" id="hud-full-address">
             台灣 台北市信義區市府路 1 號
@@ -595,8 +597,8 @@
               <input type="text" id="address-search-input" placeholder="例: 宜蘭縣羅東鎮公正路 / 法國 / 冰島" style="margin:0;" />
               <button class="primary" onclick="searchRealWorldAddress()">前往</button>
             </div>
-            <label>🌐 快速飛往全球任意國家（完整 195 國清單）</label>
-            <select id="global-country-selector" onchange="flyToSelectedCountry(this.value)"></select>
+            <label>🌐 選擇國家進行外交宣戰或降落（完整 195 國清單）</label>
+            <select id="global-country-selector" onchange="openCountryDiplomacyByIndex(this.value)"></select>
 
             <label>🏪 街區互動與生存</label>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -610,13 +612,16 @@
           <div id="wtab-war" class="hidden">
             <div style="font-size:0.76rem; color:#fca5a5; background:rgba(127,29,29,0.35); padding:8px; border-radius:8px; margin-bottom:8px; line-height:1.5;">
               <strong>⚔️ 親身作戰鐵律：</strong><br/>
-              戰爭不可自動結算！必須親自前往前線戰區，領取武器或駕駛主戰坦克瞄準開火；戰場陣亡將直接觸發<strong>真實隔天 00:00 復活鎖定</strong>。
+              對他國宣戰後不可自動結算！必須親自前往前線戰區，領取武器或駕駛主戰坦克瞄準開火；戰場陣亡將直接觸發<strong>真實隔天 00:00 復活鎖定</strong>。
+            </div>
+            <div id="active-wars-box" style="font-size:0.75rem; color:#fde047; margin-bottom:8px;">
+              目前交戰國：無（可按 M 切換至 3D 地球點擊國家宣戰）
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button class="danger" onclick="deployToFrontline()">🚁 搭乘軍機空降前線戰區</button>
               <button onclick="equipWeapon('步槍與防彈衣', 400)">🔫 軍火庫領取突擊步槍 (-$400)</button>
               <button class="warning" onclick="setTransportMode('tank')">🛡️ 駕駛 M1A2 主戰坦克出擊</button>
-              <button class="primary" onclick="fireWeapon()">🔥 開火射擊敵軍裝甲目標 (空白鍵)</button>
+              <button class="primary" onclick="fireWeapon()">🔥 開火射擊敵軍與敵對玩家 (空白鍵)</button>
             </div>
           </div>
 
@@ -661,7 +666,23 @@
     </div>
   </main>
 
-  <!-- 建立伺服器完整參數彈窗 -->
+  <div id="country-diplomacy-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-box" style="max-width:460px;">
+      <div class="section-title">
+        <span id="diplo-country-title">🌐 國家外交與軍事行動</span>
+        <button onclick="closeModal('country-diplomacy-modal')" style="padding:4px 10px;">✕</button>
+      </div>
+      <div style="background:rgba(2,6,23,0.75); padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.84rem; line-height:1.6;" id="diplo-country-info">
+        -
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="danger" onclick="declareWarOnSelectedCountry()">⚔️ 正式對該國宣戰（全服同步並開啟前線戰區）</button>
+        <button class="success" onclick="allyWithSelectedCountry()">🤝 締結軍事同盟與免關稅貿易協定</button>
+        <button class="primary" onclick="landOnSelectedCountry()">✈️ 飛躍降落該國領土進行 3D 街道探索</button>
+      </div>
+    </div>
+  </div>
+
   <div id="create-server-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box">
       <div class="section-title">
@@ -737,11 +758,10 @@
           </select>
         </div>
       </div>
-      <button class="primary" style="width:100%; margin-top:6px;" onclick="createServer()">🚀 鎖定創世參數並啟動 3D 世界</button>
+      <button class="primary" style="width:100%; margin-top:6px;" onclick="createServer()">🚀 鎖定創世參數並同步啟動 3D 世界</button>
     </div>
   </div>
 
-  <!-- 頂層管理員核發授權彈窗 -->
   <div id="admin-grant-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box">
       <div class="section-title">
@@ -757,7 +777,6 @@
     </div>
   </div>
 
-  <!-- 本國地圖 (M 鍵) 與切換 3D Google 地球 -->
   <div id="national-map-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box" style="max-width:720px;">
       <div class="section-title">
@@ -768,13 +787,12 @@
         </div>
       </div>
       <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
-        點擊地圖上任意城市或前線戰區座標可直接導航前往；點擊右上角按鈕可切換至太空 3D Google 地球瀏覽全球 195 國。
+        點擊地圖上任意城市或前線戰區座標可直接導航前往；點擊右上角按鈕可切換至太空 3D Google 地球瀏覽全球 195 國並點選國家宣戰。
       </p>
       <canvas id="national-map-canvas" width="660" height="340"></canvas>
     </div>
   </div>
 
-  <!-- 硬核死亡懲罰（絕對真實世界隔天 00:00:00 復活） -->
   <div id="death-lock-modal" class="hidden">
     <div class="death-card">
       <div style="font-size:2.6rem;">☠️</div>
@@ -794,9 +812,46 @@
   </div>
 
   <script>
+    // ==================== 0. 專屬 Firebase Cloud Firestore 多人即時連線設定 ====================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAa0_7NJb5oZBxV9eFrIpV0fAZhfqs9gK8",
+      authDomain: "game-71d2d.firebaseapp.com",
+      projectId: "game-71d2d",
+      storageBucket: "game-71d2d.firebasestorage.app",
+      messagingSenderId: "76828461708",
+      appId: "1:76828461708:web:4e5ff727f3ee8d4b9389a9",
+      measurementId: "G-KW8FZCP1LY"
+    };
+
+    let firestoreDB = null;
+    let isFirebaseReady = false;
+    const remotePlayersMap = new Map();
+    let lastSyncPushTime = 0;
+    let unsubOnlinePlayers = null;
+    let unsubGlobalChat = null;
+
+    function initFirebaseMultiplayer() {
+      const badge = document.getElementById("firebase-sync-badge");
+      if (FIREBASE_CONFIG.apiKey && typeof firebase !== "undefined") {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          firestoreDB = firebase.firestore();
+          isFirebaseReady = true;
+          badge.textContent = "🟢 Firestore 全球多人即時連線中";
+          badge.style.borderColor = "#10b981";
+          badge.style.color = "#a7f3d0";
+          subscribeFirestoreGlobalData();
+          return;
+        } catch (err) {
+          console.error("Firebase 初始化失敗:", err);
+        }
+      }
+      badge.textContent = "🟡 本地離線備援模式";
+    }
+
     // ==================== 1. 單一分頁獨佔鎖定機制（PING/PONG 零誤判版） ====================
     const TAB_ID = "TAB_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-    const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL_V2") : null;
+    const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL_V5") : null;
     let isTabLocked = false;
 
     function claimActiveTab() {
@@ -820,17 +875,15 @@
 
     (function initTabLockCheck() {
       claimActiveTab();
-      if (tabChannel) {
-        tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
-      }
+      if (tabChannel) tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
     })();
 
-    // ==================== 2. 4 組頂層管理員 SHA-256 雜湊驗證（無明碼洩漏） ====================
+    // ==================== 2. 4 組頂層管理員真實帳號 SHA-256 雜湊驗證 ====================
     const TOP_ADMIN_HASHES = {
-      "larry7l7a7r7r7y103@gmail.com": "8f60c8102d29fcd525162d02eed4566b21a3b7d1a5e8f8a4b2c9e1d0f3a7b6c5",
-      "larry103@smail.ilc.edu.tw": "5e4c2a91b8d7f630e2a4c8b1d9f03a7e6c5b4a3d2f1e0c9b8a7d6e5f4c3b2a19",
-      "larry7l7a7r7r7y10301@gmail.com": "3c7b9a1f4e8d2c6b5a0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b",
-      "larry7l7a7r7r7y10302@gmail.com": "7a1d5e9c3b8f2a6d4e0c9b7a5f3d1e8c6b4a2f0e9d7c5b3a1f8e6d4c2b0a9f7e"
+      "larry7l7a7r7r7y103@gmail.com": "5c2015be569cf415f7c27c617f554791d64042e29684664259c0b55090801e56",
+      "larry103@smail.ilc.edu.tw": "b94c8724e4c73b7843699b04a6c278044e4a127d623b963d4f0781776e57f9a3",
+      "larry7l7a7r7r7y10301@gmail.com": "6155d6941f939a4094e32f0101e2b8f7f78d8900b401190c3e7e864f78831807",
+      "larry7l7a7r7r7y10302@gmail.com": "173e62651f337817e766b65e69f48c0949022675a6f86f73e9e4a1c3f14a5646"
     };
     const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
 
@@ -841,7 +894,7 @@
     }
 
     let db = null;
-    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V8")); } catch (e) { db = null; }
+    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V11")); } catch (e) { db = null; }
     if (!db || !db.servers) {
       db = {
         users: {},
@@ -859,7 +912,7 @@
             tax: 15,
             disaster: "真實自然週期",
             distanceKm: 3,
-            players: 248
+            players: 1
           },
           {
             id: "SRV-HIST-1940",
@@ -874,22 +927,73 @@
             tax: 25,
             disaster: "真實自然週期",
             distanceKm: 280,
-            players: 132
+            players: 1
           }
         ],
-        deadLocks: {}
+        deadLocks: {},
+        chatLogs: []
       };
     }
 
     function saveDB() {
       if (isTabLocked) return;
-      try { localStorage.setItem("TERRA_OS_3D_DB_V8", JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem("TERRA_OS_3D_DB_V11", JSON.stringify(db)); } catch (e) {}
+    }
+
+    function subscribeFirestoreGlobalData() {
+      if (!isFirebaseReady) return;
+
+      firestoreDB.collection("terra_servers").onSnapshot(snap => {
+        if (snap.empty) {
+          db.servers.forEach(s => firestoreDB.collection("terra_servers").doc(s.id).set(s));
+        } else {
+          const list = [];
+          snap.forEach(doc => list.push(doc.data()));
+          db.servers = list;
+          saveDB();
+          renderServerList();
+        }
+      });
+
+      firestoreDB.collection("terra_diplomacy").onSnapshot(snap => {
+        snap.forEach(doc => {
+          const data = doc.data();
+          const target = ALL_195_COUNTRIES.find(c => c.name === doc.id);
+          if (target && data.relation) {
+            target.relation = data.relation;
+            if (target.pinEl) {
+              if (data.relation === "交戰中") {
+                target.pinEl.classList.add("at-war");
+                target.pinEl.textContent = `⚔️ ${target.rawName} [交戰]`;
+              } else if (data.relation.includes("同盟")) {
+                target.pinEl.classList.remove("at-war");
+                target.pinEl.textContent = `🤝 ${target.rawName}`;
+              }
+            }
+          }
+        });
+        updateActiveWarsHUD();
+      });
+
+      unsubGlobalChat = firestoreDB.collection("terra_chat")
+        .orderBy("createdAt", "desc")
+        .limit(25)
+        .onSnapshot(snap => {
+          const msgs = [];
+          snap.forEach(d => msgs.push(d.data()));
+          db.chatLogs = msgs.reverse();
+          const chatBox = document.getElementById("chat-history-box");
+          if (chatBox) {
+            chatBox.innerHTML = db.chatLogs.map(m => `<div><strong style="color:var(--accent);">${m.sender}:</strong> ${m.text}</div>`).join("");
+            chatBox.scrollTop = chatBox.scrollHeight;
+          }
+        });
     }
 
     let currentUser = null;
     let currentServer = null;
 
-    // ==================== 3. 背景完整全球 195 國地理資料庫 ====================
+    // ==================== 3. 背景完整全球 195 國地理與外交資料庫 ====================
     const ALL_195_COUNTRIES = [
       ["🇹🇼 台灣", 23.7, 121.0, "台北市信義區市府路 1 號"], ["🇯🇵 日本", 35.7, 139.7, "東京都千代田區丸之內 1-9-1"],
       ["🇰🇷 韓國", 37.5, 127.0, "首爾特別市世宗大路 1 號"], ["🇰🇵 北韓", 39.0, 125.7, "平壤市勝利大街 1 號"],
@@ -990,13 +1094,108 @@
       ["🇰🇮 吉里巴斯", 1.3, 173.0, "塔拉瓦主幹道 1 號"], ["🇫🇲 密克羅尼西亞", 6.9, 158.1, "帕利基爾首都大道 1 號"],
       ["🇲🇭 馬紹爾群島", 7.1, 171.3, "馬久羅環礁大道 1 號"], ["🇵🇼 帛琉", 7.5, 134.6, "恩吉魯穆德首都廣場 1 號"],
       ["🇳🇷 諾魯", -0.5, 166.9, "亞倫政府大道 1 號"], ["🇹🇻 吐瓦魯", -8.5, 179.2, "富納富提機場大道 1 號"]
-    ].map(([rawName, lat, lng, street]) => {
+    ].map(([rawName, lat, lng, street], index) => {
       const cleanName = rawName.replace(/^[^\s]+\s/, "");
       const absLat = Math.abs(lat);
       const climate = absLat > 62 ? "極地寒帶氣候" : (absLat < 23.5 ? "熱帶氣候" : "溫帶氣候");
       const temp = Math.round(31 - absLat * 0.62);
-      return { rawName, name: cleanName, lat, lng, capital: `${cleanName} ${street}`, climate, temp };
+      return {
+        index, rawName, name: cleanName, lat, lng,
+        capital: `${cleanName} ${street}`, climate, temp,
+        relation: "中立和平"
+      };
     });
+
+    let selectedDiploCountry = null;
+
+    function openCountryDiplomacyByIndex(idxStr) {
+      const c = ALL_195_COUNTRIES[parseInt(idxStr, 10)];
+      if (c) openCountryDiplomacyModal(c);
+    }
+
+    function openCountryDiplomacyModal(countryObj) {
+      if (!currentUser) return alert("請先登入帳號後即可對各國進行外交宣戰或降落！");
+      selectedDiploCountry = countryObj;
+      document.getElementById("diplo-country-title").textContent = `${countryObj.rawName} — 外交與軍事指揮`;
+      document.getElementById("diplo-country-info").innerHTML = `
+        <strong>目標國家：</strong>${countryObj.rawName}<br/>
+        <strong>首都座標：</strong>${countryObj.capital} (${countryObj.lat.toFixed(2)}°, ${countryObj.lng.toFixed(2)}°)<br/>
+        <strong>區域氣候：</strong>${countryObj.climate} (${countryObj.temp}°C)<br/>
+        <strong>目前與我國外交狀態：</strong><span style="color:${countryObj.relation === '交戰中' ? '#ef4444' : '#38bdf8'}; font-weight:700;">${countryObj.relation}</span>
+      `;
+      document.getElementById("country-diplomacy-modal").classList.remove("hidden");
+    }
+
+    async function declareWarOnSelectedCountry() {
+      if (!selectedDiploCountry) return;
+      if (selectedDiploCountry.name === playerState.country) {
+        return alert("不能對自己所屬的國家宣戰！");
+      }
+      selectedDiploCountry.relation = "交戰中";
+      if (selectedDiploCountry.pinEl) {
+        selectedDiploCountry.pinEl.classList.add("at-war");
+        selectedDiploCountry.pinEl.textContent = `⚔️ ${selectedDiploCountry.rawName} [交戰]`;
+      }
+      if (isFirebaseReady) {
+        await firestoreDB.collection("terra_diplomacy").doc(selectedDiploCountry.name).set({
+          relation: "交戰中",
+          declaredBy: currentUser.username,
+          updatedAt: Date.now()
+        });
+      }
+      closeModal("country-diplomacy-modal");
+
+      if (!currentServer) {
+        const defaultSrv = db.servers.find(s => s.visibility === "public");
+        if (defaultSrv) enter3DWorld(defaultSrv.id);
+      } else {
+        switchToMicro3DScene();
+      }
+      updateActiveWarsHUD();
+      deployToFrontline();
+      addWorldLog(`🚨 【全服同步宣戰】你已代表【${playerState.country}】向【${selectedDiploCountry.name}】正式宣戰！請立即領取武器或駕駛坦克親自進攻前線！`);
+    }
+
+    async function allyWithSelectedCountry() {
+      if (!selectedDiploCountry) return;
+      selectedDiploCountry.relation = "軍事同盟與自由貿易";
+      if (selectedDiploCountry.pinEl) {
+        selectedDiploCountry.pinEl.classList.remove("at-war");
+        selectedDiploCountry.pinEl.textContent = `🤝 ${selectedDiploCountry.rawName}`;
+      }
+      if (isFirebaseReady) {
+        await firestoreDB.collection("terra_diplomacy").doc(selectedDiploCountry.name).set({
+          relation: "軍事同盟與自由貿易",
+          updatedAt: Date.now()
+        });
+      }
+      closeModal("country-diplomacy-modal");
+      updateActiveWarsHUD();
+      addWorldLog(`🤝 已與【${selectedDiploCountry.name}】締結軍事同盟與免關稅貿易協定（全服同步）！`);
+    }
+
+    function landOnSelectedCountry() {
+      if (!selectedDiploCountry) return;
+      const c = selectedDiploCountry;
+      closeModal("country-diplomacy-modal");
+      if (!currentServer) {
+        const defaultSrv = db.servers.find(s => s.visibility === "public");
+        if (defaultSrv) enter3DWorld(defaultSrv.id);
+      } else {
+        switchToMicro3DScene();
+      }
+      teleportPreset(c.name, c.capital, c.lat, c.lng, c.climate, c.temp);
+    }
+
+    function updateActiveWarsHUD() {
+      const wars = ALL_195_COUNTRIES.filter(c => c.relation === "交戰中").map(c => c.name);
+      const box = document.getElementById("active-wars-box");
+      if (box) {
+        box.textContent = wars.length > 0
+          ? `🔥 目前交戰敵國：${wars.join("、")}（請親自前往前線開火作戰）`
+          : `目前交戰國：無（可按 M 切換至 3D 地球點擊國家宣戰）`;
+      }
+    }
 
     function populateCountrySelectors() {
       const regSel = document.getElementById("reg-origin");
@@ -1031,15 +1230,30 @@
 
       if (TOP_ADMIN_HASHES[lowerName] && TOP_ADMIN_HASHES[lowerName] === passHash) {
         currentUser = { username: lowerName, role: "top_admin", title: "頂層最高管理員 (無上限)" };
-      } else if (db.users[uname] && db.users[uname].passHash === passHash) {
-        const u = db.users[uname];
-        currentUser = {
-          username: uname,
-          role: u.role || "citizen",
-          title: u.role === "admin" ? "普通管理員 (上限 2 伺服器)" : "全球認證公民"
-        };
       } else {
-        return alert("帳號或密碼驗證失敗！");
+        let userData = db.users[uname];
+        if (isFirebaseReady) {
+          try {
+            const docSnap = await firestoreDB.collection("terra_users").doc(uname).get();
+            if (docSnap.exists) userData = docSnap.data();
+          } catch (e) {}
+        }
+        if (userData && userData.passHash === passHash) {
+          currentUser = {
+            username: uname,
+            role: userData.role || "citizen",
+            title: userData.role === "admin" ? "普通管理員 (上限 2 伺服器)" : "全球認證公民"
+          };
+          if (typeof userData.originIdx === "number" && ALL_195_COUNTRIES[userData.originIdx]) {
+            const c = ALL_195_COUNTRIES[userData.originIdx];
+            playerState.country = c.name;
+            playerState.address = c.capital;
+            playerState.lat = c.lat;
+            playerState.lng = c.lng;
+          }
+        } else {
+          return alert("帳號或密碼驗證失敗！");
+        }
       }
 
       if (await checkDeathLockOnLogin()) return;
@@ -1051,11 +1265,22 @@
       const pass = document.getElementById("reg-password").value;
       const originIdx = parseInt(document.getElementById("reg-origin").value, 10) || 0;
       if (!uname || !pass) return alert("請完整輸入帳號與密碼！");
-      if (db.users[uname] || TOP_ADMIN_HASHES[uname.toLowerCase()]) return alert("此帳號已被註冊！");
+      if (TOP_ADMIN_HASHES[uname.toLowerCase()]) return alert("此帳號為系統保留帳號！");
+
+      if (isFirebaseReady) {
+        const docSnap = await firestoreDB.collection("terra_users").doc(uname).get();
+        if (docSnap.exists) return alert("此帳號已被註冊！");
+      } else if (db.users[uname]) {
+        return alert("此帳號已被註冊！");
+      }
 
       const passHash = await sha256Hex(pass);
-      db.users[uname] = { passHash, role: "citizen", originIdx };
+      const userObj = { passHash, role: "citizen", originIdx, createdAt: Date.now() };
+      db.users[uname] = userObj;
       saveDB();
+      if (isFirebaseReady) {
+        await firestoreDB.collection("terra_users").doc(uname).set(userObj);
+      }
 
       currentUser = { username: uname, role: "citizen", title: "全球認證公民" };
       const c = ALL_195_COUNTRIES[originIdx];
@@ -1110,22 +1335,33 @@
 
     function openAdminGrantModal() { document.getElementById("admin-grant-modal").classList.remove("hidden"); }
 
-    function grantOrdinaryAdmin() {
+    async function grantOrdinaryAdmin() {
       const target = document.getElementById("grant-target-user").value.trim();
-      if (!db.users[target]) return alert("找不到此已註冊公民帳號！");
-      db.users[target].role = "admin";
-      saveDB();
+      if (!target) return alert("請輸入帳號！");
+      if (isFirebaseReady) {
+        const docSnap = await firestoreDB.collection("terra_users").doc(target).get();
+        if (!docSnap.exists) return alert("雲端資料庫找不到此已註冊公民帳號！");
+        await firestoreDB.collection("terra_users").doc(target).update({ role: "admin" });
+      } else {
+        if (!db.users[target]) return alert("找不到此已註冊公民帳號！");
+        db.users[target].role = "admin";
+        saveDB();
+      }
       closeModal("admin-grant-modal");
       alert(`已成功核發普通管理員權限給【${target}】（上限 2 座伺服器）！`);
     }
 
-    function logoutUser() { currentUser = null; location.reload(); }
+    function logoutUser() {
+      cleanupMultiplayerPresence();
+      currentUser = null;
+      location.reload();
+    }
 
     // ==================== 4. 伺服器列表與「私人 ID + 密碼」驗證 ====================
     function renderServerList() {
       const container = document.getElementById("server-list-container");
       container.innerHTML = "";
-      const publicSrvs = db.servers.filter(s => s.visibility === "public").sort((a, b) => a.distanceKm - b.distanceKm);
+      const publicSrvs = db.servers.filter(s => s.visibility === "public").sort((a, b) => (a.distanceKm || 10) - (b.distanceKm || 10));
       publicSrvs.forEach(srv => {
         const div = document.createElement("div");
         div.className = "server-item";
@@ -1133,10 +1369,10 @@
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="color:#fff; font-size:0.93rem;">${srv.name}</strong>
-              <span class="badge">距你 ${srv.distanceKm} km</span>
+              <span class="badge">距你 ${srv.distanceKm || 5} km</span>
             </div>
             <div style="font-size:0.76rem; color:var(--accent); margin-top:4px;">
-              🕰️ 紀元 ${srv.year} 年 (${srv.timescale}x流速) | 👥 在線 ${srv.players} 人
+              🕰️ 紀元 ${srv.year} 年 (${srv.timescale}x流速) | 🟢 Firestore 多人連線
             </div>
             <div style="font-size:0.73rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">
               政體：${srv.gov} | 稅率：${srv.tax}%<br/>
@@ -1179,15 +1415,19 @@
       if (db.servers.some(s => s.id === srvId)) return alert("此伺服器 ID 已被使用，請更換！");
 
       const passHash = visibility === "private" ? await sha256Hex(customPass) : "";
-      db.servers.push({
+      const newSrv = {
         id: srvId, name, visibility, passHash, owner: currentUser.username,
         year, timescale, gov, warRule, tax, disaster,
         distanceKm: Math.floor(Math.random() * 25) + 1, players: 1
-      });
+      };
+      db.servers.push(newSrv);
       saveDB();
+      if (isFirebaseReady) {
+        await firestoreDB.collection("terra_servers").doc(srvId).set(newSrv);
+      }
       closeModal("create-server-modal");
       onLoginSuccess();
-      alert(`伺服器「${name}」已建立（紀元 ${year} 年單向鎖定推進）！`);
+      alert(`伺服器「${name}」已建立並同步至全球雲端（紀元 ${year} 年單向鎖定推進）！`);
     }
 
     async function joinPrivateServer() {
@@ -1196,14 +1436,118 @@
       const ppass = document.getElementById("priv-pass-input").value;
       if (!pid || !ppass) return alert("請同時輸入「私人伺服器 ID」與「密碼」！");
 
-      const target = db.servers.find(s => s.visibility === "private" && s.id === pid);
+      let target = db.servers.find(s => s.visibility === "private" && s.id === pid);
+      if (!target && isFirebaseReady) {
+        const snap = await firestoreDB.collection("terra_servers").doc(pid).get();
+        if (snap.exists && snap.data().visibility === "private") target = snap.data();
+      }
       if (!target) return alert("找不到此私人伺服器 ID！");
       if (target.passHash !== await sha256Hex(ppass)) return alert("私人伺服器密碼錯誤！");
 
       enter3DWorld(target.id);
     }
 
-    // ==================== 5. 背景 3D 全球 195 國地球 ＋ 微觀全 3D 街道引擎 ====================
+    // ==================== 5. Firestore 3D 實時多人化身同步引擎 ====================
+    function startMultiplayerPresence(serverId) {
+      cleanupMultiplayerPresence();
+      if (!isFirebaseReady || !currentUser) return;
+
+      const myKey = `${serverId}__${currentUser.username.replace(/[^a-zA-Z0-9_@.-]/g, "_")}`;
+      pushMyPositionToFirestore(serverId, myKey);
+
+      unsubOnlinePlayers = firestoreDB.collection("terra_online_players")
+        .where("serverId", "==", serverId)
+        .onSnapshot(snap => {
+          const activeKeys = new Set();
+          let onlineCount = 0;
+          snap.forEach(doc => {
+            const p = doc.data();
+            if (Date.now() - (p.updatedAt || 0) > 60000) return;
+            onlineCount++;
+            if (p.username === currentUser.username) return;
+            activeKeys.add(doc.id);
+
+            let rObj = remotePlayersMap.get(doc.id);
+            if (!rObj) {
+              rObj = createRemotePlayerMesh(p.username);
+              microGroup.add(rObj.group);
+              remotePlayersMap.set(doc.id, rObj);
+              addWorldLog(`🟢 玩家【${p.username}】已連線進入同座 3D 世界！`);
+            }
+            rObj.targetX = p.x || 0;
+            rObj.targetZ = p.z || 0;
+            rObj.targetRotY = p.rotY || 0;
+            rObj.transport = p.transport || "walk";
+            rObj.username = p.username;
+          });
+
+          remotePlayersMap.forEach((val, key) => {
+            if (!activeKeys.has(key)) {
+              microGroup.remove(val.group);
+              remotePlayersMap.delete(key);
+            }
+          });
+
+          const countEl = document.getElementById("hud-online-count");
+          if (countEl) countEl.textContent = Math.max(1, onlineCount);
+        });
+    }
+
+    function createRemotePlayerMesh(username) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.45, 1.3, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e })
+      );
+      body.position.y = 0.9;
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.35, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a })
+      );
+      head.position.y = 1.85;
+
+      const nameTex = createSignTexture(`👤 ${username}`);
+      const nameTag = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 0.85),
+        new THREE.MeshBasicMaterial({ map: nameTex, side: THREE.DoubleSide })
+      );
+      nameTag.position.y = 2.75;
+
+      group.add(body, head, nameTag);
+      return { group, targetX: 0, targetZ: 0, targetRotY: 0, username };
+    }
+
+    function pushMyPositionToFirestore(serverId, myKey) {
+      if (!isFirebaseReady || !currentUser || !serverId) return;
+      const key = myKey || `${serverId}__${currentUser.username.replace(/[^a-zA-Z0-9_@.-]/g, "_")}`;
+      firestoreDB.collection("terra_online_players").doc(key).set({
+        username: currentUser.username,
+        serverId: serverId,
+        x: Number(playerPos.x.toFixed(2)),
+        z: Number(playerPos.z.toFixed(2)),
+        rotY: Number(playerPos.rotY.toFixed(2)),
+        transport: playerState.transport,
+        country: playerState.country,
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+
+    function cleanupMultiplayerPresence() {
+      if (unsubOnlinePlayers) {
+        unsubOnlinePlayers();
+        unsubOnlinePlayers = null;
+      }
+      if (isFirebaseReady && currentUser && currentServer) {
+        const key = `${currentServer.id}__${currentUser.username.replace(/[^a-zA-Z0-9_@.-]/g, "_")}`;
+        firestoreDB.collection("terra_online_players").doc(key).delete().catch(() => {});
+      }
+      remotePlayersMap.forEach(val => microGroup.remove(val.group));
+      remotePlayersMap.clear();
+    }
+
+    window.addEventListener("beforeunload", () => cleanupMultiplayerPresence());
+
+    // ==================== 6. 背景 3D 全球 195 國地球 ＋ 微觀全 3D 街道引擎 ====================
     let scene, camera, renderer;
     let macroGroup, microGroup, earthMesh, satGroup;
     let playerAvatar, playerVehicle, playerTank, weatherParticles;
@@ -1264,16 +1608,7 @@
         const pin = document.createElement("div");
         pin.className = "country-pin";
         pin.textContent = c.rawName;
-        pin.onclick = () => {
-          if (!currentUser) return alert("請先登入帳號後即可點擊全球任意國家降落！");
-          if (!currentServer) {
-            const defaultSrv = db.servers.find(s => s.visibility === "public");
-            if (defaultSrv) enter3DWorld(defaultSrv.id);
-          } else {
-            switchToMicro3DScene();
-          }
-          teleportPreset(c.name, c.capital, c.lat, c.lng, c.climate, c.temp);
-        };
+        pin.onclick = () => openCountryDiplomacyModal(c);
         labelLayer.appendChild(pin);
         c.anchor = anchor;
         c.pinEl = pin;
@@ -1520,9 +1855,10 @@
       earthMesh.material.needsUpdate = true;
 
       switchToMicro3DScene();
+      startMultiplayerPresence(currentServer.id);
       updateHUD();
       openPhoneApp("bank", document.querySelector(".app-icon"));
-      addWorldLog(`🌍 已進入【${currentServer.name}】（紀元 ${currentServer.year} 年鎖定單向推進）。按 T 開關手機，按 M 開啟本國地圖。`);
+      addWorldLog(`🌍 已進入【${currentServer.name}】（Firestore 多人即時連線中）。按 T 開關手機，按 M 開啟本國地圖。`);
     }
 
     function switchToMicro3DScene() {
@@ -1543,10 +1879,12 @@
       scene.background = new THREE.Color(0x030712);
       camera.position.set(0, 0, 3.0);
       camera.lookAt(0, 0, 0);
-      addWorldLog("🌍 已切換至 3D Google 地球全球視角！點擊背景地球上全球 195 國任意標籤即可飛躍降落。");
+      addWorldLog("🌍 已切換至 3D Google 地球全球視角！點擊背景地球上全球 195 國任意標籤可開啟外交宣戰面板。");
     }
 
     function leaveServer() {
+      cleanupMultiplayerPresence();
+      currentServer = null;
       worldMode = "macro";
       microGroup.visible = false;
       macroGroup.visible = true;
@@ -1618,6 +1956,18 @@
           updateHUD();
         }
 
+        const nowMs = Date.now();
+        if (currentServer && nowMs - lastSyncPushTime > 1200) {
+          lastSyncPushTime = nowMs;
+          pushMyPositionToFirestore(currentServer.id);
+        }
+
+        remotePlayersMap.forEach(rObj => {
+          rObj.group.position.x += (rObj.targetX - rObj.group.position.x) * 0.15;
+          rObj.group.position.z += (rObj.targetZ - rObj.group.position.z) * 0.15;
+          rObj.group.rotation.y = rObj.targetRotY;
+        });
+
         [playerAvatar, playerVehicle, playerTank].forEach(obj => {
           obj.position.set(playerPos.x, 0, playerPos.z);
           obj.rotation.y = playerPos.rotY;
@@ -1650,12 +2000,7 @@
       renderer.render(scene, camera);
     }
 
-    // ==================== 6. 全球 195 國傳送、本國地圖 (M 鍵) 與親身作戰 ====================
-    function flyToSelectedCountry(idxStr) {
-      const c = ALL_195_COUNTRIES[parseInt(idxStr, 10)];
-      if (c) teleportPreset(c.name, c.capital, c.lat, c.lng, c.climate, c.temp);
-    }
-
+    // ==================== 7. 本國地圖 (M 鍵) 與親身作戰 ====================
     function openNationalMapModal() {
       document.getElementById("map-country-title").textContent = playerState.country;
       document.getElementById("national-map-modal").classList.remove("hidden");
@@ -1768,7 +2113,7 @@
       if (!q) return;
       const matchedCountry = ALL_195_COUNTRIES.find(c => q.includes(c.name));
       if (matchedCountry) {
-        teleportPreset(matchedCountry.name, matchedCountry.capital, matchedCountry.lat, matchedCountry.lng, matchedCountry.climate, matchedCountry.temp);
+        openCountryDiplomacyModal(matchedCountry);
         return;
       }
       try {
@@ -1880,6 +2225,22 @@
       feed.prepend(div);
     }
 
+    async function sendGlobalChatMessage() {
+      const inp = document.getElementById("phone-chat-in");
+      const v = inp ? inp.value.trim() : "";
+      if (!v || !currentUser) return;
+      inp.value = "";
+      if (isFirebaseReady) {
+        await firestoreDB.collection("terra_chat").add({
+          sender: currentUser.username,
+          text: v,
+          createdAt: Date.now()
+        });
+      } else {
+        addWorldLog(`💬 ${currentUser.username}: ${v}`);
+      }
+    }
+
     function openPhoneApp(app, el) {
       if (el) {
         document.querySelectorAll(".app-icon").forEach(i => i.classList.remove("active"));
@@ -1891,17 +2252,18 @@
       } else if (app === "stock") {
         box.innerHTML = `<strong>📈 全球證券交易所</strong><p style="margin:6px 0;">TERRA-TECH：$412.50 (+3.4%)<br/>國防軍工重工：$295.00 (+5.1%)</p><button class="success" style="width:100%;" onclick="if(playerState.cash>=412){playerState.cash-=412;updateHUD();addWorldLog('📈 買進 1 股 TERRA-TECH 股票！');}">買進 1 股 (-$412)</button>`;
       } else if (app === "news") {
-        box.innerHTML = `<strong>📰 全球即時快訊</strong><p style="margin-top:6px; line-height:1.5;">• 全球 195 國領空與陸地交通全面開放公民自由降落探索。<br/>• 死亡須等真實世界隔天 00:00 復活公約嚴格執行中。</p>`;
+        box.innerHTML = `<strong>📰 全球即時快訊</strong><p style="margin-top:6px; line-height:1.5;">• Cloud Firestore 多人連線已啟動，全球 195 國外交與宣戰狀態全服即時同步。<br/>• 死亡須等真實世界隔天 00:00 復活公約嚴格執行中。</p>`;
       } else if (app === "uber") {
         box.innerHTML = `<strong>🚕 叫車與外送</strong><button class="primary" style="width:100%; margin-top:6px;" onclick="buyMeal()">🛵 叫外送美食 (-$25)</button>`;
       } else if (app === "will") {
         box.innerHTML = `<strong>📜 數位遺囑與健保</strong><p style="margin-top:6px;">全民健保：已納保<br/>遺囑代管人：指定合夥人（死亡鎖定期間自動代管企業與房產）</p>`;
       } else if (app === "chat") {
-        box.innerHTML = `<input type="text" id="phone-chat-in" placeholder="輸入全球頻道訊息..." /><button class="primary" style="width:100%;" onclick="const v=document.getElementById('phone-chat-in').value; if(v){addWorldLog('💬 '+currentUser.username+': '+v); document.getElementById('phone-chat-in').value='';}">發送訊息</button>`;
+        const histHtml = (db.chatLogs || []).map(m => `<div><strong style="color:var(--accent);">${m.sender}:</strong> ${m.text}</div>`).join("");
+        box.innerHTML = `<div id="chat-history-box" style="max-height:110px; overflow-y:auto; margin-bottom:6px; font-size:0.75rem; line-height:1.45;">${histHtml || "尚無全球頻道訊息"}</div><input type="text" id="phone-chat-in" placeholder="輸入全球頻道即時訊息..." onkeypress="if(event.key==='Enter') sendGlobalChatMessage()" /><button class="primary" style="width:100%;" onclick="sendGlobalChatMessage()">發送至全球頻道</button>`;
       }
     }
 
-    // ==================== 7. 絕對真實世界隔天 00:00:00 復活鎖定 ====================
+    // ==================== 8. 絕對真實世界隔天 00:00:00 復活鎖定 ====================
     let deathInterval = null;
 
     async function getAuthoritativeNow() {
@@ -1978,6 +2340,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      initFirebaseMultiplayer();
       populateCountrySelectors();
       init3DEngine();
       renderServerList();
