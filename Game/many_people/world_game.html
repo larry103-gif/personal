@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TERRA-OS 3D | 全球真實世界模擬器 (Firestore 多人即時連線版)</title>
+  <title>TERRA-OS 3D | 全球真實世界模擬器 (完整創世參數 & Firestore 多人連線版)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-dark: #040711;
-      --panel-bg: rgba(10, 17, 32, 0.88);
+      --panel-bg: rgba(10, 17, 32, 0.9);
       --panel-border: rgba(56, 189, 248, 0.38);
       --accent: #38bdf8;
       --accent-glow: rgba(56, 189, 248, 0.24);
@@ -21,420 +21,132 @@
       --text-muted: #94a3b8;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-    }
-
-    html, body {
-      width: 100%;
-      min-height: 100%;
-      background: var(--bg-dark);
-      color: var(--text-main);
-      overflow-x: hidden;
-      overflow-y: auto;
-    }
-
-    #webgl-canvas-container {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background: radial-gradient(circle at center, #091224 0%, #02040a 100%);
-    }
-
-    #globe-labels-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    html, body { width: 100%; min-height: 100%; background: var(--bg-dark); color: var(--text-main); overflow-x: hidden; overflow-y: auto; }
+    #webgl-canvas-container { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at center, #091224 0%, #02040a 100%); }
+    #globe-labels-layer { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
 
     .country-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      background: rgba(4, 10, 24, 0.84);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #e0f2fe;
-      font-size: 0.69rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      pointer-events: auto;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.12s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      position: absolute; transform: translate(-50%, -50%);
+      background: rgba(4, 10, 24, 0.84); border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe; font-size: 0.69rem; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; white-space: nowrap; pointer-events: auto; cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
     }
+    .country-pin:hover { background: var(--accent); color: #020617; transform: translate(-50%, -50%) scale(1.18); z-index: 30; }
+    .country-pin.at-war { border-color: var(--danger); background: rgba(127, 29, 29, 0.88); color: #fecaca; }
 
-    .country-pin:hover {
-      background: var(--accent);
-      color: #020617;
-      transform: translate(-50%, -50%) scale(1.18);
-      z-index: 30;
-    }
-
-    .country-pin.at-war {
-      border-color: var(--danger);
-      background: rgba(127, 29, 29, 0.88);
-      color: #fecaca;
-    }
-
-    .screen-layer {
-      position: relative;
-      z-index: 10;
-      min-height: 100vh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      pointer-events: none;
-    }
-
-    .interactive {
-      pointer-events: auto;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .screen-layer { position: relative; z-index: 10; min-height: 100vh; width: 100%; display: flex; flex-direction: column; pointer-events: none; }
+    .interactive { pointer-events: auto; }
+    .hidden { display: none !important; }
 
     .glass-card {
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.68);
+      background: var(--panel-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border); border-radius: 14px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.68);
     }
 
     header.topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 22px;
-      background: rgba(4, 7, 17, 0.92);
-      border-bottom: 1px solid var(--panel-border);
-      position: sticky;
-      top: 0;
-      z-index: 60;
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 22px;
+      background: rgba(4, 7, 17, 0.92); border-bottom: 1px solid var(--panel-border); position: sticky; top: 0; z-index: 60;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.08rem;
-      color: var(--accent);
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-glow);
-      border: 1px solid var(--accent);
-      color: #e0f2fe;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; color: var(--accent); flex-wrap: wrap; }
+    .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: var(--accent-glow); border: 1px solid var(--accent); color: #e0f2fe; }
 
     button {
-      cursor: pointer;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      transition: all 0.18s ease;
-      background: #1e293b;
-      color: var(--text-main);
+      cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 8px;
+      padding: 8px 14px; font-weight: 600; font-size: 0.85rem; transition: all 0.18s ease;
+      background: #1e293b; color: var(--text-main);
     }
-
-    button:hover {
-      background: #334155;
-      border-color: var(--accent);
-    }
-
-    button.primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: #38bdf8;
-      color: #fff;
-    }
-
-    button.success {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: var(--success);
-      color: #a7f3d0;
-    }
-
-    button.warning {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: var(--warning);
-      color: #fde68a;
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: var(--danger);
-      color: #fecaca;
-    }
+    button:hover { background: #334155; border-color: var(--accent); }
+    button.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+    button.success { background: rgba(16, 185, 129, 0.22); border-color: var(--success); color: #a7f3d0; }
+    button.warning { background: rgba(245, 158, 11, 0.22); border-color: var(--warning); color: #fde68a; }
+    button.danger { background: rgba(239, 68, 68, 0.22); border-color: var(--danger); color: #fecaca; }
 
     input, select, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      color: var(--text-main);
-      font-size: 0.88rem;
-      margin-top: 4px;
-      margin-bottom: 10px;
+      width: 100%; padding: 8px 11px; border-radius: 8px; background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.35); color: var(--text-main); font-size: 0.86rem; margin-top: 4px; margin-bottom: 10px;
     }
-
-    label {
-      font-size: 0.79rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+    label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
 
     .lobby-wrapper {
-      max-width: 1260px;
-      width: 100%;
-      margin: 22px auto;
-      padding: 0 18px 60px 18px;
-      display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 22px;
-      align-items: start;
+      max-width: 1260px; width: 100%; margin: 22px auto; padding: 0 18px 60px 18px;
+      display: grid; grid-template-columns: 390px 1fr; gap: 22px; align-items: start;
     }
-
-    @media (max-width: 940px) {
-      .lobby-wrapper { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 940px) { .lobby-wrapper { grid-template-columns: 1fr; } }
 
     .section-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 12px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 0.98rem; font-weight: 700; color: var(--accent); margin-bottom: 12px; padding-bottom: 6px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22); display: flex; justify-content: space-between; align-items: center;
     }
 
-    .server-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
-      max-height: 560px;
-      overflow-y: auto;
-    }
-
+    .server-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; max-height: 580px; overflow-y: auto; }
     .server-item {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
 
-    .world-hud-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 18px;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .world-hud-columns {
-      flex: 1;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 0 18px 18px 18px;
-      gap: 16px;
-    }
-
-    .side-drawer {
-      width: 340px;
-      max-height: calc(100vh - 155px);
-      overflow-y: auto;
-      padding: 14px;
-    }
-
-    @media (max-width: 980px) {
-      .world-hud-columns { flex-direction: column; }
-      .side-drawer { width: 100%; max-height: 360px; }
-    }
+    .world-hud-top { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 18px; justify-content: space-between; align-items: center; }
+    .world-hud-columns { flex: 1; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 18px 18px 18px; gap: 16px; }
+    .side-drawer { width: 340px; max-height: calc(100vh - 155px); overflow-y: auto; padding: 14px; }
+    @media (max-width: 980px) { .world-hud-columns { flex-direction: column; } .side-drawer { width: 100%; max-height: 360px; } }
 
     .bottom-3d-controls {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      padding: 10px 16px;
-      flex-wrap: wrap;
-      justify-content: center;
-      max-width: 96vw;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 40;
+      display: flex; gap: 8px; align-items: center; padding: 10px 16px; flex-wrap: wrap; justify-content: center; max-width: 96vw;
     }
 
-    .tab-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .tab-btn { padding: 5px 9px; font-size: 0.76rem; }
+    .tab-btn.active { background: var(--accent); color: #030712; font-weight: 700; }
 
-    .tab-btn {
-      padding: 5px 9px;
-      font-size: 0.76rem;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #030712;
-      font-weight: 700;
-    }
-
-    .app-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
+    .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .app-icon {
-      background: rgba(30, 41, 59, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 8px;
-      padding: 7px 4px;
-      text-align: center;
-      font-size: 0.74rem;
-      cursor: pointer;
+      background: rgba(30, 41, 59, 0.88); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px; padding: 7px 4px; text-align: center; font-size: 0.74rem; cursor: pointer;
     }
-
-    .app-icon.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.22);
-    }
+    .app-icon.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.22); }
 
     .log-feed {
-      font-size: 0.77rem;
-      line-height: 1.45;
-      color: #cbd5e1;
-      max-height: 145px;
-      overflow-y: auto;
-      background: rgba(2, 6, 23, 0.76);
-      padding: 8px;
-      border-radius: 8px;
-      margin-top: 8px;
+      font-size: 0.77rem; line-height: 1.45; color: #cbd5e1; max-height: 145px; overflow-y: auto;
+      background: rgba(2, 6, 23, 0.76); padding: 8px; border-radius: 8px; margin-top: 8px;
     }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: rgba(2, 6, 23, 0.86);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      overflow-y: auto;
+      position: fixed; inset: 0; z-index: 200; background: rgba(2, 6, 23, 0.86);
+      display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
     }
-
-    .modal-box {
-      max-width: 640px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .form-grid-2 { grid-template-columns: 1fr; }
-    }
+    .modal-box { max-width: 720px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 22px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 620px) { .form-grid-2 { grid-template-columns: 1fr; } }
 
     #tab-lock-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      background: rgba(3, 5, 10, 0.94);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; z-index: 10000; background: rgba(3, 5, 10, 0.94);
+      backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-
     .tab-lock-card {
-      max-width: 440px;
-      width: 100%;
-      background: #0d111a;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-top: 3px solid var(--danger);
-      border-radius: 10px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      max-width: 440px; width: 100%; background: #0d111a; border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 3px solid var(--danger); border-radius: 10px; padding: 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
     }
 
     #death-lock-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(3, 4, 8, 0.97);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; z-index: 9999; background: rgba(3, 4, 8, 0.97);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-
-    .death-card {
-      max-width: 480px;
-      width: 100%;
-      padding: 28px;
-      text-align: center;
-      border: 2px solid var(--danger);
-      background: #11070a;
-      border-radius: 16px;
-    }
+    .death-card { max-width: 480px; width: 100%; padding: 28px; text-align: center; border: 2px solid var(--danger); background: #11070a; border-radius: 16px; }
 
     #national-map-canvas {
-      width: 100%;
-      height: 340px;
-      background: #061326;
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      display: block;
-      cursor: crosshair;
+      width: 100%; height: 340px; background: #061326; border: 1px solid var(--panel-border); border-radius: 10px; display: block; cursor: crosshair;
     }
   </style>
 </head>
 <body>
 
+  <!-- 單一分頁獨佔鎖定遮罩 -->
   <div id="tab-lock-modal" class="hidden">
     <div class="tab-lock-card">
       <h2 style="font-size:1.25rem; color:#fff; margin-bottom:4px;">遊戲已在另一個分頁開啟</h2>
-      <div style="font-size:0.72rem; letter-spacing:1.5px; color:var(--warning); margin-bottom:14px;">
-        THE GAME IS OPEN IN ANOTHER TAB
-      </div>
+      <div style="font-size:0.72rem; letter-spacing:1.5px; color:var(--warning); margin-bottom:14px;">THE GAME IS OPEN IN ANOTHER TAB</div>
       <p style="font-size:0.86rem; color:#cbd5e1; line-height:1.6; margin-bottom:10px;">
         為了避免兩個分頁互相覆蓋進度與資產，同一座世界一次只能在一個分頁遊玩。
       </p>
@@ -447,9 +159,11 @@
     </div>
   </div>
 
+  <!-- 全螢幕真 3D 地球與街道畫布 -->
   <div id="webgl-canvas-container"></div>
   <div id="globe-labels-layer"></div>
 
+  <!-- 頂部狀態列 -->
   <header class="topbar interactive">
     <div class="brand">
       <span>🌍 TERRA-OS 3D</span>
@@ -463,8 +177,11 @@
     </div>
   </header>
 
+  <!-- ==================== 畫面 1：登入與伺服器大廳 ==================== -->
   <main id="lobby-screen" class="screen-layer">
     <div class="lobby-wrapper interactive">
+      
+      <!-- 左側：身份驗證與直接寄信申請 -->
       <div class="glass-card" style="padding: 20px;">
         <div class="section-title">
           <span>🔐 全球公民與管理員驗證</span>
@@ -517,17 +234,18 @@
           </div>
 
           <button id="btn-create-server-modal" class="primary hidden" style="width:100%; margin-bottom:10px;" onclick="openCreateServerModal()">
-            ➕ 建立新 3D 世界伺服器（雲端多人同步）
+            ➕ 建立新 3D 世界伺服器（完整創世與自訂地圖參數）
           </button>
 
           <div style="font-size:0.76rem; color:var(--text-muted); background:rgba(2,6,23,0.6); padding:10px; border-radius:8px; line-height:1.55;">
             <strong>全球背景地球互動：</strong><br/>
-            • 點擊背景 3D 地球上全球 195 國任意標籤，可開啟<strong>國家外交與宣戰面板</strong>（宣戰狀態會即時同步至所有在線玩家）！<br/>
-            • 世界年份一經建立即永久鎖定並單向推進，不可任意跳轉年代。
+            • 點擊背景 3D 地球上全球 195 國任意標籤，可開啟<strong>國家外交與宣戰面板</strong>！<br/>
+            • 支援自訂地圖疆域、管理員虛擬在線排程、ESC 暫停選單與跨裝置多人連線。
           </div>
         </div>
       </div>
 
+      <!-- 右側：全球 3D 伺服器列表 -->
       <div class="glass-card" style="padding: 20px;">
         <div class="section-title">
           <span>🌐 全球 3D 多人即時伺服器列表</span>
@@ -548,6 +266,7 @@
     </div>
   </main>
 
+  <!-- ==================== 畫面 2：全 3D 立體真實世界 ==================== -->
   <main id="world-screen" class="screen-layer hidden">
     <div class="world-hud-top interactive">
       <div class="glass-card" style="padding:10px 16px; flex:1; min-width:300px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -559,13 +278,14 @@
             台灣 台北市信義區市府路 1 號
           </div>
           <div style="font-size:0.73rem; color:var(--text-muted);" id="hud-weather-info">
-            ☀️ 溫帶氣候 | 24°C | 座標: 25.0375° N, 121.5637° E
+            ☀️ 溫帶氣候 | 24°C | 🛡️ 管理員虛擬執勤：24H 全天候值守
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button onclick="openNationalMapModal()">🗺️ 本國地圖 (M)</button>
           <button onclick="togglePhoneDrawer()">📱 手機 (T)</button>
           <button class="primary" onclick="toggleCameraPerspective()" id="btn-cam-mode">🎥 第三人稱</button>
+          <button class="warning" onclick="togglePauseMenu(true)">⏸️ 選單 (ESC)</button>
           <button class="danger" onclick="leaveServer()">離開世界</button>
         </div>
       </div>
@@ -594,7 +314,7 @@
           <div id="wtab-life">
             <label>🔍 全球 195 國與真實地址導航（輸入國家、城市或門牌）</label>
             <div style="display:flex; gap:6px; margin-bottom:8px;">
-              <input type="text" id="address-search-input" placeholder="例: 宜蘭縣羅東鎮公正路 / 法國 / 冰島" style="margin:0;" />
+              <input type="text" id="address-search-input" placeholder="例: 宜蘭縣羅東鎮公正路 / 美國 / 法國" style="margin:0;" />
               <button class="primary" onclick="searchRealWorldAddress()">前往</button>
             </div>
             <label>🌐 選擇國家進行外交宣戰或降落（完整 195 國清單）</label>
@@ -657,7 +377,7 @@
     </div>
 
     <div class="glass-card bottom-3d-controls interactive">
-      <span style="font-size:0.76rem; color:var(--accent); font-weight:700;">🕹️ W/A/S/D 移動 | 空白鍵開火 | T 手機 | M 地圖：</span>
+      <span style="font-size:0.76rem; color:var(--accent); font-weight:700;">🕹️ W/A/S/D 移動 | 空白鍵開火 | ESC 選單 | M 地圖：</span>
       <button onclick="setTransportMode('walk')" id="mode-walk" class="primary">🚶 步行</button>
       <button onclick="setTransportMode('car')" id="mode-car">🏎️ 跑車</button>
       <button onclick="setTransportMode('tank')" id="mode-tank">🛡️ 坦克</button>
@@ -666,6 +386,73 @@
     </div>
   </main>
 
+  <!-- ==================== 系統暫停選單 (ESC 鍵開啟) ==================== -->
+  <div id="pause-menu-modal" class="modal-backdrop hidden" style="z-index: 500;">
+    <div class="glass-card modal-box" style="max-width: 440px; text-align: center;">
+      <div class="section-title" style="justify-content: center;">
+        <span>⏸️ TERRA-OS 系統暫停與世界設定選單 [ESC]</span>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;" id="pause-status-info">
+        多人世界持續即時運行中（Firestore 連線穩定）
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <button class="primary" onclick="togglePauseMenu(false)">▶️ 繼續遊玩 (Resume)</button>
+        <button onclick="togglePauseMenu(false); toggleCameraPerspective();">🎥 切換第一 / 第三人稱視角</button>
+        <button class="success" onclick="togglePauseMenu(false); openCustomMapEditor();">🛠️ 自訂地圖與 3D 領土建築編輯器</button>
+        <button onclick="togglePauseMenu(false); openNationalMapModal();">🗺️ 開啟本國戰術與真實比例地圖 (M)</button>
+        <button onclick="togglePauseMenu(false); togglePhoneDrawer();">📱 開啟 / 收起隨身手機 (T)</button>
+        <button class="warning" onclick="togglePauseMenu(false); switchMapToGoogleEarth();">🌍 切換至 3D 地球全球視角</button>
+        <button class="danger" onclick="togglePauseMenu(false); leaveServer();">🚪 離開目前世界返回大廳</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 自訂地圖與 3D 建築領土編輯器 ==================== -->
+  <div id="custom-map-editor-modal" class="modal-backdrop hidden" style="z-index: 520;">
+    <div class="glass-card modal-box" style="max-width: 560px;">
+      <div class="section-title">
+        <span>🛠️ 自訂地圖疆域與 3D 建築編輯器</span>
+        <button onclick="closeModal('custom-map-editor-modal')" style="padding:4px 10px;">✕</button>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+        在此可即時修改目前所在國家的自訂領土名稱、擴大／縮小國境版圖比例，或在您目前站立的 3D 座標上直接建造新建築地標！
+      </p>
+      <div class="form-grid-2">
+        <div>
+          <label>自訂國家 / 領土顯示名稱</label>
+          <input type="text" id="edit-map-country-name" placeholder="輸入自訂領土名稱" />
+        </div>
+        <div>
+          <label>國土版圖面積倍率 (0.5x ~ 3.0x)</label>
+          <select id="edit-map-scale">
+            <option value="0.6">0.6x（緊湊城邦領土）</option>
+            <option value="1.0" selected>1.0x（標準真實比例）</option>
+            <option value="1.8">1.8x（大型聯邦疆域）</option>
+            <option value="2.8">2.8x（超級大陸帝國）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label>在目前座標新增 3D 建築名稱</label>
+          <input type="text" id="edit-building-name" placeholder="例如：中央軍工科技總部" />
+        </div>
+        <div>
+          <label>建築外觀與機能類型</label>
+          <select id="edit-building-type">
+            <option value="skyscraper">🏙️ 摩天金融大廈 (高度 42m)</option>
+            <option value="fortress">🏰 戰略防禦要塞 (高度 22m)</option>
+            <option value="factory">🏭 航太軍工基地 (高度 18m)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button class="primary" style="flex:1;" onclick="applyCustomMapChanges()">💾 套用領土修改與建造 3D 地標</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗：點擊 3D 地球國家標籤彈出之「國家外交與宣戰面板」 -->
   <div id="country-diplomacy-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box" style="max-width:460px;">
       <div class="section-title">
@@ -683,10 +470,11 @@
     </div>
   </div>
 
+  <!-- ==================== 建立伺服器完整創世參數彈窗 ==================== -->
   <div id="create-server-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box">
       <div class="section-title">
-        <span>🌐 建立新 3D 地球模擬伺服器（完整創世參數）</span>
+        <span>🌐 建立新 3D 地球模擬伺服器（完整創世與管理員參數）</span>
         <button onclick="closeModal('create-server-modal')" style="padding:4px 10px;">✕</button>
       </div>
       <div class="form-grid-2">
@@ -702,6 +490,7 @@
           </select>
         </div>
       </div>
+
       <div id="private-server-fields" class="form-grid-2 hidden" style="background:rgba(56,189,248,0.08); padding:10px; border-radius:8px; margin-bottom:10px;">
         <div>
           <label>設定私人伺服器專屬 ID</label>
@@ -712,6 +501,41 @@
           <input type="password" id="srv-custom-pass" placeholder="設定進入密碼" style="margin-bottom:0;" />
         </div>
       </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label>🗺️ 世界地圖架構模式</label>
+          <select id="srv-map-mode" onchange="toggleCustomMapFields()">
+            <option value="earth195">🌍 全球 195 國真實地球比例版圖</option>
+            <option value="custom">🛠️ 自訂架空大陸與編輯器地圖</option>
+          </select>
+        </div>
+        <div>
+          <label>🛡️ 管理員虛擬在線時間排程</label>
+          <select id="srv-admin-schedule">
+            <option value="24H 全天候雲端值守">24H 全天候雲端值守（即時監控）</option>
+            <option value="每日定時巡邏 (08:00–22:00)">每日定時巡邏 (08:00–22:00)</option>
+            <option value="AI 執政官自動代管掛機">AI 執政官自動代管掛機（離線自動執法）</option>
+            <option value="隱身巡邏模式">隱身巡邏模式（隱藏管理員座標）</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="custom-map-create-fields" class="form-grid-2 hidden" style="background:rgba(16,185,129,0.08); padding:10px; border-radius:8px; margin-bottom:10px;">
+        <div>
+          <label>自訂起始首都 / 大陸名稱</label>
+          <input type="text" id="srv-custom-capital" placeholder="例如：新亞特蘭提斯聯邦" style="margin-bottom:0;" />
+        </div>
+        <div>
+          <label>自訂初始疆域比例倍率</label>
+          <select id="srv-custom-scale" style="margin-bottom:0;">
+            <option value="1.0">1.0x 標準版圖</option>
+            <option value="1.8" selected>1.8x 擴張大陸版圖</option>
+            <option value="2.5">2.5x 超級大陸版圖</option>
+          </select>
+        </div>
+      </div>
+
       <div class="form-grid-2">
         <div>
           <label>歷史起始年份（建立後永久鎖定並單向推進）</label>
@@ -726,6 +550,7 @@
           </select>
         </div>
       </div>
+
       <div class="form-grid-2">
         <div>
           <label>預設世界政體制度</label>
@@ -744,6 +569,18 @@
           </select>
         </div>
       </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label>公民初始現金資產 ($)</label>
+          <input type="number" id="srv-start-cash" value="15400" min="1000" max="1000000" />
+        </div>
+        <div>
+          <label>世界同時在線人數上限</label>
+          <input type="number" id="srv-max-players" value="500" min="10" max="5000" />
+        </div>
+      </div>
+
       <div class="form-grid-2">
         <div>
           <label>初始個人基本稅率 (%)</label>
@@ -762,8 +599,9 @@
     </div>
   </div>
 
+  <!-- 頂層管理員核發授權彈窗 -->
   <div id="admin-grant-modal" class="modal-backdrop hidden">
-    <div class="glass-card modal-box">
+    <div class="glass-card modal-box" style="max-width:460px;">
       <div class="section-title">
         <span>🛡️ 頂層管理員權限核發中樞</span>
         <button onclick="closeModal('admin-grant-modal')" style="padding:4px 10px;">✕</button>
@@ -777,22 +615,24 @@
     </div>
   </div>
 
+  <!-- 本國地圖 (M 鍵) 與切換 3D Google 地球 -->
   <div id="national-map-modal" class="modal-backdrop hidden">
     <div class="glass-card modal-box" style="max-width:720px;">
       <div class="section-title">
-        <span>🗺️ 本國戰術與行政區地圖 — <span id="map-country-title">台灣</span></span>
+        <span>🗺️ 本國戰術與真實比例疆域地圖 — <span id="map-country-title">台灣</span></span>
         <div style="display:flex; gap:8px;">
           <button class="primary" onclick="switchMapToGoogleEarth()">🌍 切換至 3D Google 地球全球視角</button>
           <button onclick="closeModal('national-map-modal')" style="padding:4px 10px;">✕</button>
         </div>
       </div>
       <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
-        點擊地圖上任意城市或前線戰區座標可直接導航前往；點擊右上角按鈕可切換至太空 3D Google 地球瀏覽全球 195 國並點選國家宣戰。
+        各國均依真實領土輪廓與面積比例繪製（點擊座標點可直接傳送前往；亦可按 ESC 開啟自訂地圖編輯器調整疆域）。
       </p>
       <canvas id="national-map-canvas" width="660" height="340"></canvas>
     </div>
   </div>
 
+  <!-- 硬核死亡懲罰（絕對真實世界隔天 00:00:00 復活） -->
   <div id="death-lock-modal" class="hidden">
     <div class="death-card">
       <div style="font-size:2.6rem;">☠️</div>
@@ -851,7 +691,7 @@
 
     // ==================== 1. 單一分頁獨佔鎖定機制（PING/PONG 零誤判版） ====================
     const TAB_ID = "TAB_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-    const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL_V5") : null;
+    const tabChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("TERRA_OS_SINGLE_TAB_CHANNEL_V6") : null;
     let isTabLocked = false;
 
     function claimActiveTab() {
@@ -878,7 +718,7 @@
       if (tabChannel) tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
     })();
 
-// ==================== 2. 4 組頂層管理員真實帳號 SHA-256 雜湊驗證 ====================
+    // ==================== 2. 4 組頂層管理員真實帳號 SHA-256 雜湊驗證 ====================
     const TOP_ADMIN_HASHES = {};
     const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
 
@@ -894,15 +734,9 @@
       TOP_ADMIN_HASHES["larry7l7a7r7r7y10301@gmail.com"] = await sha256Hex("lary10301!");
       TOP_ADMIN_HASHES["larry7l7a7r7r7y10302@gmail.com"] = await sha256Hex("lary10302!");
     })();
-    
-    async function sha256Hex(str) {
-      const buf = new TextEncoder().encode(str);
-      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
 
     let db = null;
-    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V11")); } catch (e) { db = null; }
+    try { db = JSON.parse(localStorage.getItem("TERRA_OS_3D_DB_V12")); } catch (e) { db = null; }
     if (!db || !db.servers) {
       db = {
         users: {},
@@ -913,10 +747,15 @@
             visibility: "public",
             passHash: "",
             owner: "larry7l7a7r7r7y103@gmail.com",
+            mapMode: "earth195",
+            adminSchedule: "24H 全天候雲端值守",
+            customScale: 1.0,
             year: 2026,
             timescale: 4,
             gov: "民主憲政與自由市場",
             warRule: "全面開放親身作戰與重裝甲",
+            startCash: 15400,
+            maxPlayers: 500,
             tax: 15,
             disaster: "真實自然週期",
             distanceKm: 3,
@@ -928,10 +767,15 @@
             visibility: "public",
             passHash: "",
             owner: "larry103@smail.ilc.edu.tw",
+            mapMode: "earth195",
+            adminSchedule: "每日定時巡邏 (08:00–22:00)",
+            customScale: 1.0,
             year: 1940,
             timescale: 4,
             gov: "戰時軍管與資源配給",
             warRule: "全面開放親身作戰與重裝甲",
+            startCash: 8000,
+            maxPlayers: 300,
             tax: 25,
             disaster: "真實自然週期",
             distanceKm: 280,
@@ -945,7 +789,7 @@
 
     function saveDB() {
       if (isTabLocked) return;
-      try { localStorage.setItem("TERRA_OS_3D_DB_V11", JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem("TERRA_OS_3D_DB_V12", JSON.stringify(db)); } catch (e) {}
     }
 
     function subscribeFirestoreGlobalData() {
@@ -1230,7 +1074,7 @@
 
     async function handleLogin() {
       const uname = document.getElementById("login-username").value.trim();
-      const pass = document.getElementById("login-password").value;
+      const pass = document.getElementById("login-password").value.trim();
       if (!uname || !pass) return alert("請輸入帳號與密碼！");
 
       const passHash = await sha256Hex(pass);
@@ -1270,7 +1114,7 @@
 
     async function handleRegister() {
       const uname = document.getElementById("reg-username").value.trim();
-      const pass = document.getElementById("reg-password").value;
+      const pass = document.getElementById("reg-password").value.trim();
       const originIdx = parseInt(document.getElementById("reg-origin").value, 10) || 0;
       if (!uname || !pass) return alert("請完整輸入帳號與密碼！");
       if (TOP_ADMIN_HASHES[uname.toLowerCase()]) return alert("此帳號為系統保留帳號！");
@@ -1365,12 +1209,14 @@
       location.reload();
     }
 
-    // ==================== 4. 伺服器列表與「私人 ID + 密碼」驗證 ====================
+    // ==================== 4. 伺服器列表、完整創世參數與私人驗證 ====================
     function renderServerList() {
       const container = document.getElementById("server-list-container");
       container.innerHTML = "";
       const publicSrvs = db.servers.filter(s => s.visibility === "public").sort((a, b) => (a.distanceKm || 10) - (b.distanceKm || 10));
       publicSrvs.forEach(srv => {
+        const mapLabel = srv.mapMode === "custom" ? `🛠️ 自訂地圖 (${srv.customCapital || "自訂疆域"})` : "🌍 全球 195 國真實版圖";
+        const schedLabel = srv.adminSchedule || "24H 全天候雲端值守";
         const div = document.createElement("div");
         div.className = "server-item";
         div.innerHTML = `
@@ -1379,11 +1225,14 @@
               <strong style="color:#fff; font-size:0.93rem;">${srv.name}</strong>
               <span class="badge">距你 ${srv.distanceKm || 5} km</span>
             </div>
-            <div style="font-size:0.76rem; color:var(--accent); margin-top:4px;">
-              🕰️ 紀元 ${srv.year} 年 (${srv.timescale}x流速) | 🟢 Firestore 多人連線
+            <div style="font-size:0.75rem; color:var(--accent); margin-top:4px;">
+              🕰️ 紀元 ${srv.year} 年 (${srv.timescale}x流速) | ${mapLabel}
             </div>
-            <div style="font-size:0.73rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">
-              政體：${srv.gov} | 稅率：${srv.tax}%<br/>
+            <div style="font-size:0.72rem; color:#a7f3d0; margin-top:3px;">
+              🛡️ 管理員在線排程：${schedLabel}
+            </div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">
+              政體：${srv.gov} | 稅率：${srv.tax}% | 起始資金：$${(srv.startCash || 15400).toLocaleString()}<br/>
               軍事：${srv.warRule}
             </div>
           </div>
@@ -1398,16 +1247,25 @@
     function togglePrivateFields() {
       document.getElementById("private-server-fields").classList.toggle("hidden", document.getElementById("srv-visibility").value !== "private");
     }
+    function toggleCustomMapFields() {
+      document.getElementById("custom-map-create-fields").classList.toggle("hidden", document.getElementById("srv-map-mode").value !== "custom");
+    }
 
     async function createServer() {
       const name = document.getElementById("srv-name").value.trim();
       const visibility = document.getElementById("srv-visibility").value;
       const customId = document.getElementById("srv-custom-id").value.trim();
       const customPass = document.getElementById("srv-custom-pass").value;
+      const mapMode = document.getElementById("srv-map-mode").value;
+      const adminSchedule = document.getElementById("srv-admin-schedule").value;
+      const customCapital = document.getElementById("srv-custom-capital").value.trim() || "新自由聯邦";
+      const customScale = parseFloat(document.getElementById("srv-custom-scale").value) || 1.0;
       const year = parseInt(document.getElementById("srv-year").value, 10) || 2026;
       const timescale = parseInt(document.getElementById("srv-timescale").value, 10) || 4;
       const gov = document.getElementById("srv-gov").value;
       const warRule = document.getElementById("srv-war-rule").value;
+      const startCash = parseInt(document.getElementById("srv-start-cash").value, 10) || 15400;
+      const maxPlayers = parseInt(document.getElementById("srv-max-players").value, 10) || 500;
       const tax = parseInt(document.getElementById("srv-tax").value, 10) || 15;
       const disaster = document.getElementById("srv-disaster").value;
 
@@ -1425,7 +1283,8 @@
       const passHash = visibility === "private" ? await sha256Hex(customPass) : "";
       const newSrv = {
         id: srvId, name, visibility, passHash, owner: currentUser.username,
-        year, timescale, gov, warRule, tax, disaster,
+        mapMode, adminSchedule, customCapital, customScale,
+        year, timescale, gov, warRule, startCash, maxPlayers, tax, disaster,
         distanceKm: Math.floor(Math.random() * 25) + 1, players: 1
       };
       db.servers.push(newSrv);
@@ -1435,7 +1294,7 @@
       }
       closeModal("create-server-modal");
       onLoginSuccess();
-      alert(`伺服器「${name}」已建立並同步至全球雲端（紀元 ${year} 年單向鎖定推進）！`);
+      alert(`伺服器「${name}」已建立並同步至全球雲端！`);
     }
 
     async function joinPrivateServer() {
@@ -1504,15 +1363,15 @@
     function createRemotePlayerMesh(username) {
       const group = new THREE.Group();
       const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.45, 0.45, 1.3, 16),
+        new THREE.CylinderGeometry(0.45, 0.45, 1.35, 16),
         new THREE.MeshStandardMaterial({ color: 0xf43f5e })
       );
       body.position.y = 0.9;
       const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.35, 16, 16),
+        new THREE.SphereGeometry(0.36, 16, 16),
         new THREE.MeshStandardMaterial({ color: 0xfef08a })
       );
-      head.position.y = 1.85;
+      head.position.y = 1.88;
 
       const nameTex = createSignTexture(`👤 ${username}`);
       const nameTag = new THREE.Mesh(
@@ -1563,13 +1422,14 @@
     let worldMode = "macro";
     let isFirstPerson = false;
     let camYaw = 0, camPitch = 0.28;
-    let playerPos = { x: 0, z: 0, rotY: 0 };
+    let playerPos = { x: 0, z: 4, rotY: 0 };
     const moveState = { forward: false, backward: false, left: false, right: false };
 
     let playerState = {
       hp: 100, hunger: 88, thirst: 90, cash: 15400, bank: 42000,
       country: "台灣", address: "台灣 台北市信義區市府路 1 號",
       climate: "溫帶氣候", ambientTemp: 24, lat: 25.0375, lng: 121.5637,
+      customTerritoryScale: 1.0,
       transport: "walk", weapon: null, kills: 0, licenses: []
     };
 
@@ -1662,6 +1522,10 @@
         if (k === "d" || e.key === "ArrowRight") moveState.right = true;
         if (e.code === "Space" && worldMode === "micro") { e.preventDefault(); fireWeapon(); }
         if (k === "t" && !document.getElementById("world-screen").classList.contains("hidden")) togglePhoneDrawer();
+        if (e.key === "Escape" && !document.getElementById("world-screen").classList.contains("hidden")) {
+          e.preventDefault();
+          togglePauseMenu();
+        }
         if (k === "m" && !document.getElementById("world-screen").classList.contains("hidden")) {
           const modal = document.getElementById("national-map-modal");
           if (modal.classList.contains("hidden")) openNationalMapModal();
@@ -1742,6 +1606,21 @@
     }
 
     const cityBuildings3D = [];
+    function spawn3DLandmarkBuilding(b) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(b.w, b.h, b.d),
+        new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.4 })
+      );
+      mesh.position.set(b.x, b.h / 2, b.z);
+      microGroup.add(mesh);
+
+      const signTex = createSignTexture(b.name);
+      const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.5), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+      signMesh.position.set(b.x, 4.5, b.z + (b.z < 0 ? b.d / 2 + 0.2 : -b.d / 2 - 0.2));
+      microGroup.add(signMesh);
+      cityBuildings3D.push(b);
+    }
+
     function build3DCityAndBattlefield() {
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(440, 440),
@@ -1766,21 +1645,7 @@
         { name: "米其林餐廳 (2號)", x: 18, z: 18, w: 12, h: 12, d: 12, color: 0xb45309 },
         { name: "國防部與軍火庫 (7號)", x: -18, z: -52, w: 18, h: 18, d: 16, color: 0x3f6212 }
       ];
-
-      landmarks.forEach(b => {
-        const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w, b.h, b.d),
-          new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.4 })
-        );
-        mesh.position.set(b.x, b.h / 2, b.z);
-        microGroup.add(mesh);
-
-        const signTex = createSignTexture(b.name);
-        const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.5), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
-        signMesh.position.set(b.x, 4.5, b.z + (b.z < 0 ? b.d / 2 + 0.2 : -b.d / 2 - 0.2));
-        microGroup.add(signMesh);
-        cityBuildings3D.push(b);
-      });
+      landmarks.forEach(spawn3DLandmarkBuilding);
 
       for (let i = 0; i < 4; i++) {
         const enemy = new THREE.Mesh(
@@ -1793,12 +1658,24 @@
         enemyTargets.push(enemy);
       }
 
+      // 自己專屬藍色發光角色與定位光環＋頭頂名牌
       playerAvatar = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.3, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.35, 16), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
       body.position.y = 0.9;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
-      head.position.y = 1.85;
-      playerAvatar.add(body, head);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+      head.position.y = 1.88;
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.65, 0.88, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.05;
+      const selfTag = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 0.75),
+        new THREE.MeshBasicMaterial({ map: createSignTexture("⭐ 你自己 (ME)"), side: THREE.DoubleSide })
+      );
+      selfTag.position.y = 2.75;
+      playerAvatar.add(body, head, ring, selfTag);
       microGroup.add(playerAvatar);
 
       playerVehicle = new THREE.Group();
@@ -1854,6 +1731,13 @@
       currentServer = db.servers.find(s => s.id === srvId);
       if (!currentServer) return;
 
+      if (typeof currentServer.startCash === "number") playerState.cash = currentServer.startCash;
+      if (currentServer.mapMode === "custom" && currentServer.customCapital) {
+        playerState.country = currentServer.customCapital;
+        playerState.address = `${currentServer.customCapital} 中央首都大道 1 號`;
+        playerState.customTerritoryScale = currentServer.customScale || 1.8;
+      }
+
       document.getElementById("lobby-screen").classList.add("hidden");
       document.getElementById("world-screen").classList.remove("hidden");
       document.getElementById("hud-server-name").textContent = currentServer.name;
@@ -1866,7 +1750,7 @@
       startMultiplayerPresence(currentServer.id);
       updateHUD();
       openPhoneApp("bank", document.querySelector(".app-icon"));
-      addWorldLog(`🌍 已進入【${currentServer.name}】（Firestore 多人即時連線中）。按 T 開關手機，按 M 開啟本國地圖。`);
+      addWorldLog(`🌍 已進入【${currentServer.name}】（管理員排程：${currentServer.adminSchedule || "24H 全天候值守"}）。按 ESC 開啟暫停與自訂地圖選單。`);
     }
 
     function switchToMicro3DScene() {
@@ -1989,11 +1873,11 @@
             playerPos.z - Math.cos(playerPos.rotY + camYaw) * 15
           );
         } else {
-          const dist = playerState.transport === "walk" ? 9 : 14;
+          const dist = playerState.transport === "walk" ? 11 : 15;
           const totalAngle = playerPos.rotY + camYaw;
           camera.position.set(
             playerPos.x + Math.sin(totalAngle) * dist,
-            3.6 + camPitch * 8,
+            4.2 + camPitch * 8,
             playerPos.z + Math.cos(totalAngle) * dist
           );
           camera.lookAt(playerPos.x, 1.8, playerPos.z);
@@ -2008,7 +1892,106 @@
       renderer.render(scene, camera);
     }
 
-    // ==================== 7. 本國地圖 (M 鍵) 與親身作戰 ====================
+    // ==================== 7. ESC 暫停選單、自訂地圖編輯器與各國真實比例地圖 ====================
+    function togglePauseMenu(forceState) {
+      const modal = document.getElementById("pause-menu-modal");
+      if (!modal) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : modal.classList.contains("hidden");
+      modal.classList.toggle("hidden", !shouldOpen);
+      if (shouldOpen && currentServer) {
+        document.getElementById("pause-status-info").textContent =
+          `目前世界：${currentServer.name} | 位置：${playerState.address} | 管理員排程：${currentServer.adminSchedule || "24H 值守"}`;
+      }
+    }
+
+    function openCustomMapEditor() {
+      document.getElementById("edit-map-country-name").value = playerState.country;
+      document.getElementById("custom-map-editor-modal").classList.remove("hidden");
+    }
+
+    function applyCustomMapChanges() {
+      const newName = document.getElementById("edit-map-country-name").value.trim();
+      const newScale = parseFloat(document.getElementById("edit-map-scale").value) || 1.0;
+      const bName = document.getElementById("edit-building-name").value.trim();
+      const bType = document.getElementById("edit-building-type").value;
+
+      if (newName) {
+        playerState.country = newName;
+        playerState.address = `${newName} 中央核心區 1 號`;
+      }
+      playerState.customTerritoryScale = newScale;
+
+      if (bName) {
+        const cfg = {
+          skyscraper: { w: 14, h: 42, d: 14, color: 0x0284c7 },
+          fortress: { w: 20, h: 22, d: 20, color: 0x4d7c0f },
+          factory: { w: 18, h: 18, d: 16, color: 0xd97706 }
+        }[bType] || { w: 14, h: 28, d: 14, color: 0x2563eb };
+
+        spawn3DLandmarkBuilding({
+          name: bName,
+          x: Math.round(playerPos.x + 12),
+          z: Math.round(playerPos.z - 12),
+          w: cfg.w, h: cfg.h, d: cfg.d, color: cfg.color
+        });
+        addWorldLog(`🏗️ 你已在座標 (${Math.round(playerPos.x + 12)}, ${Math.round(playerPos.z - 12)}) 建造了自訂 3D 地標：【${bName}】！`);
+      }
+
+      updateHUD();
+      closeModal("custom-map-editor-modal");
+      addWorldLog(`🛠️ 自訂地圖設定已更新（領土名稱：${playerState.country}，疆域比例倍率：${newScale}x）。`);
+    }
+
+    const COUNTRY_SHAPES = {
+      "台灣": {
+        scaleLabel: "比例尺：南北約 394 km｜東西約 144 km（海島型地形）",
+        polygons: [
+          [[330,45],[362,62],[372,110],[355,185],[332,265],[315,295],[298,255],[292,175],[305,105]]
+        ],
+        cities: [
+          { name: "台北市 首都行政中心", x: 345, y: 65, addr: "台灣 台北市信義區市府路 1 號", lat: 25.0375, lng: 121.5637 },
+          { name: "高雄市 國際港灣工業區", x: 306, y: 245, addr: "台灣 高雄市鹽埕區五福四路 1 號", lat: 22.6273, lng: 120.3014 },
+          { name: "⚔️ 台灣北部海防前線基地", x: 362, y: 82, addr: "台灣 新北市淡水區前線防禦陣地 1 號", lat: 25.1695, lng: 121.4458, isWar: true }
+        ]
+      },
+      "美國": {
+        scaleLabel: "比例尺：東西橫跨約 4,500 km｜國土面積 983 萬 km²（北美大陸＋阿拉斯加）",
+        polygons: [
+          [[135,95],[240,102],[360,108],[465,112],[545,88],[565,115],[520,175],[495,245],[475,245],[455,205],[380,215],[340,248],[305,215],[215,205],[145,180],[125,135]],
+          [[55,55],[115,52],[118,92],[78,95],[45,112]]
+        ],
+        cities: [
+          { name: "華盛頓特區 聯邦首都", x: 512, y: 155, addr: "美國 華盛頓特區賓夕法尼亞大道 1600 號", lat: 38.8977, lng: -77.0365 },
+          { name: "洛杉磯 西岸太平洋港埠", x: 155, y: 175, addr: "美國 加州洛杉磯百老匯大道 200 號", lat: 34.0522, lng: -118.2437 },
+          { name: "⚔️ 阿拉斯加北極圈前線基地", x: 92, y: 72, addr: "美國 阿拉斯加安克拉治前線基地 1 號", lat: 61.2181, lng: -149.9003, isWar: true }
+        ]
+      },
+      "日本": {
+        scaleLabel: "比例尺：列島全長約 3,000 km（北海道・本州・四國・九州）",
+        polygons: [
+          [[395,38],[435,45],[425,78],[388,75]],
+          [[385,88],[405,135],[375,195],[315,222],[285,215],[310,192],[365,165],[372,110]],
+          [[275,222],[298,225],[285,265],[262,258]]
+        ],
+        cities: [
+          { name: "東京都 首都行政中心", x: 378, y: 172, addr: "日本 東京都千代田區丸之內 1-9-1", lat: 35.6812, lng: 139.7671 },
+          { name: "大阪市 關西貿易工業區", x: 325, y: 202, addr: "日本 大阪府大阪市北區中之島 1 號", lat: 34.6937, lng: 135.5023 },
+          { name: "⚔️ 北海道北方防禦前線", x: 412, y: 58, addr: "日本 北海道札幌市前線陣地 1 號", lat: 43.0618, lng: 141.3545, isWar: true }
+        ]
+      },
+      "中國": {
+        scaleLabel: "比例尺：東西約 5,200 km｜國土面積 960 萬 km²（歐亞大陸東岸）",
+        polygons: [
+          [[140,115],[235,85],[345,95],[445,45],[505,65],[475,115],[495,165],[465,225],[375,255],[285,235],[185,215],[130,165]]
+        ],
+        cities: [
+          { name: "北京市 首都行政中心", x: 425, y: 118, addr: "中國 北京市東城區長安街 1 號", lat: 39.9042, lng: 116.4074 },
+          { name: "上海市 東海國際金融港", x: 468, y: 178, addr: "中國 上海市浦東新區世紀大道 1 號", lat: 31.2304, lng: 121.4737 },
+          { name: "⚔️ 北疆邊防戰略基地", x: 245, y: 98, addr: "中國 內蒙古邊防前線陣地 1 號", lat: 40.8424, lng: 111.7492, isWar: true }
+        ]
+      }
+    };
+
     function openNationalMapModal() {
       document.getElementById("map-country-title").textContent = playerState.country;
       document.getElementById("national-map-modal").classList.remove("hidden");
@@ -2021,19 +2004,67 @@
       ctx.fillStyle = "#061326";
       ctx.fillRect(0, 0, 660, 340);
 
-      ctx.fillStyle = "#14532d";
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(330, 170, 130, 95, -0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= 660; gx += 44) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 340); ctx.stroke(); }
+      for (let gy = 0; gy <= 340; gy += 44) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(660, gy); ctx.stroke(); }
 
-      const nodes = [
-        { name: `${playerState.country} 首都行政中心`, x: 350, y: 115, addr: `${playerState.country} 首都中央大道 1 號`, lat: playerState.lat, lng: playerState.lng },
-        { name: `${playerState.country} 國際港灣與工業區`, x: 385, y: 165, addr: `${playerState.country} 國際港口路 88 號`, lat: playerState.lat - 0.3, lng: playerState.lng + 0.2 },
-        { name: `⚔️ ${playerState.country} 前線作戰基地`, x: 325, y: 85, addr: `${playerState.country} 前線防禦陣地 1 號`, lat: playerState.lat + 0.4, lng: playerState.lng - 0.1, isWar: true }
-      ];
+      const preset = COUNTRY_SHAPES[playerState.country];
+      const scaleMult = playerState.customTerritoryScale || 1.0;
+      let nodes = [];
+      let scaleInfo = "";
+
+      if (preset && scaleMult === 1.0) {
+        scaleInfo = preset.scaleLabel;
+        preset.polygons.forEach(poly => {
+          ctx.fillStyle = "#14532d";
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          poly.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+            else ctx.lineTo(pt[0], pt[1]);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+        nodes = preset.cities;
+      } else {
+        const seed = playerState.country.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
+        const radiusX = Math.min(280, (95 + (seed % 95)) * Math.sqrt(scaleMult));
+        const radiusY = Math.min(130, (65 + ((seed * 7) % 60)) * Math.sqrt(scaleMult));
+        scaleInfo = `疆域比例倍率：${scaleMult}x｜座標中心：${playerState.lat.toFixed(2)}° N, ${playerState.lng.toFixed(2)}° E`;
+
+        ctx.fillStyle = "#14532d";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const ptsCount = 10;
+        for (let i = 0; i < ptsCount; i++) {
+          const ang = (i / ptsCount) * Math.PI * 2;
+          const jitter = 0.72 + (((seed + i * 19) % 45) / 100);
+          const px = 330 + Math.cos(ang) * radiusX * jitter;
+          const py = 165 + Math.sin(ang) * radiusY * jitter;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        nodes = [
+          { name: `${playerState.country} 首都行政中心`, x: 325, y: 145, addr: `${playerState.country} 首都中央大道 1 號`, lat: playerState.lat, lng: playerState.lng },
+          { name: `${playerState.country} 國際港灣工業區`, x: 365, y: 195, addr: `${playerState.country} 國際港口路 88 號`, lat: playerState.lat - 0.3, lng: playerState.lng + 0.2 },
+          { name: `⚔️ ${playerState.country} 前線作戰基地`, x: 295, y: 110, addr: `${playerState.country} 前線防禦陣地 1 號`, lat: playerState.lat + 0.4, lng: playerState.lng - 0.1, isWar: true }
+        ];
+      }
+
+      ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
+      ctx.fillRect(10, 304, 640, 26);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(`📐 ${scaleInfo}`, 18, 321);
 
       nodes.forEach(n => {
         ctx.fillStyle = n.isWar ? "#ef4444" : "#fde047";
@@ -2146,7 +2177,7 @@
       playerState.lng = lng;
       playerState.climate = climate;
       playerState.ambientTemp = temp;
-      playerPos = { x: 0, z: 0, rotY: 0 };
+      playerPos = { x: 0, z: 4, rotY: 0 };
 
       if (climate.includes("極地") || temp < 0) {
         scene.background = new THREE.Color(0x94a3b8);
@@ -2214,10 +2245,11 @@
     }
 
     function updateHUD() {
+      const sched = currentServer ? (currentServer.adminSchedule || "24H 全天候雲端值守") : "24H 值守";
       document.getElementById("hud-country-name").textContent = playerState.country;
       document.getElementById("hud-full-address").textContent = playerState.address;
       document.getElementById("hud-weather-info").textContent =
-        `🌤️ ${playerState.climate} | ${playerState.ambientTemp}°C | 座標: ${playerState.lat.toFixed(4)}° N, ${playerState.lng.toFixed(4)}° E`;
+        `🌤️ ${playerState.climate} | ${playerState.ambientTemp}°C | 🛡️ 管理員排程：${sched}`;
       document.getElementById("stat-hp").textContent = `${Math.max(0, playerState.hp)}%`;
       document.getElementById("stat-hunger").textContent = `${playerState.hunger}% / ${playerState.thirst}%`;
       document.getElementById("stat-money").textContent = `$${playerState.cash.toLocaleString()}`;
