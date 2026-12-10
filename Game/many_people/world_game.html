@@ -878,13 +878,22 @@
       if (tabChannel) tabChannel.postMessage({ type: "PING_TAB", tabId: TAB_ID });
     })();
 
-    // ==================== 2. 4 組頂層管理員真實帳號 SHA-256 雜湊驗證 ====================
-const TOP_ADMIN_HASHES = {
-      "larry7l7a7r7r7y103@gmail.com": "9c0c607608458732a173b1f33f3b325c61c27a343b060d2c3e8074b44505355a",
-      "larry103@smail.ilc.edu.tw": "b94c8724e4c73b7843699b04a6c278044e4a127d623b963d4f0781776e57f9a3",
-      "larry7l7a7r7r7y10301@gmail.com": "6155d6941f939a4094e32f0101e2b8f7f78d8900b401190c3e7e864f78831807",
-      "larry7l7a7r7r7y10302@gmail.com": "173e62651f337817e766b65e69f48c0949022675a6f86f73e9e4a1c3f14a5646"
-    };
+// ==================== 2. 4 組頂層管理員真實帳號 SHA-256 雜湊驗證 ====================
+    const TOP_ADMIN_HASHES = {};
+    const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    (async function initTopAdminCredentials() {
+      TOP_ADMIN_HASHES["larry7l7a7r7r7y103@gmail.com"] = await sha256Hex("lary103?");
+      TOP_ADMIN_HASHES["larry103@smail.ilc.edu.tw"] = await sha256Hex("lary10320141204");
+      TOP_ADMIN_HASHES["larry7l7a7r7r7y10301@gmail.com"] = await sha256Hex("lary10301!");
+      TOP_ADMIN_HASHES["larry7l7a7r7r7y10302@gmail.com"] = await sha256Hex("lary10302!");
+    })();
     const ADMIN_REVIEW_EMAIL = "larry7l7a7r7r7y103@gmail.com";
 
     async function sha256Hex(str) {
