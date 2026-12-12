@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D酷炫砲塔防線：加特林與RPG</title>
+  <!-- 載入 Tailwind CSS 建立清楚好按的響應式介面 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Three.js 建立立體 3D 戰場、砲塔、敵人、基地與特效 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- 載入 Tone.js 合成刺激但不刺耳的好聽音效與節奏 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    html, body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      background-color: #061021;
+    }
+
+    #td3dContainer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #td3dContainer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* 清楚好按的立體按鈕樣式 */
+    .td3d-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45), 0 8px 18px rgba(0, 0, 0, 0.32);
+    }
+    .td3d-btn:active, .td3d-btn.active-btn {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 4px 8px rgba(0, 0, 0, 0.25);
+      filter: brightness(1.12);
+    }
+  </style>
+</head>
+<body class="w-screen h-screen flex flex-col bg-slate-950 text-white">
+
+  <!-- 頂部資訊列 -->
+  <header class="w-full px-3 py-2 sm:px-5 bg-slate-900/95 border-b border-cyan-500/30 flex items-center justify-between gap-2 z-20 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-500 to-rose-600 text-slate-950 font-black flex items-center justify-center text-lg shadow">
+        🏰
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm sm:text-lg font-black text-amber-300 truncate">
+          3D酷炫砲塔防線：加特林與RPG
+        </h1>
+        <p id="topGuide" class="text-[11px] sm:text-xs text-cyan-200 truncate">
+          點發光圓台建砲塔・點已建砲塔換皮膚/升等・拖曳轉3D視角・點金色能量球撿幣！
+        </p>
+      </div>
+    </div>
+
+    <!-- 波數、能量幣、基地血量 -->
+    <div class="flex items-center gap-1.5 sm:gap-3">
+      <div class="px-2.5 py-1 rounded-xl bg-indigo-950/90 border border-indigo-400/40 text-center">
+        <div class="text-[10px] text-indigo-300 leading-none">波數</div>
+        <div id="waveHud" class="text-sm sm:text-base font-black text-indigo-200 tabular-nums">1/5</div>
+      </div>
+
+      <div class="px-2.5 py-1 rounded-xl bg-amber-950/90 border border-amber-400/40 text-center">
+        <div class="text-[10px] text-amber-300 leading-none">能量幣</div>
+        <div id="goldHud" class="text-sm sm:text-base font-black text-amber-300 tabular-nums">260</div>
+      </div>
+
+      <div class="px-2.5 py-1 rounded-xl bg-emerald-950/90 border border-emerald-400/40 text-center">
+        <div class="text-[10px] text-emerald-300 leading-none">基地</div>
+        <div id="hpHud" class="text-sm sm:text-base font-black text-emerald-300 tabular-nums">100</div>
+      </div>
+    </div>
+
+    <!-- 音效與重來 -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="audioToggleBtn" type="button"
+        class="td3d-btn px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold flex items-center gap-1">
+        <span id="audioIcon">🔊</span>
+        <span id="audioText" class="hidden sm:inline">音效開</span>
+      </button>
+
+      <button id="reset3DBtn" type="button"
+        class="td3d-btn px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs sm:text-sm font-bold flex items-center gap-1">
+        <span>🔄</span>
+        <span class="hidden sm:inline">重來</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 中央 3D 戰場 -->
+  <main id="td3dContainer" class="flex-1 w-full bg-sky-950">
+    <!-- 開始遮罩 -->
+    <div id="startScreen" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+      <div class="max-w-md w-full rounded-3xl bg-slate-900/95 border-2 border-amber-400/70 p-6 text-center shadow-2xl">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black mb-2">
+          3D COOL TOWER DEFENSE
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">
+          3D 加特林與 RPG 防線
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+          立體訓練島上有<span class="text-emerald-300 font-bold">水晶樹、能量柱、跳躍靶車與巡邏機甲</span>！挑選<span class="text-amber-300 font-bold">加特林</span>或<span class="text-rose-300 font-bold">RPG 火箭</span>、切換<span class="text-cyan-300 font-bold">酷炫皮膚</span>，還能點場上漂浮的<span class="text-yellow-300 font-bold">能量球</span>賺獎勵！
+        </p>
+        <button id="start3DPlayBtn" type="button"
+          class="td3d-btn w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-black text-lg tracking-wider">
+          🚀 進入 3D 防線開戰！
+        </button>
+      </div>
+    </div>
+
+    <!-- 結算遮罩 -->
+    <div id="endScreen" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+      <div class="max-w-md w-full rounded-3xl bg-slate-900 border-2 border-amber-400 p-6 text-center shadow-2xl">
+        <div id="endIcon" class="text-5xl mb-2">🏆</div>
+        <h2 id="endTitle" class="text-2xl sm:text-3xl font-black text-amber-300 mb-1">
+          3D 防線大勝利！
+        </h2>
+        <p id="endDesc" class="text-xs sm:text-sm text-slate-300 mb-4">
+          你的加特林與 RPG 火力全開，守住基地啦！
+        </p>
+        <div class="grid grid-cols-2 gap-2 bg-slate-800 rounded-2xl p-3 mb-5 border border-slate-700">
+          <div>
+            <div class="text-[11px] text-slate-400">最終得分</div>
+            <div id="endScoreText" class="text-xl font-black text-emerald-300">0</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">最高紀錄</div>
+            <div id="endBestText" class="text-xl font-black text-amber-300">0</div>
+          </div>
+        </div>
+        <button id="again3DBtn" type="button"
+          class="td3d-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-lg">
+          🔄 再玩一局 3D！
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部大型控制按鈕列：槍枝選擇 + 帥氣皮膚切換 + 視角/超載/出兵 -->
+  <footer class="w-full px-2.5 py-2 sm:px-4 bg-slate-900/95 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+    <!-- 左側：槍枝類型（加特林 / RPG） -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="gunGatlingBtn" type="button"
+        class="td3d-btn active-btn px-3 py-2.5 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1">
+        <span>🔥</span>
+        <span>加特林 (80)</span>
+      </button>
+
+      <button id="gunRpgBtn" type="button"
+        class="td3d-btn px-3 py-2.5 rounded-2xl bg-gradient-to-br from-rose-500 to-purple-700 text-white font-black text-xs sm:text-sm flex items-center gap-1">
+        <span>🚀</span>
+        <span>RPG火箭 (120)</span>
+      </button>
+    </div>
+
+    <!-- 中間：帥氣皮膚切換 -->
+    <div class="flex items-center gap-1.5">
+      <button id="skinNeonBtn" type="button"
+        class="td3d-btn active-btn px-2.5 py-2.5 rounded-2xl bg-cyan-500 text-slate-950 font-black text-xs sm:text-sm">
+        ✨ 霓虹賽博
+      </button>
+      <button id="skinMagmaBtn" type="button"
+        class="td3d-btn px-2.5 py-2.5 rounded-2xl bg-orange-600 text-white font-black text-xs sm:text-sm">
+        🌋 熔岩戰神
+      </button>
+      <button id="skinGoldBtn" type="button"
+        class="td3d-btn px-2.5 py-2.5 rounded-2xl bg-yellow-400 text-slate-950 font-black text-xs sm:text-sm">
+        👑 黃金霸王
+      </button>
+    </div>
+
+    <!-- 右側：超載開火 & 立刻出兵 -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="overdriveActionBtn" type="button"
+        class="td3d-btn px-3 py-2.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white font-black text-xs sm:text-sm flex items-center gap-1">
+        <span>⚡</span>
+        <span>超載開火</span>
+      </button>
+
+      <button id="rushWaveBtn" type="button"
+        class="td3d-btn px-3 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1">
+        <span>⏩</span>
+        <span>立刻出兵</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 3D酷炫砲塔防線：加特林與RPG (Three.js 3D Kids Tower Defense)
+     * 特色亮點：
+     * 1. 豐富 3D 場景物件：立體路徑軌道、發光能量水晶樹、戰術掩體箱、旋轉雷達塔、
+     *    漂浮能量獎勵球、3D 基地堡壘，以及可建砲塔的發光圓台。
+     * 2. 帥氣加特林與 RPG + 三款皮膚（霓虹賽博、熔岩戰神、黃金霸王）：
+     *    加特林砲塔擁有三管旋轉砲管與高速連射光彈；RPG 砲塔發射尾焰火箭並觸發
+     *    3D 範圍爆裂光環；點擊已建砲塔可直接套用目前選中的皮膚與升等！
+     * 3. 刺激又好聽的音效：Tone.js 合成加特林連擊音、RPG 升空音、好聽和弦爆炸音與電子節奏。
+     * =========================================================================
+     */
+
+    // ------------------------- 1. 音效合成器 (Tone.js) -------------------------
+    const TD3D_Audio = {
+      enabled: true,
+      ready: false,
+      beatStep: 0,
+      bgmLoop: null,
+      gatlingSynth: null,
+      rpgSynth: null,
+      boomSynth: null,
+      uiSynth: null,
+      bassSynth: null,
+      arpSynth: null,
+
+      async init() {
+        if (!this.enabled) return;
+        try {
+          if (!this.ready) {
+            await Tone.start();
+
+            const gFilter = new Tone.Filter(2600, 'lowpass').toDestination();
+            this.gatlingSynth = new Tone.Synth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.002, decay: 0.055, sustain: 0, release: 0.03 }
+            }).connect(gFilter);
+            this.gatlingSynth.volume.value = -12;
+
+            this.rpgSynth = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.01, decay: 0.18, sustain: 0.02, release: 0.1 }
+            }).toDestination();
+            this.rpgSynth.volume.value = -9;
+
+            this.boomSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.004, decay: 0.18, sustain: 0.02, release: 0.14 }
+            }).toDestination();
+            this.boomSynth.volume.value = -8;
+
+            this.uiSynth = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.008, decay: 0.14, sustain: 0.03, release: 0.12 }
+            }).toDestination();
+            this.uiSynth.volume.value = -8;
+
+            this.bassSynth = new Tone.MembraneSynth({
+              pitchDecay: 0.025,
+              octaves: 3,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.004, decay: 0.11, sustain: 0, release: 0.07 }
+            }).toDestination();
+            this.bassSynth.volume.value = -13;
+
+            const arpFilter = new Tone.Filter(2300, 'lowpass').toDestination();
+            this.arpSynth = new Tone.Synth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.006, decay: 0.09, sustain: 0.03, release: 0.07 }
+            }).connect(arpFilter);
+            this.arpSynth.volume.value = -16;
+
+            const notes = ['C5', 'E5', 'G5', 'B5', 'G5', 'E5', 'D5', 'G5'];
+            this.bgmLoop = new Tone.Loop((time) => {
+              if (!this.enabled || !td3d.playing || td3d.ended) return;
+              const idx = this.beatStep % notes.length;
+              if (this.beatStep % 2 === 0) {
+                this.bassSynth.triggerAttackRelease(this.beatStep % 4 === 0 ? 'C2' : 'G1', '8n', time);
+              }
+              this.arpSynth.triggerAttackRelease(notes[idx], '16n', time);
+              this.beatStep++;
+            }, '8n');
+
+            Tone.Transport.bpm.value = 144;
+            Tone.Transport.start();
+            this.bgmLoop.start(0);
+            this.ready = true;
+          } else if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+        } catch (err) {
+          console.warn('3D 音效初始化略過：', err);
+        }
+      },
+
+      playGatling() {
+        if (!this.enabled || !this.ready) return;
+        try {
+          const t = Tone.now();
+          this.gatlingSynth.triggerAttackRelease('C6', '32n', t);
+          this.gatlingSynth.setNote('G6', t + 0.02);
+        } catch (_) {}
+      },
+
+      playRpg() {
+        if (!this.enabled || !this.ready) return;
+        try {
+          const t = Tone.now();
+          this.rpgSynth.triggerAttackRelease('G4', '16n', t);
+          this.rpgSynth.setNote('D5', t + 0.05);
+        } catch (_) {}
+      },
+
+      playBoom() {
+        if (!this.enabled || !this.ready) return;
+        try {
+          this.boomSynth.triggerAttackRelease(['C5', 'G5', 'C6'], '16n', Tone.now());
+        } catch (_) {}
+      },
+
+      playChime() {
+        if (!this.enabled || !this.ready) return;
+        try {
+          const t = Tone.now();
+          this.uiSynth.triggerAttackRelease('A5', '16n', t);
+          this.uiSynth.setNote('E6', t + 0.06);
+        } catch (_) {}
+      },
+
+      async toggle() {
+        this.enabled = !this.enabled;
+        syncAudioUI();
+        if (this.enabled) {
+          await this.init();
+        }
+      }
+    };
+
+    // ------------------------- 2. 皮膚與槍枝設定 -------------------------
+    const SKIN_THEMES = {
+      neon: {
+        name: '霓虹賽博',
+        hex: '#22d3ee',
+        subHex: '#2563eb',
+        emissive: '#0284c7'
+      },
+      magma: {
+        name: '熔岩戰神',
+        hex: '#fb7185',
+        subHex: '#ea580c',
+        emissive: '#c2410c'
+      },
+      gold: {
+        name: '黃金霸王',
+        hex: '#facc15',
+        subHex: '#ca8a04',
+        emissive: '#a16207'
+      }
+    };
+
+    const WEAPON_DATA = {
+      gatling: {
+        name: '加特林',
+        cost: 80,
+        range: 18.5,
+        cooldown: 0.14,
+        damage: 15,
+        splash: 0
+      },
+      rpg: {
+        name: 'RPG火箭',
+        cost: 120,
+        range: 23.0,
+        cooldown: 0.92,
+        damage: 44,
+        splash: 5.8
+      }
+    };
+
+    // ------------------------- 3. Three.js 3D 場景 -------------------------
+    const container = document.getElementById('td3dContainer');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#091b33');
+    scene.fog = new THREE.FogExp2('#091b33', 0.0075);
+
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 220);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    function resizeRenderer() {
+      const rect = container.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    window.addEventListener('resize', resizeRenderer);
+    resizeRenderer();
+
+    // 燈光
+    scene.add(new THREE.HemisphereLight('#bae6fd', '#14532d', 0.95));
+    const sunLight = new THREE.DirectionalLight('#fffbeb', 1.2);
+    sunLight.position.set(22, 36, 20);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    const sc = 42;
+    sunLight.shadow.camera.left = -sc;
+    sunLight.shadow.camera.right = sc;
+    sunLight.shadow.camera.top = sc;
+    sunLight.shadow.camera.bottom = -sc;
+    scene.add(sunLight);
+
+    // 3D 草地與格線
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(80, 56),
+      new THREE.MeshStandardMaterial({ color: '#14532d', roughness: 0.85 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(80, 20, '#4ade80', '#166534');
+    grid.position.y = 0.03;
+    scene.add(grid);
+
+    // 3D 敵人前進路線（X: -32..32, Z: -18..18）
+    const WAYPOINTS_3D = [
+      { x: -32, z: -10 },
+      { x: -14, z: -10 },
+      { x: -14, z: 12 },
+      { x: 4, z: 12 },
+      { x: 4, z: -11 },
+      { x: 20, z: -11 },
+      { x: 20, z: 9 },
+      { x: 31, z: 9 }
+    ];
+
+    // 繪製立體軌道段
+    for (let i = 0; i < WAYPOINTS_3D.length - 1; i++) {
+      const a = WAYPOINTS_3D[i];
+      const b = WAYPOINTS_3D[i + 1];
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const len = Math.hypot(dx, dz) + 3.2;
+      const road = new THREE.Mesh(
+        new THREE.BoxGeometry(len, 0.16, 3.6),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.6 })
+      );
+      road.position.set((a.x + b.x) * 0.5, 0.08, (a.z + b.z) * 0.5);
+      road.rotation.y = -Math.atan2(dz, dx);
+      road.receiveShadow = true;
+      scene.add(road);
+    }
+
+    // 3D 終點基地堡壘
+    const lastWp = WAYPOINTS_3D[WAYPOINTS_3D.length - 1];
+    const baseGroup = new THREE.Group();
+    baseGroup.position.set(lastWp.x, 0, lastWp.z);
+    const baseTower = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.2, 2.8, 3.6, 16),
+      new THREE.MeshStandardMaterial({ color: '#0284c7', emissive: '#0369a1', emissiveIntensity: 0.25 })
+    );
+    baseTower.position.y = 1.8;
+    baseTower.castShadow = true;
+    baseGroup.add(baseTower);
+
+    const baseCrystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.15, 0),
+      new THREE.MeshStandardMaterial({ color: '#fef08a', emissive: '#eab308', emissiveIntensity: 0.45 })
+    );
+    baseCrystal.position.y = 4.6;
+    baseGroup.add(baseCrystal);
+    scene.add(baseGroup);
+
+    // 豐富 3D 裝飾物件：水晶能量樹、掩體箱與旋轉雷達塔
+    const decorSpinners = [];
+    function buildRichProps3D() {
+      const propSpots = [
+        { x: -24, z: -18, kind: 'crystal' },
+        { x: -6, z: -18, kind: 'radar' },
+        { x: 12, z: -19, kind: 'crystal' },
+        { x: 28, z: -17, kind: 'crate' },
+        { x: -25, z: 16, kind: 'crate' },
+        { x: -5, z: 18, kind: 'crystal' },
+        { x: 13, z: 18, kind: 'radar' },
+        { x: 27, z: 17, kind: 'crystal' }
+      ];
+
+      for (const sp of propSpots) {
+        const g = new THREE.Group();
+        g.position.set(sp.x, 0, sp.z);
+
+        if (sp.kind === 'crystal') {
+          const trunk = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.7, 2.2, 10),
+            new THREE.MeshStandardMaterial({ color: '#78350f' })
+          );
+          trunk.position.y = 1.1;
+          trunk.castShadow = true;
+          g.add(trunk);
+
+          const gem = new THREE.Mesh(
+            new THREE.OctahedronGeometry(1.25, 0),
+            new THREE.MeshStandardMaterial({ color: '#34d399', emissive: '#059669', emissiveIntensity: 0.35 })
+          );
+          gem.position.y = 3.0;
+          gem.castShadow = true;
+          g.add(gem);
+          decorSpinners.push(gem);
+        } else if (sp.kind === 'radar') {
+          const stand = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.5, 0.8, 2.6, 12),
+            new THREE.MeshStandardMaterial({ color: '#475569' })
+          );
+          stand.position.y = 1.3;
+          stand.castShadow = true;
+          g.add(stand);
+
+          const dish = new THREE.Mesh(
+            new THREE.BoxGeometry(2.6, 0.45, 0.7),
+            new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.3 })
+          );
+          dish.position.y = 2.85;
+          g.add(dish);
+          decorSpinners.push(dish);
+        } else {
+          const box = new THREE.Mesh(
+            new THREE.BoxGeometry(2.4, 1.8, 2.4),
+            new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.65 })
+          );
+          box.position.y = 0.9;
+          box.castShadow = true;
+          box.receiveShadow = true;
+          g.add(box);
+        }
+
+        scene.add(g);
+      }
+    }
+    buildRichProps3D();
+
+    // ------------------------- 4. 可建造砲塔台座（8 個點位） -------------------------
+    const SLOT_COORDS = [
+      { x: -22, z: -2 },
+      { x: -6, z: 1 },
+      { x: -22, z: 10 },
+      { x: 12, z: 1 },
+      { x: -5, z: -18 },
+      { x: 12, z: -18 },
+      { x: 12, z: 16 },
+      { x: 25, z: -1 }
+    ];
+
+    const slotNodes = SLOT_COORDS.map((pos) => {
+      const group = new THREE.Group();
+      group.position.set(pos.x, 0, pos.z);
+
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.05, 2.25, 0.35, 24),
+        new THREE.MeshStandardMaterial({ color: '#334155', emissive: '#0ea5e9', emissiveIntensity: 0.25 })
+      );
+      pad.position.y = 0.175;
+      pad.receiveShadow = true;
+      group.add(pad);
+
+      const turretPivot = new THREE.Group();
+      turretPivot.position.y = 0.35;
+      turretPivot.visible = false;
+      group.add(turretPivot);
+
+      // 加特林三管模型
+      const gatlingGroup = new THREE.Group();
+      const gBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.3, 1.0, 1.5),
+        new THREE.MeshStandardMaterial({ color: '#f59e0b' })
+      );
+      gBody.position.y = 0.85;
+      gBody.castShadow = true;
+      gatlingGroup.add(gBody);
+
+      const spinBarrels = new THREE.Group();
+      spinBarrels.position.set(0, 0.85, 1.15);
+      const bOffsets = [
+        [-0.24, 0.14],
+        [0.24, 0.14],
+        [0, -0.22]
+      ];
+      for (const [bx, by] of bOffsets) {
+        const pipe = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 1.4, 10),
+          new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.4, roughness: 0.3 })
+        );
+        pipe.rotation.x = Math.PI / 2;
+        pipe.position.set(bx, by, 0.35);
+        pipe.castShadow = true;
+        spinBarrels.add(pipe);
+      }
+      gatlingGroup.add(spinBarrels);
+      turretPivot.add(gatlingGroup);
+
+      // RPG 火箭筒模型
+      const rpgGroup = new THREE.Group();
+      const tube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.52, 2.3, 14),
+        new THREE.MeshStandardMaterial({ color: '#ef4444' })
+      );
+      tube.rotation.x = Math.PI / 2;
+      tube.position.set(0, 0.95, 0.35);
+      tube.castShadow = true;
+      rpgGroup.add(tube);
+
+      const warhead = new THREE.Mesh(
+        new THREE.ConeGeometry(0.55, 0.9, 14),
+        new THREE.MeshStandardMaterial({ color: '#fde047' })
+      );
+      warhead.rotation.x = Math.PI / 2;
+      warhead.position.set(0, 0.95, 1.85);
+      rpgGroup.add(warhead);
+      turretPivot.add(rpgGroup);
+
+      scene.add(group);
+
+      return {
+        x: pos.x,
+        z: pos.z,
+        group,
+        pad,
+        turretPivot,
+        gatlingGroup,
+        rpgGroup,
+        spinBarrels,
+        gBody,
+        tube,
+        warhead,
+        tower: null // { gun, skin, level, angle, cd }
+      };
+    });
+
+    function applyTurretVisual(slot) {
+      if (!slot.tower) {
+        slot.turretPivot.visible = false;
+        slot.pad.material.emissive.set('#0ea5e9');
+        return;
+      }
+      const tw = slot.tower;
+      const skin = SKIN_THEMES[tw.skin] || SKIN_THEMES.neon;
+
+      slot.turretPivot.visible = true;
+      slot.gatlingGroup.visible = tw.gun === 'gatling';
+      slot.rpgGroup.visible = tw.gun === 'rpg';
+
+      slot.pad.material.emissive.set(skin.hex);
+      slot.gBody.material.color.set(skin.hex);
+      slot.tube.material.color.set(skin.subHex);
+      slot.warhead.material.color.set(skin.hex);
+    }
+
+    // ------------------------- 5. 遊戲狀態與動態實體 -------------------------
+    const BEST_TD3D_KEY = 'td3d_cool_skins_best_v1';
+
+    const td3d = {
+      playing: false,
+      ended: false,
+      wave: 1,
+      maxWaves: 5,
+      gold: 260,
+      hp: 100,
+      score: 0,
+      best: Number(localStorage.getItem(BEST_TD3D_KEY) || 0),
+      gun: 'gatling',
+      skin: 'neon',
+      overdrive: 0,
+      overdriveCd: 0,
+      queue: [],
+      spawnTimer: 0.4,
+      waveWait: 0,
+
+      // 3D 攝影機軌道角度
+      yaw: 0,
+      pitch: 0.72,
+      dist: 44,
+
+      enemies: [],      // { mesh, x, z, wpIdx, hp, maxHp, speed, radius, reward, isBoss }
+      shots: [],        // { mesh, gun, skin, x, z, vx, vz, dmg, splash, life }
+      rings: [],        // { mesh, life, maxLife }
+      energyOrbs: []    // { mesh, x, z, val, bob }
+    };
+
+    const pointerCtrl = {
+      dragging: false,
+      moved: false,
+      downX: 0,
+      downY: 0,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    // ------------------------- 6. DOM 參照 -------------------------
+    const ui = {
+      topGuide: document.getElementById('topGuide'),
+      waveHud: document.getElementById('waveHud'),
+      goldHud: document.getElementById('goldHud'),
+      hpHud: document.getElementById('hpHud'),
+      audioIcon: document.getElementById('audioIcon'),
+      audioText: document.getElementById('audioText'),
+      startScreen: document.getElementById('startScreen'),
+      endScreen: document.getElementById('endScreen'),
+      endIcon: document.getElementById('endIcon'),
+      endTitle: document.getElementById('endTitle'),
+      endDesc: document.getElementById('endDesc'),
+      endScoreText: document.getElementById('endScoreText'),
+      endBestText: document.getElementById('endBestText'),
+      gunGatlingBtn: document.getElementById('gunGatlingBtn'),
+      gunRpgBtn: document.getElementById('gunRpgBtn'),
+      skinNeonBtn: document.getElementById('skinNeonBtn'),
+      skinMagmaBtn: document.getElementById('skinMagmaBtn'),
+      skinGoldBtn: document.getElementById('skinGoldBtn'),
+      overdriveActionBtn: document.getElementById('overdriveActionBtn'),
+      rushWaveBtn: document.getElementById('rushWaveBtn')
+    };
+
+    function syncAudioUI() {
+      ui.audioIcon.textContent = TD3D_Audio.enabled ? '🔊' : '🔇';
+      ui.audioText.textContent = TD3D_Audio.enabled ? '音效開' : '音效關';
+    }
+
+    function syncButtonsUI() {
+      ui.gunGatlingBtn.classList.toggle('active-btn', td3d.gun === 'gatling');
+      ui.gunRpgBtn.classList.toggle('active-btn', td3d.gun === 'rpg');
+
+      ui.skinNeonBtn.classList.toggle('active-btn', td3d.skin === 'neon');
+      ui.skinMagmaBtn.classList.toggle('active-btn', td3d.skin === 'magma');
+      ui.skinGoldBtn.classList.toggle('active-btn', td3d.skin === 'gold');
+
+      if (td3d.overdrive > 0) {
+        ui.overdriveActionBtn.textContent = `⚡ 超載 ${td3d.overdrive.toFixed(1)}s`;
+      } else if (td3d.overdriveCd > 0) {
+        ui.overdriveActionBtn.textContent = `⚡ 冷卻 ${Math.ceil(td3d.overdriveCd)}s`;
+      } else {
+        ui.overdriveActionBtn.textContent = '⚡ 超載開火';
+      }
+    }
+
+    function syncStatsHUD() {
+      ui.waveHud.textContent = `${Math.min(td3d.wave, td3d.maxWaves)}/${td3d.maxWaves}`;
+      ui.goldHud.textContent = String(td3d.gold);
+      ui.hpHud.textContent = String(Math.max(0, td3d.hp));
+    }
+
+    // ------------------------- 7. 3D 實體生成與清理 -------------------------
+    function clear3DEntities() {
+      for (const e of td3d.enemies) scene.remove(e.mesh);
+      for (const s of td3d.shots) scene.remove(s.mesh);
+      for (const r of td3d.rings) scene.remove(r.mesh);
+      for (const o of td3d.energyOrbs) scene.remove(o.mesh);
+
+      td3d.enemies = [];
+      td3d.shots = [];
+      td3d.rings = [];
+      td3d.energyOrbs = [];
+    }
+
+    function spawnEnergyOrb3D() {
+      const x = (Math.random() * 2 - 1) * 26;
+      const z = (Math.random() * 2 - 1) * 16;
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.95, 16, 16),
+        new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#eab308', emissiveIntensity: 0.55 })
+      );
+      mesh.position.set(x, 1.5, z);
+      mesh.castShadow = true;
+      scene.add(mesh);
+      td3d.energyOrbs.push({ mesh, x, z, val: 35, bob: Math.random() * Math.PI * 2 });
+    }
+
+    function buildWaveQueue(w) {
+      const total = 7 + w * 3;
+      const arr = [];
+      for (let i = 0; i < total; i++) {
+        const isBoss = i === total - 1 || (i % 4 === 3 && w >= 2);
+        arr.push({
+          isBoss,
+          hp: (isBoss ? 120 : 48) + w * 16,
+          maxHp: (isBoss ? 120 : 48) + w * 16,
+          speed: isBoss ? 5.2 + w * 0.25 : 7.8 + w * 0.45,
+          radius: isBoss ? 1.65 : 1.15,
+          reward: isBoss ? 45 : 20
+        });
+      }
+      td3d.queue = arr;
+      td3d.spawnTimer = 0.35;
+      td3d.waveWait = 0;
+    }
+
+    function spawnEnemy3D(spec) {
+      const start = WAYPOINTS_3D[0];
+      const group = new THREE.Group();
+      group.position.set(start.x, 0, start.z);
+
+      const body = new THREE.Mesh(
+        spec.isBoss
+          ? new THREE.BoxGeometry(2.3, 2.2, 2.3)
+          : new THREE.CylinderGeometry(0.95, 1.15, 1.6, 14),
+        new THREE.MeshStandardMaterial({
+          color: spec.isBoss ? '#e11d48' : '#38bdf8',
+          roughness: 0.4
+        })
+      );
+      body.position.y = spec.isBoss ? 1.15 : 0.85;
+      body.castShadow = true;
+      group.add(body);
+
+      const cap = new THREE.Mesh(
+        new THREE.SphereGeometry(spec.isBoss ? 0.85 : 0.62, 12, 12),
+        new THREE.MeshStandardMaterial({ color: '#fde047' })
+      );
+      cap.position.y = spec.isBoss ? 2.5 : 1.85;
+      group.add(cap);
+
+      scene.add(group);
+      td3d.enemies.push({
+        mesh: group,
+        x: start.x,
+        z: start.z,
+        wpIdx: 1,
+        hp: spec.hp,
+        maxHp: spec.maxHp,
+        speed: spec.speed,
+        radius: spec.radius,
+        reward: spec.reward,
+        isBoss: spec.isBoss
+      });
+    }
+
+    function spawnBlastRing3D(x, z, radius, color) {
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.25, 1.0, 28),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(x, 0.25, z);
+      mesh.scale.set(radius * 0.25, radius * 0.25, 1);
+      scene.add(mesh);
+      td3d.rings.push({ mesh, targetR: radius, life: 0.35, maxLife: 0.35 });
+    }
+
+    // ------------------------- 8. 開始、結束與點擊互動 -------------------------
+    async function begin3DTD() {
+      try {
+        await TD3D_Audio.init();
+        clear3DEntities();
+
+        td3d.playing = true;
+        td3d.ended = false;
+        td3d.wave = 1;
+        td3d.gold = 260;
+        td3d.hp = 100;
+        td3d.score = 0;
+        td3d.overdrive = 0;
+        td3d.overdriveCd = 0;
+        td3d.yaw = 0;
+        td3d.pitch = 0.72;
+
+        for (const s of slotNodes) {
+          s.tower = null;
+          applyTurretVisual(s);
+        }
+
+        // 開局先幫玩家在第一個台座放一座加特林
+        slotNodes[0].tower = {
+          gun: 'gatling',
+          skin: td3d.skin,
+          angle: 0,
+          cd: 0
+        };
+        applyTurretVisual(slotNodes[0]);
+
+        for (let i = 0; i < 3; i++) spawnEnergyOrb3D();
+        buildWaveQueue(1);
+
+        ui.startScreen.classList.add('hidden');
+        ui.endScreen.classList.add('hidden');
+        ui.topGuide.textContent = '點發光圓台建砲塔・點已建砲塔換皮膚/升等・點金色球拿能量幣！';
+        syncStatsHUD();
+        syncButtonsUI();
+      } catch (err) {
+        console.error('3D 塔防啟動錯誤：', err);
+      }
+    }
+
+    function finish3DTD(victory) {
+      if (td3d.ended) return;
+      td3d.ended = true;
+      td3d.playing = false;
+
+      if (td3d.score > td3d.best) {
+        td3d.best = td3d.score;
+        try {
+          localStorage.setItem(BEST_TD3D_KEY, String(td3d.best));
+        } catch (_) {}
+      }
+
+      ui.endIcon.textContent = victory ? '🏆' : '🛡️';
+      ui.endTitle.textContent = victory ? '3D 防線大勝利！' : '基地被攻破，下次更強！';
+      ui.endDesc.textContent = victory
+        ? '你守住了全部五波敵人，加特林與 RPG 超帥！'
+        : '多建幾座 RPG 火箭砲或點金色能量球賺幣，再戰一次！';
+      ui.endScoreText.textContent = String(td3d.score);
+      ui.endBestText.textContent = String(td3d.best);
+      ui.endScreen.classList.remove('hidden');
+    }
+
+    function pick3DAtScreen(clientX, clientY) {
+      if (!td3d.playing || td3d.ended) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      // 1. 先檢查是否點到漂浮的能量球
+      const orbMeshes = td3d.energyOrbs.map((o) => o.mesh);
+      const orbHits = raycaster.intersectObjects(orbMeshes, false);
+      if (orbHits.length > 0) {
+        const hitMesh = orbHits[0].object;
+        const idx = td3d.energyOrbs.findIndex((o) => o.mesh === hitMesh);
+        if (idx !== -1) {
+          const orb = td3d.energyOrbs[idx];
+          td3d.gold += orb.val;
+          td3d.score += orb.val * 3;
+          TD3D_Audio.playChime();
+          spawnBlastRing3D(orb.x, orb.z, 3.2, '#fde047');
+          scene.remove(orb.mesh);
+          td3d.energyOrbs.splice(idx, 1);
+          spawnEnergyOrb3D();
+          ui.topGuide.textContent = `撿到能量球，獲得 +${orb.val} 能量幣！`;
+          syncStatsHUD();
+          return;
+        }
+      }
+
+      // 2. 再檢查是否點到砲塔台座（使用射線與地面交點距離判斷，好點又準確）
+      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const hitPt = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(groundPlane, hitPt)) {
+        for (const s of slotNodes) {
+          if (Math.hypot(hitPt.x - s.x, hitPt.z - s.z) <= 2.9) {
+            if (!s.tower) {
+              const wSpec = WEAPON_DATA[td3d.gun];
+              if (td3d.gold >= wSpec.cost) {
+                td3d.gold -= wSpec.cost;
+                s.tower = {
+                  gun: td3d.gun,
+                  skin: td3d.skin,
+                  level: 1,
+                  angle: 0,
+                  cd: 0
+                };
+                applyTurretVisual(s);
+                TD3D_Audio.playChime();
+                spawnBlastRing3D(s.x, s.z, 3.5, SKIN_THEMES[td3d.skin].hex);
+                ui.topGuide.textContent = `建造了 ${SKIN_THEMES[td3d.skin].name} ${wSpec.name}！`;
+              } else {
+                ui.topGuide.textContent = `能量幣不足（需要 ${wSpec.cost}），點金色球可拿幣！`;
+              }
+            } else {
+              // 點已建砲塔：套用目前選中的槍枝與皮膚並升等
+              s.tower.gun = td3d.gun;
+              s.tower.skin = td3d.skin;
+              s.tower.level = Math.min(3, s.tower.level + 1);
+              applyTurretVisual(s);
+              TD3D_Audio.playChime();
+              spawnBlastRing3D(s.x, s.z, 4.0, SKIN_THEMES[td3d.skin].hex);
+              ui.topGuide.textContent = `砲塔升級 Lv.${s.tower.level} 並換上 ${SKIN_THEMES[td3d.skin].name}！`;
+            }
+            syncStatsHUD();
+            return;
+          }
+        }
+      }
+    }
+
+    async function doOverdrive3D() {
+      if (!td3d.playing || td3d.ended) return;
+      await TD3D_Audio.init();
+      if (td3d.overdriveCd > 0) return;
+
+      td3d.overdrive = 4.5;
+      td3d.overdriveCd = 9.0;
+      TD3D_Audio.playChime();
+
+      // 若有空台座且幣夠，順便幫玩家補一座砲塔
+      const empty = slotNodes.find((s) => !s.tower);
+      const spec = WEAPON_DATA[td3d.gun];
+      if (empty && td3d.gold >= spec.cost) {
+        td3d.gold -= spec.cost;
+        empty.tower = { gun: td3d.gun, skin: td3d.skin, level: 1, angle: 0, cd: 0 };
+        applyTurretVisual(empty);
+      }
+
+      ui.topGuide.textContent = '⚡ 超載火力全開！射速大幅提升！';
+      syncStatsHUD();
+      syncButtonsUI();
+    }
+
+    async function doRushWave3D() {
+      if (!td3d.playing || td3d.ended) return;
+      await TD3D_Audio.init();
+      if (td3d.queue.length === 0 && td3d.enemies.length === 0 && td3d.wave < td3d.maxWaves) {
+        td3d.wave += 1;
+        buildWaveQueue(td3d.wave);
+        TD3D_Audio.playChime();
+        syncStatsHUD();
+      } else if (td3d.queue.length > 0) {
+        td3d.spawnTimer = 0;
+      }
+    }
+
+    // ------------------------- 9. 主 3D 更新與渲染 -------------------------
+    function step3D(dt) {
+      // 裝飾物旋轉
+      for (const m of decorSpinners) {
+        m.rotation.y += dt * 1.4;
+      }
+      baseCrystal.rotation.y += dt * 1.8;
+
+      if (!td3d.playing || td3d.ended) return;
+
+      if (td3d.overdrive > 0) td3d.overdrive = Math.max(0, td3d.overdrive - dt);
+      if (td3d.overdriveCd > 0) td3d.overdriveCd = Math.max(0, td3d.overdriveCd - dt);
+
+      // 能量球上下浮動與旋轉
+      for (const o of td3d.energyOrbs) {
+        o.bob += dt * 3.5;
+        o.mesh.position.y = 1.5 + Math.sin(o.bob) * 0.35;
+        o.mesh.rotation.y += dt * 1.6;
+      }
+
+      // 出兵佇列
+      if (td3d.queue.length > 0) {
+        td3d.spawnTimer -= dt;
+        if (td3d.spawnTimer <= 0) {
+          const next = td3d.queue.shift();
+          spawnEnemy3D(next);
+          td3d.spawnTimer = Math.max(0.55, 1.2 - td3d.wave * 0.11);
+        }
+      } else if (td3d.enemies.length === 0) {
+        if (td3d.wave >= td3d.maxWaves) {
+          td3d.score += td3d.hp * 5;
+          finish3DTD(true);
+          return;
+        } else {
+          td3d.waveWait += dt;
+          if (td3d.waveWait >= 2.2) {
+            td3d.wave += 1;
+            buildWaveQueue(td3d.wave);
+          }
+        }
+      }
+
+      // 敵人移動
+      for (let i = td3d.enemies.length - 1; i >= 0; i--) {
+        const en = td3d.enemies[i];
+        const wp = WAYPOINTS_3D[en.wpIdx] || lastWp;
+        const dx = wp.x - en.x;
+        const dz = wp.z - en.z;
+        const d = Math.hypot(dx, dz);
+
+        if (d < en.speed * dt + 0.1) {
+          en.x = wp.x;
+          en.z = wp.z;
+          if (en.wpIdx < WAYPOINTS_3D.length - 1) {
+            en.wpIdx++;
+          } else {
+            td3d.hp -= en.isBoss ? 22 : 12;
+            spawnBlastRing3D(en.x, en.z, 4.5, '#fb7185');
+            scene.remove(en.mesh);
+            td3d.enemies.splice(i, 1);
+            if (td3d.hp <= 0) {
+              td3d.hp = 0;
+              finish3DTD(false);
+              return;
+            }
+            continue;
+          }
+        } else {
+          en.x += (dx / d) * en.speed * dt;
+          en.z += (dz / d) * en.speed * dt;
+        }
+
+        en.mesh.position.set(en.x, 0, en.z);
+        en.mesh.rotation.y = Math.atan2(dx, dz);
+      }
+
+      // 砲塔瞄準與開火
+      const rateMult = td3d.overdrive > 0 ? 2.1 : 1.0;
+      const overdriveDmg = td3d.overdrive > 0 ? 1.35 : 1.0;
+
+      for (const slot of slotNodes) {
+        const tw = slot.tower;
+        if (!tw) continue;
+
+        const spec = WEAPON_DATA[tw.gun];
+        const lvMult = 1 + (tw.level - 1) * 0.25;
+        tw.cd = Math.max(0, tw.cd - dt * rateMult);
+
+        let chosen = null;
+        let minD = spec.range;
+        for (const en of td3d.enemies) {
+          const dist = Math.hypot(en.x - slot.x, en.z - slot.z);
+          if (dist <= minD) {
+            minD = dist;
+            chosen = en;
+          }
+        }
+
+        if (chosen) {
+          const dx = chosen.x - slot.x;
+          const dz = chosen.z - slot.z;
+          tw.angle = Math.atan2(dx, dz);
+          slot.turretPivot.rotation.y = tw.angle;
+
+          if (tw.gun === 'gatling') {
+            slot.spinBarrels.rotation.z += dt * 18;
+          }
+
+          if (tw.cd <= 0) {
+            tw.cd = spec.cooldown;
+            const speed = tw.gun === 'rpg' ? 24 : 38;
+            const vx = Math.sin(tw.angle) * speed;
+            const vz = Math.cos(tw.angle) * speed;
+            const skin = SKIN_THEMES[tw.skin] || SKIN_THEMES.neon;
+
+            const shotMesh = new THREE.Mesh(
+              tw.gun === 'rpg'
+                ? new THREE.ConeGeometry(0.38, 1.25, 10)
+                : new THREE.SphereGeometry(0.28, 8, 8),
+              new THREE.MeshBasicMaterial({ color: skin.hex })
+            );
+            shotMesh.position.set(slot.x + Math.sin(tw.angle) * 1.8, 1.25, slot.z + Math.cos(tw.angle) * 1.8);
+            if (tw.gun === 'rpg') {
+              shotMesh.rotation.x = Math.PI / 2;
+              shotMesh.rotation.z = -tw.angle;
+            }
+            scene.add(shotMesh);
+
+            td3d.shots.push({
+              mesh: shotMesh,
+              gun: tw.gun,
+              skin: tw.skin,
+              x: shotMesh.position.x,
+              z: shotMesh.position.z,
+              vx,
+              vz,
+              dmg: spec.damage * lvMult * overdriveDmg,
+              splash: spec.splash,
+              life: 1.2
+            });
+
+            if (tw.gun === 'rpg') {
+              TD3D_Audio.playRpg();
+            } else {
+              TD3D_Audio.playGatling();
+            }
+          }
+        }
+      }
+
+      // 子彈與 RPG 範圍爆炸
+      for (let i = td3d.shots.length - 1; i >= 0; i--) {
+        const s = td3d.shots[i];
+        s.x += s.vx * dt;
+        s.z += s.vz * dt;
+        s.life -= dt;
+        s.mesh.position.x = s.x;
+        s.mesh.position.z = s.z;
+
+        let hitEn = null;
+        for (const en of td3d.enemies) {
+          if (Math.hypot(en.x - s.x, en.z - s.z) <= en.radius + (s.gun === 'rpg' ? 0.9 : 0.55)) {
+            hitEn = en;
+            break;
+          }
+        }
+
+        if (hitEn) {
+          const skinHex = (SKIN_THEMES[s.skin] || SKIN_THEMES.neon).hex;
+          if (s.splash > 0) {
+            TD3D_Audio.playBoom();
+            spawnBlastRing3D(s.x, s.z, s.splash, skinHex);
+            for (const en of td3d.enemies) {
+              if (Math.hypot(en.x - s.x, en.z - s.z) <= s.splash + en.radius) {
+                en.hp -= s.dmg;
+              }
+            }
+          } else {
+            hitEn.hp -= s.dmg;
+            spawnBlastRing3D(s.x, s.z, 1.5, skinHex);
+          }
+          scene.remove(s.mesh);
+          td3d.shots.splice(i, 1);
+          continue;
+        }
+
+        if (s.life <= 0 || Math.abs(s.x) > 45 || Math.abs(s.z) > 35) {
+          scene.remove(s.mesh);
+          td3d.shots.splice(i, 1);
+        }
+      }
+
+      // 擊破敵人獎勵
+      for (let i = td3d.enemies.length - 1; i >= 0; i--) {
+        const en = td3d.enemies[i];
+        if (en.hp <= 0) {
+          td3d.gold += en.reward;
+          td3d.score += en.reward * 5;
+          spawnBlastRing3D(en.x, en.z, 3.2, '#fde047');
+          scene.remove(en.mesh);
+          td3d.enemies.splice(i, 1);
+        }
+      }
+
+      // 更新 3D 爆炸光環
+      for (let i = td3d.rings.length - 1; i >= 0; i--) {
+        const r = td3d.rings[i];
+        r.life -= dt;
+        const p = 1 - Math.max(0, r.life / r.maxLife);
+        const curScale = Math.max(0.2, r.targetR * (0.25 + p * 0.75));
+        r.mesh.scale.set(curScale, curScale, 1);
+        r.mesh.material.opacity = Math.max(0, r.life / r.maxLife);
+        if (r.life <= 0) {
+          scene.remove(r.mesh);
+          td3d.rings.splice(i, 1);
+        }
+      }
+
+      // 攝影機位置更新
+      const hDist = Math.cos(td3d.pitch) * td3d.dist;
+      const vDist = Math.sin(td3d.pitch) * td3d.dist;
+      camera.position.set(
+        Math.sin(td3d.yaw) * hDist,
+        vDist,
+        Math.cos(td3d.yaw) * hDist
+      );
+      camera.lookAt(0, 1.2, 0);
+
+      syncStatsHUD();
+      syncButtonsUI();
+    }
+
+    // ------------------------- 10. 主迴圈與事件綁定 -------------------------
+    let prevTime = performance.now();
+    function renderLoop3D(now) {
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      step3D(dt);
+      renderer.render(scene, camera);
+
+      requestAnimationFrame(renderLoop3D);
+    }
+
+    // 3D 畫布拖曳轉視角 + 點擊建砲塔/撿能量球
+    renderer.domElement.addEventListener('pointerdown', async (e) => {
+      await TD3D_Audio.init();
+      pointerCtrl.dragging = true;
+      pointerCtrl.moved = false;
+      pointerCtrl.downX = e.clientX;
+      pointerCtrl.downY = e.clientY;
+      pointerCtrl.lastX = e.clientX;
+      pointerCtrl.lastY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerCtrl.dragging) return;
+      const dx = e.clientX - pointerCtrl.lastX;
+      const dy = e.clientY - pointerCtrl.lastY;
+      pointerCtrl.lastX = e.clientX;
+      pointerCtrl.lastY = e.clientY;
+
+      if (Math.hypot(e.clientX - pointerCtrl.downX, e.clientY - pointerCtrl.downY) > 7) {
+        pointerCtrl.moved = true;
+      }
+
+      if (pointerCtrl.moved) {
+        td3d.yaw -= dx * 0.006;
+        td3d.pitch = Math.max(0.38, Math.min(1.22, td3d.pitch + dy * 0.004));
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!pointerCtrl.dragging) return;
+      const wasTap = !pointerCtrl.moved;
+      pointerCtrl.dragging = false;
+      if (wasTap) {
+        pick3DAtScreen(e.clientX, e.clientY);
+      }
+    });
+
+    // 槍枝、皮膚、超載與出兵按鈕
+    ui.gunGatlingBtn.addEventListener('click', async () => {
+      await TD3D_Audio.init();
+      td3d.gun = 'gatling';
+      TD3D_Audio.playChime();
+      syncButtonsUI();
+    });
+
+    ui.gunRpgBtn.addEventListener('click', async () => {
+      await TD3D_Audio.init();
+      td3d.gun = 'rpg';
+      TD3D_Audio.playChime();
+      syncButtonsUI();
+    });
+
+    ui.skinNeonBtn.addEventListener('click', async () => {
+      await TD3D_Audio.init();
+      td3d.skin = 'neon';
+      TD3D_Audio.playChime();
+      syncButtonsUI();
+    });
+
+    ui.skinMagmaBtn.addEventListener('click', async () => {
+      await TD3D_Audio.init();
+      td3d.skin = 'magma';
+      TD3D_Audio.playChime();
+      syncButtonsUI();
+    });
+
+    ui.skinGoldBtn.addEventListener('click', async () => {
+      await TD3D_Audio.init();
+      td3d.skin = 'gold';
+      TD3D_Audio.playChime();
+      syncButtonsUI();
+    });
+
+    ui.overdriveActionBtn.addEventListener('click', doOverdrive3D);
+    ui.rushWaveBtn.addEventListener('click', doRushWave3D);
+
+    document.getElementById('start3DPlayBtn').addEventListener('click', begin3DTD);
+    document.getElementById('again3DBtn').addEventListener('click', begin3DTD);
+    document.getElementById('reset3DBtn').addEventListener('click', begin3DTD);
+    document.getElementById('audioToggleBtn').addEventListener('click', () => {
+      TD3D_Audio.toggle();
+    });
+
+    window.onload = function () {
+      syncAudioUI();
+      syncButtonsUI();
+      ui.endBestText.textContent = String(td3d.best);
+      requestAnimationFrame(renderLoop3D);
+    };
+  </script>
+</body>
+</html>
