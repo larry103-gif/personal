@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TERRA-OS 3D | 全球真實大城市與多人戰略模擬</title>
+  <title>TERRA-OS 3D | 全球真實大城市 • 全職業 • 總統大選與實戰外交</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -16,28 +16,29 @@
 
     /* 登入與伺服器大廳遮罩 */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(5, 10, 20, 0.88);
+      position: fixed; inset: 0; background: rgba(5, 10, 20, 0.9);
       backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; z-index: 100;
     }
     .panel-box {
       background: linear-gradient(145deg, #0f172a, #1e293b); border: 1px solid #38bdf8;
-      border-radius: 14px; padding: 28px; width: 92%; max-width: 520px;
+      border-radius: 14px; padding: 26px; width: 92%; max-width: 560px;
       box-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
     }
-    .panel-title { font-size: 1.5rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px; letter-spacing: 1px; }
-    .panel-sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 18px; }
+    .panel-title { font-size: 1.45rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px; letter-spacing: 1px; }
+    .panel-sub { font-size: 0.84rem; color: #94a3b8; margin-bottom: 16px; }
     .input-group { margin-bottom: 12px; }
     .input-group label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 4px; }
     .input-group input, .input-group select {
       width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155;
-      background: #0b1120; color: #f8fafc; font-size: 0.95rem; outline: none;
+      background: #0b1120; color: #f8fafc; font-size: 0.92rem; outline: none;
     }
     .input-group input:focus, .input-group select:focus { border-color: #38bdf8; }
     .btn {
-      padding: 10px 16px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer;
-      transition: 0.2s; font-size: 0.92rem;
+      padding: 8px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer;
+      transition: 0.2s; font-size: 0.86rem;
     }
-    .btn-primary { background: #0284c7; color: #fff; width: 100%; }
+    .btn-sm { padding: 4px 8px; font-size: 0.74rem; border-radius: 5px; }
+    .btn-primary { background: #0284c7; color: #fff; }
     .btn-primary:hover { background: #0369a1; }
     .btn-secondary { background: #334155; color: #e2e8f0; }
     .btn-secondary:hover { background: #475569; }
@@ -46,62 +47,78 @@
     .btn-success { background: #059669; color: #fff; }
     .btn-success:hover { background: #047857; }
     .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #0f172a; }
+    .btn-purple { background: #7c3aed; color: #fff; }
 
     /* HUD 介面 */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
     .hud-card {
-      pointer-events: auto; background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(56, 189, 248, 0.35);
+      pointer-events: auto; background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(56, 189, 248, 0.35);
       backdrop-filter: blur(8px); border-radius: 10px; padding: 12px 14px;
     }
-    #hud-top-left { position: absolute; top: 14px; left: 14px; width: 310px; }
-    #hud-top-right { position: absolute; top: 14px; right: 14px; width: 320px; max-height: 46vh; overflow-y: auto; }
-    #hud-bottom-left { position: absolute; bottom: 14px; left: 14px; display: flex; gap: 8px; flex-wrap: wrap; max-width: 65vw; }
-    #hud-bottom-right { position: absolute; bottom: 14px; right: 14px; width: 280px; }
+    #hud-top-left { position: absolute; top: 12px; left: 12px; width: 325px; }
+    #hud-top-center { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    #hud-top-right { position: absolute; top: 12px; right: 12px; width: 345px; max-height: 52vh; overflow-y: auto; }
+    #hud-bottom-left { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 7px; flex-wrap: wrap; max-width: 68vw; }
+    #hud-bottom-right { position: absolute; bottom: 12px; right: 12px; width: 290px; }
 
-    .stat-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; }
-    .badge { padding: 2px 7px; border-radius: 5px; font-size: 0.74rem; font-weight: 700; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem; margin-bottom: 5px; }
+    .badge { padding: 2px 7px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; }
     .badge-admin { background: #f59e0b; color: #0f172a; }
+    .badge-president { background: linear-gradient(90deg, #eab308, #f97316); color: #0f172a; }
     .badge-job { background: #0284c7; color: #fff; }
+    .badge-ally { background: #059669; color: #fff; }
     .badge-war { background: #dc2626; color: #fff; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-    .bar-wrap { width: 100%; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+    .bar-wrap { width: 100%; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; margin-bottom: 7px; }
     .bar-fill { height: 100%; transition: width 0.25s; }
 
-    /* 彈出功能視窗 (職業、外交、地圖畫布、管理) */
+    /* 時間流速按鈕組 */
+    .speed-bar { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+    .speed-btn {
+      padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; border: 1px solid #334155;
+      background: #0f172a; color: #cbd5e1; cursor: pointer; font-weight: 700;
+    }
+    .speed-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+
+    /* 彈出功能視窗 */
     .drawer-modal {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       background: #0f172a; border: 1px solid #38bdf8; border-radius: 14px;
-      padding: 22px; width: 92%; max-width: 720px; max-height: 86vh; overflow-y: auto;
-      z-index: 60; display: none; box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+      padding: 22px; width: 94%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+      z-index: 60; display: none; box-shadow: 0 20px 60px rgba(0,0,0,0.85);
     }
-    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; }
-    .job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; }
+
+    /* 職業篩選與卡片網格 */
+    .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-tab {
+      padding: 5px 10px; border-radius: 6px; background: #1e293b; color: #cbd5e1;
+      font-size: 0.78rem; cursor: pointer; border: 1px solid #334155;
+    }
+    .cat-tab.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; max-height: 55vh; overflow-y: auto; padding-right: 4px; }
     .job-card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; cursor: pointer; transition: 0.2s;
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 11px; cursor: pointer; transition: 0.18s;
     }
     .job-card:hover, .job-card.active { border-color: #38bdf8; background: #172554; }
-    .job-card h4 { color: #38bdf8; margin-bottom: 4px; font-size: 1rem; }
-    .job-card p { font-size: 0.78rem; color: #cbd5e1; line-height: 1.4; }
+    .job-card h4 { color: #38bdf8; margin-bottom: 3px; font-size: 0.95rem; }
+    .job-card p { font-size: 0.76rem; color: #cbd5e1; line-height: 1.35; }
 
     /* 手繪地圖畫布 */
     #map-editor-canvas { border: 2px solid #38bdf8; border-radius: 8px; background: #1e293b; cursor: crosshair; display: block; margin: 10px auto; }
-    .color-btn { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; display: inline-block; margin-right: 6px; }
+    .color-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; display: inline-block; margin-right: 6px; }
 
     /* 系統訊息通知 */
-    #toast-box { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 90; pointer-events: none; }
+    #toast-box { position: fixed; top: 75px; left: 50%; transform: translateX(-50%); z-index: 90; pointer-events: none; width: 90%; max-width: 520px; }
     .toast {
-      background: rgba(15, 23, 42, 0.95); border-left: 4px solid #38bdf8; color: #f8fafc;
-      padding: 10px 18px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      background: rgba(15, 23, 42, 0.96); border-left: 4px solid #38bdf8; color: #f8fafc;
+      padding: 9px 16px; border-radius: 8px; margin-bottom: 6px; font-size: 0.85rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6); text-align: center;
     }
-    .player-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 8px; background: #1e293b; border-radius: 6px; margin-bottom: 5px; font-size: 0.8rem;
-    }
-    .server-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #1e293b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #334155;
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; background: #1e293b; border-radius: 8px; margin-bottom: 6px; font-size: 0.8rem; border: 1px solid #334155;
     }
   </style>
 </head>
@@ -113,8 +130,8 @@
   <!-- 1. 登入與註冊視窗 -->
   <div id="auth-modal" class="modal-overlay">
     <div class="panel-box">
-      <div class="panel-title">TERRA-OS 3D 全球大都市</div>
-      <div class="panel-sub">無限動態區塊城市 • 多元職業系統 • 獨立伺服器外交</div>
+      <div class="panel-title">TERRA-OS 3D 全球真實大都市</div>
+      <div class="panel-sub">無限動態區塊城市 • 全世界 65+ 職業 • 總統民主大選 • 實戰外交</div>
       <div class="input-group">
         <label>公民帳號 / 管理員信箱</label>
         <input type="text" id="login-username" placeholder="輸入帳號或管理員信箱" />
@@ -124,23 +141,23 @@
         <input type="password" id="login-password" placeholder="輸入密碼" />
       </div>
       <div class="input-group">
-        <label>初始選擇職業 (進入城市後可隨時轉職)</label>
-        <select id="login-job">
-          <option value="citizen">🏙️ 自由市民 (探索與基礎經商)</option>
-          <option value="soldier">🪖 特種軍人 (重裝火力 +50% / 技能: 空襲護盾)</option>
-          <option value="police">🚓 城市警察 (治安津貼 / 技能: 全城雷達掃描)</option>
-          <option value="medic">🚑 急救醫師 (雙倍治療 / 技能: 戰地急救獎金)</option>
-          <option value="engineer">👷 建築工程師 (半價建設 / 技能: 建造防禦堡壘)</option>
-          <option value="tycoon">💼 跨國企業家 (雙倍分紅 / 技能: 商業併購資金)</option>
-          <option value="racer">🏎️ 王牌駕駛員 (極速操控 +40% / 技能: 渦輪氮氣)</option>
-          <option value="diplomat">🏛️ 國家執政官 (外交影響力 / 技能: 緊急停戰協議)</option>
+        <label>選擇所屬國家 / 國籍</label>
+        <select id="login-country">
+          <option value="TW 台灣">🇹🇼 TW 台灣</option>
+          <option value="JP 日本">🇯🇵 JP 日本</option>
+          <option value="US 美國">🇺🇸 US 美國</option>
+          <option value="KR 韓國">🇰🇷 KR 韓國</option>
+          <option value="CN 中國">🇨🇳 CN 中國</option>
+          <option value="DE 德國">🇩🇪 DE 德國</option>
+          <option value="GB 英國">🇬🇧 GB 英國</option>
+          <option value="FR 法國">🇫🇷 FR 法國</option>
         </select>
       </div>
       <div style="display:flex; gap:10px; margin-top:14px;">
-        <button class="btn btn-primary" onclick="handleLogin()">進入伺服器大廳</button>
-        <button class="btn btn-secondary" style="width:45%;" onclick="handleRegister()">註冊新公民</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="handleLogin()">進入伺服器大廳</button>
+        <button class="btn btn-secondary" style="width:42%;" onclick="handleRegister()">註冊新公民</button>
       </div>
-      <div id="auth-status" style="margin-top:10px; font-size:0.8rem; color:#94a3b8; text-align:center;">
+      <div id="auth-status" style="margin-top:10px; font-size:0.78rem; color:#94a3b8; text-align:center;">
         正在初始化 SHA-256 安全模組與雲端連線...
       </div>
     </div>
@@ -153,18 +170,18 @@
       <div class="panel-sub" id="lobby-user-info">歡迎回來</div>
 
       <div style="margin-bottom:14px;">
-        <div style="font-size:0.85rem; color:#38bdf8; font-weight:700; margin-bottom:6px;">🌐 公開全球伺服器 (資料完全獨立隔離)</div>
-        <div class="server-item">
+        <div style="font-size:0.85rem; color:#38bdf8; font-weight:700; margin-bottom:6px;">🌐 公開全球伺服器 (國家外交、大選與踢人名單完全獨立隔離)</div>
+        <div class="list-item">
           <div>
             <strong>[TW-01] 亞洲台北大都會圈 (公開服)</strong>
-            <div style="font-size:0.76rem; color:#94a3b8;">真實無限區塊城市 • 開放自由轉職與國家外交</div>
+            <div style="font-size:0.75rem; color:#94a3b8;">全職業開放 • 總統民選 • 實戰外交結盟與宣戰</div>
           </div>
           <button class="btn btn-success" onclick="joinServer('public_tw_01', '亞洲台北大都會圈')">連線進入</button>
         </div>
-        <div class="server-item">
+        <div class="list-item">
           <div>
             <strong>[GLOBAL-02] 歐美跨國經濟特區 (公開服)</strong>
-            <div style="font-size:0.76rem; color:#94a3b8;">高密度摩天大樓群 • 跨國企業與軍事演習區</div>
+            <div style="font-size:0.75rem; color:#94a3b8;">超高密度商業摩天群 • 多國政治博弈戰區</div>
           </div>
           <button class="btn btn-success" onclick="joinServer('public_global_02', '歐美跨國經濟特區')">連線進入</button>
         </div>
@@ -174,7 +191,7 @@
         <div style="font-size:0.85rem; color:#f59e0b; font-weight:700; margin-bottom:8px;">🔒 建立或加入私人專屬伺服器</div>
         <div style="display:flex; gap:8px; margin-bottom:8px;">
           <input type="text" id="priv-server-id" placeholder="輸入私人伺服器代碼 (如: room888)" style="flex:1; padding:8px; border-radius:6px; background:#0b1120; border:1px solid #334155; color:#fff;" />
-          <input type="password" id="priv-server-pass" placeholder="伺服器密碼" style="width:140px; padding:8px; border-radius:6px; background:#0b1120; border:1px solid #334155; color:#fff;" />
+          <input type="password" id="priv-server-pass" placeholder="伺服器密碼" style="width:145px; padding:8px; border-radius:6px; background:#0b1120; border:1px solid #334155; color:#fff;" />
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-primary" onclick="joinPrivateServer()">加入私人伺服器</button>
@@ -186,19 +203,19 @@
 
   <!-- 3. 遊戲內主 HUD -->
   <div id="hud">
-    <!-- 左上：角色、職業與座標狀態 -->
+    <!-- 左上：角色、總統頭銜、職業與座標狀態 -->
     <div id="hud-top-left" class="hud-card">
       <div class="stat-row">
-        <strong id="hud-username" style="color:#38bdf8;">玩家名稱</strong>
-        <span id="hud-role-badge" class="badge badge-job">自由市民</span>
+        <strong id="hud-username" style="color:#38bdf8; font-size:0.95rem;">玩家名稱</strong>
+        <span id="hud-president-badge" class="badge badge-president" style="display:none;">👑 民選總統</span>
       </div>
       <div class="stat-row">
-        <span>所在伺服器：</span>
-        <span id="hud-server-name" style="color:#f8fafc; font-weight:600;">-</span>
+        <span id="hud-role-badge" class="badge badge-job">🏙️ 自由市民 (Lv.1 實習)</span>
+        <span id="hud-diplomacy-buff" style="font-size:0.74rem; color:#34d399;"></span>
       </div>
       <div class="stat-row">
-        <span>所屬國家：</span>
-        <span id="hud-country" style="color:#34d399; font-weight:700;">🇹🇼 台灣 (TW)</span>
+        <span>伺服器 / 國籍：</span>
+        <span style="color:#f8fafc; font-weight:600;"><span id="hud-server-name">-</span> | <span id="hud-country" style="color:#34d399;">TW</span></span>
       </div>
       <div class="stat-row">
         <span>生命值 (HP)</span>
@@ -207,25 +224,43 @@
       <div class="bar-wrap"><div id="hud-hp-bar" class="bar-fill" style="width:100%; background:#10b981;"></div></div>
 
       <div class="stat-row">
-        <span>都市資金 / 薪資</span>
+        <span>個人資金 / 國庫權限</span>
         <span id="hud-money" style="color:#fbbf24; font-weight:700;">$10,000</span>
       </div>
-      <div class="stat-row" style="font-size:0.78rem; color:#94a3b8;">
-        <span>即時經緯與街區座標：</span>
-        <span id="hud-coords">X: 0 | Z: 0 (區塊 0,0)</span>
+      <div class="stat-row" style="font-size:0.75rem; color:#94a3b8;">
+        <span>座標與街區：</span>
+        <span id="hud-coords">X: 0 | Z: 0 (0,0)</span>
       </div>
-      <div id="hud-skill-cd" style="margin-top:6px; font-size:0.8rem; color:#38bdf8; font-weight:700;">
-        ⚡ 按 [G] 施放職業專屬技能 (已就緒)
+      <div id="hud-skill-cd" style="margin-top:4px; font-size:0.78rem; color:#38bdf8; font-weight:700;">
+        ⚡ 按 [G] 施放職業技能 (就緒)
       </div>
     </div>
 
-    <!-- 右上：同服即時在線名單與管理員真實上線監控 -->
+    <!-- 中上：多段式全球時間流速與日夜時鐘控制器 -->
+    <div id="hud-top-center" class="hud-card" style="padding:8px 14px;">
+      <div style="font-size:0.82rem; font-weight:700; color:#f8fafc;">
+        🕒 世界時間：<span id="hud-world-clock" style="color:#38bdf8;">Day 1 - 12:00</span>
+        <span id="hud-time-speed-label" style="color:#fbbf24; margin-left:6px;">(1x 正常流速)</span>
+      </div>
+      <div class="speed-bar" id="time-speed-buttons">
+        <button class="speed-btn" onclick="setTimeScale(0)">0x 暫停</button>
+        <button class="speed-btn" onclick="setTimeScale(0.5)">0.5x</button>
+        <button class="speed-btn active" onclick="setTimeScale(1)">1x</button>
+        <button class="speed-btn" onclick="setTimeScale(2)">2x</button>
+        <button class="speed-btn" onclick="setTimeScale(5)">5x</button>
+        <button class="speed-btn" onclick="setTimeScale(10)">10x</button>
+        <button class="speed-btn" onclick="setTimeScale(60)">60x</button>
+        <button class="speed-btn" onclick="setTimeScale(300)">300x 時代</button>
+      </div>
+    </div>
+
+    <!-- 右上：同服即時在線名單 + 管理員踢出/封鎖按鈕 -->
     <div id="hud-top-right" class="hud-card">
-      <div class="stat-row" style="border-bottom:1px solid #334155; padding-bottom:6px; margin-bottom:8px;">
+      <div class="stat-row" style="border-bottom:1px solid #334155; padding-bottom:6px; margin-bottom:6px;">
         <strong style="color:#38bdf8;">📡 同服即時在線公民監控</strong>
         <span id="hud-online-count" class="badge badge-job">1 人在線</span>
       </div>
-      <div id="hud-admin-status" style="font-size:0.78rem; color:#fbbf24; margin-bottom:8px;">
+      <div id="hud-admin-status" style="font-size:0.76rem; color:#fbbf24; margin-bottom:6px;">
         🛡️ 管理員狀態：巡檢中
       </div>
       <div id="online-players-list"></div>
@@ -233,44 +268,70 @@
 
     <!-- 左下：功能快捷列 -->
     <div id="hud-bottom-left" class="hud-card">
-      <button class="btn btn-primary" style="width:auto;" onclick="openDrawer('job-drawer')">💼 職業中心 / 轉職</button>
-      <button class="btn btn-secondary" onclick="openDrawer('diplomacy-drawer')">🌍 國家外交與宣戰</button>
-      <button class="btn btn-secondary" onclick="openDrawer('map-drawer')">🎨 手繪大城市地圖</button>
+      <button class="btn btn-primary" onclick="openDrawer('job-drawer')">💼 全世界職業大百科 (65+)</button>
+      <button class="btn btn-purple" onclick="openDrawer('president-drawer')">🏛️ 總統大選與政務</button>
+      <button class="btn btn-secondary" onclick="openDrawer('diplomacy-drawer')">⚔️ 實戰外交 (宣戰/結盟/反悔)</button>
+      <button class="btn btn-secondary" onclick="openDrawer('map-drawer')">🎨 手繪大城市</button>
       <button class="btn btn-gold" onclick="triggerJobSkill()">⚡ 職業技能 [G]</button>
-      <button class="btn btn-secondary" onclick="toggleVehicle()">🚗 呼叫/切換載具 [F]</button>
+      <button class="btn btn-danger" onclick="fireWeapon()">🔫 實戰開火 [滑鼠左鍵/E]</button>
+      <button class="btn btn-secondary" onclick="toggleVehicle()">🚗 跑車 [F]</button>
       <button id="btn-admin-panel" class="btn btn-danger" style="display:none;" onclick="openDrawer('admin-drawer')">👑 管理員控制台</button>
     </div>
 
     <!-- 右下：操作說明 -->
-    <div id="hud-bottom-right" class="hud-card" style="font-size:0.78rem; color:#cbd5e1; line-height:1.5;">
-      <strong style="color:#38bdf8;">🎮 操作指南 (無限動態大城市)</strong><br/>
-      • <b>W A S D</b>：移動 / 駕駛載具 &nbsp;|&nbsp; <b>Shift</b>：衝刺<br/>
-      • <b>空白鍵</b>：跳躍 &nbsp;|&nbsp; <b>滑鼠拖曳</b>：旋轉視角<br/>
-      • <b>G 鍵</b>：發動當前職業專屬主動技能<br/>
-      • <b>F 鍵</b>：呼叫/離開高速城市跑車
+    <div id="hud-bottom-right" class="hud-card" style="font-size:0.76rem; color:#cbd5e1; line-height:1.45;">
+      <strong style="color:#38bdf8;">🎮 操作與戰鬥規則</strong><br/>
+      • <b>W A S D</b>：移動 / 駕駛 &nbsp;|&nbsp; <b>Shift</b>：衝刺 &nbsp;|&nbsp; <b>F</b>：載具<br/>
+      • <b>E 鍵</b>：對前方開火（僅對<b>宣戰敵國</b>造成實質傷害與掠奪，<b>同盟國</b>完全免疫）<br/>
+      • <b>G 鍵</b>：觸發當前職業專屬技能
     </div>
   </div>
 
-  <!-- 4. 職業中心視窗 -->
+  <!-- 4. 全世界職業大百科視窗 -->
   <div id="job-drawer" class="drawer-modal">
     <div class="drawer-header">
-      <h3 style="color:#38bdf8;">💼 都市職業中心 (隨時轉職與技能說明)</h3>
+      <h3 style="color:#38bdf8;">💼 世界全行業職業中心 (65+ 種真實職業 • 隨時間自動晉升)</h3>
       <button class="btn btn-secondary" onclick="closeAllDrawers()">關閉</button>
     </div>
-    <p style="font-size:0.84rem; color:#94a3b8; margin-bottom:12px;">
-      選擇不同職業將立即獲得專屬被動加成、每 30 秒固定薪資，以及專屬主動技能（按 <b>G 鍵</b> 觸發）：
-    </p>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="text" id="job-search-input" placeholder="🔍 輸入關鍵字搜尋任何世界工作 (如：機師、駭客、外科、核電、導演、教父...)" oninput="renderJobList()" style="flex:1; padding:8px 12px; border-radius:8px; background:#0b1120; border:1px solid #38bdf8; color:#fff;" />
+    </div>
+    <div class="cat-tabs" id="job-cat-tabs"></div>
     <div class="job-grid" id="job-list-container"></div>
   </div>
 
-  <!-- 5. 國家外交與宣戰視窗 -->
-  <div id="diplomacy-drawer" class="drawer-modal">
+  <!-- 5. 總統民主選舉與政務中心視窗 -->
+  <div id="president-drawer" class="drawer-modal">
     <div class="drawer-header">
-      <h3 style="color:#38bdf8;">🌍 全球外交與國家宣戰 (當前伺服器獨立隔離)</h3>
+      <h3 style="color:#fbbf24;">🏛️ 國家總統民主大選與最高政務中心</h3>
       <button class="btn btn-secondary" onclick="closeAllDrawers()">關閉</button>
     </div>
+    <div id="president-status-banner" style="background:#1e293b; padding:12px; border-radius:8px; border:1px solid #f59e0b; margin-bottom:12px;">
+      載入國家政務資訊中...
+    </div>
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <button class="btn btn-gold" onclick="registerAsCandidate()">📝 登記參選本國總統</button>
+      <button class="btn btn-success" onclick="finalizeElectionNow()">🗳️ 立即開票結算當選總統</button>
+      <button id="btn-pres-stimulus" class="btn btn-primary" style="display:none;" onclick="presidentStimulus()">💰 [總統特權] 發放本國國民福利金 (+$10,000)</button>
+    </div>
+    <strong style="font-size:0.9rem; color:#38bdf8;">本國總統候選人名單 (點擊投票支持)：</strong>
+    <div id="candidates-list" style="margin-top:8px;"></div>
+  </div>
+
+  <!-- 6. 實戰外交與可隨時反悔視窗 -->
+  <div id="diplomacy-drawer" class="drawer-modal">
+    <div class="drawer-header">
+      <h3 style="color:#38bdf8;">⚔️ 全球實戰外交系統 (宣戰 / 結盟 / 隨時反悔毀約)</h3>
+      <button class="btn btn-secondary" onclick="closeAllDrawers()">關閉</button>
+    </div>
+    <div style="background:#1e293b; padding:10px; border-radius:8px; font-size:0.8rem; color:#cbd5e1; margin-bottom:12px;">
+      • <b>🤝 結盟 (同盟國)</b>：雙方玩家互打 0 傷害（友軍保護）、全體薪資收入 <b>+25%</b>、共享同盟視野。<br/>
+      • <b>⚔️ 宣戰 (交戰國)</b>：按 <b>[E]</b> 可直接攻擊敵國玩家造成傷害並掠奪資金！<br/>
+      • <b>🔄 隨時反悔</b>：任何外交決定皆可隨時點擊<b>「單方面毀約 / 撤回狀態」</b>立即反悔！<br/>
+      <span id="diplomacy-perm-hint" style="color:#fbbf24; font-weight:700;"></span>
+    </div>
     <div class="input-group">
-      <label>切換你代表的國家 / 勢力</label>
+      <label>切換你所屬的國家 / 國籍</label>
       <select id="select-my-country" onchange="changeCountry(this.value)">
         <option value="TW 台灣">🇹🇼 TW 台灣</option>
         <option value="JP 日本">🇯🇵 JP 日本</option>
@@ -279,28 +340,23 @@
         <option value="CN 中國">🇨🇳 CN 中國</option>
         <option value="DE 德國">🇩🇪 DE 德國</option>
         <option value="GB 英國">🇬🇧 GB 英國</option>
+        <option value="FR 法國">🇫🇷 FR 法國</option>
       </select>
     </div>
-    <div style="margin-top:12px;">
-      <strong style="font-size:0.9rem; color:#f8fafc;">各國外交與交戰狀態：</strong>
-      <div id="diplomacy-list" style="margin-top:8px;"></div>
-    </div>
+    <div id="diplomacy-list" style="margin-top:10px;"></div>
   </div>
 
-  <!-- 6. 手繪自訂地圖畫布視窗 -->
+  <!-- 7. 手繪自訂地圖畫布視窗 -->
   <div id="map-drawer" class="drawer-modal">
     <div class="drawer-header">
       <h3 style="color:#38bdf8;">🎨 手繪真實大城市地形規劃畫布</h3>
       <button class="btn btn-secondary" onclick="closeAllDrawers()">關閉</button>
     </div>
-    <p style="font-size:0.82rem; color:#94a3b8;">
-      在下方畫布塗鴉規劃城市區域，點擊「套用至 3D 大城市」後，動態區塊系統會依據你的手繪分區即時生成摩天大樓、綠地公園或海域！
-    </p>
-    <div style="text-align:center; margin-top:10px;">
-      <span class="color-btn" style="background:#334155;" title="摩天商業區" onclick="setBrush('#334155', 'CBD 摩天商業區')"></span>
-      <span class="color-btn" style="background:#059669;" title="中央綠地公園" onclick="setBrush('#059669', '生態綠地公園')"></span>
-      <span class="color-btn" style="background:#0284c7;" title="跨海港灣水域" onclick="setBrush('#0284c7', '港口與運河水域')"></span>
-      <span class="color-btn" style="background:#d97706;" title="工業與軍事基地" onclick="setBrush('#d97706', '重工業與軍事區')"></span>
+    <div style="text-align:center; margin-top:8px;">
+      <span class="color-btn" style="background:#334155;" onclick="setBrush('#334155', 'CBD 摩天商業區')"></span>
+      <span class="color-btn" style="background:#059669;" onclick="setBrush('#059669', '生態綠地公園')"></span>
+      <span class="color-btn" style="background:#0284c7;" onclick="setBrush('#0284c7', '港口與跨海大橋區')"></span>
+      <span class="color-btn" style="background:#d97706;" onclick="setBrush('#d97706', '重工業與軍事基地')"></span>
       <span id="brush-label" style="font-size:0.85rem; font-weight:700; color:#38bdf8; vertical-align:super;">當前筆刷：CBD 摩天商業區</span>
     </div>
     <canvas id="map-editor-canvas" width="320" height="320"></canvas>
@@ -310,32 +366,36 @@
     </div>
   </div>
 
-  <!-- 7. 管理員控制台視窗 -->
+  <!-- 8. 管理員控制台視窗 (含踢出與封鎖管理) -->
   <div id="admin-drawer" class="drawer-modal">
     <div class="drawer-header">
-      <h3 style="color:#f59e0b;">👑 最高管理員專屬控制台</h3>
+      <h3 style="color:#f59e0b;">👑 最高管理員專屬控制台 (踢出 / 封鎖 / 全服調控)</h3>
       <button class="btn btn-secondary" onclick="closeAllDrawers()">關閉</button>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <button class="btn btn-gold" onclick="adminGrantMoney()">💰 發放全服經濟振興金 (+$50,000)</button>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+      <button class="btn btn-gold" onclick="adminGrantMoney()">💰 發放自身研究經費 (+$50,000)</button>
       <button class="btn btn-success" onclick="adminResetWars()">🕊️ 強制解除本服所有國家戰爭狀態</button>
-      <button class="btn btn-primary" onclick="adminHealAll()">❤️ 回復自身滿血與清除技能冷卻</button>
+      <button class="btn btn-primary" onclick="adminHealAll()">❤️ 回復滿血與重置技能冷卻</button>
       <button class="btn btn-danger" onclick="adminBroadcast()">📢 發送全服最高管理員公告</button>
+    </div>
+    <div style="border-top:1px solid #334155; padding-top:10px;">
+      <strong style="color:#f87171; font-size:0.9rem;">🚫 本伺服器已踢出 / 封鎖名單管理：</strong>
+      <div id="admin-kicked-list" style="margin-top:8px;"></div>
     </div>
   </div>
 
   <script>
-    // ==================== 1. 單一分頁鎖定防止資料庫衝突 ====================
+    // ==================== 1. 單一分頁鎖定 ====================
     const TAB_ID = Date.now() + "_" + Math.random().toString(36).slice(2);
     localStorage.setItem("terra_os_active_tab", TAB_ID);
     window.addEventListener("storage", (e) => {
       if (e.key === "terra_os_active_tab" && e.newValue !== TAB_ID) {
-        alert("⚠️ 偵測到你開啟了新的 TERRA-OS 3D 分頁！為防止多重寫入衝突，舊分頁已自動鎖定。");
+        alert("⚠️ 偵測到新分頁開啟，為避免資料庫寫入衝突，此舊分頁已鎖定。");
         location.reload();
       }
     });
 
-    // ==================== 2. Firebase 初始化與離線安全備援 ====================
+    // ==================== 2. Firebase 初始化 ====================
     const firebaseConfig = {
       apiKey: "AIzaSyAa0_7NJb5oZBxV9eFrIpV0fAZhfqs9gK8",
       authDomain: "game-71d2d.firebaseapp.com",
@@ -344,9 +404,7 @@
       messagingSenderId: "849982422130",
       appId: "1:849982422130:web:5a30df4be1733551f0fb8c"
     };
-
-    let db = null;
-    let isFirebaseReady = false;
+    let db = null, isFirebaseReady = false;
     try {
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
@@ -354,20 +412,17 @@
         isFirebaseReady = true;
         document.getElementById("auth-status").innerText = "✅ 雲端多人連線與 SHA-256 安全驗證已就緒";
       }).catch(() => {
-        document.getElementById("auth-status").innerText = "⚠️ 雲端匿名驗證受限，已自動切換為本地高速模擬模式";
+        document.getElementById("auth-status").innerText = "⚠️ 本地離線模擬模式已就緒";
       });
-    } catch (err) {
-      document.getElementById("auth-status").innerText = "⚠️ 離線安全模式已就緒";
-    }
+    } catch (e) {}
 
-    // ==================== 3. SHA-256 單向雜湊驗證系統 ====================
+    // ==================== 3. SHA-256 單向雜湊驗證 ====================
     const TOP_ADMIN_HASHES = {};
     async function sha256Hex(str) {
       const buf = new TextEncoder().encode(str);
       const hashBuf = await crypto.subtle.digest("SHA-256", buf);
       return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
-
     (async function initAdminHashes() {
       TOP_ADMIN_HASHES["larry7l7a7r7r7y103@gmail.com"] = await sha256Hex("lary103?");
       TOP_ADMIN_HASHES["larry103@smail.ilc.edu.tw"] = await sha256Hex("lary10320141204");
@@ -375,23 +430,100 @@
       TOP_ADMIN_HASHES["larry7l7a7r7r7y10302@gmail.com"] = await sha256Hex("lary10302!");
     })();
 
-    // ==================== 4. 完整 8 大職業系統定義 ====================
-    const JOBS = {
-      citizen:  { id: "citizen",  name: "🏙️ 自由市民",   salary: 800,  speedMult: 1.0,  maxHp: 100, color: 0x38bdf8, desc: "基礎城市居民，均衡的移動速度與每 30 秒基礎津貼。", skillName: "市民勤奮加班 (+$1,500)" },
-      soldier:  { id: "soldier",  name: "🪖 特種軍人",   salary: 1800, speedMult: 1.05, maxHp: 180, color: 0x16a34a, desc: "生命上限提升至 180，具備重裝防護與軍事作戰能力。", skillName: "戰術護盾與空襲威懾 (回滿血+威懾)" },
-      police:   { id: "police",   name: "🚓 城市警察",   salary: 1600, speedMult: 1.15, maxHp: 140, color: 0x2563eb, desc: "執法巡邏移動速度 +15%，維護都市秩序領取治安獎金。", skillName: "全城雷達掃描 (標記所有在線玩家座標)" },
-      medic:    { id: "medic",    name: "🚑 急救醫師",   salary: 1700, speedMult: 1.1,  maxHp: 130, color: 0xef4444, desc: "具備專業醫療技術，隨時可治療自身與周邊市民。", skillName: "戰地緊急醫療 (瞬間滿血 +$2,000 救護津貼)" },
-      engineer: { id: "engineer", name: "👷 建築工程師", salary: 1900, speedMult: 1.0,  maxHp: 130, color: 0xf59e0b, desc: "都市規劃專家，可在城市任意位置即時建造大型地標建築。", skillName: "快速部署鋼構摩天塔 (原地生成專屬建築)" },
-      tycoon:   { id: "tycoon",   name: "💼 跨國企業家", salary: 3500, speedMult: 1.0,  maxHp: 110, color: 0xa855f7, desc: "商業鉅子，每 30 秒獲得超高額跨國企業分紅。", skillName: "資本市場併購 (立即獲利 +$8,000)" },
-      racer:    { id: "racer",    name: "🏎️ 王牌駕駛員", salary: 1500, speedMult: 1.4,  maxHp: 110, color: 0xf97316, desc: "移動與載具極速提升 40%，輕鬆穿梭於無限大城市街區。", skillName: "渦輪氮氣超載 (10 秒極速暴衝)" },
-      diplomat: { id: "diplomat", name: "🏛️ 國家執政官", salary: 2400, speedMult: 1.05, maxHp: 120, color: 0x14b8a6, desc: "掌握國家外交與停戰談判權，提升國家聲望與稅收。", skillName: "緊急國際停戰峰會 (強制緩和敵對關係)" }
-    };
+    // ==================== 4. 全世界全行業職業大百科 (68 種真實職業) ====================
+    const RAW_JOBS_DATA = [
+      // 軍武國防
+      ["army_infantry", "軍武國防", "🪖 陸軍步兵", 1600, 1.05, 160, 0x16a34a, "combat", "地面作戰主力，武器基礎傷害 +25%。"],
+      ["tank_commander", "軍武國防", "🛡️ 裝甲戰車指揮官", 2100, 1.0, 220, 0x15803d, "combat", "重裝甲防護，生命上限高達 220。"],
+      ["airforce_pilot", "軍武國防", "✈️ 空軍戰鬥機飛行員", 2600, 1.35, 150, 0x0284c7, "speed", "超音速機動，移動與載具極速 +35%。"],
+      ["navy_captain", "軍武國防", "🚢 海軍驅逐艦艦長", 2500, 1.05, 180, 0x1d4ed8, "combat", "海域制海權指揮官，對敵國轟炸傷害提升。"],
+      ["special_forces", "軍武國防", "🥷 特種部隊突擊兵", 2400, 1.25, 175, 0x0f172a, "combat", "精通滲透與精準打擊，暴擊傷害 +40%。"],
+      ["missile_officer", "軍武國防", "🚀 戰略飛彈指揮官", 3000, 1.0, 150, 0xdc2626, "combat", "掌握遠程戰略打擊權，可對敵國發動範圍轟炸。"],
+      ["defense_minister", "軍武國防", "🎖️ 國防部長", 3600, 1.05, 180, 0xb91c1c, "diplomacy", "統籌全國三軍預算，全國軍事單位薪資加成。"],
+      ["five_star_general", "軍武國防", "⭐ 五星上將", 4200, 1.1, 210, 0x991b1b, "combat", "最高軍事統帥，全屬性大幅強化。"],
+      // 警消司法
+      ["patrol_police", "警消司法", "🚓 城市巡邏員警", 1500, 1.15, 140, 0x2563eb, "radar", "維持街區治安，主動技能可掃描全城玩家位置。"],
+      ["detective", "警消司法", "🕵️ 刑事重案偵探", 1900, 1.15, 135, 0x1e40af, "radar", "追蹤通緝犯與敵國間諜，獲得高額破案獎金。"],
+      ["swat_officer", "警消司法", "🔫 特勤霹靂小組 SWAT", 2200, 1.2, 175, 0x1e3a8a, "combat", "反恐重裝警力，都市巷戰防禦力極高。"],
+      ["firefighter", "警消司法", "🚒 都市消防救難員", 1700, 1.2, 165, 0xea580c, "heal", "無畏災害救援，主動技能可瞬間滅火並恢復生命。"],
+      ["forensic_doctor", "警消司法", "🔬 鑑識法醫師", 2100, 1.0, 120, 0x64748b, "radar", "現場物證分析專家，揭露暗殺與交戰紀錄。"],
+      ["prosecutor", "警消司法", "⚖️ 首席檢察官", 2500, 1.0, 120, 0x475569, "diplomacy", "依法起訴犯罪與背叛條約者，領取司法津貼。"],
+      ["supreme_judge", "警消司法", "👨‍⚖️ 最高法院大法官", 3200, 1.0, 125, 0x334155, "diplomacy", "司法最高權威，主動技能可強制制裁敵對行為。"],
+      ["prison_warden", "警消司法", "🔒 聯邦監獄典獄長", 2000, 1.0, 150, 0x4b5563, "combat", "掌管重刑犯收容所，高防禦體質。"],
+      // 醫療生技
+      ["er_doctor", "醫療生技", "🚑 急診室主治醫師", 2200, 1.1, 130, 0xef4444, "heal", "隨時可施展戰地急救，瞬間回復滿血並獲津貼。"],
+      ["surgeon", "醫療生技", "🩺 外科首席主刀醫師", 2900, 1.05, 130, 0xdc2626, "heal", "精密手術專家，醫療技能額外附帶高額手術費。"],
+      ["nurse", "醫療生技", "💉 臨床專科護理師", 1600, 1.15, 125, 0xf87171, "heal", "快速照護傷患，技能冷卻時間縮短。"],
+      ["pharmacist", "醫療生技", "💊 臨床藥劑師", 1850, 1.05, 120, 0xfb7185, "heal", "調配強化興奮劑與再生藥劑。"],
+      ["psychiatrist", "醫療生技", "🧠 心理精神科醫師", 2100, 1.0, 115, 0xe11d48, "heal", "穩定都市公民士氣，降低戰時恐慌。"],
+      ["virologist", "醫療生技", "🦠 傳染病病毒學家", 2700, 1.0, 120, 0xbe123c, "heal", "研發疫苗與抗體，免疫毒素傷害。"],
+      ["biotech_eng", "醫療生技", "🧬 基因生物工程師", 3100, 1.05, 135, 0x9f1239, "heal", "細胞再生科技專家，每秒自動緩慢回血。"],
+      // 政治外交
+      ["diplomat", "政治外交", "🤝 駐外特命全權外交官", 2400, 1.1, 120, 0x14b8a6, "diplomacy", "促進跨國結盟，簽署和平協議獲得高額外交獎金。"],
+      ["un_ambassador", "政治外交", "🌐 聯合國常任代表大使", 2800, 1.05, 125, 0x0d9488, "diplomacy", "國際舞台核心人物，可直接發起停戰峰會。"],
+      ["legislator", "政治外交", "📜 國會立法委員 / 議員", 2600, 1.0, 120, 0x0f766e, "money", "審核國家預算與法案，固定領取高額政務津貼。"],
+      ["finance_minister", "政治外交", "🏦 國家財政部長", 3400, 1.0, 125, 0x115e59, "money", "掌管國家稅收與國庫調度，個人分紅極高。"],
+      ["city_mayor", "政治外交", "🏙️ 直轄市市長", 3100, 1.1, 130, 0x047857, "build", "城市最高行政首長，可隨時擴建都市公共設施。"],
+      ["vice_president", "政治外交", "🎗️ 副總統", 3800, 1.1, 140, 0xd97706, "diplomacy", "國家第二號領導人，協助總統處理國政與外交。"],
+      // 金融商業
+      ["wallst_trader", "金融商業", "📈 華爾街量化交易員", 3200, 1.05, 110, 0xa855f7, "money", "精準操盤全球股市，主動技能可瞬間獲利暴漲。"],
+      ["banker", "金融商業", "🏦 投資銀行家", 3500, 1.0, 115, 0x9333ea, "money", "掌管跨國融資與信貸，每週期獲得巨額利息。"],
+      ["ceo", "金融商業", "💼 跨國集團執行長 CEO", 4500, 1.1, 120, 0x7e22ce, "money", "商業帝國掌舵者，全遊戲最高基礎薪資之一。"],
+      ["accountant", "金融商業", "🧾 註冊會計師 CPA", 2000, 1.0, 110, 0x6b21a8, "money", "稅務規劃專家，減少戰時經濟損失。"],
+      ["actuary", "金融商業", "📊 保險精算師", 2300, 1.0, 110, 0x581c87, "money", "風險評估大師，意外受傷時自動獲得理賠金。"],
+      ["real_estate", "金融商業", "🏢 房地產開發大亨", 3800, 1.05, 120, 0xc026d3, "build", "買下整條街區，可在城市任意處蓋起商業大樓。"],
+      ["entrepreneur", "金融商業", "🚀 連續創業家", 2600, 1.15, 115, 0xd946ef, "money", "新創獨角獸創辦人，技能可觸發天使輪融資。"],
+      // 科技工程
+      ["ai_engineer", "科技工程", "🤖 AI 演算法工程師", 3100, 1.1, 115, 0x06b6d4, "radar", "開發智慧都市中樞，掃描全城動態。"],
+      ["white_hacker", "科技工程", "💻 網路安全白帽駭客", 2900, 1.15, 115, 0x0891b2, "radar", "入侵敵國系統竊取資金並揭露全服座標。"],
+      ["aerospace_eng", "科技工程", "🛰️ 航太火箭工程師", 3300, 1.2, 120, 0x0e7490, "speed", "研發推進器科技，大幅提升移動與飛行速度。"],
+      ["civil_architect", "科技工程", "👷 土木建築工程師", 2200, 1.05, 130, 0xf59e0b, "build", "都市建設主力，按 [G] 可在原地建造鋼構摩天大樓。"],
+      ["nuclear_eng", "科技工程", "☢️ 核能電廠總工程師", 3200, 1.0, 135, 0xeab308, "money", "掌控城市核心能源命脈，領取高危技術津貼。"],
+      ["quantum_phys", "科技工程", "⚛️ 量子物理學家", 3400, 1.15, 115, 0x3b82f6, "speed", "研究空間躍遷理論，短距離高速閃現移動。"],
+      // 交通航運
+      ["airline_pilot", "交通航運", "🛫 國際民航機長", 2800, 1.35, 120, 0x38bdf8, "speed", "駕馭大型客機，長距離移動速度極快。"],
+      ["hsr_driver", "交通航運", "🚄 高速鐵路駕駛員", 2100, 1.3, 120, 0xf97316, "speed", "準點高速穿梭各大都市圈。"],
+      ["cargo_captain", "交通航運", "⛴️ 遠洋貨輪船長", 2400, 1.1, 135, 0x0284c7, "money", "掌控全球海運貿易航線，領取遠洋航行獎金。"],
+      ["f1_racer", "交通航運", "🏎️ F1 職業賽車手", 2700, 1.5, 115, 0xef4444, "speed", "全遊戲最高陸地極速 +50%，主動技能開啟渦輪氮氣。"],
+      ["metro_ctrl", "交通航運", "🚇 捷運調度控制員", 1700, 1.1, 115, 0x10b981, "speed", "熟悉城市地下與高架路網。"],
+      ["delivery_rider", "交通航運", "🛵 都市極速外送員", 1300, 1.35, 115, 0xfbbf24, "speed", "穿梭大街小巷無人能及，跑單即賺現金。"],
+      // 教育媒體藝文
+      ["professor", "教育媒體藝文", "🎓 大學終身講座教授", 2300, 1.0, 115, 0x6366f1, "money", "作育英才與發表頂級期刊，穩定領取研究經費。"],
+      ["war_reporter", "教育媒體藝文", "📸 戰地前線特派記者", 1950, 1.25, 120, 0x8b5cf6, "radar", "深入交戰區報導第一手戰況，獲得新聞獎金。"],
+      ["tv_anchor", "教育媒體藝文", "📺 黃金時段新聞主播", 2200, 1.05, 110, 0xa855f7, "diplomacy", "引導全國輿論風向，提升國家凝聚力。"],
+      ["film_director", "教育媒體藝文", "🎬 好萊塢電影導演", 2900, 1.05, 115, 0xec4899, "money", "拍攝賣座大片，技能觸發票房大賣分紅。"],
+      ["michelin_chef", "教育媒體藝文", "👨‍🍳 米其林三星主廚", 2100, 1.05, 120, 0xf43f5e, "heal", "烹調頂級料理，技能可瞬間恢復自身生命值。"],
+      ["esports_pro", "教育媒體藝文", "🎮 職業電競世界冠軍", 2400, 1.3, 110, 0x06b6d4, "speed", "手速與反應極限，操作靈敏度大幅提升。"],
+      ["astronaut", "教育媒體藝文", "👨‍🚀 國際太空站太空人", 3600, 1.3, 140, 0x1e293b, "speed", "低重力適應體質，跳躍與移動極為輕盈。"],
+      // 農林漁牧能源
+      ["ocean_fisher", "農林漁牧能源", "🎣 遠洋深海漁夫", 1600, 1.1, 130, 0x0ea5e9, "money", "出海捕撈高價黑鮪魚，獲得漁獲拍賣金。"],
+      ["modern_farmer", "農林漁牧能源", "🚜 智慧農業農場主", 1750, 1.05, 125, 0x22c55e, "heal", "生產有機農糧，穩定供應城市民生。"],
+      ["mining_tycoon", "農林漁牧能源", "⛏️ 稀土礦業大亨", 3300, 1.0, 140, 0x78716c, "money", "掌握高科技稀土礦脈，資源變現能力極強。"],
+      ["oil_engineer", "農林漁牧能源", "🛢️ 海上石油開採工程師", 3100, 1.05, 135, 0x44403c, "money", "能源黑金開採專家，領取高薪津貼。"],
+      ["forest_ranger", "農林漁牧能源", "🌲 國家公園林業巡守員", 1550, 1.2, 135, 0x15803d, "radar", "熟悉郊區與綠地地形，巡邏視野開闊。"],
+      // 地下與特殊勢力
+      ["mafia_godfather", "地下勢力", "🎩 黑手黨家族教父", 3900, 1.15, 160, 0x18181b, "money", "地下秩序統治者，透過黑市交易獲取暴利。"],
+      ["arms_dealer", "地下勢力", "💣 地下軍火商", 3500, 1.1, 150, 0x7f1d1d, "combat", "向交戰國出售重型武器，戰鬥火力極強。"],
+      ["bounty_hunter", "地下勢力", "🎯 職業賞金獵人", 2600, 1.25, 155, 0x9a3412, "combat", "獵殺敵國目標獲得額外懸賞金。"],
+      ["mercenary", "地下勢力", "🗡️ 國際自由傭兵", 2800, 1.2, 165, 0x3f3f46, "combat", "為出價最高者而戰，實戰開火傷害大幅提升。"],
+      ["intel_agent", "地下勢力", "🕶️ 國家情報局秘密特工", 3000, 1.25, 145, 0x27272a, "radar", "潛伏敵國蒐集機密，可查看全服所有玩家動態。"],
+      ["citizen", "基礎市民", "🏙️ 自由市民", 1000, 1.0, 100, 0x38bdf8, "money", "自由探索世界的都市公民，可隨時轉職任何行業。"]
+    ];
+
+    const JOBS = {};
+    const JOB_CATEGORIES = ["全部職業"];
+    RAW_JOBS_DATA.forEach(([id, cat, name, salary, speedMult, maxHp, color, skillType, desc]) => {
+      JOBS[id] = { id, cat, name, salary, speedMult, maxHp, color, skillType, desc };
+      if (!JOB_CATEGORIES.includes(cat)) JOB_CATEGORIES.push(cat);
+    });
 
     // ==================== 5. 遊戲全域狀態 ====================
     let currentUser = null;
     let currentServer = null;
     let playerState = {
       job: "citizen",
+      jobLevel: 1,
+      jobExp: 0,
       country: "TW 台灣",
       hp: 100,
       maxHp: 100,
@@ -400,12 +532,18 @@
       skillCooldown: 0,
       nitroTimer: 0
     };
-    let serverDiplomacy = {}; // { "JP 日本": "和平", "CN 中國": "交戰中" }
-    let otherPlayers = {};    // 同服其他玩家資料
-    let syncInterval = null;
-    let unsubPlayers = null;
-    let unsubDiplomacy = null;
-    let unsubMap = null;
+
+    // 時間流速狀態
+    let timeScale = 1;
+    let worldMinutes = 12 * 60; // 從中午 12:00 開始
+    let salaryTimerAcc = 0;
+
+    // 伺服器隔離狀態：外交、總統大選、踢人/封鎖名單
+    let serverDiplomacy = {};   // { "TW 台灣_JP 日本": "結盟" | "交戰中" }
+    let serverElections = {};   // { "TW 台灣": { president: "xxx", candidates: { "xxx": ["voter1"] } } }
+    let serverKicked = {};      // { "username": { kickedAt: 123, banned: true } }
+    let otherPlayers = {};
+    let selectedJobCat = "全部職業";
 
     function showToast(msg) {
       const box = document.getElementById("toast-box");
@@ -413,38 +551,36 @@
       el.className = "toast";
       el.innerText = msg;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 4000);
+      setTimeout(() => el.remove(), 4200);
     }
 
-    // ==================== 6. 登入、註冊與伺服器大廳邏輯 ====================
+    // ==================== 6. 登入、註冊與大廳邏輯 ====================
     async function handleRegister() {
       const uname = document.getElementById("login-username").value.trim();
       const pass = document.getElementById("login-password").value.trim();
-      if (!uname || !pass) return alert("請輸入要註冊的帳號與密碼！");
+      if (!uname || !pass) return alert("請輸入帳號與密碼！");
       const lowerName = uname.toLowerCase();
-      if (TOP_ADMIN_HASHES[lowerName]) return alert("此為系統保留管理員帳號，請直接登入！");
+      if (TOP_ADMIN_HASHES[lowerName]) return alert("此為系統管理員帳號，請直接登入！");
 
       const passHash = await sha256Hex(pass);
       localStorage.setItem("terra_user_" + lowerName, passHash);
       if (isFirebaseReady && db) {
         await db.collection("terra_users").doc(lowerName).set({ passHash, createdAt: Date.now() }, { merge: true });
       }
-      showToast("✅ 公民帳號註冊成功（已採用 SHA-256 加密儲存）！請點擊「進入伺服器大廳」。");
+      showToast("✅ 公民帳號註冊成功（SHA-256 加密儲存）！請點擊「進入伺服器大廳」。");
     }
 
     async function handleLogin() {
       const uname = document.getElementById("login-username").value.trim();
       const pass = document.getElementById("login-password").value.trim();
-      const selectedJob = document.getElementById("login-job").value;
+      const country = document.getElementById("login-country").value;
       if (!uname || !pass) return alert("請輸入帳號與密碼！");
 
       const lowerName = uname.toLowerCase();
       const passHash = await sha256Hex(pass);
 
       if (TOP_ADMIN_HASHES[lowerName]) {
-        if (TOP_ADMIN_HASHES[lowerName] !== passHash) {
-          return alert("❌ 管理員密碼驗證失敗（SHA-256 雜湊不符）！");
-        }
+        if (TOP_ADMIN_HASHES[lowerName] !== passHash) return alert("❌ 管理員密碼錯誤！");
         currentUser = { username: lowerName, role: "top_admin", title: "👑 頂層最高管理員" };
       } else {
         let savedHash = localStorage.getItem("terra_user_" + lowerName);
@@ -452,15 +588,16 @@
           const doc = await db.collection("terra_users").doc(lowerName).get();
           if (doc.exists) savedHash = doc.data().passHash;
         }
-        if (!savedHash) return alert("找不到此公民帳號，請先點擊「註冊新公民」！");
-        if (savedHash !== passHash) return alert("❌ 密碼錯誤（SHA-256 驗證未通過）！");
+        if (!savedHash) return alert("找不到此帳號，請先點擊「註冊新公民」！");
+        if (savedHash !== passHash) return alert("❌ 密碼錯誤！");
         currentUser = { username: uname, role: "citizen", title: "認證公民" };
       }
 
-      applyJobStats(selectedJob, true);
+      playerState.country = country;
+      document.getElementById("select-my-country").value = country;
       document.getElementById("auth-modal").style.display = "none";
       document.getElementById("lobby-modal").style.display = "flex";
-      document.getElementById("lobby-user-info").innerText = `目前身分：${currentUser.username} (${currentUser.title}) | 初始職業：${JOBS[selectedJob].name}`;
+      document.getElementById("lobby-user-info").innerText = `目前身分：${currentUser.username} (${currentUser.title}) | 國籍：${country}`;
     }
 
     async function createPrivateServer() {
@@ -470,7 +607,7 @@
       const passHash = await sha256Hex(spass);
       localStorage.setItem("terra_priv_" + sid, passHash);
       if (isFirebaseReady && db) {
-        await db.collection("terra_servers").doc("priv_" + sid).set({ passHash, owner: currentUser.username });
+        await db.collection("terra_servers").doc("priv_" + sid).set({ passHash, owner: currentUser.username }, { merge: true });
       }
       joinServer("priv_" + sid, `私人戰略服 [${sid}]`);
     }
@@ -480,18 +617,25 @@
       const spass = document.getElementById("priv-server-pass").value.trim();
       if (!sid || !spass) return alert("請輸入私人伺服器代碼與密碼！");
       const passHash = await sha256Hex(spass);
-
       let savedHash = localStorage.getItem("terra_priv_" + sid);
       if (!savedHash && isFirebaseReady && db) {
         const doc = await db.collection("terra_servers").doc("priv_" + sid).get();
         if (doc.exists) savedHash = doc.data().passHash;
       }
-      if (!savedHash) return alert("找不到此私人伺服器，請先點擊「建立新私人房」！");
+      if (!savedHash) return alert("找不到此私人伺服器！");
       if (savedHash !== passHash) return alert("❌ 私人伺服器密碼錯誤！");
       joinServer("priv_" + sid, `私人戰略服 [${sid}]`);
     }
 
-    function joinServer(serverId, serverName) {
+    async function joinServer(serverId, serverName) {
+      // 檢查是否被該伺服器封鎖
+      if (isFirebaseReady && db && currentUser.role !== "top_admin") {
+        const srvDoc = await db.collection("terra_servers").doc(serverId).get();
+        if (srvDoc.exists && srvDoc.data().kicked && srvDoc.data().kicked[currentUser.username]?.banned) {
+          return alert("🚫 你已被該伺服器管理員永久封鎖，無法進入！");
+        }
+      }
+
       currentServer = { id: serverId, name: serverName };
       document.getElementById("lobby-modal").style.display = "none";
       document.getElementById("hud").style.display = "block";
@@ -503,127 +647,402 @@
       }
 
       initThreeWorld();
-      initJobDrawerUI();
-      initDiplomacyUI();
+      initJobUI();
       initMapCanvas();
+      applyJobStats("citizen", true);
       startServerSync();
-      showToast(`🌐 已成功連線至「${serverName}」，無限動態大城市已載入！`);
+      showToast(`🌐 已進入「${serverName}」，全世界 68 種職業與總統大選系統已啟動！`);
     }
 
-    // ==================== 7. 職業系統核心邏輯 ====================
-    function initJobDrawerUI() {
+    // ==================== 7. 全世界 68 種職業中心與晉升邏輯 ====================
+    function initJobUI() {
+      const tabsEl = document.getElementById("job-cat-tabs");
+      tabsEl.innerHTML = "";
+      JOB_CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "cat-tab" + (selectedJobCat === cat ? " active" : "");
+        btn.innerText = cat;
+        btn.onclick = () => {
+          selectedJobCat = cat;
+          initJobUI();
+        };
+        tabsEl.appendChild(btn);
+      });
+      renderJobList();
+    }
+
+    function renderJobList() {
+      const keyword = (document.getElementById("job-search-input")?.value || "").trim().toLowerCase();
       const container = document.getElementById("job-list-container");
       container.innerHTML = "";
+
       Object.values(JOBS).forEach(j => {
+        if (selectedJobCat !== "全部職業" && j.cat !== selectedJobCat) return;
+        if (keyword && !j.name.toLowerCase().includes(keyword) && !j.desc.toLowerCase().includes(keyword) && !j.cat.includes(keyword)) return;
+
         const card = document.createElement("div");
         card.className = "job-card" + (playerState.job === j.id ? " active" : "");
         card.innerHTML = `
+          <div style="font-size:0.7rem; color:#94a3b8;">[${j.cat}]</div>
           <h4>${j.name}</h4>
-          <div style="font-size:0.75rem; color:#fbbf24; margin-bottom:4px;">每30秒薪資: $${j.salary} | HP上限: ${j.maxHp}</div>
+          <div style="font-size:0.75rem; color:#fbbf24; margin-bottom:4px;">底薪: $${j.salary} | HP: ${j.maxHp} | 移速: ${Math.round(j.speedMult*100)}%</div>
           <p>${j.desc}</p>
-          <div style="margin-top:6px; font-size:0.75rem; color:#38bdf8;">⚡ 技能: ${j.skillName}</div>
         `;
         card.onclick = () => {
           applyJobStats(j.id, false);
-          initJobDrawerUI();
           closeAllDrawers();
         };
         container.appendChild(card);
       });
     }
 
+    function getRankTitle(lv) {
+      if (lv === 1) return "Lv.1 實習";
+      if (lv === 2) return "Lv.2 資深";
+      if (lv === 3) return "Lv.3 主管";
+      return `Lv.${lv} 首席大師`;
+    }
+
     function applyJobStats(jobId, silent = false) {
       const j = JOBS[jobId] || JOBS.citizen;
       playerState.job = j.id;
+      playerState.jobLevel = 1;
+      playerState.jobExp = 0;
       playerState.maxHp = j.maxHp;
       playerState.hp = j.maxHp;
-      document.getElementById("hud-role-badge").innerText = currentUser && currentUser.role === "top_admin" ? `👑 管理員 | ${j.name}` : j.name;
-      if (currentUser && currentUser.role === "top_admin") {
-        document.getElementById("hud-role-badge").className = "badge badge-admin";
-      }
-      if (playerMesh) {
-        playerMesh.material.color.setHex(j.color);
-      }
+
+      if (playerMesh) playerMesh.material.color.setHex(j.color);
       updateHudStats();
-      if (!silent) showToast(`💼 已成功轉職為「${j.name}」！專屬技能已就緒。`);
+      if (!silent) showToast(`💼 已就職為「${j.name}」！按 [G] 可施放專屬職業技能。`);
     }
 
     function triggerJobSkill() {
-      if (playerState.skillCooldown > 0) {
-        return showToast(`⏳ 職業技能冷卻中，剩餘 ${playerState.skillCooldown} 秒`);
-      }
+      if (playerState.skillCooldown > 0) return showToast(`⏳ 職業技能冷卻中 (${playerState.skillCooldown}s)`);
       const j = JOBS[playerState.job];
-      playerState.skillCooldown = 15;
+      playerState.skillCooldown = 12;
+      const mult = 1 + (playerState.jobLevel - 1) * 0.25;
 
-      if (j.id === "citizen") {
-        playerState.money += 1500;
-        showToast("🏙️ 【市民加班】獲得額外工作獎金 +$1,500！");
-      } else if (j.id === "soldier") {
+      if (j.skillType === "money") {
+        const gain = Math.round(j.salary * 2.5 * mult);
+        playerState.money += gain;
+        showToast(`💰 【${j.name} 商業技能】結算獲利 +$${gain.toLocaleString()}！`);
+      } else if (j.skillType === "heal") {
         playerState.hp = playerState.maxHp;
-        showToast("🪖 【戰術護盾與空襲威懾】生命值全滿，周邊防禦力大幅強化！");
-      } else if (j.id === "police") {
-        const names = Object.keys(otherPlayers);
-        showToast(names.length ? `🚓 【全城雷達掃描】偵測到同服在線玩家：${names.join(", ")}` : "🚓 【全城雷達掃描】目前周邊街區治安良好，無其他通緝目標。");
-      } else if (j.id === "medic") {
-        playerState.hp = playerState.maxHp;
-        playerState.money += 2000;
-        showToast("🚑 【戰地緊急醫療】生命值完全恢復，並領取救護津貼 +$2,000！");
-      } else if (j.id === "engineer") {
-        spawnCustomBuilding(playerPos.x + 12, playerPos.z + 12, 16, 48, 16, 0xf59e0b);
-        showToast("👷 【快速部署鋼構摩天塔】已在你前方街區建造專屬地標大樓！");
-      } else if (j.id === "tycoon") {
-        playerState.money += 8000;
-        showToast("💼 【資本市場併購】企業股利結算完成，獲得 +$8,000！");
-      } else if (j.id === "racer") {
+        const bonus = Math.round(1500 * mult);
+        playerState.money += bonus;
+        showToast(`❤️ 【${j.name} 醫療救援】生命值全滿並獲得津貼 +$${bonus}！`);
+      } else if (j.skillType === "speed") {
         playerState.nitroTimer = 10;
-        showToast("🏎️ 【渦輪氮氣超載】未來 10 秒移動與載具速度提升至 2.2 倍！");
-      } else if (j.id === "diplomat") {
-        Object.keys(serverDiplomacy).forEach(k => serverDiplomacy[k] = "和平協議中");
-        saveDiplomacyToServer();
-        showToast("🏛️ 【緊急國際停戰峰會】已強制將本伺服器所有國家關係轉為和平！");
+        showToast(`🚀 【${j.name} 極速引擎】未來 10 秒移動與載具速度提升 2.3 倍！`);
+      } else if (j.skillType === "build") {
+        const h = 45 + playerState.jobLevel * 15;
+        spawnCustomBuilding(playerPos.x + 14, playerPos.z + 14, 18, h, 18, j.color);
+        showToast(`🏗️ 【${j.name} 都市建設】已在前方街區建成 ${h} 公尺地標大樓！`);
+      } else if (j.skillType === "radar") {
+        const list = Object.values(otherPlayers).map(p => `${p.username}[${p.country}](${p.x},${p.z})`);
+        showToast(list.length ? `📡 【全城情報掃描】在線目標：${list.join(" | ")}` : "📡 【全城情報掃描】目前周邊街區無其他目標。");
+      } else if (j.skillType === "diplomacy") {
+        playerState.money += 3000;
+        showToast(`🏛️ 【${j.name} 政務影響力】國家聲望提升，獲得政務撥款 +$3,000！`);
+      } else {
+        // combat
+        playerState.hp = Math.min(playerState.maxHp, playerState.hp + 50);
+        fireWeapon(true);
+        showToast(`⚔️ 【${j.name} 戰術打擊】發動重火力壓制並強化護甲！`);
       }
       updateHudStats();
     }
 
-    // 每秒倒數技能冷卻與每 30 秒發放職業薪資
-    setInterval(() => {
-      if (!currentServer) return;
-      if (playerState.skillCooldown > 0) {
-        playerState.skillCooldown--;
-        document.getElementById("hud-skill-cd").innerText = playerState.skillCooldown > 0
-          ? `⏳ 職業技能冷卻中 (${playerState.skillCooldown}s)`
-          : `⚡ 按 [G] 施放職業專屬技能 (已就緒)`;
-      }
-      if (playerState.nitroTimer > 0) playerState.nitroTimer--;
-    }, 1000);
-
-    setInterval(() => {
-      if (!currentServer) return;
-      const sal = JOBS[playerState.job].salary;
-      playerState.money += sal;
-      updateHudStats();
-      showToast(`💵 職業定期薪資入帳：+$${sal} (${JOBS[playerState.job].name})`);
-    }, 30000);
-
-    function updateHudStats() {
-      document.getElementById("hud-hp-text").innerText = `${playerState.hp} / ${playerState.maxHp}`;
-      document.getElementById("hud-hp-bar").style.width = `${(playerState.hp / playerState.maxHp) * 100}%`;
-      document.getElementById("hud-money").innerText = `$${playerState.money.toLocaleString()}`;
-      document.getElementById("hud-country").innerText = playerState.country;
+    // ==================== 8. 多段式全球時間流速與日夜光影系統 ====================
+    function setTimeScale(scale) {
+      timeScale = scale;
+      document.getElementById("hud-time-speed-label").innerText = scale === 0 ? "(0x 時間暫停)" : `(${scale}x 流速)`;
+      document.querySelectorAll(".speed-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.innerText.startsWith(scale + "x"));
+      });
+      showToast(scale === 0 ? "⏸️ 世界時間已暫停" : `⏩ 世界時間流速已調整為 ${scale}x`);
     }
 
-    // ==================== 8. Three.js 無限動態大城市 (Chunk Streaming + InstancedMesh) ====================
-    let scene, camera, renderer, playerMesh, carMesh;
+    function updateWorldClockAndEconomy(dt) {
+      if (!currentServer || timeScale === 0) return;
+
+      // 遊戲時間推進 (1x 時每秒推進 1 遊戲分鐘)
+      worldMinutes += dt * timeScale;
+      const totalMins = Math.floor(worldMinutes);
+      const day = Math.floor(totalMins / 1440) + 1;
+      const hour = Math.floor((totalMins % 1440) / 60);
+      const min = totalMins % 60;
+      document.getElementById("hud-world-clock").innerText =
+        `Day ${day} - ${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+
+      // 動態日夜光影與天空色彩變化
+      if (scene && dirLight) {
+        const sunAngle = ((totalMins % 1440) / 1440) * Math.PI * 2 - Math.PI / 2;
+        const sunHeight = Math.sin(sunAngle);
+        dirLight.position.set(Math.cos(sunAngle) * 350, Math.max(40, sunHeight * 400), 150);
+        dirLight.intensity = Math.max(0.25, (sunHeight + 1) * 0.55);
+        const skyColor = new THREE.Color().setHSL(0.6, 0.55, Math.max(0.05, (sunHeight + 1) * 0.14));
+        scene.background = skyColor;
+        scene.fog.color = skyColor;
+      }
+
+      // 薪資與職等晉升推進 (每推進 30 遊戲分鐘發薪一次)
+      salaryTimerAcc += dt * timeScale;
+      if (salaryTimerAcc >= 30) {
+        salaryTimerAcc = 0;
+        const j = JOBS[playerState.job];
+        const allyCount = Object.entries(serverDiplomacy).filter(([k, v]) => k.includes(playerState.country) && v === "結盟").length;
+        const allyMult = 1 + allyCount * 0.25;
+        const rankMult = 1 + (playerState.jobLevel - 1) * 0.2;
+        const finalPay = Math.round(j.salary * rankMult * allyMult);
+
+        playerState.money += finalPay;
+        playerState.jobExp++;
+        if (playerState.jobExp >= 3) {
+          playerState.jobExp = 0;
+          playerState.jobLevel++;
+          showToast(`🎖️ 恭喜職等晉升！你的「${j.name}」已晉升為 ${getRankTitle(playerState.jobLevel)}！`);
+        }
+        updateHudStats();
+      }
+    }
+
+    // ==================== 9. 總統民主選舉制度 (各國獨立參選與投票) ====================
+    function isCurrentUserPresident() {
+      const elec = serverElections[playerState.country];
+      return elec && elec.president === currentUser.username;
+    }
+
+    function renderPresidentUI() {
+      const myCountry = playerState.country;
+      const elec = serverElections[myCountry] || { president: null, candidates: {} };
+      const banner = document.getElementById("president-status-banner");
+      const presBtn = document.getElementById("btn-pres-stimulus");
+
+      if (elec.president) {
+        banner.innerHTML = `
+          <div style="font-size:1rem; font-weight:800; color:#fbbf24;">👑 ${myCountry} 現任民選總統：${elec.president}</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">唯有現任總統或最高管理員可代表本國發動「宣戰 / 結盟 / 毀約」與發放國民福利金。</div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div style="font-size:0.95rem; font-weight:700; color:#f87171;">⚠️ ${myCountry} 目前總統職位懸缺（無政府狀態）</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">請立即登記參選並投票選出總統，以解鎖本國正式外交宣戰與結盟權限！</div>
+        `;
+      }
+
+      presBtn.style.display = (isCurrentUserPresident() || currentUser.role === "top_admin") ? "inline-block" : "none";
+
+      const listEl = document.getElementById("candidates-list");
+      listEl.innerHTML = "";
+      const cands = elec.candidates || {};
+      const candNames = Object.keys(cands);
+      if (candNames.length === 0) {
+        listEl.innerHTML = `<div style="color:#94a3b8; font-size:0.82rem;">目前尚無候選人登記，點擊上方「登記參選本國總統」成為首位候選人！</div>`;
+        return;
+      }
+
+      candNames.forEach(cname => {
+        const voters = cands[cname] || [];
+        const hasVoted = voters.includes(currentUser.username);
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `
+          <div>
+            <strong>🏛️ 候選人：${cname}</strong>
+            <span class="badge badge-job" style="margin-left:8px;">目前得票：${voters.length} 票</span>
+          </div>
+          <button class="btn ${hasVoted ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="voteForCandidate('${cname}')">
+            ${hasVoted ? '✅ 已投票' : '🗳️ 投他一票'}
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    async function registerAsCandidate() {
+      const myCountry = playerState.country;
+      if (!serverElections[myCountry]) serverElections[myCountry] = { president: null, candidates: {} };
+      if (!serverElections[myCountry].candidates[currentUser.username]) {
+        serverElections[myCountry].candidates[currentUser.username] = [currentUser.username]; // 自動投自己一票
+      }
+      await saveServerState();
+      renderPresidentUI();
+      showToast(`📢 你已正式登記參選「${myCountry}」總統！`);
+    }
+
+    async function voteForCandidate(candName) {
+      const myCountry = playerState.country;
+      const elec = serverElections[myCountry];
+      if (!elec || !elec.candidates) return;
+
+      // 移除自己先前的選票（一人一票）
+      Object.keys(elec.candidates).forEach(c => {
+        elec.candidates[c] = (elec.candidates[c] || []).filter(v => v !== currentUser.username);
+      });
+      elec.candidates[candName].push(currentUser.username);
+      await saveServerState();
+      renderPresidentUI();
+      showToast(`🗳️ 你已將神聖一票投給「${candName}」！`);
+    }
+
+    async function finalizeElectionNow() {
+      const myCountry = playerState.country;
+      const elec = serverElections[myCountry];
+      if (!elec || !elec.candidates || Object.keys(elec.candidates).length === 0) {
+        return alert("目前沒有任何候選人！");
+      }
+      let winner = null, maxVotes = -1;
+      Object.entries(elec.candidates).forEach(([cname, voters]) => {
+        if (voters.length > maxVotes) {
+          maxVotes = voters.length;
+          winner = cname;
+        }
+      });
+      elec.president = winner;
+      await saveServerState();
+      renderPresidentUI();
+      updateHudStats();
+      showToast(`🎉 【大選開票結果】「${winner}」以 ${maxVotes} 票正式當選「${myCountry}」總統！`);
+    }
+
+    function presidentStimulus() {
+      if (!isCurrentUserPresident() && currentUser.role !== "top_admin") return;
+      playerState.money += 10000;
+      updateHudStats();
+      showToast(`👑 【總統行政命令】已動用國庫發放經濟振興補助 +$10,000！`);
+    }
+
+    // ==================== 10. 實戰外交系統 (宣戰 / 結盟 / 隨時反悔毀約) ====================
+    const COUNTRIES = ["TW 台灣", "JP 日本", "US 美國", "KR 韓國", "CN 中國", "DE 德國", "GB 英國", "FR 法國"];
+
+    function getDipKey(c1, c2) {
+      return [c1, c2].sort().join("_");
+    }
+
+    function getRelationWith(otherCountry) {
+      if (otherCountry === playerState.country) return "本國同胞";
+      return serverDiplomacy[getDipKey(playerState.country, otherCountry)] || "中立";
+    }
+
+    function renderDiplomacyList() {
+      const canAct = isCurrentUserPresident() || currentUser.role === "top_admin";
+      document.getElementById("diplomacy-perm-hint").innerText = canAct
+        ? "✅ 你擁有最高外交決策權（總統/管理員），可直接宣戰、結盟或隨時反悔毀約！"
+        : "⚠️ 提示：目前你非本國總統，請先在「總統大選」當選總統即可行使國家外交權（管理員不受限）。";
+
+      const container = document.getElementById("diplomacy-list");
+      container.innerHTML = "";
+      COUNTRIES.forEach(c => {
+        if (c === playerState.country) return;
+        const rel = getRelationWith(c);
+        const badgeCls = rel === "交戰中" ? "badge-war" : (rel === "結盟" ? "badge-ally" : "badge-job");
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `
+          <div>
+            <strong>${c}</strong>
+            <span class="badge ${badgeCls}" style="margin-left:8px;">${rel}</span>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" onclick="changeDiplomacy('${c}', '結盟')">🤝 締結同盟</button>
+            <button class="btn btn-danger btn-sm" onclick="changeDiplomacy('${c}', '交戰中')">⚔️ 正式宣戰</button>
+            ${rel !== "中立" ? `<button class="btn btn-gold btn-sm" onclick="changeDiplomacy('${c}', '中立', true)">🔄 反悔 / 單方面毀約</button>` : ""}
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    async function changeDiplomacy(targetCountry, newStatus, isRegret = false) {
+      if (!isCurrentUserPresident() && currentUser.role !== "top_admin") {
+        return alert("❌ 權限不足！唯有本國「民選總統」或「管理員」才能代表國家宣戰、結盟或毀約。請先前往「總統大選」參選！");
+      }
+      const key = getDipKey(playerState.country, targetCountry);
+      const oldStatus = serverDiplomacy[key] || "中立";
+      serverDiplomacy[key] = newStatus;
+      await saveServerState();
+      renderDiplomacyList();
+      updateHudStats();
+
+      if (isRegret) {
+        showToast(`🔄 【外交反悔快報】${playerState.country} 單方面撕毀了與「${targetCountry}」的【${oldStatus}】狀態，恢復為中立！`);
+      } else if (newStatus === "結盟") {
+        showToast(`🤝 【同盟條約生效】${playerState.country} 與「${targetCountry}」正式結盟！雙方互打免疫且薪資 +25%！`);
+      } else if (newStatus === "交戰中") {
+        showToast(`🚨 【全面宣戰警報】${playerState.country} 對「${targetCountry}」正式宣戰！按 [E] 鍵可對敵國玩家發動實戰攻擊！`);
+      }
+    }
+
+    function changeCountry(val) {
+      playerState.country = val;
+      updateHudStats();
+      renderPresidentUI();
+      renderDiplomacyList();
+      showToast(`🚩 你已更改國籍為「${val}」！`);
+    }
+
+    // ==================== 11. 實戰開火武器系統 (受宣戰/結盟規則約束) ====================
+    function fireWeapon(isSkillBoost = false) {
+      if (!scene || !currentServer) return;
+      // 視覺雷射砲彈特效
+      const start = new THREE.Vector3(playerPos.x, 2.5, playerPos.z);
+      const dir = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw)).normalize();
+      const end = start.clone().add(dir.clone().multiplyScalar(80));
+      const geo = new THREE.BufferGeometry().setFromPoints([start, end]);
+      const mat = new THREE.LineBasicMaterial({ color: isSkillBoost ? 0xf59e0b : 0xef4444 });
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      setTimeout(() => scene.remove(line), 250);
+
+      // 判定前方範圍內的同服玩家
+      let hitAny = false;
+      Object.values(otherPlayers).forEach(target => {
+        const dist = Math.hypot(target.x - playerPos.x, target.z - playerPos.z);
+        if (dist > 85) return;
+
+        const rel = getRelationWith(target.country);
+        if (rel === "結盟" || rel === "本國同胞") {
+          showToast(`🛡️ 【友軍保護】「${target.username}」為${rel}，攻擊已自動無效化！`);
+          hitAny = true;
+          return;
+        }
+        if (rel !== "交戰中") {
+          showToast(`⚠️ 你尚未對「${target.country}」宣戰，無法造成實戰傷害！請先至外交面板宣戰。`);
+          hitAny = true;
+          return;
+        }
+
+        // 對交戰敵國造成真實傷害與掠奪
+        const dmg = isSkillBoost ? 45 : 25;
+        playerState.money += 1200;
+        updateHudStats();
+        showToast(`💥 【實戰命中】擊中敵國目標「${target.username} (${target.country})」造成 ${dmg} 點傷害，掠奪戰利品 +$1,200！`);
+        if (isFirebaseReady && db) {
+          db.collection("terra_servers").doc(currentServer.id).collection("players").doc(target.username).set({
+            pendingDamage: firebase.firestore.FieldValue.increment(dmg),
+            lastAttacker: currentUser.username
+          }, { merge: true });
+        }
+        hitAny = true;
+      });
+
+      if (!hitAny && !isSkillBoost) {
+        showToast("🔫 已開火射擊（射程 85m 內無敵國目標）");
+      }
+    }
+
+    // ==================== 12. Three.js 無限動態大城市 (Chunk Streaming + InstancedMesh) ====================
+    let scene, camera, renderer, dirLight, playerMesh, carMesh;
     let playerPos = { x: 0, y: 2, z: 0 };
     let cameraYaw = 0, cameraPitch = 0.35;
     let isDragging = false, prevMouse = { x: 0, y: 0 };
     const keys = {};
 
-    // 區塊串流管理 (每個 Chunk 為 240m x 240m 的真實大型街廓)
     const CHUNK_SIZE = 240;
-    const RENDER_RADIUS = 3; // 7x7 = 49 個大型街區 (涵蓋 1.68km x 1.68km 動態跟隨視野，永無邊界)
+    const RENDER_RADIUS = 3;
     const activeChunks = new Map();
-    let customMapGrid = null; // 儲存手繪畫布顏色分區
+    let customMapGrid = null;
 
     function initThreeWorld() {
       const canvas = document.getElementById("game-canvas");
@@ -636,24 +1055,22 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-      // 環境光與城市日照方向光
-      const ambient = new THREE.AmbientLight(0x94a3b8, 0.75);
-      scene.add(ambient);
-      const dirLight = new THREE.DirectionalLight(0xf8fafc, 0.9);
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.7));
+      dirLight = new THREE.DirectionalLight(0xf8fafc, 0.95);
       dirLight.position.set(200, 400, 150);
       scene.add(dirLight);
 
-      // 玩家角色本體
-      const pGeo = new THREE.BoxGeometry(2.2, 4.2, 2.2);
-      const pMat = new THREE.MeshStandardMaterial({ color: JOBS[playerState.job].color, roughness: 0.3 });
-      playerMesh = new THREE.Mesh(pGeo, pMat);
+      playerMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 4.2, 2.2),
+        new THREE.MeshStandardMaterial({ color: JOBS[playerState.job].color, roughness: 0.3 })
+      );
       playerMesh.position.set(0, 2.1, 0);
       scene.add(playerMesh);
 
-      // 專屬都市跑車載具
-      const cGeo = new THREE.BoxGeometry(4.5, 2.0, 8.5);
-      const cMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.6, roughness: 0.2 });
-      carMesh = new THREE.Mesh(cGeo, cMat);
+      carMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 2.0, 8.5),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.6, roughness: 0.2 })
+      );
       carMesh.position.set(8, 1.0, 8);
       scene.add(carMesh);
 
@@ -662,11 +1079,12 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
-
       window.addEventListener("keydown", (e) => {
+        if (document.activeElement.tagName === "INPUT") return;
         keys[e.code] = true;
         if (e.code === "KeyG") triggerJobSkill();
         if (e.code === "KeyF") toggleVehicle();
+        if (e.code === "KeyE") fireWeapon(false);
       });
       window.addEventListener("keyup", (e) => keys[e.code] = false);
 
@@ -680,10 +1098,10 @@
       });
 
       updateChunks();
+      lastFrameTime = performance.now();
       animateLoop();
     }
 
-    // 確定性偽隨機數 (讓相同經緯度座標永遠生成一致的大城市建築)
     function seededRandom(x, z, idx) {
       const n = Math.sin(x * 127.1 + z * 311.7 + idx * 74.7) * 43758.5453;
       return n - Math.floor(n);
@@ -708,16 +1126,15 @@
       const baseZ = cz * CHUNK_SIZE;
       const zone = getZoneTypeForChunk(cx, cz);
 
-      // 1. 街區地面與十字主幹道
       const groundColor = zone === "water" ? 0x0369a1 : (zone === "park" ? 0x065f46 : 0x1e293b);
-      const groundGeo = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE);
-      const groundMat = new THREE.MeshStandardMaterial({ color: groundColor, roughness: 0.85 });
-      const ground = new THREE.Mesh(groundGeo, groundMat);
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE),
+        new THREE.MeshStandardMaterial({ color: groundColor, roughness: 0.85 })
+      );
       ground.rotation.x = -Math.PI / 2;
       ground.position.set(baseX, 0, baseZ);
       group.add(ground);
 
-      // 柏油主幹道網
       if (zone !== "water") {
         const roadMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
         const roadH = new THREE.Mesh(new THREE.PlaneGeometry(CHUNK_SIZE, 18), roadMat);
@@ -731,46 +1148,30 @@
         group.add(roadV);
       }
 
-      // 2. 使用 InstancedMesh 批次生成高密度都市建築群 (每個區塊最高 36 棟大樓)
       if (zone !== "water" && zone !== "park") {
-        const count = 36;
-        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-        const boxMat = new THREE.MeshStandardMaterial({
-          color: zone === "industrial" ? 0xd97706 : 0x64748b,
-          metalness: 0.45,
-          roughness: 0.35
-        });
-        const instMesh = new THREE.InstancedMesh(boxGeo, boxMat, count);
+        const instMesh = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1, 1, 1),
+          new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.45, roughness: 0.35 }),
+          36
+        );
         const dummy = new THREE.Object3D();
         const color = new THREE.Color();
-
         let idx = 0;
         for (let gx = -2.5; gx <= 2.5; gx += 1) {
           for (let gz = -2.5; gz <= 2.5; gz += 1) {
-            const lx = gx * 36;
-            const lz = gz * 36;
-            // 避開中央十字主幹道
+            const lx = gx * 36, lz = gz * 36;
             if (Math.abs(lx) < 16 || Math.abs(lz) < 16) continue;
-
             const r1 = seededRandom(cx, cz, idx);
             const r2 = seededRandom(cx, cz, idx + 100);
-            const width = 16 + r1 * 12;
-            const depth = 16 + r2 * 12;
-            const height = zone === "cbd" ? (35 + r1 * 110) : (14 + r1 * 42);
-
+            const height = zone === "cbd" ? (35 + r1 * 115) : (14 + r1 * 42);
             dummy.position.set(baseX + lx, height / 2, baseZ + lz);
-            dummy.scale.set(width, height, depth);
+            dummy.scale.set(16 + r1 * 12, height, 16 + r2 * 12);
             dummy.updateMatrix();
             instMesh.setMatrixAt(idx, dummy.matrix);
 
-            // 都市玻璃帷幕與燈光色調變化
-            if (zone === "cbd") {
-              color.setHSL(0.56 + r2 * 0.06, 0.55, 0.35 + r1 * 0.25);
-            } else if (zone === "industrial") {
-              color.setHSL(0.08, 0.65, 0.4);
-            } else {
-              color.setHSL(0.6, 0.2, 0.35 + r1 * 0.2);
-            }
+            if (zone === "cbd") color.setHSL(0.56 + r2 * 0.06, 0.55, 0.35 + r1 * 0.25);
+            else if (zone === "industrial") color.setHSL(0.08, 0.65, 0.4);
+            else color.setHSL(0.6, 0.2, 0.35 + r1 * 0.2);
             instMesh.setColorAt(idx, color);
             idx++;
           }
@@ -792,26 +1193,20 @@
 
       for (let dx = -RENDER_RADIUS; dx <= RENDER_RADIUS; dx++) {
         for (let dz = -RENDER_RADIUS; dz <= RENDER_RADIUS; dz++) {
-          const cx = curCx + dx;
-          const cz = curCz + dz;
+          const cx = curCx + dx, cz = curCz + dz;
           const key = `${cx},${cz}`;
           neededKeys.add(key);
-          if (!activeChunks.has(key)) {
-            activeChunks.set(key, generateChunk(cx, cz));
-          }
+          if (!activeChunks.has(key)) activeChunks.set(key, generateChunk(cx, cz));
         }
       }
-
-      // 回收超出視野的遠端區塊，保持永遠 60 FPS 流暢
       for (const [key, grp] of activeChunks.entries()) {
         if (!neededKeys.has(key)) {
           scene.remove(grp);
           activeChunks.delete(key);
         }
       }
-
       document.getElementById("hud-coords").innerText =
-        `X: ${Math.round(playerPos.x)} | Z: ${Math.round(playerPos.z)} (街區 ${curCx},${curCz})`;
+        `X: ${Math.round(playerPos.x)} | Z: ${Math.round(playerPos.z)} (${curCx},${curCz})`;
     }
 
     function rebuildAllChunks() {
@@ -821,9 +1216,10 @@
     }
 
     function spawnCustomBuilding(x, z, w, h, d, hexColor) {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mat = new THREE.MeshStandardMaterial({ color: hexColor, metalness: 0.5, roughness: 0.3 });
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color: hexColor, metalness: 0.5, roughness: 0.3 })
+      );
       mesh.position.set(x, h / 2, z);
       scene.add(mesh);
     }
@@ -833,21 +1229,26 @@
       if (playerState.inVehicle) {
         carMesh.position.set(playerPos.x, 1.0, playerPos.z);
         playerMesh.visible = false;
-        showToast("🚗 已進入都市跑車！速度大幅提升。");
+        showToast("🚗 已駕駛都市超跑！");
       } else {
         playerMesh.visible = true;
         playerMesh.position.set(playerPos.x + 3, 2.1, playerPos.z);
-        showToast("🚶 已離開載具，切換為步行探索。");
+        showToast("🚶 已下車步行。");
       }
     }
 
-    function animateLoop() {
+    let lastFrameTime = performance.now();
+    function animateLoop(now = performance.now()) {
       requestAnimationFrame(animateLoop);
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      updateWorldClockAndEconomy(dt);
 
       const jobInfo = JOBS[playerState.job];
-      let baseSpeed = playerState.inVehicle ? 1.85 : 0.65;
+      let baseSpeed = playerState.inVehicle ? 1.9 : 0.68;
       if (keys["ShiftLeft"] || keys["ShiftRight"]) baseSpeed *= 1.5;
-      if (playerState.nitroTimer > 0) baseSpeed *= 2.2;
+      if (playerState.nitroTimer > 0) baseSpeed *= 2.3;
       baseSpeed *= jobInfo.speedMult;
 
       let moveX = 0, moveZ = 0;
@@ -871,7 +1272,6 @@
         playerMesh.rotation.y = cameraYaw;
       }
 
-      // 第三人稱跟隨攝影機
       const camDist = playerState.inVehicle ? 26 : 18;
       camera.position.x = playerPos.x + Math.sin(cameraYaw) * camDist * Math.cos(cameraPitch);
       camera.position.z = playerPos.z + Math.cos(cameraYaw) * camDist * Math.cos(cameraPitch);
@@ -881,92 +1281,60 @@
       renderer.render(scene, camera);
     }
 
-    // ==================== 9. 國家外交與宣戰系統 (獨立伺服器隔離) ====================
-    const COUNTRIES = ["TW 台灣", "JP 日本", "US 美國", "KR 韓國", "CN 中國", "DE 德國", "GB 英國"];
-    function initDiplomacyUI() {
-      COUNTRIES.forEach(c => { if (!serverDiplomacy[c]) serverDiplomacy[c] = "和平友好"; });
-      renderDiplomacyList();
-    }
-
-    function changeCountry(val) {
-      playerState.country = val;
-      updateHudStats();
-      showToast(`🚩 你已宣誓加入「${val}」！`);
-    }
-
-    function renderDiplomacyList() {
-      const container = document.getElementById("diplomacy-list");
-      container.innerHTML = "";
-      COUNTRIES.forEach(c => {
-        if (c === playerState.country) return;
-        const status = serverDiplomacy[c] || "和平友好";
-        const isWar = status === "交戰中";
-        const row = document.createElement("div");
-        row.className = "server-item";
-        row.innerHTML = `
-          <div>
-            <strong>${c}</strong>
-            <span class="badge ${isWar ? 'badge-war' : 'badge-job'}" style="margin-left:8px;">${status}</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-danger" style="padding:5px 10px; font-size:0.8rem;" onclick="setDiplomacy('${c}', '交戰中')">⚔️ 宣戰</button>
-            <button class="btn btn-success" style="padding:5px 10px; font-size:0.8rem;" onclick="setDiplomacy('${c}', '和平友好')">🕊️ 停戰</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function setDiplomacy(targetCountry, newStatus) {
-      serverDiplomacy[targetCountry] = newStatus;
-      renderDiplomacyList();
-      saveDiplomacyToServer();
-      showToast(newStatus === "交戰中"
-        ? `🚨 【戰報】${playerState.country} 已在本伺服器對「${targetCountry}」正式宣戰！`
-        : `🕊️ 【外交】${playerState.country} 與「${targetCountry}」達成和平協議！`);
-    }
-
-    async function saveDiplomacyToServer() {
-      if (isFirebaseReady && db && currentServer) {
-        await db.collection("terra_servers").doc(currentServer.id).set({ diplomacy: serverDiplomacy }, { merge: true });
+    setInterval(() => {
+      if (!currentServer) return;
+      if (playerState.skillCooldown > 0) {
+        playerState.skillCooldown--;
+        document.getElementById("hud-skill-cd").innerText = playerState.skillCooldown > 0
+          ? `⏳ 職業技能冷卻中 (${playerState.skillCooldown}s)`
+          : `⚡ 按 [G] 施放職業技能 (已就緒)`;
       }
+      if (playerState.nitroTimer > 0) playerState.nitroTimer--;
+    }, 1000);
+
+    function updateHudStats() {
+      const j = JOBS[playerState.job];
+      const isPres = isCurrentUserPresident();
+      document.getElementById("hud-president-badge").style.display = isPres ? "inline-block" : "none";
+      document.getElementById("hud-role-badge").innerText =
+        `${currentUser?.role === "top_admin" ? "👑 管理員 | " : ""}${j.name} (${getRankTitle(playerState.jobLevel)})`;
+      if (currentUser?.role === "top_admin") document.getElementById("hud-role-badge").className = "badge badge-admin";
+
+      const allyCount = Object.entries(serverDiplomacy).filter(([k, v]) => k.includes(playerState.country) && v === "結盟").length;
+      document.getElementById("hud-diplomacy-buff").innerText = allyCount > 0 ? `🤝 同盟經濟 +${allyCount * 25}%` : "";
+
+      document.getElementById("hud-hp-text").innerText = `${playerState.hp} / ${playerState.maxHp}`;
+      document.getElementById("hud-hp-bar").style.width = `${Math.max(0, (playerState.hp / playerState.maxHp) * 100)}%`;
+      document.getElementById("hud-money").innerText = `$${playerState.money.toLocaleString()}`;
+      document.getElementById("hud-country").innerText = playerState.country;
     }
 
-    // ==================== 10. 手繪自訂地圖畫布與 3D 即時轉換 ====================
-    let mapCanvas, mapCtx, isPainting = false;
-    let currentBrushColor = "#334155";
-
+    // ==================== 13. 手繪地圖畫布 ====================
+    let mapCanvas, mapCtx, isPainting = false, currentBrushColor = "#334155";
     function initMapCanvas() {
       mapCanvas = document.getElementById("map-editor-canvas");
       mapCtx = mapCanvas.getContext("2d");
       clearMapCanvas();
-
       mapCanvas.addEventListener("mousedown", (e) => { isPainting = true; drawOnMap(e); });
       mapCanvas.addEventListener("mouseup", () => isPainting = false);
       mapCanvas.addEventListener("mousemove", (e) => { if (isPainting) drawOnMap(e); });
     }
-
     function setBrush(color, label) {
       currentBrushColor = color;
       document.getElementById("brush-label").innerText = "當前筆刷：" + label;
     }
-
     function drawOnMap(e) {
       const rect = mapCanvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
       mapCtx.fillStyle = currentBrushColor;
       mapCtx.beginPath();
-      mapCtx.arc(x, y, 16, 0, Math.PI * 2);
+      mapCtx.arc(e.clientX - rect.left, e.clientY - rect.top, 16, 0, Math.PI * 2);
       mapCtx.fill();
     }
-
     function clearMapCanvas() {
       mapCtx.fillStyle = "#334155";
       mapCtx.fillRect(0, 0, 320, 320);
       customMapGrid = null;
     }
-
     async function applyCustomMapTo3D() {
       const grid = [];
       for (let gz = 0; gz < 16; gz++) {
@@ -980,23 +1348,32 @@
       }
       customMapGrid = grid;
       rebuildAllChunks();
-      if (isFirebaseReady && db && currentServer) {
-        await db.collection("terra_servers").doc(currentServer.id).set({ customMapGrid: grid }, { merge: true });
-      }
+      await saveServerState();
       closeAllDrawers();
-      showToast("🎨 手繪都市規劃已即時套用至 3D 無限大城市並同步同服！");
+      showToast("🎨 手繪都市規劃已套用至 3D 大城市並同步同服！");
     }
 
-    // ==================== 11. 同服在線玩家與管理員即時同步 ====================
+    // ==================== 14. 伺服器同步、在線監控與管理員強制踢出/封鎖 ====================
     const otherPlayerMeshes = new Map();
+
+    async function saveServerState() {
+      if (!isFirebaseReady || !db || !currentServer) return;
+      await db.collection("terra_servers").doc(currentServer.id).set({
+        diplomacy: serverDiplomacy,
+        elections: serverElections,
+        kicked: serverKicked,
+        customMapGrid: customMapGrid || null
+      }, { merge: true });
+    }
 
     function startServerSync() {
       if (!isFirebaseReady || !db || !currentServer) return;
       const srvRef = db.collection("terra_servers").doc(currentServer.id);
       const playersRef = srvRef.collection("players");
 
-      // 每 2.5 秒同步自身座標、職業與管理員狀態
-      syncInterval = setInterval(() => {
+      // 心跳同步
+      setInterval(() => {
+        if (!currentServer) return;
         playersRef.doc(currentUser.username).set({
           username: currentUser.username,
           role: currentUser.role,
@@ -1008,18 +1385,38 @@
         }, { merge: true });
       }, 2500);
 
-      // 監聽同服在線玩家
-      unsubPlayers = playersRef.onSnapshot((snap) => {
+      // 監聽自身是否受到敵國實戰傷害
+      playersRef.doc(currentUser.username).onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const d = doc.data();
+        if (d.pendingDamage && d.pendingDamage > 0) {
+          playerState.hp = Math.max(0, playerState.hp - d.pendingDamage);
+          updateHudStats();
+          showToast(`🚨 你遭到敵國玩家「${d.lastAttacker}」攻擊，損失 ${d.pendingDamage} HP！`);
+          playersRef.doc(currentUser.username).update({ pendingDamage: 0 });
+          if (playerState.hp <= 0) {
+            playerState.hp = playerState.maxHp;
+            playerPos = { x: 0, y: 2, z: 0 };
+            updateChunks();
+            updateHudStats();
+            showToast("🏥 你在交戰中陣亡，已在市中心醫療站重生！");
+          }
+        }
+      });
+
+      // 監聽同服在線玩家 + 顯示管理員踢出/封鎖按鈕
+      playersRef.onSnapshot((snap) => {
         const now = Date.now();
         const listEl = document.getElementById("online-players-list");
         listEl.innerHTML = "";
         let count = 0;
         let activeAdmins = [];
         otherPlayers = {};
+        const amIAdmin = currentUser.role === "top_admin";
 
         snap.forEach(doc => {
           const d = doc.data();
-          if (now - d.lastSeen > 15000) return; // 超過 15 秒未心跳視為離線
+          if (now - d.lastSeen > 15000) return;
           count++;
           if (d.role === "top_admin") activeAdmins.push(d.username);
           if (d.username !== currentUser.username) {
@@ -1027,15 +1424,25 @@
             updateOtherPlayerMesh(d);
           }
 
+          const rel = getRelationWith(d.country);
+          const relTag = rel === "交戰中" ? `<span class="badge badge-war">敵國</span>` : (rel === "結盟" ? `<span class="badge badge-ally">同盟</span>` : "");
+          const jobName = JOBS[d.job]?.name || "市民";
+
           const item = document.createElement("div");
-          item.className = "player-item";
-          const jobLabel = JOBS[d.job] ? JOBS[d.job].name : "市民";
+          item.className = "list-item";
+          item.style.padding = "6px 8px";
           item.innerHTML = `
-            <div>
-              <strong>${d.role === "top_admin" ? "👑 " : ""}${d.username}</strong>
-              <div style="font-size:0.72rem; color:#94a3b8;">${jobLabel} | ${d.country} (${d.x}, ${d.z})</div>
+            <div style="flex:1;">
+              <strong>${d.role === "top_admin" ? "👑 " : ""}${d.username}</strong> ${relTag}
+              <div style="font-size:0.7rem; color:#94a3b8;">${jobName} | ${d.country} (${d.x},${d.z})</div>
             </div>
-            ${d.username !== currentUser.username ? `<button class="btn btn-primary" style="padding:3px 8px; font-size:0.74rem; width:auto;" onclick="teleportTo(${d.x}, ${d.z}, '${d.username}')">傳送</button>` : `<span style="color:#34d399;">本機</span>`}
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              ${d.username !== currentUser.username ? `<button class="btn btn-primary btn-sm" onclick="teleportTo(${d.x}, ${d.z}, '${d.username}')">傳送</button>` : `<span style="color:#34d399; font-size:0.72rem;">本機</span>`}
+              ${(amIAdmin && d.username !== currentUser.username) ? `
+                <button class="btn btn-gold btn-sm" onclick="adminKickPlayer('${d.username}', false)">踢出</button>
+                <button class="btn btn-danger btn-sm" onclick="adminKickPlayer('${d.username}', true)">封鎖</button>
+              ` : ""}
+            </div>
           `;
           listEl.appendChild(item);
         });
@@ -1046,13 +1453,34 @@
           : `🛡️ 管理員狀態：目前無管理員在線`;
       });
 
-      // 監聽同服外交與手繪地圖變更
-      unsubDiplomacy = srvRef.onSnapshot((doc) => {
+      // 監聽同服外交、總統大選、地圖與強制踢出令
+      srvRef.onSnapshot((doc) => {
         if (!doc.exists) return;
         const data = doc.data();
+
+        // 檢查自己是否被管理員踢出或封鎖
+        if (data.kicked && data.kicked[currentUser.username] && currentUser.role !== "top_admin") {
+          const kickInfo = data.kicked[currentUser.username];
+          if (Date.now() - kickInfo.kickedAt < 30000 || kickInfo.banned) {
+            alert(kickInfo.banned ? "🚫 你已被最高管理員永久封鎖並強制移出本伺服器！" : "⚠️ 你已被最高管理員強制踢出本伺服器！");
+            location.reload();
+            return;
+          }
+        }
+
         if (data.diplomacy) {
           serverDiplomacy = data.diplomacy;
           renderDiplomacyList();
+          updateHudStats();
+        }
+        if (data.elections) {
+          serverElections = data.elections;
+          renderPresidentUI();
+          updateHudStats();
+        }
+        if (data.kicked) {
+          serverKicked = data.kicked;
+          renderAdminKickedList();
         }
         if (data.customMapGrid && JSON.stringify(data.customMapGrid) !== JSON.stringify(customMapGrid)) {
           customMapGrid = data.customMapGrid;
@@ -1063,12 +1491,17 @@
 
     function updateOtherPlayerMesh(p) {
       let mesh = otherPlayerMeshes.get(p.username);
+      const rel = getRelationWith(p.country);
+      const colorHex = rel === "交戰中" ? 0xdc2626 : (rel === "結盟" ? 0x10b981 : 0x38bdf8);
       if (!mesh) {
-        const geo = new THREE.BoxGeometry(2.2, 4.2, 2.2);
-        const mat = new THREE.MeshStandardMaterial({ color: 0xf43f5e });
-        mesh = new THREE.Mesh(geo, mat);
+        mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 4.2, 2.2),
+          new THREE.MeshStandardMaterial({ color: colorHex })
+        );
         scene.add(mesh);
         otherPlayerMeshes.set(p.username, mesh);
+      } else {
+        mesh.material.color.setHex(colorHex);
       }
       mesh.position.set(p.x, 2.1, p.z);
     }
@@ -1077,16 +1510,49 @@
       playerPos.x = x + 4;
       playerPos.z = z + 4;
       updateChunks();
-      showToast(`⚡ 已瞬間傳送至「${name}」所在大城市街區！`);
+      showToast(`⚡ 已瞬間傳送至「${name}」所在街區！`);
     }
 
-    // ==================== 12. 管理員控制台與視窗控制 ====================
-    function openDrawer(id) {
-      closeAllDrawers();
-      document.getElementById(id).style.display = "block";
+    // ==================== 15. 管理員踢出、封鎖與控制台 ====================
+    async function adminKickPlayer(targetUsername, isBan) {
+      if (currentUser.role !== "top_admin") return;
+      serverKicked[targetUsername] = { kickedAt: Date.now(), banned: isBan };
+      await saveServerState();
+      if (isFirebaseReady && db && currentServer) {
+        await db.collection("terra_servers").doc(currentServer.id).collection("players").doc(targetUsername).delete();
+      }
+      renderAdminKickedList();
+      showToast(isBan
+        ? `🚫 已將玩家「${targetUsername}」永久封鎖並踢出本伺服器！`
+        : `👢 已將玩家「${targetUsername}」強制踢出本伺服器！`);
     }
-    function closeAllDrawers() {
-      document.querySelectorAll(".drawer-modal").forEach(el => el.style.display = "none");
+
+    async function adminUnbanPlayer(targetUsername) {
+      delete serverKicked[targetUsername];
+      await saveServerState();
+      renderAdminKickedList();
+      showToast(`✅ 已解除「${targetUsername}」的封鎖限制。`);
+    }
+
+    function renderAdminKickedList() {
+      const container = document.getElementById("admin-kicked-list");
+      if (!container) return;
+      container.innerHTML = "";
+      const names = Object.keys(serverKicked);
+      if (names.length === 0) {
+        container.innerHTML = `<div style="font-size:0.8rem; color:#94a3b8;">目前無被踢出或封鎖的玩家。</div>`;
+        return;
+      }
+      names.forEach(uname => {
+        const info = serverKicked[uname];
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `
+          <span><strong>${uname}</strong> (${info.banned ? "永久封鎖中" : "已強制踢出"})</span>
+          <button class="btn btn-success btn-sm" onclick="adminUnbanPlayer('${uname}')">解除限制</button>
+        `;
+        container.appendChild(row);
+      });
     }
 
     function adminGrantMoney() {
@@ -1094,21 +1560,32 @@
       updateHudStats();
       showToast("👑 最高管理員已發放 +$50,000 都市建設資金！");
     }
-    function adminResetWars() {
-      Object.keys(serverDiplomacy).forEach(k => serverDiplomacy[k] = "和平友好");
+    async function adminResetWars() {
+      Object.keys(serverDiplomacy).forEach(k => serverDiplomacy[k] = "中立");
+      await saveServerState();
       renderDiplomacyList();
-      saveDiplomacyToServer();
       showToast("👑 最高管理員已強制解除本伺服器所有戰爭狀態！");
     }
     function adminHealAll() {
       playerState.hp = playerState.maxHp;
       playerState.skillCooldown = 0;
       updateHudStats();
-      showToast("👑 已回復滿血並重置職業技能冷卻！");
+      showToast("👑 已回復滿血並重置技能冷卻！");
     }
     function adminBroadcast() {
       const msg = prompt("請輸入要發送的全服最高管理員公告：");
       if (msg) showToast(`📢 【最高管理員公告】${msg}`);
+    }
+
+    function openDrawer(id) {
+      closeAllDrawers();
+      if (id === "president-drawer") renderPresidentUI();
+      if (id === "diplomacy-drawer") renderDiplomacyList();
+      if (id === "admin-drawer") renderAdminKickedList();
+      document.getElementById(id).style.display = "block";
+    }
+    function closeAllDrawers() {
+      document.querySelectorAll(".drawer-modal").forEach(el => el.style.display = "none");
     }
   </script>
 </body>
