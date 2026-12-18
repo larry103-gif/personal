@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的影片播放器</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      font-family: "Microsoft JhengHei", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 15px;
+      margin: 0;
+    }
+    h2 {
+      margin-bottom: 16px;
+    }
+    .player-container {
+      width: 100%;
+      max-width: 800px;
+      aspect-ratio: 16 / 9;
+      background-color: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    }
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .playlist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      max-width: 800px;
+      justify-content: center;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      background-color: #333;
+      color: #fff;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background-color: #555;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button.active {
+      background-color: #e50914;
+    }
+  </style>
+</head>
+<body>
+
+  <h2 id="video-title">Last Christmas</h2>
+
+  <div class="player-container">
+    <!-- 本機 MP4 播放器 -->
+    <video id="localVideo" controls>
+      <source src="Last Christmas.mp4" type="video/mp4">
+      您的瀏覽器不支援 HTML5 影片播放。
+    </video>
+
+    <!-- YouTube 播放器（預設隱藏） -->
+    <iframe id="ytPlayer" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display: none;"></iframe>
+  </div>
+
+  <!-- 影片選擇按鈕區 -->
+  <div class="playlist" id="playlist">
+    <button class="active" onclick="playVideo('local', 'Last Christmas.mp4', 'Last Christmas', this)">
+      Last Christmas
+    </button>
+    <button onclick="playVideo('youtube', 'EgPUQ0rH1RQ', '印度帥哥', this)">
+      印度帥哥
+    </button>
+    <button onclick="playVideo('youtube', 'WQ1emBg_WOg', '轉圈圈', this)">
+      轉圈圈
+    </button>
+  </div>
+
+  <script>
+    function playVideo(type, source, title, btnElement) {
+      const localVideo = document.getElementById('localVideo');
+      const ytPlayer = document.getElementById('ytPlayer');
+      const titleElement = document.getElementById('video-title');
+
+      titleElement.textContent = title;
+
+      if (type === 'local') {
+        // 停止並隱藏 YouTube
+        ytPlayer.src = '';
+        ytPlayer.style.display = 'none';
+
+        // 顯示並播放本機影片
+        localVideo.style.display = 'block';
+        localVideo.src = source;
+        localVideo.play();
+      } else if (type === 'youtube') {
+        // 暫停並隱藏本機影片
+        localVideo.pause();
+        localVideo.style.display = 'none';
+
+        // 顯示並播放 YouTube 嵌入影片
+        ytPlayer.style.display = 'block';
+        ytPlayer.src = `https://www.youtube.com/embed/${source}?autoplay=1`;
+      }
+
+      // 更新按鈕的選中狀態
+      const buttons = document.querySelectorAll('#playlist button');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+    }
+  </script>
+
+</body>
+</html>
