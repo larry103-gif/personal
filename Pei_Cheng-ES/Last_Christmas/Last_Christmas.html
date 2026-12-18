@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -88,7 +87,7 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
 
-    video, iframe {
+    iframe {
       width: 100%;
       height: 100%;
       border: none;
@@ -141,56 +140,39 @@
     <h2 id="video-title">目前播放：Last Christmas</h2>
 
     <div class="player-container">
-      <!-- 本機 MP4 播放器 -->
-      <video id="localVideo" controls>
-        <source src="Last Christmas.mp4" type="video/mp4">
-        您的瀏覽器不支援 HTML5 影片播放。
-      </video>
-
-      <!-- YouTube 播放器（預設隱藏） -->
-      <iframe id="ytPlayer" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display: none;"></iframe>
+      <!-- 統一使用 YouTube 嵌入播放器 -->
+      <iframe
+        id="ytPlayer"
+        src="https://www.youtube.com/embed/TxX06VbpLO4"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+      </iframe>
     </div>
 
     <!-- 影片選擇按鈕區（共 4 個） -->
     <div class="playlist" id="playlist">
-      <button class="active" onclick="playVideo('local', 'Last Christmas.mp4', 'Last Christmas', this)">
+      <button class="active" onclick="playVideo('TxX06VbpLO4', 'Last Christmas', this)">
         Last Christmas
       </button>
-      <button onclick="playVideo('local', '聖誕英文歌曲舞蹈音樂.mp4', 'Last Christmas(舊)', this)">
+      <button onclick="playVideo('1MUT3r-aLug', 'Last Christmas(舊)', this)">
         Last Christmas(舊)
       </button>
-      <button onclick="playVideo('youtube', 'EgPUQ0rH1RQ', '印度帥哥', this)">
+      <button onclick="playVideo('EgPUQ0rH1RQ', '印度帥哥', this)">
         印度帥哥
       </button>
-      <button onclick="playVideo('youtube', 'WQ1emBg_WOg', '轉圈圈', this)">
+      <button onclick="playVideo('WQ1emBg_WOg', '轉圈圈', this)">
         轉圈圈
       </button>
     </div>
   </div>
 
   <script>
-    // 切換影片功能
-    function playVideo(type, source, title, btnElement) {
-      const localVideo = document.getElementById('localVideo');
+    function playVideo(videoId, title, btnElement) {
       const ytPlayer = document.getElementById('ytPlayer');
       const titleElement = document.getElementById('video-title');
 
       titleElement.textContent = '目前播放：' + title;
-
-      if (type === 'local') {
-        ytPlayer.src = '';
-        ytPlayer.style.display = 'none';
-
-        localVideo.style.display = 'block';
-        localVideo.src = source;
-        localVideo.play();
-      } else if (type === 'youtube') {
-        localVideo.pause();
-        localVideo.style.display = 'none';
-
-        ytPlayer.style.display = 'block';
-        ytPlayer.src = `https://www.youtube.com/embed/${source}?autoplay=1`;
-      }
+      ytPlayer.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
 
       const buttons = document.querySelectorAll('#playlist button');
       buttons.forEach(btn => btn.classList.remove('active'));
@@ -206,7 +188,7 @@
       flake.style.width = size + 'px';
       flake.style.height = size + 'px';
       flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.animationDuration = (Math.random() * 8 + 7) + 's'; // 7~15秒緩慢飄落
+      flake.style.animationDuration = (Math.random() * 8 + 7) + 's';
       flake.style.animationDelay = (Math.random() * 10) + 's';
       snowContainer.appendChild(flake);
     }
@@ -214,4 +196,3 @@
 
 </body>
 </html>
-
