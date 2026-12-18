@@ -1,1 +1,217 @@
 
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Last Christmas舞蹈練習</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      /* 沉穩的深聖誕綠漸層背景，耐看不刺眼 */
+      background: radial-gradient(circle at top, #1f3d2e 0%, #0e1e17 100%);
+      color: #f8f6f0;
+      font-family: "Microsoft JhengHei", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 36px 16px;
+      margin: 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景細雪容器（不影響點擊） */
+    .snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      background-color: rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh);
+      }
+    }
+
+    /* 主要內容層級在雪花之上 */
+    .main-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: bold;
+      color: #f3d27a; /* 暖金色 */
+      margin: 0 0 6px 0;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    #video-title {
+      font-size: 18px;
+      font-weight: normal;
+      color: #d9e5de;
+      margin: 0 0 20px 0;
+    }
+
+    .player-container {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(243, 210, 122, 0.3); /* 細緻暖金邊框 */
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .playlist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 10px 22px;
+      font-size: 16px;
+      border: 1px solid rgba(243, 210, 122, 0.35);
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #f8f6f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.active {
+      background-color: #b83227; /* 溫潤聖誕紅 */
+      border-color: #f3d27a;
+      color: #fff;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(184, 50, 39, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 簡約細雪特效 -->
+  <div class="snow-container" id="snowContainer"></div>
+
+  <div class="main-content">
+    <h1 class="page-title">🎄 Last Christmas 舞蹈練習</h1>
+    <h2 id="video-title">目前播放：Last Christmas</h2>
+
+    <div class="player-container">
+      <!-- 本機 MP4 播放器 -->
+      <video id="localVideo" controls>
+        <source src="Last Christmas.mp4" type="video/mp4">
+        您的瀏覽器不支援 HTML5 影片播放。
+      </video>
+
+      <!-- YouTube 播放器（預設隱藏） -->
+      <iframe id="ytPlayer" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display: none;"></iframe>
+    </div>
+
+    <!-- 影片選擇按鈕區（共 4 個） -->
+    <div class="playlist" id="playlist">
+      <button class="active" onclick="playVideo('local', 'Last Christmas.mp4', 'Last Christmas', this)">
+        Last Christmas
+      </button>
+      <button onclick="playVideo('local', '聖誕英文歌曲舞蹈音樂.mp4', 'Last Christmas(舊)', this)">
+        Last Christmas(舊)
+      </button>
+      <button onclick="playVideo('youtube', 'EgPUQ0rH1RQ', '印度帥哥', this)">
+        印度帥哥
+      </button>
+      <button onclick="playVideo('youtube', 'WQ1emBg_WOg', '轉圈圈', this)">
+        轉圈圈
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 切換影片功能
+    function playVideo(type, source, title, btnElement) {
+      const localVideo = document.getElementById('localVideo');
+      const ytPlayer = document.getElementById('ytPlayer');
+      const titleElement = document.getElementById('video-title');
+
+      titleElement.textContent = '目前播放：' + title;
+
+      if (type === 'local') {
+        ytPlayer.src = '';
+        ytPlayer.style.display = 'none';
+
+        localVideo.style.display = 'block';
+        localVideo.src = source;
+        localVideo.play();
+      } else if (type === 'youtube') {
+        localVideo.pause();
+        localVideo.style.display = 'none';
+
+        ytPlayer.style.display = 'block';
+        ytPlayer.src = `https://www.youtube.com/embed/${source}?autoplay=1`;
+      }
+
+      const buttons = document.querySelectorAll('#playlist button');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+    }
+
+    // 產生簡約細微的飄雪效果（數量少、不干擾看影片）
+    const snowContainer = document.getElementById('snowContainer');
+    for (let i = 0; i < 28; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      const size = Math.random() * 4 + 2; // 2px ~ 6px
+      flake.style.width = size + 'px';
+      flake.style.height = size + 'px';
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.animationDuration = (Math.random() * 8 + 7) + 's'; // 7~15秒緩慢飄落
+      flake.style.animationDelay = (Math.random() * 10) + 's';
+      snowContainer.appendChild(flake);
+    }
+  </script>
+
+</body>
+</html>
+
