@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tactical Strike - 戰術突擊 3D</title>
+    <!-- 引入 Tailwind CSS 與 Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d1117;
+            font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+            color: #f1f5f9;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        /* 軍事風毛玻璃面板 */
+        .tac-panel {
+            background: rgba(13, 19, 28, 0.78);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+        }
+        .tac-corner {
+            position: relative;
+        }
+        .tac-corner::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px;
+            width: 10px; height: 10px;
+            border-top: 2px solid #f59e0b;
+            border-left: 2px solid #f59e0b;
+        }
+        .tac-corner::after {
+            content: '';
+            position: absolute;
+            bottom: -1px; right: -1px;
+            width: 10px; height: 10px;
+            border-bottom: 2px solid #f59e0b;
+            border-right: 2px solid #f59e0b;
+        }
+
+        /* 動態準星 */
+        #crosshair {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 25;
+            width: 48px; height: 48px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .ch-line {
+            position: absolute;
+            background-color: rgba(248, 250, 252, 0.92);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+            transition: transform 0.06s ease-out, background-color 0.08s;
+        }
+        .ch-top    { width: 2px; height: 10px; top: 6px; }
+        .ch-bottom { width: 2px; height: 10px; bottom: 6px; }
+        .ch-left   { width: 10px; height: 2px; left: 6px; }
+        .ch-right  { width: 10px; height: 2px; right: 6px; }
+        .ch-dot    { width: 3px; height: 3px; border-radius: 50%; background-color: #f59e0b; position: absolute; }
+
+        /* 狙擊鏡 UI */
+        #sniper-scope {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 24;
+            background: radial-gradient(circle at center, transparent 28%, rgba(4, 7, 12, 0.98) 38%, #000000 100%);
+        }
+        .scope-h {
+            position: absolute; top: 50%; left: 0; right: 0; height: 1px;
+            background: rgba(15, 23, 42, 0.95);
+            box-shadow: 0 0 2px rgba(245, 158, 11, 0.6);
+        }
+        .scope-v {
+            position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+            background: rgba(15, 23, 42, 0.95);
+            box-shadow: 0 0 2px rgba(245, 158, 11, 0.6);
+        }
+        .scope-ring {
+            position: absolute; top: 50%; left: 50%;
+            width: 58vh; height: 58vh;
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(245, 158, 11, 0.45);
+            border-radius: 50%;
+        }
+        .scope-dot {
+            position: absolute; top: 50%; left: 50%;
+            width: 5px; height: 5px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background-color: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+
+        /* Hitmarker 命中標記 */
+        #hitmarker {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            width: 28px; height: 28px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 26;
+        }
+        #hitmarker::before, #hitmarker::after {
+            content: '';
+            position: absolute;
+            background-color: #ffffff;
+            box-shadow: 0 0 6px #000;
+        }
+        #hitmarker::before { width: 100%; height: 2px; top: 13px; left: 0; }
+        #hitmarker::after  { height: 100%; width: 2px; left: 13px; top: 0; }
+        #hitmarker.headshot::before, #hitmarker.headshot::after {
+            background-color: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+        }
+
+        /* 受擊紅邊 */
+        #damage-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 18;
+            background: radial-gradient(circle, transparent 48%, rgba(220, 38, 38, 0.72) 100%);
+            opacity: 0;
+            transition: opacity 0.14s ease-out;
+        }
+
+        /* 浮動傷害數字容器 */
+        #floating-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 22;
+            overflow: hidden;
+        }
+        .dmg-float {
+            position: absolute;
+            font-weight: 900;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+            transform: translate(-50%, -50%);
+            animation: floatUp 0.75s ease-out forwards;
+            white-space: nowrap;
+        }
+        @keyframes floatUp {
+            0%   { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -140%) scale(0.85); }
+        }
+
+        /* 雷達掃描線動畫 */
+        #minimap-canvas {
+            border-radius: 9999px;
+            border: 2px solid rgba(245, 158, 11, 0.65);
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.8), inset 0 0 14px rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D 畫面容器 -->
+    <div id="game-container" class="w-full h-full"></div>
+
+    <!-- 受擊螢幕紅邊 -->
+    <div id="damage-vignette"></div>
+
+    <!-- 浮動傷害文字與狀態層 -->
+    <div id="floating-layer"></div>
+
+    <!-- 狙擊鏡介面 -->
+    <div id="sniper-scope" class="hidden">
+        <div class="scope-h"></div>
+        <div class="scope-v"></div>
+        <div class="scope-ring"></div>
+        <div class="scope-dot"></div>
+    </div>
+
+    <!-- 動態準星與 Hitmarker -->
+    <div id="crosshair" class="hidden">
+        <div class="ch-line ch-top"></div>
+        <div class="ch-line ch-bottom"></div>
+        <div class="ch-line ch-left"></div>
+        <div class="ch-line ch-right"></div>
+        <div class="ch-dot"></div>
+    </div>
+    <div id="hitmarker"></div>
+
+    <!-- 遊戲中 HUD -->
+    <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20 p-4 flex flex-col justify-between">
+        <!-- 頂部：左側戰況、右側雷達 -->
+        <div class="flex justify-between items-start gap-4">
+            <div class="tac-panel tac-corner rounded-md px-5 py-2.5 flex items-center gap-6">
+                <div>
+                    <div class="text-[10px] tracking-widest text-amber-400">波次 WAVE</div>
+                    <div id="hud-wave" class="text-2xl font-bold text-white leading-none mt-0.5">1</div>
+                </div>
+                <div class="w-px h-8 bg-slate-700"></div>
+                <div>
+                    <div class="text-[10px] tracking-widest text-slate-400">剩餘敵軍</div>
+                    <div id="hud-enemies" class="text-2xl font-bold text-rose-400 leading-none mt-0.5">0</div>
+                </div>
+                <div class="w-px h-8 bg-slate-700"></div>
+                <div>
+                    <div class="text-[10px] tracking-widest text-slate-400">擊殺數</div>
+                    <div id="hud-kills" class="text-2xl font-bold text-emerald-400 leading-none mt-0.5">0</div>
+                </div>
+                <div class="w-px h-8 bg-slate-700"></div>
+                <div>
+                    <div class="text-[10px] tracking-widest text-slate-400">總分數</div>
+                    <div id="hud-score" class="text-2xl font-bold text-amber-400 leading-none mt-0.5">0</div>
+                </div>
+            </div>
+
+            <!-- 右上角雷達小地圖 -->
+            <div class="flex flex-col items-end">
+                <canvas id="minimap-canvas" width="144" height="144" class="bg-slate-950/85"></canvas>
+                <div class="text-[10px] tracking-widest text-amber-400/90 mt-1 mr-1">TACTICAL RADAR</div>
+            </div>
+        </div>
+
+        <!-- 中央波次與爆頭提示 -->
+        <div class="flex flex-col items-center gap-2">
+            <div id="headshot-badge" class="hidden bg-rose-600/90 text-white px-4 py-1 rounded text-sm font-black tracking-widest shadow-lg border border-rose-300">
+                ★ 爆頭擊殺 HEADSHOT
+            </div>
+            <div id="wave-banner" class="opacity-0 transition-opacity duration-500">
+                <div class="tac-panel tac-corner px-8 py-2.5 rounded-md border-amber-400/70">
+                    <span id="wave-banner-text" class="text-2xl font-black tracking-[0.2em] text-amber-400">第 1 波敵軍來襲</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部：血量/體力 與 武器/彈藥 -->
+        <div class="flex justify-between items-end gap-4">
+            <!-- 左下狀態條 -->
+            <div class="tac-panel tac-corner rounded-md px-5 py-3 w-72">
+                <div class="flex justify-between items-baseline mb-1">
+                    <span class="text-xs tracking-widest text-emerald-400 font-bold">生命值 HP</span>
+                    <span id="hud-hp" class="text-2xl font-bold text-white">100</span>
+                </div>
+                <div class="w-full h-3 bg-slate-800 rounded-sm overflow-hidden mb-2.5 border border-slate-700">
+                    <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-150" style="width: 100%;"></div>
+                </div>
+                <div class="flex justify-between items-baseline mb-1">
+                    <span class="text-[10px] tracking-widest text-sky-400 font-bold">戰術護盾 / 體力</span>
+                    <span id="hud-stamina" class="text-xs font-bold text-sky-300">100%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-sm overflow-hidden">
+                    <div id="hud-stamina-bar" class="h-full bg-sky-400 transition-all duration-100" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- 右下武器與彈藥 -->
+            <div class="flex flex-col items-end gap-2">
+                <!-- 武器切換提示欄 -->
+                <div class="flex gap-1.5">
+                    <div id="w-slot-0" class="tac-panel px-3 py-1 rounded text-xs font-bold border-amber-400 text-amber-400">1 AR-47</div>
+                    <div id="w-slot-1" class="tac-panel px-3 py-1 rounded text-xs font-bold opacity-55">2 SG-12</div>
+                    <div id="w-slot-2" class="tac-panel px-3 py-1 rounded text-xs font-bold opacity-55">3 SR-99</div>
+                </div>
+                <!-- 彈藥數值 -->
+                <div class="tac-panel tac-corner rounded-md px-6 py-3 text-right min-w-[230px]">
+                    <div class="flex justify-between items-center mb-1">
+                        <span id="hud-weapon-name" class="text-xs tracking-widest text-amber-400 font-bold">AR-47 突擊步槍</span>
+                        <span id="hud-reload-text" class="text-xs text-rose-400 font-bold"></span>
+                    </div>
+                    <div class="flex items-baseline justify-end gap-2">
+                        <span id="hud-ammo" class="text-4xl font-bold text-white leading-none">30</span>
+                        <span class="text-xl text-slate-500">/</span>
+                        <span id="hud-reserve" class="text-xl font-bold text-amber-400">120</span>
+                    </div>
+                    <div class="text-[10px] tracking-wider text-slate-400 mt-1">左鍵開火 · 右鍵開鏡 · R 換彈 · 滾輪切槍</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 開始畫面 -->
+    <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm">
+        <div class="tac-panel tac-corner rounded-lg p-9 max-w-xl w-full mx-4 text-center">
+            <div class="text-xs tracking-[0.4em] text-amber-400 font-bold mb-1">INDUSTRIAL COMBAT SIMULATION</div>
+            <h1 class="text-4xl md:text-5xl font-black text-white tracking-wider mb-2">TACTICAL <span class="text-amber-400">STRIKE</span></h1>
+            <div class="text-sm text-slate-300 font-bold tracking-widest mb-6">戰術突擊 3D</div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-left text-xs mb-6">
+                <div class="bg-slate-900/80 p-3 rounded border border-slate-700">
+                    <div class="text-amber-400 font-bold mb-0.5">1 · AR-47</div>
+                    <div class="text-slate-300">全自動突擊步槍<br>中距離穩定連射</div>
+                </div>
+                <div class="bg-slate-900/80 p-3 rounded border border-slate-700">
+                    <div class="text-amber-400 font-bold mb-0.5">2 · SG-12</div>
+                    <div class="text-slate-300">戰術霰彈槍<br>8發彈丸近距爆發</div>
+                </div>
+                <div class="bg-slate-900/80 p-3 rounded border border-slate-700">
+                    <div class="text-amber-400 font-bold mb-0.5">3 · SR-99</div>
+                    <div class="text-slate-300">重型狙擊步槍<br>右鍵開鏡高傷遠射</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-left text-xs text-slate-300 bg-slate-900/70 p-4 rounded border border-slate-800 mb-7">
+                <div><span class="text-amber-400 font-bold">WASD</span> — 移動 / <span class="text-amber-400 font-bold">Shift</span> 衝刺</div>
+                <div><span class="text-amber-400 font-bold">滑鼠左鍵</span> — 開火射擊</div>
+                <div><span class="text-amber-400 font-bold">滑鼠右鍵</span> — 開鏡瞄準 (ADS)</div>
+                <div><span class="text-amber-400 font-bold">1/2/3/滾輪</span> — 切換武器</div>
+                <div><span class="text-amber-400 font-bold">Space</span> — 跳躍 / <span class="text-amber-400 font-bold">R</span> 換彈</div>
+                <div><span class="text-amber-400 font-bold">ESC</span> — 暫停選單</div>
+            </div>
+
+            <button id="btn-start" class="w-full py-4 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg tracking-[0.2em] shadow-lg shadow-amber-500/25 transition transform active:scale-95 cursor-pointer">
+                進入戰場
+            </button>
+        </div>
+    </div>
+
+    <!-- 暫停選單 -->
+    <div id="pause-screen" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm">
+        <div class="tac-panel tac-corner rounded-lg p-8 max-w-sm w-full mx-4 text-center">
+            <h2 class="text-3xl font-black text-white tracking-widest mb-6">遊戲已暫停</h2>
+            <div class="flex flex-col gap-3">
+                <button id="btn-resume" class="w-full py-3.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-black tracking-widest transition cursor-pointer">
+                    繼續戰鬥
+                </button>
+                <button id="btn-restart-pause" class="w-full py-3.5 rounded bg-slate-700 hover:bg-slate-600 text-white font-bold tracking-widest transition cursor-pointer">
+                    重新開始
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div id="gameover-screen" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/85 backdrop-blur-md">
+        <div class="tac-panel tac-corner rounded-lg p-10 max-w-md w-full mx-4 text-center border-rose-500/60">
+            <div class="text-xs tracking-[0.35em] text-rose-400 font-bold mb-1">MISSION TERMINATED</div>
+            <h2 class="text-4xl font-black text-white tracking-wider mb-6">任務結束</h2>
+            <div class="grid grid-cols-3 gap-3 mb-8 bg-slate-900/80 p-4 rounded border border-slate-700">
+                <div>
+                    <div class="text-[10px] text-slate-400">存活波次</div>
+                    <div id="go-wave" class="text-2xl font-bold text-amber-400">1</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400">總擊殺數</div>
+                    <div id="go-kills" class="text-2xl font-bold text-emerald-400">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400">總分數</div>
+                    <div id="go-score" class="text-2xl font-bold text-white">0</div>
+                </div>
+            </div>
+            <button id="btn-restart" class="w-full py-4 rounded bg-rose-600 hover:bg-rose-500 text-white font-black text-lg tracking-[0.2em] shadow-lg shadow-rose-600/30 transition transform active:scale-95 cursor-pointer">
+                一鍵重新開始
+            </button>
+        </div>
+    </div>
+
+    <script>
+    /* =========================================================================
+       1. Web Audio API 程序化音效系統
+       ========================================================================= */
+    const Sound = {
+        ctx: null,
+        init() {
+            if (!this.ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AC();
+            }
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+        },
+        noiseBuffer(duration) {
+            const len = Math.floor(this.ctx.sampleRate * duration);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            return buf;
+        },
+        // 獨立槍聲：0=AR-47, 1=SG-12, 2=SR-99
+        playGunshot(weaponIdx) {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            if (weaponIdx === 0) {
+                // AR-47 突擊步槍
+                const n = this.ctx.createBufferSource();
+                n.buffer = this.noiseBuffer(0.11);
+                const f = this.ctx.createBiquadFilter();
+                f.type = 'bandpass'; f.frequency.setValueAtTime(1600, t); f.frequency.exponentialRampToValueAtTime(350, t + 0.1);
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.11);
+                n.connect(f); f.connect(g); g.connect(this.ctx.destination); n.start(t);
+
+                const o = this.ctx.createOscillator();
+                const og = this.ctx.createGain();
+                o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.08);
+                og.gain.setValueAtTime(0.28, t); og.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+                o.connect(og); og.connect(this.ctx.destination); o.start(t); o.stop(t + 0.085);
+            } else if (weaponIdx === 1) {
+                // SG-12 霰彈槍：厚重低音爆裂
+                const n = this.ctx.createBufferSource();
+                n.buffer = this.noiseBuffer(0.26);
+                const f = this.ctx.createBiquadFilter();
+                f.type = 'lowpass'; f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.25);
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.26);
+                n.connect(f); f.connect(g); g.connect(this.ctx.destination); n.start(t);
+
+                const o = this.ctx.createOscillator();
+                const og = this.ctx.createGain();
+                o.type = 'sawtooth'; o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(28, t + 0.22);
+                og.gain.setValueAtTime(0.45, t); og.gain.exponentialRampToValueAtTime(0.01, t + 0.22);
+                o.connect(og); og.connect(this.ctx.destination); o.start(t); o.stop(t + 0.23);
+            } else {
+                // SR-99 狙擊步槍：高壓尖銳迴響
+                const n = this.ctx.createBufferSource();
+                n.buffer = this.noiseBuffer(0.38);
+                const f = this.ctx.createBiquadFilter();
+                f.type = 'bandpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(220, t + 0.35);
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.38);
+                n.connect(f); f.connect(g); g.connect(this.ctx.destination); n.start(t);
+
+                const o = this.ctx.createOscillator();
+                const og = this.ctx.createGain();
+                o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.28);
+                og.gain.setValueAtTime(0.42, t); og.gain.exponentialRampToValueAtTime(0.01, t + 0.28);
+                o.connect(og); og.connect(this.ctx.destination); o.start(t); o.stop(t + 0.29);
+            }
+        },
+        playReload() {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            [0, 0.38, 0.65].forEach((off, i) => {
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = 'square';
+                o.frequency.setValueAtTime(i === 0 ? 520 : i === 1 ? 340 : 880, t + off);
+                o.frequency.exponentialRampToValueAtTime(i === 2 ? 1200 : 180, t + off + 0.06);
+                g.gain.setValueAtTime(0.09, t + off); g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.07);
+                o.connect(g); g.connect(this.ctx.destination); o.start(t + off); o.stop(t + off + 0.075);
+            });
+        },
+        playFootstep(sprinting) {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(sprinting ? 95 : 75, t);
+            o.frequency.exponentialRampToValueAtTime(35, t + 0.06);
+            g.gain.setValueAtTime(sprinting ? 0.08 : 0.05, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.075);
+        },
+        playHit(isHeadshot) {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = isHeadshot ? 'triangle' : 'sine';
+            o.frequency.setValueAtTime(isHeadshot ? 1900 : 950, t);
+            o.frequency.exponentialRampToValueAtTime(isHeadshot ? 2600 : 520, t + 0.07);
+            g.gain.setValueAtTime(isHeadshot ? 0.24 : 0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.09);
+        },
+        playEnemyShoot() {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(340, t); o.frequency.exponentialRampToValueAtTime(95, t + 0.11);
+            g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.12);
+        },
+        playHurt() {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+            g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.21);
+        },
+        playKill() {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const n = this.ctx.createBufferSource();
+            n.buffer = this.noiseBuffer(0.22);
+            const f = this.ctx.createBiquadFilter();
+            f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(120, t + 0.2);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            n.connect(f); f.connect(g); g.connect(this.ctx.destination); n.start(t);
+        }
+    };
+
+    /* =========================================================================
+       2. CanvasTexture 程序化工業風貼圖生成器
+       ========================================================================= */
+    const Textures = {
+        concrete() {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#333b48'; ctx.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 4500; i++) {
+                const v = 40 + Math.random() * 45;
+                ctx.fillStyle = `rgb(${v},${v + 4},${v + 10})`;
+                ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+            }
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3;
+            ctx.strokeRect(2, 2, 252, 252);
+            ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(256, 128); ctx.stroke();
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        },
+        floorGrid() {
+            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#1e242e'; ctx.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 6000; i++) {
+                const v = 26 + Math.random() * 22;
+                ctx.fillStyle = `rgb(${v},${v + 3},${v + 8})`;
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+            }
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)'; ctx.lineWidth = 6;
+            ctx.strokeRect(0, 0, 512, 512);
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.16)'; ctx.lineWidth = 3;
+            ctx.strokeRect(18, 18, 476, 476);
+            // 黃黑工業警告線條
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(256, 0); ctx.lineTo(256, 512); ctx.moveTo(0, 256); ctx.lineTo(512, 256); ctx.stroke();
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(18, 18);
+            return tex;
+        },
+        container(baseColor, stripeColor) {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = baseColor; ctx.fillRect(0, 0, 256, 256);
+            // 貨櫃波紋凹凸感
+            for (let x = 0; x < 256; x += 16) {
+                ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x, 0, 6, 256);
+                ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 8, 0, 6, 256);
+            }
+            // 邊框與工業標誌
+            ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 10; ctx.strokeRect(0, 0, 256, 256);
+            ctx.fillStyle = stripeColor; ctx.fillRect(0, 204, 256, 22);
+            ctx.fillStyle = '#0f172a';
+            for (let x = -20; x < 260; x += 28) {
+                ctx.beginPath(); ctx.moveTo(x, 204); ctx.lineTo(x + 14, 204); ctx.lineTo(x + 4, 226); ctx.lineTo(x - 10, 226); ctx.fill();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            return tex;
+        },
+        metalCrate() {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#475569'; ctx.fillRect(0, 0, 256, 256);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 18; ctx.strokeRect(9, 9, 238, 238);
+            ctx.beginPath(); ctx.moveTo(18, 18); ctx.lineTo(238, 238); ctx.moveTo(238, 18); ctx.lineTo(18, 238); ctx.stroke();
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(88, 114, 80, 28);
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('MIL-SPEC', 128, 134);
+            return new THREE.CanvasTexture(c);
+        }
+    };
+
+    /* =========================================================================
+       3. 遊戲核心參數與狀態
+       ========================================================================= */
+    let scene, camera, renderer, clock;
+    let gameState = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+    let score = 0, kills = 0, wave = 1;
+
+    const player = {
+        hp: 100, maxHp: 100,
+        stamina: 100, maxStamina: 100,
+        height: 1.8,
+        velocity: new THREE.Vector3(),
+        canJump: false,
+        yaw: 0, pitch: 0,
+        speed: 8.5, sprintSpeed: 14,
+        bobTimer: 0, stepTimer: 0,
+        recoilPitch: 0, recoilKick: 0,
+        isADS: false,
+        currentWeapon: 0,
+        isReloading: false,
+        reloadTimer: 0,
+        fireCooldown: 0
+    };
+
+    // 三把武器數值與獨立彈藥
+    const weapons = [
+        {
+            name: 'AR-47 突擊步槍', short: 'AR-47',
+            magSize: 30, ammo: 30, reserve: 120,
+            fireRate: 0.105, damage: 28, pellets: 1, spread: 0.008,
+            recoilPitch: 0.018, recoilKick: 0.11, reloadTime: 1.35,
+            adsFov: 52, auto: true,
+            hipPos: new THREE.Vector3(0.29, -0.25, -0.45),
+            adsPos: new THREE.Vector3(0, -0.175, -0.32),
+            mesh: null, muzzlePos: new THREE.Vector3(0, 0.02, -0.68)
+        },
+        {
+            name: 'SG-12 戰術霰彈槍', short: 'SG-12',
+            magSize: 8, ammo: 8, reserve: 32,
+            fireRate: 0.72, damage: 18, pellets: 8, spread: 0.065,
+            recoilPitch: 0.075, recoilKick: 0.24, reloadTime: 1.7,
+            adsFov: 60, auto: false,
+            hipPos: new THREE.Vector3(0.3, -0.26, -0.44),
+            adsPos: new THREE.Vector3(0, -0.19, -0.34),
+            mesh: null, muzzlePos: new THREE.Vector3(0, 0.025, -0.72)
+        },
+        {
+            name: 'SR-99 重型狙擊槍', short: 'SR-99',
+            magSize: 5, ammo: 5, reserve: 25,
+            fireRate: 1.05, damage: 125, pellets: 1, spread: 0.001,
+            recoilPitch: 0.09, recoilKick: 0.26, reloadTime: 1.95,
+            adsFov: 22, auto: false,
+            hipPos: new THREE.Vector3(0.31, -0.25, -0.5),
+            adsPos: new THREE.Vector3(0, -0.16, -0.3),
+            mesh: null, muzzlePos: new THREE.Vector3(0, 0.025, -0.92)
+        }
+    ];
+
+    let weaponContainer, muzzleFlash, muzzleLight;
+    let enemies = [], projectiles = [], particles = [], shells = [], bulletHoles = [], colliders = [];
+    const keys = {};
+    let mouseLeftDown = false, mouseRightDown = false;
+    let crosshairSpread = 0;
+
+    // UI 快取
+    const ui = {
+        start: document.getElementById('start-screen'),
+        pause: document.getElementById('pause-screen'),
+        gameover: document.getElementById('gameover-screen'),
+        hud: document.getElementById('hud'),
+        crosshair: document.getElementById('crosshair'),
+        chLines: document.querySelectorAll('.ch-line'),
+        scope: document.getElementById('sniper-scope'),
+        hitmarker: document.getElementById('hitmarker'),
+        damageVig: document.getElementById('damage-vignette'),
+        floatLayer: document.getElementById('floating-layer'),
+        wave: document.getElementById('hud-wave'),
+        enemies: document.getElementById('hud-enemies'),
+        kills: document.getElementById('hud-kills'),
+        score: document.getElementById('hud-score'),
+        hp: document.getElementById('hud-hp'),
+        hpBar: document.getElementById('hud-hp-bar'),
+        stamina: document.getElementById('hud-stamina'),
+        staminaBar: document.getElementById('hud-stamina-bar'),
+        wName: document.getElementById('hud-weapon-name'),
+        ammo: document.getElementById('hud-ammo'),
+        reserve: document.getElementById('hud-reserve'),
+        reloadText: document.getElementById('hud-reload-text'),
+        waveBanner: document.getElementById('wave-banner'),
+        waveBannerText: document.getElementById('wave-banner-text'),
+        hsBadge: document.getElementById('headshot-badge'),
+        goWave: document.getElementById('go-wave'),
+        goKills: document.getElementById('go-kills'),
+        goScore: document.getElementById('go-score'),
+        minimap: document.getElementById('minimap-canvas').getContext('2d')
+    };
+
+    /* =========================================================================
+       4. 初始化 Three.js、燈光與工業風戰術競技場
+       ========================================================================= */
+    function init() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x111827);
+        scene.fog = new THREE.FogExp2(0x111827, 0.015);
+
+        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.05, 160);
+        camera.rotation.order = 'YXZ';
+        scene.add(camera);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.getElementById('game-container').appendChild(renderer.domElement);
+
+        clock = new THREE.Clock();
+
+        // 多層次燈光
+        const ambient = new THREE.AmbientLight(0x94a3b8, 0.55);
+        scene.add(ambient);
+
+        const hemi = new THREE.HemisphereLight(0xfde68a, 0x1e293b, 0.55);
+        scene.add(hemi);
+
+        const sun = new THREE.DirectionalLight(0xfffbeb, 1.0);
+        sun.position.set(28, 48, 22);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.near = 1; sun.shadow.camera.far = 110;
+        const sd = 44;
+        sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+        sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+        scene.add(sun);
+
+        buildArena();
+        buildWeapons();
+        bindEvents();
+
+        window.onload = function () {
+            animate();
+        };
+    }
+
+    function addSolidBox(x, y, z, w, h, d, mat) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        colliders.push(new THREE.Box3().setFromObject(mesh));
+        return mesh;
+    }
+
+    function buildArena() {
+        const floorMat = new THREE.MeshStandardMaterial({ map: Textures.floorGrid(), roughness: 0.8, metalness: 0.2 });
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(86, 86), floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        const wallTex = Textures.concrete();
+        wallTex.repeat.set(6, 1);
+        const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.85, metalness: 0.15 });
+
+        const crateMat = new THREE.MeshStandardMaterial({ map: Textures.metalCrate(), roughness: 0.55, metalness: 0.45 });
+        const contOrange = new THREE.MeshStandardMaterial({ map: Textures.container('#b45309', '#f59e0b'), roughness: 0.5, metalness: 0.5 });
+        const contBlue = new THREE.MeshStandardMaterial({ map: Textures.container('#1e3a5f', '#38bdf8'), roughness: 0.5, metalness: 0.5 });
+        const contGreen = new THREE.MeshStandardMaterial({ map: Textures.container('#274736', '#facc15'), roughness: 0.5, metalness: 0.5 });
+
+        // 四周高牆
+        addSolidBox(0, 5, -43, 86, 10, 2, wallMat);
+        addSolidBox(0, 5, 43, 86, 10, 2, wallMat);
+        addSolidBox(-43, 5, 0, 2, 10, 86, wallMat);
+        addSolidBox(43, 5, 0, 2, 10, 86, wallMat);
+
+        // 中央戰術雙層貨櫃與高台
+        addSolidBox(0, 1.5, 0, 10, 3, 4.2, contOrange);
+        addSolidBox(-1.5, 4.5, 0, 7, 3, 3.8, contBlue);
+
+        // 四象限貨櫃與防爆牆
+        addSolidBox(-18, 1.5, -18, 10, 3, 3.8, contGreen);
+        addSolidBox(18, 1.5, -18, 10, 3, 3.8, contBlue);
+        addSolidBox(-18, 1.5, 18, 10, 3, 3.8, contOrange);
+        addSolidBox(18, 1.5, 18, 10, 3, 3.8, contGreen);
+
+        // 低矮掩體與金屬箱
+        const crates = [
+            [-9, 1, -12], [9, 1, -12], [-9, 1, 12], [9, 1, 12],
+            [-14, 1, 0], [14, 1, 0], [0, 1, -16], [0, 1, 16],
+            [-26, 1, -8], [26, 1, 8], [-26, 1, 10], [26, 1, -10]
+        ];
+        crates.forEach(([x, y, z]) => addSolidBox(x, y, z, 2.6, 2, 2.6, crateMat));
+
+        // 工業戰術燈柱與點光源
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 });
+        const lampMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+        const lights = [[-22, -22], [22, -22], [-22, 22], [22, 22]];
+        lights.forEach(([lx, lz]) => {
+            addSolidBox(lx, 4.5, lz, 0.5, 9, 0.5, poleMat);
+            const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 1.4), lampMat);
+            lamp.position.set(lx, 9.1, lz);
+            scene.add(lamp);
+
+            const pt = new THREE.PointLight(0xf59e0b, 1.1, 28);
+            pt.position.set(lx, 8.5, lz);
+            scene.add(pt);
+        });
+    }
+
+    /* =========================================================================
+       5. 建立三把獨立 3D 第一人稱武器
+       ========================================================================= */
+    function buildWeapons() {
+        weaponContainer = new THREE.Group();
+        camera.add(weaponContainer);
+
+        const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.85 });
+        const steel = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4, metalness: 0.7 });
+        const wood = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8, metalness: 0.1 });
+        const amberGlow = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+        // 0: AR-47 突擊步槍
+        const ar = new THREE.Group();
+        ar.add(makePart(0.09, 0.13, 0.5, darkMetal, 0, 0, 0));
+        ar.add(makePart(0.03, 0.03, 0.42, steel, 0, 0.02, -0.44)); // 槍管
+        ar.add(makePart(0.08, 0.09, 0.22, wood, 0, -0.02, 0.3)); // 槍托
+        ar.add(makePart(0.055, 0.22, 0.09, darkMetal, 0, -0.14, -0.05, 0.22)); // 弧形彈匣
+        ar.add(makePart(0.05, 0.05, 0.12, steel, 0, 0.09, -0.06)); // 瞄具
+        ar.add(makePart(0.015, 0.015, 0.015, amberGlow, 0, 0.095, -0.125)); // 準星點
+        weapons[0].mesh = ar;
+        weaponContainer.add(ar);
+
+        // 1: SG-12 霰彈槍
+        const sg = new THREE.Group();
+        sg.add(makePart(0.11, 0.12, 0.48, darkMetal, 0, 0, 0));
+        sg.add(makePart(0.045, 0.045, 0.52, steel, 0, 0.025, -0.46)); // 粗槍管
+        sg.add(makePart(0.08, 0.08, 0.22, wood, 0, -0.035, -0.26)); // 護木幫浦
+        sg.add(makePart(0.085, 0.11, 0.26, wood, 0, -0.04, 0.32)); // 木托
+        sg.add(makePart(0.02, 0.02, 0.02, amberGlow, 0, 0.065, -0.68));
+        sg.visible = false;
+        weapons[1].mesh = sg;
+        weaponContainer.add(sg);
+
+        // 2: SR-99 狙擊步槍
+        const sr = new THREE.Group();
+        sr.add(makePart(0.085, 0.12, 0.58, darkMetal, 0, 0, 0));
+        sr.add(makePart(0.028, 0.028, 0.72, steel, 0, 0.02, -0.58)); // 長槍管
+        sr.add(makePart(0.055, 0.055, 0.08, darkMetal, 0, 0.02, -0.92)); // 制退器
+        const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.34, 14), darkMetal);
+        scope.rotation.x = Math.PI / 2;
+        scope.position.set(0, 0.1, -0.06);
+        sr.add(scope);
+        sr.add(makePart(0.05, 0.12, 0.11, darkMetal, 0, -0.1, -0.05));
+        sr.visible = false;
+        weapons[2].mesh = sr;
+        weaponContainer.add(sr);
+
+        // 共用槍口火光
+        muzzleFlash = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(0.11, 0),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.92 })
+        );
+        muzzleFlash.visible = false;
+        weaponContainer.add(muzzleFlash);
+
+        muzzleLight = new THREE.PointLight(0xfbbf24, 0, 10);
+        weaponContainer.add(muzzleLight);
+    }
+
+    function makePart(w, h, d, mat, x, y, z, rotX = 0) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        m.rotation.x = rotX;
+        return m;
+    }
+
+    /* =========================================================================
+       6. 敵人 AI 與波次系統（一般突擊兵 / 重裝菁英）
+       ========================================================================= */
+    function spawnWave() {
+        const total = 4 + wave * 2;
+        showWaveBanner(`第 ${wave} 波敵軍來襲 (${total} 體)`);
+        for (let i = 0; i < total; i++) {
+            const isHeavy = (wave >= 2 && Math.random() < Math.min(0.22 + wave * 0.04, 0.45));
+            spawnEnemy(isHeavy);
+        }
+        updateHUD();
+    }
+
+    function spawnEnemy(isHeavy) {
+        const g = new THREE.Group();
+        const scale = isHeavy ? 1.28 : 1.0;
+
+        const bodyMat = new THREE.MeshStandardMaterial({
+            color: isHeavy ? 0x7f1d1d : 0x334155,
+            roughness: 0.45, metalness: 0.7
+        });
+        const headMat = new THREE.MeshStandardMaterial({
+            color: isHeavy ? 0xf59e0b : 0xef4444,
+            emissive: isHeavy ? 0x78350f : 0x7f1d1d,
+            emissiveIntensity: 0.55
+        });
+        const visorMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.85 * scale, 1.25 * scale, 0.55 * scale), bodyMat);
+        torso.position.y = 1.2 * scale;
+        torso.castShadow = true;
+        torso.userData = { part: 'body' };
+        g.add(torso);
+
+        const legs = new THREE.Mesh(new THREE.BoxGeometry(0.7 * scale, 0.6 * scale, 0.45 * scale), bodyMat);
+        legs.position.y = 0.3 * scale;
+        legs.userData = { part: 'body' };
+        g.add(legs);
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 0.48 * scale, 0.48 * scale), headMat);
+        head.position.y = 2.1 * scale;
+        head.castShadow = true;
+        head.userData = { part: 'head' };
+        g.add(head);
+
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36 * scale, 0.11 * scale, 0.08 * scale), visorMat);
+        visor.position.set(0, 2.12 * scale, 0.24 * scale);
+        visor.userData = { part: 'head' };
+        g.add(visor);
+
+        // 重裝菁英附加護肩
+        if (isHeavy) {
+            const pL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.68), bodyMat);
+            pL.position.set(-0.68, 1.75, 0); pL.userData = { part: 'body' }; g.add(pL);
+            const pR = pL.clone(); pR.position.x = 0.68; g.add(pR);
+        }
+
+        // 頭頂 3D 血條（受擊後顯示）
+        const hpBg = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.1 * scale, 0.14),
+            new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
+        );
+        hpBg.position.y = 2.68 * scale;
+        hpBg.visible = false;
+        g.add(hpBg);
+
+        const hpFill = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.04 * scale, 0.09),
+            new THREE.MeshBasicMaterial({ color: isHeavy ? 0xf59e0b : 0xef4444, side: THREE.DoubleSide })
+        );
+        hpFill.position.z = 0.01;
+        hpBg.add(hpFill);
+
+        // 隨機安全出生位置
+        let ex, ez;
+        do {
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 18 + Math.random() * 19;
+            ex = Math.cos(ang) * dist;
+            ez = Math.sin(ang) * dist;
+        } while (Math.hypot(ex - camera.position.x, ez - camera.position.z) < 14);
+
+        g.position.set(ex, 0, ez);
+        scene.add(g);
+
+        const maxHp = isHeavy ? (160 + wave * 35) : (65 + wave * 15);
+        const enemy = {
+            group: g, bodyMat, headMat, hpBg, hpFill,
+            isHeavy, hp: maxHp, maxHp,
+            speed: isHeavy ? (2.0 + Math.min(wave * 0.2, 1.4)) : (3.1 + Math.min(wave * 0.35, 3.0)),
+            fireTimer: 1.0 + Math.random() * 1.4,
+            strafeDir: Math.random() > 0.5 ? 1 : -1,
+            strafeTimer: 2 + Math.random() * 2,
+            flashTimer: 0
+        };
+        g.children.forEach(c => { if (c.userData) c.userData.enemy = enemy; });
+        enemies.push(enemy);
+    }
+
+    /* =========================================================================
+       7. 射擊、開鏡、彈殼拋出、浮動傷害文字
+       ========================================================================= */
+    function switchWeapon(idx) {
+        if (idx === player.currentWeapon || idx < 0 || idx > 2) return;
+        weapons[player.currentWeapon].mesh.visible = false;
+        player.currentWeapon = idx;
+        weapons[player.currentWeapon].mesh.visible = true;
+        player.isReloading = false;
+        player.fireCooldown = 0.25;
+        ui.reloadText.textContent = '';
+        updateHUD();
+        updateWeaponSlots();
+    }
+
+    function fireWeapon() {
+        const w = weapons[player.currentWeapon];
+        if (player.isReloading || player.fireCooldown > 0) return;
+        if (w.ammo <= 0) { startReload(); return; }
+
+        w.ammo--;
+        player.fireCooldown = w.fireRate;
+        player.recoilPitch += w.recoilPitch;
+        player.recoilKick = w.recoilKick;
+        crosshairSpread = Math.min(crosshairSpread + (player.currentWeapon === 1 ? 18 : 9), 26);
+
+        Sound.playGunshot(player.currentWeapon);
+
+        // 槍口火光
+        muzzleFlash.position.copy(w.muzzlePos);
+        muzzleFlash.rotation.z = Math.random() * Math.PI;
+        muzzleFlash.visible = true;
+        muzzleLight.position.copy(w.muzzlePos);
+        muzzleLight.intensity = 4.5;
+        setTimeout(() => { muzzleFlash.visible = false; muzzleLight.intensity = 0; }, 42);
+
+        // 拋出黃銅彈殼
+        spawnShell();
+
+        // 收集所有敵人判定網格
+        const enemyMeshes = [];
+        enemies.forEach(e => e.group.children.forEach(c => {
+            if (c.userData && c.userData.part) enemyMeshes.push(c);
+        }));
+        const envMeshes = scene.children.filter(c => c.isMesh && !enemyMeshes.includes(c));
+
+        const ray = new THREE.Raycaster();
+        let anyHit = false, anyHead = false;
+
+        for (let p = 0; p < w.pellets; p++) {
+            const sp = player.isADS ? w.spread * 0.25 : w.spread;
+            const dir = new THREE.Vector2((Math.random() - 0.5) * sp, (Math.random() - 0.5) * sp);
+            ray.setFromCamera(dir, camera);
+
+            const hits = ray.intersectObjects(enemyMeshes, false);
+            if (hits.length > 0) {
+                const hit = hits[0];
+                const enemy = hit.object.userData.enemy;
+                const isHead = hit.object.userData.part === 'head';
+                const dmg = Math.round(w.damage * (isHead ? 2.5 : 1));
+                enemy.hp -= dmg;
+                enemy.flashTimer = 0.09;
+                enemy.hpBg.visible = true;
+                enemy.hpFill.scale.x = Math.max(0.01, enemy.hp / enemy.maxHp);
+
+                anyHit = true;
+                if (isHead) anyHead = true;
+
+                spawnParticles(hit.point, isHead ? 0xef4444 : 0xfbbf24, isHead ? 10 : 5);
+                spawnFloatingDamage(hit.point, isHead ? `-${dmg} 爆頭!` : `-${dmg}`, isHead);
+
+                if (enemy.hp <= 0) {
+                    killEnemy(enemy, isHead);
+                }
+            } else {
+                const envHits = ray.intersectObjects(envMeshes, false);
+                if (envHits.length > 0) {
+                    spawnParticles(envHits[0].point, 0xfde68a, 3);
+                    spawnBulletHole(envHits[0].point, envHits[0].face.normal);
+                }
+            }
+        }
+
+        if (anyHit) {
+            Sound.playHit(anyHead);
+            showHitmarker(anyHead);
+        }
+        updateHUD();
+    }
+
+    function spawnShell() {
+        const geo = new THREE.CylinderGeometry(0.012, 0.012, 0.045, 6);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+        const s = new THREE.Mesh(geo, mat);
+        const wp = new THREE.Vector3(0.32, -0.18, -0.35).applyMatrix4(camera.matrixWorld);
+        s.position.copy(wp);
+        const right = new THREE.Vector3(1, 0.4, 0).applyQuaternion(camera.quaternion).normalize();
+        const vel = right.multiplyScalar(2.6 + Math.random() * 1.2);
+        vel.y += 1.5;
+        scene.add(s);
+        shells.push({ mesh: s, vel, life: 0.75 });
+    }
+
+    function spawnBulletHole(pos, normal) {
+        const h = new THREE.Mesh(
+            new THREE.CircleGeometry(0.055, 8),
+            new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.DoubleSide })
+        );
+        h.position.copy(pos).addScaledVector(normal, 0.012);
+        h.lookAt(pos.clone().add(normal));
+        scene.add(h);
+        bulletHoles.push(h);
+        if (bulletHoles.length > 40) {
+            scene.remove(bulletHoles.shift());
+        }
+    }
+
+    function spawnFloatingDamage(worldPos, text, isHead) {
+        const v = worldPos.clone().project(camera);
+        if (v.z > 1) return;
+        const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        const el = document.createElement('div');
+        el.className = `dmg-float ${isHead ? 'text-rose-400 text-lg' : 'text-amber-300 text-sm'}`;
+        el.style.left = `${x + (Math.random() - 0.5) * 18}px`;
+        el.style.top = `${y - 10}px`;
+        el.textContent = text;
+        ui.floatLayer.appendChild(el);
+        setTimeout(() => el.remove(), 750);
+    }
+
+    function killEnemy(enemy, isHeadshot) {
+        Sound.playKill();
+        spawnParticles(enemy.group.position.clone().add(new THREE.Vector3(0, 1.3, 0)), enemy.isHeavy ? 0xf59e0b : 0xef4444, 22);
+        scene.remove(enemy.group);
+        enemies = enemies.filter(e => e !== enemy);
+
+        kills++;
+        const baseScore = enemy.isHeavy ? 250 : 100;
+        score += isHeadshot ? Math.round(baseScore * 2.0) : baseScore;
+
+        if (isHeadshot) {
+            ui.hsBadge.classList.remove('hidden');
+            setTimeout(() => ui.hsBadge.classList.add('hidden'), 1100);
+        }
+
+        updateHUD();
+        if (enemies.length === 0) {
+            wave++;
+            // 波次獎勵補給
+            weapons[0].reserve += 60;
+            weapons[1].reserve += 12;
+            weapons[2].reserve += 8;
+            player.hp = Math.min(player.maxHp, player.hp + 25);
+            setTimeout(() => { if (gameState === 'PLAYING') spawnWave(); }, 1600);
+        }
+    }
+
+    function startReload() {
+        const w = weapons[player.currentWeapon];
+        if (player.isReloading || w.ammo === w.magSize || w.reserve <= 0) return;
+        player.isReloading = true;
+        player.reloadTimer = w.reloadTime;
+        ui.reloadText.textContent = '換彈中...';
+        Sound.playReload();
+    }
+
+    function spawnParticles(pos, color, count) {
+        const geo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
+        const mat = new THREE.MeshBasicMaterial({ color });
+        for (let i = 0; i < count; i++) {
+            const m = new THREE.Mesh(geo, mat);
+            m.position.copy(pos);
+            const vel = new THREE.Vector3((Math.random() - 0.5) * 9, Math.random() * 6 + 1, (Math.random() - 0.5) * 9);
+            scene.add(m);
+            particles.push({ mesh: m, vel, life: 0.4 + Math.random() * 0.25 });
+        }
+    }
+
+    function showHitmarker(isHead) {
+        ui.hitmarker.className = isHead ? 'headshot' : '';
+        ui.hitmarker.style.opacity = '1';
+        setTimeout(() => { ui.hitmarker.style.opacity = '0'; }, 95);
+    }
+
+    function showWaveBanner(text) {
+        ui.waveBannerText.textContent = text;
+        ui.waveBanner.style.opacity = '1';
+        setTimeout(() => { ui.waveBanner.style.opacity = '0'; }, 2400);
+    }
+
+    /* =========================================================================
+       8. HUD 與雷達小地圖更新
+       ========================================================================= */
+    function updateHUD() {
+        const w = weapons[player.currentWeapon];
+        ui.wave.textContent = wave;
+        ui.enemies.textContent = enemies.length;
+        ui.kills.textContent = kills;
+        ui.score.textContent = score;
+        ui.hp.textContent = Math.ceil(player.hp);
+        ui.hpBar.style.width = `${(player.hp / player.maxHp) * 100}%`;
+        ui.hpBar.className = player.hp > 35
+            ? 'h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-150'
+            : 'h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-150';
+        ui.stamina.textContent = `${Math.round(player.stamina)}%`;
+        ui.staminaBar.style.width = `${player.stamina}%`;
+        ui.wName.textContent = w.name;
+        ui.ammo.textContent = w.ammo;
+        ui.reserve.textContent = w.reserve;
+    }
+
+    function updateWeaponSlots() {
+        for (let i = 0; i < 3; i++) {
+            const el = document.getElementById(`w-slot-${i}`);
+            if (i === player.currentWeapon) {
+                el.className = 'tac-panel px-3 py-1 rounded text-xs font-bold border-amber-400 text-amber-400';
+            } else {
+                el.className = 'tac-panel px-3 py-1 rounded text-xs font-bold opacity-55';
+            }
+        }
+    }
+
+    function drawMinimap() {
+        const ctx = ui.minimap;
+        const r = 72;
+        ctx.clearRect(0, 0, 144, 144);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(r, r, r - 2, 0, Math.PI * 2); ctx.clip();
+
+        // 背景同心圓
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.2)';
+        ctx.lineWidth = 1;
+        [24, 48].forEach(rad => {
+            ctx.beginPath(); ctx.arc(r, r, rad, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(r, 144); ctx.moveTo(0, r); ctx.lineTo(144, r); ctx.stroke();
+
+        // 繪製敵人紅點（相對玩家視角旋轉）
+        const scale = 2.0;
+        const cos = Math.cos(-player.yaw), sin = Math.sin(-player.yaw);
+        enemies.forEach(e => {
+            const dx = e.group.position.x - camera.position.x;
+            const dz = e.group.position.z - camera.position.z;
+            const rx = dx * cos - dz * sin;
+            const rz = dx * sin + dz * cos;
+            const mx = r + rx * scale;
+            const my = r + rz * scale;
+            ctx.fillStyle = e.isHeavy ? '#f59e0b' : '#ef4444';
+            ctx.beginPath();
+            ctx.arc(mx, my, e.isHeavy ? 4.5 : 3.2, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // 玩家中心箭頭
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(r, r - 6);
+        ctx.lineTo(r - 4.5, r + 5);
+        ctx.lineTo(r + 4.5, r + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    /* =========================================================================
+       9. 遊戲流程控制與事件綁定
+       ========================================================================= */
+    function startGame() {
+        Sound.init();
+        enemies.forEach(e => scene.remove(e.group)); enemies = [];
+        projectiles.forEach(p => scene.remove(p.mesh)); projectiles = [];
+        particles.forEach(p => scene.remove(p.mesh)); particles = [];
+        shells.forEach(s => scene.remove(s.mesh)); shells = [];
+        bulletHoles.forEach(h => scene.remove(h)); bulletHoles = [];
+
+        weapons[0].ammo = 30; weapons[0].reserve = 120;
+        weapons[1].ammo = 8;  weapons[1].reserve = 32;
+        weapons[2].ammo = 5;  weapons[2].reserve = 25;
+
+        player.hp = player.maxHp;
+        player.stamina = player.maxStamina;
+        player.isReloading = false;
+        player.yaw = 0; player.pitch = 0;
+        camera.position.set(0, player.height, 26);
+        camera.rotation.set(0, 0, 0);
+        score = 0; kills = 0; wave = 1;
+        switchWeapon(0);
+
+        ui.start.classList.add('hidden');
+        ui.gameover.classList.add('hidden');
+        ui.pause.classList.add('hidden');
+        ui.hud.classList.remove('hidden');
+        ui.crosshair.classList.remove('hidden');
+        ui.reloadText.textContent = '';
+
+        gameState = 'PLAYING';
+        spawnWave();
+        renderer.domElement.requestPointerLock();
+    }
+
+    function endGame() {
+        gameState = 'GAMEOVER';
+        document.exitPointerLock();
+        ui.hud.classList.add('hidden');
+        ui.crosshair.classList.add('hidden');
+        ui.scope.classList.add('hidden');
+        ui.goWave.textContent = wave;
+        ui.goKills.textContent = kills;
+        ui.goScore.textContent = score;
+        ui.gameover.classList.remove('hidden');
+    }
+
+    function bindEvents() {
+        document.getElementById('btn-start').addEventListener('click', startGame);
+        document.getElementById('btn-restart').addEventListener('click', startGame);
+        document.getElementById('btn-restart-pause').addEventListener('click', startGame);
+        document.getElementById('btn-resume').addEventListener('click', () => {
+            ui.pause.classList.add('hidden');
+            renderer.domElement.requestPointerLock();
+        });
+
+        document.addEventListener('pointerlockchange', () => {
+            if (document.pointerLockElement === renderer.domElement) {
+                gameState = 'PLAYING';
+                ui.pause.classList.add('hidden');
+                ui.crosshair.classList.remove('hidden');
+            } else if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                mouseLeftDown = false; mouseRightDown = false;
+                ui.scope.classList.add('hidden');
+                ui.pause.classList.remove('hidden');
+            }
+        });
+
+        document.addEventListener('mousemove', e => {
+            if (gameState !== 'PLAYING') return;
+            const sens = player.isADS ? 0.001 : 0.0022;
+            player.yaw -= e.movementX * sens;
+            player.pitch -= e.movementY * sens;
+            player.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, player.pitch));
+        });
+
+        document.addEventListener('mousedown', e => {
+            if (gameState !== 'PLAYING') return;
+            if (e.button === 0) { mouseLeftDown = true; fireWeapon(); }
+            if (e.button === 2) mouseRightDown = true;
+        });
+        document.addEventListener('mouseup', e => {
+            if (e.button === 0) mouseLeftDown = false;
+            if (e.button === 2) mouseRightDown = false;
+        });
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        document.addEventListener('wheel', e => {
+            if (gameState !== 'PLAYING') return;
+            const next = (player.currentWeapon + (e.deltaY > 0 ? 1 : -1) + 3) % 3;
+            switchWeapon(next);
+        });
+
+        document.addEventListener('keydown', e => {
+            keys[e.code] = true;
+            if (gameState !== 'PLAYING') return;
+            if (e.code === 'Digit1') switchWeapon(0);
+            if (e.code === 'Digit2') switchWeapon(1);
+            if (e.code === 'Digit3') switchWeapon(2);
+            if (e.code === 'KeyR') startReload();
+        });
+        document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    }
+
+    /* =========================================================================
+       10. 主迴圈
+       ========================================================================= */
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+
+        if (gameState === 'PLAYING') {
+            updatePlayer(dt);
+            updateEnemies(dt);
+            updateProjectiles(dt);
+            updateEffects(dt);
+            drawMinimap();
+        }
+        renderer.render(scene, camera);
+    }
+
+    function updatePlayer(dt) {
+        const w = weapons[player.currentWeapon];
+        if (player.fireCooldown > 0) player.fireCooldown -= dt;
+        if (mouseLeftDown && w.auto) fireWeapon();
+
+        // 換彈動畫
+        if (player.isReloading) {
+            player.reloadTimer -= dt;
+            weaponContainer.rotation.x = -0.55;
+            if (player.reloadTimer <= 0) {
+                const need = w.magSize - w.ammo;
+                const take = Math.min(need, w.reserve);
+                w.ammo += take; w.reserve -= take;
+                player.isReloading = false;
+                ui.reloadText.textContent = '';
+                weaponContainer.rotation.x = 0;
+                updateHUD();
+            }
+        }
+
+        // 移動與體力管理
+        const fwd = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+        const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+        const move = new THREE.Vector3();
+        if (keys['KeyW']) move.add(fwd);
+        if (keys['KeyS']) move.sub(fwd);
+        if (keys['KeyD']) move.add(right);
+        if (keys['KeyA']) move.sub(right);
+
+        const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight']) && move.lengthSq() > 0 && !player.isADS;
+        const isSprinting = wantsSprint && player.stamina > 5;
+        if (isSprinting) {
+            player.stamina = Math.max(0, player.stamina - dt * 28);
+        } else {
+            player.stamina = Math.min(100, player.stamina + dt * 18);
+        }
+        ui.stamina.textContent = `${Math.round(player.stamina)}%`;
+        ui.staminaBar.style.width = `${player.stamina}%`;
+
+        const spd = isSprinting ? player.sprintSpeed : (player.isADS ? player.speed * 0.6 : player.speed);
+        if (move.lengthSq() > 0) {
+            move.normalize();
+            player.bobTimer += dt * (isSprinting ? 14 : 9);
+            player.stepTimer -= dt;
+            if (player.stepTimer <= 0 && player.canJump) {
+                Sound.playFootstep(isSprinting);
+                player.stepTimer = isSprinting ? 0.28 : 0.44;
+            }
+            crosshairSpread = Math.min(crosshairSpread + dt * 16, isSprinting ? 14 : 7);
+        }
+
+        const nx = camera.position.clone(); nx.x += move.x * spd * dt;
+        if (!checkCollision(nx)) camera.position.x = nx.x;
+        const nz = camera.position.clone(); nz.z += move.z * spd * dt;
+        if (!checkCollision(nz)) camera.position.z = nz.z;
+
+        // 重力與跳躍
+        player.velocity.y -= 25 * dt;
+        if (keys['Space'] && player.canJump) { player.velocity.y = 9.5; player.canJump = false; }
+        camera.position.y += player.velocity.y * dt;
+        if (camera.position.y <= player.height) {
+            camera.position.y = player.height; player.velocity.y = 0; player.canJump = true;
+        }
+        camera.position.x = Math.max(-40.5, Math.min(40.5, camera.position.x));
+        camera.position.z = Math.max(-40.5, Math.min(40.5, camera.position.z));
+
+        // 右鍵開鏡 (ADS) 平滑 FOV 縮放與武器置中
+        player.isADS = mouseRightDown && !player.isReloading;
+        const targetFov = player.isADS ? w.adsFov : 75;
+        camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 12);
+        camera.updateProjectionMatrix();
+
+        const isSniperScoped = player.isADS && player.currentWeapon === 2;
+        ui.scope.classList.toggle('hidden', !isSniperScoped);
+        ui.crosshair.classList.toggle('hidden', isSniperScoped);
+        weaponContainer.visible = !isSniperScoped;
+
+        // 後座力回彈
+        player.recoilPitch = THREE.MathUtils.lerp(player.recoilPitch, 0, dt * 12);
+        player.recoilKick = THREE.MathUtils.lerp(player.recoilKick, 0, dt * 14);
+        camera.rotation.set(player.pitch + player.recoilPitch, player.yaw, 0, 'YXZ');
+
+        const targetPos = player.isADS ? w.adsPos : w.hipPos;
+        const bobX = Math.cos(player.bobTimer) * 0.01 * (move.lengthSq() > 0 && !player.isADS ? 1 : 0);
+        const bobY = Math.sin(player.bobTimer * 2) * 0.01 * (move.lengthSq() > 0 && !player.isADS ? 1 : 0);
+        weaponContainer.position.lerp(new THREE.Vector3(targetPos.x + bobX, targetPos.y + bobY, targetPos.z + player.recoilKick * 0.35), dt * 16);
+        if (!player.isReloading) {
+            weaponContainer.rotation.x = player.recoilKick * 0.55;
+        }
+
+        // 動態準星擴散回復
+        crosshairSpread = Math.max(0, crosshairSpread - dt * 36);
+        ui.chLines[0].style.transform = `translateY(${-crosshairSpread}px)`;
+        ui.chLines[1].style.transform = `translateY(${crosshairSpread}px)`;
+        ui.chLines[2].style.transform = `translateX(${-crosshairSpread}px)`;
+        ui.chLines[3].style.transform = `translateX(${crosshairSpread}px)`;
+    }
+
+    function checkCollision(pos) {
+        const pBox = new THREE.Box3(
+            new THREE.Vector3(pos.x - 0.55, 0.2, pos.z - 0.55),
+            new THREE.Vector3(pos.x + 0.55, player.height, pos.z + 0.55)
+        );
+        return colliders.some(b => b.intersectsBox(pBox));
+    }
+
+    function updateEnemies(dt) {
+        enemies.forEach(e => {
+            if (e.flashTimer > 0) {
+                e.flashTimer -= dt;
+                e.bodyMat.emissive.setHex(0xffffff); e.bodyMat.emissiveIntensity = 0.5;
+            } else {
+                e.bodyMat.emissive.setHex(0x000000); e.bodyMat.emissiveIntensity = 0;
+            }
+
+            // 血條永遠面向玩家
+            e.hpBg.lookAt(camera.position);
+
+            const toP = new THREE.Vector3().subVectors(camera.position, e.group.position);
+            toP.y = 0;
+            const dist = toP.length();
+            e.group.lookAt(camera.position.x, 0, camera.position.z);
+
+            // 移動與側向包抄 AI
+            e.strafeTimer -= dt;
+            if (e.strafeTimer <= 0) { e.strafeDir *= -1; e.strafeTimer = 1.8 + Math.random() * 2; }
+            const dir = toP.clone().normalize();
+            const strafe = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(e.strafeDir * 0.45);
+            const moveVec = dist > 9 ? dir.add(strafe).normalize() : strafe;
+            e.group.position.addScaledVector(moveVec, e.speed * dt);
+            e.group.position.x = Math.max(-39, Math.min(39, e.group.position.x));
+            e.group.position.z = Math.max(-39, Math.min(39, e.group.position.z));
+
+            e.fireTimer -= dt;
+            if (e.fireTimer <= 0 && dist < 38) {
+                e.fireTimer = e.isHeavy ? (1.2 + Math.random() * 0.8) : (1.7 + Math.random() * 1.4);
+                enemyShoot(e);
+            }
+        });
+    }
+
+    function enemyShoot(e) {
+        Sound.playEnemyShoot();
+        const origin = e.group.position.clone().add(new THREE.Vector3(0, e.isHeavy ? 2.1 : 1.7, 0));
+        const dir = new THREE.Vector3().subVectors(camera.position, origin).normalize();
+        dir.x += (Math.random() - 0.5) * 0.07;
+        dir.y += (Math.random() - 0.5) * 0.05;
+        dir.z += (Math.random() - 0.5) * 0.07;
+        dir.normalize();
+
+        const mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(e.isHeavy ? 0.18 : 0.12, 8, 8),
+            new THREE.MeshBasicMaterial({ color: e.isHeavy ? 0xf59e0b : 0xef4444 })
+        );
+        mesh.position.copy(origin);
+        scene.add(mesh);
+        projectiles.push({ mesh, vel: dir.multiplyScalar(e.isHeavy ? 24 : 21), dmg: e.isHeavy ? 14 : 9, life: 2.6 });
+    }
+
+    function updateProjectiles(dt) {
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+            const p = projectiles[i];
+            p.mesh.position.addScaledVector(p.vel, dt);
+            p.life -= dt;
+
+            if (p.mesh.position.distanceTo(camera.position) < 0.85) {
+                player.hp = Math.max(0, player.hp - p.dmg);
+                Sound.playHurt();
+                ui.damageVig.style.opacity = '0.9';
+                setTimeout(() => { ui.damageVig.style.opacity = '0'; }, 180);
+                updateHUD();
+                scene.remove(p.mesh); projectiles.splice(i, 1);
+                if (player.hp <= 0) endGame();
+                continue;
+            }
+            if (p.life <= 0) { scene.remove(p.mesh); projectiles.splice(i, 1); }
+        }
+    }
+
+    function updateEffects(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.vel.y -= 18 * dt;
+            p.mesh.position.addScaledVector(p.vel, dt);
+            p.life -= dt;
+            p.mesh.scale.setScalar(Math.max(p.life * 1.5, 0.01));
+            if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
+        }
+        for (let i = shells.length - 1; i >= 0; i--) {
+            const s = shells[i];
+            s.vel.y -= 16 * dt;
+            s.mesh.position.addScaledVector(s.vel, dt);
+            s.mesh.rotation.x += dt * 15; s.mesh.rotation.z += dt * 12;
+            s.life -= dt;
+            if (s.life <= 0) { scene.remove(s.mesh); shells.splice(i, 1); }
+        }
+    }
+
+    init();
+    </script>
+</body>
+</html>
