@@ -9,6 +9,7 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --accent: #7c3aed;
+      --success: #059669;
       --bg: #f8fafc;
       --card: #ffffff;
       --border: #cbd5e1;
@@ -152,6 +153,17 @@
       font-weight: 600;
     }
 
+    button.btn-export {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    button.btn-export:hover {
+      background: #d1fae5;
+    }
+
     button.btn-danger {
       color: var(--danger);
       border-color: #fecaca;
@@ -214,6 +226,7 @@
       min-width: 900px;
       user-select: none;
       cursor: crosshair;
+      background: #ffffff;
     }
 
     .clickable-item {
@@ -261,6 +274,12 @@
     .output-header h2 {
       font-size: 1.05rem;
       margin: 0;
+    }
+
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .zhuyin-box {
@@ -311,6 +330,22 @@
           <span>拍</span>
           <button id="applyCustomTsBtn" class="btn-action" style="padding: 3px 8px;">套用</button>
         </div>
+      </div>
+
+      <!-- 唱名顯示設定（避免畫面雜亂） -->
+      <div class="tool-row">
+        <span class="tool-label">唱名顯示</span>
+        <button data-display="pure" class="disp-btn">純注音 (最簡潔)</button>
+        <button data-display="acc" class="disp-btn">注音 ＋ 升降記號</button>
+        <button data-display="oct" class="disp-btn">注音 ＋ 高低音點</button>
+        <button data-display="full" class="disp-btn active">全部顯示 (升降+音點)</button>
+        <span style="color:#cbd5e1">|</span>
+        <label style="font-size:0.85rem; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+          <input type="checkbox" id="showRestZeroCheck" checked /> 休止符顯示 0
+        </label>
+        <label style="font-size:0.85rem; display:inline-flex; align-items:center; gap:4px; cursor:pointer; margin-left:6px;">
+          <input type="checkbox" id="showSlurSymbolCheck" checked /> 總覽顯示連結線符號
+        </label>
       </div>
 
       <!-- 音符時值 -->
@@ -388,11 +423,15 @@
       <svg id="staffSvg" viewBox="0 0 1040 480"></svg>
     </div>
 
-    <!-- 底部注音唱名彙整區 -->
+    <!-- 底部注音唱名彙整與匯出區 -->
     <div class="output-panel">
       <div class="output-header">
         <h2>📝 注音唱名總覽（依行排列）</h2>
-        <button id="copyBtn" class="btn-action">📋 複製全部唱名</button>
+        <div class="output-actions">
+          <button id="copyBtn" class="btn-action">📋 複製文字</button>
+          <button id="exportWordBtn" class="btn-export">📄 匯出 Word (.doc)</button>
+          <button id="exportExcelBtn" class="btn-export">📊 匯出 Excel (.csv)</button>
+        </div>
       </div>
       <div class="zhuyin-box" id="zhuyinSummary">
         <span class="empty-tip">尚未輸入任何音符...</span>
@@ -410,17 +449,20 @@
     const slurModeBtn = document.getElementById("slurModeBtn");
 
     const SVG_WIDTH = 1040;
-    const LINE_SPACING = 12;          // 五線譜相鄰兩線的間距 (半步 = 6px)
+    const LINE_SPACING = 12;
     const HALF_STEP = LINE_SPACING / 2;
-    const SYSTEM_HEIGHT = 225;        // 每一行譜表的總高度
-    const TOP_MARGIN = 75;            // 第一行五線譜最上方線條(第五線)的 Y 座標
+    const SYSTEM_HEIGHT = 225;
+    const TOP_MARGIN = 75;
     const RIGHT_MARGIN = 1005;
-    const NOTE_SPACING = 44;          // 每個音符之間的水平間距
+    const NOTE_SPACING = 44;
 
     // 狀態資料
     let state = {
-      clef: "treble",          // "treble" | "bass"
-      timeSig: { beats: 4, beatUnit: 4 }, // null 代表無拍號
+      clef: "treble",
+      timeSig: { beats: 4, beatUnit: 4 },
+      displayMode: "full",       // "pure" | "acc" | "oct" | "full"
+      showRestZero: true,
+      showSlurSymbol: true,
       lines: 2,
       selectedType: "quarter",
       selectedAcc: "none",
@@ -440,39 +482,36 @@
     const NOTE_TYPES = ["whole", "half", "half-dot", "quarter", "quarter-dot", "eighth", "eighth-dot", "sixteenth"];
     const BARLINE_TYPES = ["barline", "double-barline", "end-barline", "repeat-start", "repeat-end", "repeat-both"];
 
-    // 計算每個音符或休止符佔多少「全音符」的時值比例
-    const WHOLE_NOTE_RATIO = {
-      "whole": 1,
-      "half": 0.5,
-      "half-dot": 0.75,
-      "quarter": 0.25,
-      "quarter-dot": 0.375,
-      "eighth": 0.125,
-      "eighth-dot": 0.1875,
-      "sixteenth": 0.0625,
-      "rest-whole": 1,
-      "rest-half": 0.5,
-      "rest-quarter": 0.25,
-      "rest-eighth": 0.125,
-      "rest-sixteenth": 0.0625
+    const TYPE_LABELS = {
+      "whole": "全音符", "half": "二分音符", "half-dot": "附點二分音符",
+      "quarter": "四分音符", "quarter-dot": "附點四分音符",
+      "eighth": "八分音符", "eighth-dot": "附點八分音符", "sixteenth": "十六分音符",
+      "rest-whole": "全休止符", "rest-half": "二分休止符", "rest-quarter": "四分休止符",
+      "rest-eighth": "八分休止符", "rest-sixteenth": "十六分休止符",
+      "barline": "單小節線", "double-barline": "雙小節線", "end-barline": "終止線",
+      "repeat-start": "左反覆", "repeat-end": "右反覆", "repeat-both": "雙向反覆",
+      "segno": "Segno", "coda": "Coda", "dc": "D.C.", "ds": "D.S.", "fine": "Fine"
     };
 
-    // 根據拍號計算該元素佔幾拍
+    const WHOLE_NOTE_RATIO = {
+      "whole": 1, "half": 0.5, "half-dot": 0.75, "quarter": 0.25,
+      "quarter-dot": 0.375, "eighth": 0.125, "eighth-dot": 0.1875, "sixteenth": 0.0625,
+      "rest-whole": 1, "rest-half": 0.5, "rest-quarter": 0.25, "rest-eighth": 0.125, "rest-sixteenth": 0.0625
+    };
+
     function getItemBeats(item) {
       if (!state.timeSig) return 0;
       const ratio = WHOLE_NOTE_RATIO[item.type] || 0;
-      // 例如：四分音符(0.25) 在 4/4 拍中 = 0.25 * 4 = 1 拍；在 6/8 拍中 = 0.25 * 8 = 2 拍
       return ratio * state.timeSig.beatUnit;
     }
 
-    // 計算某一行的最後一個未完成小節目前累積幾拍
     function getCurrentMeasureBeats(lineIdx) {
       if (!state.timeSig) return 0;
       const row = state.rows[lineIdx] || [];
       let sum = 0;
       for (const item of row) {
         if (BARLINE_TYPES.includes(item.type)) {
-          sum = 0; // 遇到小節線歸零重新計算下一小節
+          sum = 0;
         } else {
           sum += getItemBeats(item);
         }
@@ -486,26 +525,19 @@
         beatInfo.textContent = "拍號：無拍號（自由節拍）";
         return;
       }
-
       const { beats, beatUnit } = state.timeSig;
       const currentBeats = getCurrentMeasureBeats(lineIdx);
       const isOver = currentBeats > beats + 0.001;
-
       beatInfo.className = isOver ? "beat-badge over" : "beat-badge";
       beatInfo.textContent = `拍號：${beats}/${beatUnit} 拍 ｜ 第 ${lineIdx + 1} 行目前小節：${currentBeats} / ${beats} 拍${isOver ? " ⚠️已超拍" : ""}`;
     }
 
-    // 取得每行音符的起始 X 座標（第一行若有拍號，要留出拍號的寬度）
     function getLineStartX(lineIdx) {
-      if (lineIdx === 0 && state.timeSig) {
-        return 126;
-      }
-      return 92;
+      return (lineIdx === 0 && state.timeSig) ? 126 : 92;
     }
 
     function getMaxNotesForLine(lineIdx) {
-      const startX = getLineStartX(lineIdx);
-      return Math.floor((RIGHT_MARGIN - startX) / NOTE_SPACING);
+      return Math.floor((RIGHT_MARGIN - getLineStartX(lineIdx)) / NOTE_SPACING);
     }
 
     function saveHistory() {
@@ -539,20 +571,27 @@
       }
     }
 
+    // 根據使用者選擇的顯示模式，回傳乾淨的唱名資訊
     function getPitchInfo(step, clef, acc = "none") {
       const baseIndex = clef === "treble" ? 10 : -2;
       const pitchIndex = baseIndex - step;
       const noteIdx = ((pitchIndex % 7) + 7) % 7;
       const octave = Math.floor(pitchIndex / 7);
 
-      const accText = ACC_SYMBOLS[acc] || "";
+      const showAcc = (state.displayMode === "acc" || state.displayMode === "full");
+      const showOct = (state.displayMode === "oct" || state.displayMode === "full");
+
+      const accText = showAcc ? (ACC_SYMBOLS[acc] || "") : "";
       const baseZhuyin = ZHUYIN_NAMES[noteIdx];
+      const octValue = showOct ? octave : 0;
+
+      const octSuffix = octValue > 0 ? "˙".repeat(octValue) : octValue < 0 ? ".".repeat(Math.abs(octValue)) : "";
 
       return {
         zhuyin: baseZhuyin,
         accText: accText,
-        octave: octave,
-        fullText: `${accText}${baseZhuyin}${octave > 0 ? "˙".repeat(octave) : octave < 0 ? ".".repeat(Math.abs(octave)) : ""}`
+        octave: octValue,
+        fullText: `${accText}${baseZhuyin}${octSuffix}`
       };
     }
 
@@ -585,7 +624,6 @@
       if (!isPreview) {
         g.addEventListener("click", (e) => {
           e.stopPropagation();
-
           if (state.slurMode) {
             if (!NOTE_TYPES.includes(item.type)) {
               alert("連結線只能連接「音符」喔！請點擊兩個音符。");
@@ -617,10 +655,7 @@
 
       const bottomY = topY + LINE_SPACING * 4;
       if (item.type === "barline") {
-        g.appendChild(createSvgEl("line", {
-          x1: x, y1: topY, x2: x, y2: bottomY,
-          stroke: color, "stroke-width": 2, class: "item-shape"
-        }));
+        g.appendChild(createSvgEl("line", { x1: x, y1: topY, x2: x, y2: bottomY, stroke: color, "stroke-width": 2, class: "item-shape" }));
       } else if (item.type === "double-barline") {
         g.appendChild(createSvgEl("line", { x1: x - 3, y1: topY, x2: x - 3, y2: bottomY, stroke: color, "stroke-width": 1.8, class: "item-shape" }));
         g.appendChild(createSvgEl("line", { x1: x + 3, y1: topY, x2: x + 3, y2: bottomY, stroke: color, "stroke-width": 1.8, class: "item-shape" }));
@@ -646,66 +681,41 @@
         g.appendChild(createSvgEl("circle", { cx: x + 10, cy: topY + LINE_SPACING * 1.5, r: 2.2, fill: color, class: "item-shape" }));
         g.appendChild(createSvgEl("circle", { cx: x + 10, cy: topY + LINE_SPACING * 2.5, r: 2.2, fill: color, class: "item-shape" }));
       } else if (["segno", "coda", "dc", "ds", "fine"].includes(item.type)) {
-        const mapText = {
-          segno: "𝄋",
-          coda: "𝄌",
-          dc: "D.C.",
-          ds: "D.S.",
-          fine: "Fine"
-        };
+        const mapText = { segno: "𝄋", coda: "𝄌", dc: "D.C.", ds: "D.S.", fine: "Fine" };
         const t = createSvgEl("text", {
           x: x, y: topY - 18,
           "font-size": item.type === "segno" || item.type === "coda" ? "26" : "15",
           "font-weight": "bold",
           "font-style": ["dc", "ds", "fine"].includes(item.type) ? "italic" : "normal",
-          "text-anchor": "middle",
-          fill: color,
-          class: "item-shape"
+          "text-anchor": "middle", fill: color, class: "item-shape"
         });
         t.textContent = mapText[item.type];
         g.appendChild(t);
-
         g.appendChild(createSvgEl("line", {
           x1: x, y1: topY - 10, x2: x, y2: bottomY,
           stroke: "#cbd5e1", "stroke-width": 1, "stroke-dasharray": "3,3"
         }));
       } else if (item.type.startsWith("rest-")) {
         if (item.type === "rest-whole") {
-          g.appendChild(createSvgEl("rect", {
-            x: x - 7, y: topY + LINE_SPACING,
-            width: 14, height: 6, fill: color, class: "item-shape"
-          }));
+          g.appendChild(createSvgEl("rect", { x: x - 7, y: topY + LINE_SPACING, width: 14, height: 6, fill: color, class: "item-shape" }));
         } else if (item.type === "rest-half") {
-          g.appendChild(createSvgEl("rect", {
-            x: x - 7, y: topY + LINE_SPACING * 2 - 6,
-            width: 14, height: 6, fill: color, class: "item-shape"
-          }));
+          g.appendChild(createSvgEl("rect", { x: x - 7, y: topY + LINE_SPACING * 2 - 6, width: 14, height: 6, fill: color, class: "item-shape" }));
         } else {
-          const restMap = {
-            "rest-quarter": "𝄽",
-            "rest-eighth": "𝄾",
-            "rest-sixteenth": "𝄿"
-          };
+          const restMap = { "rest-quarter": "𝄽", "rest-eighth": "𝄾", "rest-sixteenth": "𝄿" };
           const restText = createSvgEl("text", {
-            x: x, y: topY + LINE_SPACING * 2.8,
-            "font-size": "38",
-            "text-anchor": "middle",
-            fill: color,
-            class: "item-shape"
+            x: x, y: topY + LINE_SPACING * 2.8, "font-size": "38", "text-anchor": "middle", fill: color, class: "item-shape"
           });
           restText.textContent = restMap[item.type];
           g.appendChild(restText);
         }
 
-        const label = createSvgEl("text", {
-          x: x, y: topY + 114,
-          "font-size": "15",
-          "font-weight": "bold",
-          "text-anchor": "middle",
-          fill: "#64748b"
-        });
-        label.textContent = "0";
-        g.appendChild(label);
+        if (state.showRestZero) {
+          const label = createSvgEl("text", {
+            x: x, y: topY + 114, "font-size": "15", "font-weight": "bold", "text-anchor": "middle", fill: "#64748b"
+          });
+          label.textContent = "0";
+          g.appendChild(label);
+        }
       } else {
         const step = item.step;
         const noteY = topY + step * HALF_STEP;
@@ -713,28 +723,18 @@
         if (step < 0) {
           for (let s = -2; s >= step; s -= 2) {
             const ly = topY + s * HALF_STEP;
-            g.appendChild(createSvgEl("line", {
-              x1: x - 12, y1: ly, x2: x + 12, y2: ly,
-              stroke: color, "stroke-width": 1.5
-            }));
+            g.appendChild(createSvgEl("line", { x1: x - 12, y1: ly, x2: x + 12, y2: ly, stroke: color, "stroke-width": 1.5 }));
           }
         } else if (step > 8) {
           for (let s = 10; s <= step; s += 2) {
             const ly = topY + s * HALF_STEP;
-            g.appendChild(createSvgEl("line", {
-              x1: x - 12, y1: ly, x2: x + 12, y2: ly,
-              stroke: color, "stroke-width": 1.5
-            }));
+            g.appendChild(createSvgEl("line", { x1: x - 12, y1: ly, x2: x + 12, y2: ly, stroke: color, "stroke-width": 1.5 }));
           }
         }
 
         if (item.acc && item.acc !== "none") {
           const accEl = createSvgEl("text", {
-            x: x - 15, y: noteY + 5,
-            "font-size": "18",
-            "font-weight": "bold",
-            "text-anchor": "middle",
-            fill: color
+            x: x - 15, y: noteY + 5, "font-size": "18", "font-weight": "bold", "text-anchor": "middle", fill: color
           });
           accEl.textContent = ACC_SYMBOLS[item.acc];
           g.appendChild(accEl);
@@ -742,20 +742,15 @@
 
         const isHollow = item.type === "whole" || item.type === "half" || item.type === "half-dot";
         g.appendChild(createSvgEl("ellipse", {
-          cx: x, cy: noteY,
-          rx: 7, ry: 5,
+          cx: x, cy: noteY, rx: 7, ry: 5,
           transform: `rotate(-18 ${x} ${noteY})`,
           fill: isHollow ? "#ffffff" : color,
-          stroke: color,
-          "stroke-width": isHollow ? 2.2 : 1.5,
-          class: "item-shape"
+          stroke: color, "stroke-width": isHollow ? 2.2 : 1.5, class: "item-shape"
         }));
 
         if (item.type === "half-dot" || item.type === "quarter-dot" || item.type === "eighth-dot") {
           const dotY = step % 2 === 0 ? noteY - 3 : noteY;
-          g.appendChild(createSvgEl("circle", {
-            cx: x + 12, cy: dotY, r: 2.3, fill: color
-          }));
+          g.appendChild(createSvgEl("circle", { cx: x + 12, cy: dotY, r: 2.3, fill: color }));
         }
 
         const stemUp = step >= 4;
@@ -764,10 +759,8 @@
           const stemEndY = stemUp ? noteY - 34 : noteY + 34;
 
           g.appendChild(createSvgEl("line", {
-            x1: stemX, y1: noteY,
-            x2: stemX, y2: stemEndY,
-            stroke: color, "stroke-width": 1.8,
-            class: "item-shape"
+            x1: stemX, y1: noteY, x2: stemX, y2: stemEndY,
+            stroke: color, "stroke-width": 1.8, class: "item-shape"
           }));
 
           if (item.type === "eighth" || item.type === "eighth-dot" || item.type === "sixteenth") {
@@ -776,8 +769,7 @@
                 ? `M ${stemX} ${stemEndY + offsetY} Q ${stemX + 12} ${stemEndY + 8 + offsetY}, ${stemX + 7} ${stemEndY + 20 + offsetY}`
                 : `M ${stemX} ${stemEndY - offsetY} Q ${stemX + 12} ${stemEndY - 8 - offsetY}, ${stemX + 7} ${stemEndY - 20 - offsetY}`;
               g.appendChild(createSvgEl("path", {
-                d, fill: "none", stroke: color, "stroke-width": 2.2,
-                "stroke-linecap": "round", class: "item-shape"
+                d, fill: "none", stroke: color, "stroke-width": 2.2, "stroke-linecap": "round", class: "item-shape"
               }));
             };
             drawFlag(0);
@@ -787,42 +779,37 @@
 
         if (item.art && item.art !== "none") {
           if (item.art === "staccato") {
-            g.appendChild(createSvgEl("circle", {
-              cx: x, cy: stemUp ? noteY + 11 : noteY - 11, r: 2.2, fill: color
-            }));
+            g.appendChild(createSvgEl("circle", { cx: x, cy: stemUp ? noteY + 11 : noteY - 11, r: 2.2, fill: color }));
           } else if (item.art === "accent") {
             const accSign = createSvgEl("text", {
-              x: x, y: stemUp ? noteY + 18 : noteY - 9,
-              "font-size": "16", "font-weight": "bold", "text-anchor": "middle", fill: color
+              x: x, y: stemUp ? noteY + 18 : noteY - 9, "font-size": "16", "font-weight": "bold", "text-anchor": "middle", fill: color
             });
             accSign.textContent = ">";
             g.appendChild(accSign);
           } else if (item.art === "fermata") {
             const fermataY = Math.min(topY - 12, noteY - 18);
             const fSign = createSvgEl("text", {
-              x: x, y: fermataY,
-              "font-size": "24", "text-anchor": "middle", fill: color
+              x: x, y: fermataY, "font-size": "24", "text-anchor": "middle", fill: color
             });
             fSign.textContent = "𝄐";
             g.appendChild(fSign);
           }
         }
 
+        // 依「唱名顯示設定」繪製注音
         const pitch = getPitchInfo(step, state.clef, item.acc);
         const labelBaseY = topY + 114;
 
         if (pitch.octave > 0) {
           const highDot = createSvgEl("text", {
-            x: x, y: labelBaseY - 14,
-            "font-size": "14", "font-weight": "bold", "text-anchor": "middle", fill: "#2563eb"
+            x: x, y: labelBaseY - 14, "font-size": "14", "font-weight": "bold", "text-anchor": "middle", fill: "#2563eb"
           });
           highDot.textContent = "•".repeat(pitch.octave);
           g.appendChild(highDot);
         }
 
         const zhuyinText = createSvgEl("text", {
-          x: x, y: labelBaseY,
-          "font-size": "14", "font-weight": "700", "text-anchor": "middle",
+          x: x, y: labelBaseY, "font-size": "14", "font-weight": "700", "text-anchor": "middle",
           fill: isPreview ? "#2563eb" : "#0f172a"
         });
         zhuyinText.textContent = pitch.accText + pitch.zhuyin;
@@ -830,19 +817,14 @@
 
         if (pitch.octave < 0) {
           const lowDot = createSvgEl("text", {
-            x: x, y: labelBaseY + 13,
-            "font-size": "14", "font-weight": "bold", "text-anchor": "middle", fill: "#2563eb"
+            x: x, y: labelBaseY + 13, "font-size": "14", "font-weight": "bold", "text-anchor": "middle", fill: "#2563eb"
           });
           lowDot.textContent = "•".repeat(Math.abs(pitch.octave));
           g.appendChild(lowDot);
         }
       }
 
-      g.appendChild(createSvgEl("rect", {
-        x: x - 14, y: topY - 15, width: 28, height: 110,
-        fill: "transparent"
-      }));
-
+      g.appendChild(createSvgEl("rect", { x: x - 14, y: topY - 15, width: 28, height: 110, fill: "transparent" }));
       parent.appendChild(g);
       return { x, y: noteCenterY, step: item.step };
     }
@@ -853,8 +835,10 @@
       svg.setAttribute("viewBox", `0 0 ${SVG_WIDTH} ${totalHeight}`);
       svg.innerHTML = "";
 
-      lineCountText.textContent = `目前行數：${state.lines} 行`;
+      // 白底背景（方便匯出 Word 轉圖時不會變成透明黑底）
+      svg.appendChild(createSvgEl("rect", { x: 0, y: 0, width: SVG_WIDTH, height: totalHeight, fill: "#ffffff" }));
 
+      lineCountText.textContent = `目前行數：${state.lines} 行`;
       while (state.rows.length < state.lines) state.rows.push([]);
 
       const noteCoords = {};
@@ -863,11 +847,7 @@
         const topY = TOP_MARGIN + lineIdx * SYSTEM_HEIGHT;
         const startX = getLineStartX(lineIdx);
 
-        // 行號與該行目前拍數提示
-        const rowNum = createSvgEl("text", {
-          x: 14, y: topY + 28,
-          "font-size": "12", fill: "#94a3b8", "font-weight": "bold"
-        });
+        const rowNum = createSvgEl("text", { x: 14, y: topY + 28, "font-size": "12", fill: "#94a3b8", "font-weight": "bold" });
         rowNum.textContent = `#${lineIdx + 1}`;
         svg.appendChild(rowNum);
 
@@ -876,88 +856,54 @@
           const maxB = state.timeSig.beats;
           const over = curB > maxB + 0.001;
           const rowBeatLabel = createSvgEl("text", {
-            x: 38, y: topY - 26,
-            "font-size": "12",
-            "font-weight": "600",
-            fill: over ? "#dc2626" : "#64748b"
+            x: 38, y: topY - 26, "font-size": "12", "font-weight": "600", fill: over ? "#dc2626" : "#64748b"
           });
           rowBeatLabel.textContent = `本行最新小節累積：${curB} / ${maxB} 拍${over ? "（超過拍數）" : ""}`;
           svg.appendChild(rowBeatLabel);
         }
 
-        // 五條橫線
         for (let i = 0; i < 5; i++) {
           const y = topY + i * LINE_SPACING;
-          svg.appendChild(createSvgEl("line", {
-            x1: 38, y1: y, x2: RIGHT_MARGIN, y2: y,
-            stroke: "#475569", "stroke-width": 1.3
-          }));
+          svg.appendChild(createSvgEl("line", { x1: 38, y1: y, x2: RIGHT_MARGIN, y2: y, stroke: "#475569", "stroke-width": 1.3 }));
         }
 
-        // 左右邊線
-        svg.appendChild(createSvgEl("line", {
-          x1: 38, y1: topY, x2: 38, y2: topY + LINE_SPACING * 4,
-          stroke: "#475569", "stroke-width": 1.8
-        }));
-        svg.appendChild(createSvgEl("line", {
-          x1: RIGHT_MARGIN, y1: topY, x2: RIGHT_MARGIN, y2: topY + LINE_SPACING * 4,
-          stroke: "#475569", "stroke-width": 1.8
-        }));
+        svg.appendChild(createSvgEl("line", { x1: 38, y1: topY, x2: 38, y2: topY + LINE_SPACING * 4, stroke: "#475569", "stroke-width": 1.8 }));
+        svg.appendChild(createSvgEl("line", { x1: RIGHT_MARGIN, y1: topY, x2: RIGHT_MARGIN, y2: topY + LINE_SPACING * 4, stroke: "#475569", "stroke-width": 1.8 }));
 
-        // 譜號
         const clefEl = createSvgEl("text", {
-          x: 44,
-          y: state.clef === "treble" ? topY + 42 : topY + 36,
-          "font-size": state.clef === "treble" ? "58" : "46",
-          fill: "#1e293b"
+          x: 44, y: state.clef === "treble" ? topY + 42 : topY + 36,
+          "font-size": state.clef === "treble" ? "58" : "46", fill: "#1e293b"
         });
         clefEl.textContent = state.clef === "treble" ? "𝄞" : "𝄢";
         svg.appendChild(clefEl);
 
-        // 繪製拍號（僅顯示在第一行譜號右側，符合標準樂譜慣例）
         if (lineIdx === 0 && state.timeSig) {
           const tsX = 94;
           const topNum = createSvgEl("text", {
-            x: tsX, y: topY + LINE_SPACING * 1.85,
-            "font-size": "25",
-            "font-weight": "900",
-            "font-family": "Georgia, 'Times New Roman', serif",
-            "text-anchor": "middle",
-            fill: "#0f172a"
+            x: tsX, y: topY + LINE_SPACING * 1.85, "font-size": "25", "font-weight": "900",
+            "font-family": "Georgia, 'Times New Roman', serif", "text-anchor": "middle", fill: "#0f172a"
           });
           topNum.textContent = state.timeSig.beats;
           svg.appendChild(topNum);
 
           const bottomNum = createSvgEl("text", {
-            x: tsX, y: topY + LINE_SPACING * 3.85,
-            "font-size": "25",
-            "font-weight": "900",
-            "font-family": "Georgia, 'Times New Roman', serif",
-            "text-anchor": "middle",
-            fill: "#0f172a"
+            x: tsX, y: topY + LINE_SPACING * 3.85, "font-size": "25", "font-weight": "900",
+            "font-family": "Georgia, 'Times New Roman', serif", "text-anchor": "middle", fill: "#0f172a"
           });
           bottomNum.textContent = state.timeSig.beatUnit;
           svg.appendChild(bottomNum);
         }
 
-        // 下方唱名分隔線
-        svg.appendChild(createSvgEl("line", {
-          x1: 38, y1: topY + 136, x2: RIGHT_MARGIN, y2: topY + 136,
-          stroke: "#f1f5f9", "stroke-width": 1
-        }));
+        svg.appendChild(createSvgEl("line", { x1: 38, y1: topY + 136, x2: RIGHT_MARGIN, y2: topY + 136, stroke: "#f1f5f9", "stroke-width": 1 }));
 
-        // 繪製該行的所有音樂元素
         const rowItems = state.rows[lineIdx];
         rowItems.forEach((item, colIdx) => {
           const x = startX + colIdx * NOTE_SPACING;
           const pos = drawMusicalItem(svg, item, x, topY, lineIdx, colIdx, false);
-          if (item.id) {
-            noteCoords[item.id] = { ...pos, lineIdx, startX };
-          }
+          if (item.id) noteCoords[item.id] = { ...pos, lineIdx, startX };
         });
       }
 
-      // 繪製所有連結線 / 圓滑線
       state.slurs.forEach((slur, sIdx) => {
         const p1 = noteCoords[slur.fromId];
         const p2 = noteCoords[slur.toId];
@@ -965,7 +911,6 @@
 
         const start = (p1.lineIdx < p2.lineIdx || (p1.lineIdx === p2.lineIdx && p1.x <= p2.x)) ? p1 : p2;
         const end = start === p1 ? p2 : p1;
-
         const avgStep = (start.step + end.step) / 2;
         const curveUp = avgStep < 4;
         const dir = curveUp ? -1 : 1;
@@ -974,18 +919,9 @@
         const drawArc = (x1, y1, x2, y2) => {
           const dx = Math.abs(x2 - x1);
           const arcHeight = Math.min(26, Math.max(12, dx * 0.18)) * dir;
-          const cx1 = x1 + dx * 0.25;
-          const cy1 = y1 + arcHeight;
-          const cx2 = x2 - dx * 0.25;
-          const cy2 = y2 + arcHeight;
-
           const path = createSvgEl("path", {
-            d: `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`,
-            fill: "none",
-            stroke: "#0f172a",
-            "stroke-width": 2.2,
-            "stroke-linecap": "round",
-            class: "slur-arc"
+            d: `M ${x1} ${y1} C ${x1 + dx * 0.25} ${y1 + arcHeight}, ${x2 - dx * 0.25} ${y2 + arcHeight}, ${x2} ${y2}`,
+            fill: "none", stroke: "#0f172a", "stroke-width": 2.2, "stroke-linecap": "round", class: "slur-arc"
           });
           path.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -1004,66 +940,172 @@
         }
       });
 
-      // 繪製滑鼠懸停預覽
       if (hoverPreview && !state.slurMode) {
         const { lineIdx, step } = hoverPreview;
         const rowItems = state.rows[lineIdx];
-        const maxNotes = getMaxNotesForLine(lineIdx);
-        if (rowItems.length < maxNotes) {
+        if (rowItems.length < getMaxNotesForLine(lineIdx)) {
           const x = getLineStartX(lineIdx) + rowItems.length * NOTE_SPACING;
           const topY = TOP_MARGIN + lineIdx * SYSTEM_HEIGHT;
-          drawMusicalItem(svg, {
-            type: state.selectedType,
-            acc: state.selectedAcc,
-            art: state.selectedArt,
-            step: step
-          }, x, topY, lineIdx, -1, true);
+          drawMusicalItem(svg, { type: state.selectedType, acc: state.selectedAcc, art: state.selectedArt, step }, x, topY, lineIdx, -1, true);
         }
       }
 
       updateSummary();
     }
 
-    // ====== 更新底部注音唱名文字總覽 ======
-    function updateSummary() {
-      const hasAny = state.rows.slice(0, state.lines).some(r => r.length > 0);
-      if (!hasAny) {
-        zhuyinSummary.innerHTML = `<span class="empty-tip">尚未輸入任何音符...</span>`;
-        return;
-      }
-
-      const headerTag = state.timeSig ? `【${state.timeSig.beats}/${state.timeSig.beatUnit} 拍】` : "";
+    // 產生單行文字陣列
+    function getSummaryLinesArray() {
       const lineStrings = [];
-
       for (let i = 0; i < state.lines; i++) {
         const row = state.rows[i];
         if (row.length === 0) continue;
-
-        const tokens = row.map(item => {
-          if (item.type === "barline") return "|";
-          if (item.type === "double-barline") return "‖";
-          if (item.type === "end-barline") return "||";
-          if (item.type === "repeat-start") return "𝄆";
-          if (item.type === "repeat-end") return "𝄇";
-          if (item.type === "repeat-both") return "𝄇𝄆";
-          if (item.type === "segno") return "[𝄋]";
-          if (item.type === "coda") return "[𝄌]";
-          if (item.type === "dc") return "[D.C.]";
-          if (item.type === "ds") return "[D.S.]";
-          if (item.type === "fine") return "[Fine]";
-          if (item.type.startsWith("rest-")) return "0";
-
-          const p = getPitchInfo(item.step, state.clef, item.acc);
-          const hasSlurOut = state.slurs.some(s => s.fromId === item.id);
-          return p.fullText + (hasSlurOut ? "⌒" : "");
+        const tokens = [];
+        row.forEach(item => {
+          if (item.type === "barline") tokens.push("|");
+          else if (item.type === "double-barline") tokens.push("‖");
+          else if (item.type === "end-barline") tokens.push("||");
+          else if (item.type === "repeat-start") tokens.push("𝄆");
+          else if (item.type === "repeat-end") tokens.push("𝄇");
+          else if (item.type === "repeat-both") tokens.push("𝄇𝄆");
+          else if (item.type === "segno") tokens.push("[𝄋]");
+          else if (item.type === "coda") tokens.push("[𝄌]");
+          else if (item.type === "dc") tokens.push("[D.C.]");
+          else if (item.type === "ds") tokens.push("[D.S.]");
+          else if (item.type === "fine") tokens.push("[Fine]");
+          else if (item.type.startsWith("rest-")) {
+            if (state.showRestZero) tokens.push("0");
+          } else {
+            const p = getPitchInfo(item.step, state.clef, item.acc);
+            const hasSlurOut = state.showSlurSymbol && state.slurs.some(s => s.fromId === item.id);
+            tokens.push(p.fullText + (hasSlurOut ? "⌒" : ""));
+          }
         });
+        if (tokens.length > 0) lineStrings.push(tokens.join("  "));
+      }
+      return lineStrings;
+    }
 
-        lineStrings.push(tokens.join("  "));
+    function updateSummary() {
+      const lines = getSummaryLinesArray();
+      if (lines.length === 0) {
+        zhuyinSummary.innerHTML = `<span class="empty-tip">尚未輸入任何音符...</span>`;
+        return;
+      }
+      const headerTag = state.timeSig ? `【${state.timeSig.beats}/${state.timeSig.beatUnit} 拍】` : "";
+      zhuyinSummary.innerHTML = (headerTag ? `<div style="font-size:0.9rem;color:#475569;margin-bottom:4px;">${headerTag}</div>` : "") +
+        lines.map(s => `<div>${s}</div>`).join("");
+    }
+
+    // ====== 匯出 Excel (.csv，附 UTF-8 BOM 防亂碼) ======
+    document.getElementById("exportExcelBtn").addEventListener("click", () => {
+      const hasAny = state.rows.slice(0, state.lines).some(r => r.length > 0);
+      if (!hasAny) {
+        alert("目前還沒有輸入任何音符，無法匯出！");
+        return;
       }
 
-      zhuyinSummary.innerHTML = (headerTag ? `<div style="font-size:0.9rem;color:#475569;margin-bottom:4px;">${headerTag}</div>` : "") +
-        lineStrings.map(s => `<div>${s}</div>`).join("");
-    }
+      const csvRows = [["行數", "順序", "小節", "符號類型", "注音唱名", "拍數", "位置"]];
+      for (let i = 0; i < state.lines; i++) {
+        const row = state.rows[i];
+        let measureNum = 1;
+        row.forEach((item, idx) => {
+          const isBar = BARLINE_TYPES.includes(item.type);
+          const typeName = TYPE_LABELS[item.type] || item.type;
+          let zhuyin = "";
+          let beats = "";
+          let pos = "";
+
+          if (NOTE_TYPES.includes(item.type)) {
+            const p = getPitchInfo(item.step, state.clef, item.acc);
+            zhuyin = p.fullText;
+            beats = getItemBeats(item);
+            pos = getPositionName(item.step);
+          } else if (item.type.startsWith("rest-")) {
+            zhuyin = state.showRestZero ? "0" : "";
+            beats = getItemBeats(item);
+          } else if (isBar) {
+            zhuyin = "|";
+          }
+
+          csvRows.push([`第${i + 1}行`, idx + 1, measureNum, typeName, zhuyin, beats, pos]);
+          if (isBar) measureNum += 1;
+        });
+      }
+
+      const csvContent = "\uFEFF" + csvRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "五線譜注音唱名表.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ====== 匯出 Word (.doc，含五線譜圖片與唱名文字) ======
+    document.getElementById("exportWordBtn").addEventListener("click", () => {
+      const hasAny = state.rows.slice(0, state.lines).some(r => r.length > 0);
+      if (!hasAny) {
+        alert("目前還沒有輸入任何音符，無法匯出！");
+        return;
+      }
+
+      // 先將 SVG 轉成 PNG data URL，確保 Word 打開時五線譜圖片正常顯示
+      const svgClone = svg.cloneNode(true);
+      svgClone.querySelectorAll(".preview-group").forEach(el => el.remove());
+      const svgData = new XMLSerializer().serializeToString(svgClone);
+      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const totalHeight = state.lines * SYSTEM_HEIGHT + 20;
+        canvas.width = SVG_WIDTH;
+        canvas.height = totalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+
+        const pngDataUrl = canvas.toDataURL("image/png");
+        const summaryLines = getSummaryLinesArray();
+        const tsText = state.timeSig ? `${state.timeSig.beats}/${state.timeSig.beatUnit} 拍` : "無拍號";
+        const clefText = state.clef === "treble" ? "高音譜號" : "低音譜號";
+
+        const docHtml = `
+          <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+          <head><meta charset='utf-8'><title>五線譜注音唱名</title>
+          <style>
+            body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+            h1 { font-size: 18pt; color: #0f172a; }
+            p.meta { color: #475569; font-size: 11pt; }
+            .zhuyin { font-size: 14pt; line-height: 1.8; margin-top: 12px; }
+          </style>
+          </head>
+          <body>
+            <h1>五線譜音符與注音唱名</h1>
+            <p class="meta">譜號：${clefText} ｜ 拍號：${tsText}</p>
+            <div><img src="${pngDataUrl}" style="width: 100%; max-width: 680px; height: auto;" /></div>
+            <h2>注音唱名總覽</h2>
+            <div class="zhuyin">
+              ${summaryLines.map(line => `<p>${line}</p>`).join("")}
+            </div>
+          </body>
+          </html>
+        `;
+
+        const blob = new Blob(["\uFEFF" + docHtml], { type: "application/msword" });
+        const docUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = docUrl;
+        a.download = "五線譜注音唱名.doc";
+        a.click();
+        URL.revokeObjectURL(docUrl);
+      };
+      img.src = url;
+    });
 
     // ====== 滑鼠座標轉換與事件監聽 ======
     function getMouseTarget(evt) {
@@ -1083,12 +1125,10 @@
 
     svg.addEventListener("mousemove", (e) => {
       if (state.slurMode) return;
-
       const info = getMouseTarget(e);
       updateBeatBadge(info.lineIdx);
 
-      const maxNotes = getMaxNotesForLine(info.lineIdx);
-      if (state.rows[info.lineIdx].length >= maxNotes) {
+      if (state.rows[info.lineIdx].length >= getMaxNotesForLine(info.lineIdx)) {
         hoverPreview = null;
         hoverInfo.textContent = `第 ${info.lineIdx + 1} 行已滿，請點擊其他行或「＋ 增加一行」`;
         render();
@@ -1118,10 +1158,8 @@
 
     svg.addEventListener("click", (e) => {
       if (state.slurMode) return;
-
       const info = getMouseTarget(e);
-      const maxNotes = getMaxNotesForLine(info.lineIdx);
-      if (state.rows[info.lineIdx].length >= maxNotes) {
+      if (state.rows[info.lineIdx].length >= getMaxNotesForLine(info.lineIdx)) {
         alert(`第 ${info.lineIdx + 1} 行空間已滿，請點擊其他行或按「＋ 增加一行五線譜」！`);
         return;
       }
@@ -1139,7 +1177,27 @@
       render();
     });
 
-    // ====== 拍號切換控制 ======
+    // ====== 唱名顯示切換 ======
+    document.querySelectorAll(".disp-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".disp-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.displayMode = btn.dataset.display;
+        render();
+      });
+    });
+
+    document.getElementById("showRestZeroCheck").addEventListener("change", (e) => {
+      state.showRestZero = e.target.checked;
+      render();
+    });
+
+    document.getElementById("showSlurSymbolCheck").addEventListener("change", (e) => {
+      state.showSlurSymbol = e.target.checked;
+      updateSummary();
+    });
+
+    // ====== 拍號與其他按鈕 ======
     function setTimeSignature(tsObj) {
       saveHistory();
       state.timeSig = tsObj;
@@ -1152,9 +1210,8 @@
         document.querySelectorAll(".ts-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const val = btn.dataset.ts;
-        if (val === "none") {
-          setTimeSignature(null);
-        } else {
+        if (val === "none") setTimeSignature(null);
+        else {
           const [beats, beatUnit] = val.split("/").map(Number);
           setTimeSignature({ beats, beatUnit });
         }
@@ -1172,7 +1229,6 @@
       setTimeSignature({ beats, beatUnit });
     });
 
-    // ====== 其他工具列按鈕控制 ======
     function exitSlurMode() {
       state.slurMode = false;
       state.slurStart = null;
@@ -1210,7 +1266,6 @@
       state.slurMode = !state.slurMode;
       state.slurStart = null;
       hoverPreview = null;
-
       if (state.slurMode) {
         slurModeBtn.classList.add("active");
         hoverInfo.classList.add("slur-mode");
@@ -1224,9 +1279,7 @@
 
     document.getElementById("toggleClefBtn").addEventListener("click", (e) => {
       state.clef = state.clef === "treble" ? "bass" : "treble";
-      e.target.textContent = state.clef === "treble"
-        ? "目前：高音譜號 (切換低音)"
-        : "目前：低音譜號 (切換高音)";
+      e.target.textContent = state.clef === "treble" ? "目前：高音譜號 (切換低音)" : "目前：低音譜號 (切換高音)";
       render();
     });
 
@@ -1283,9 +1336,8 @@
       }
     });
 
-    // 初次載入渲染
     updateBeatBadge(0);
     render();
   </script>
 </body>
-                                                                                       </html>
+</html>
