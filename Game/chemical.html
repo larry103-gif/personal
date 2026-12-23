@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>化學合成實驗室 - 完整 118 元素與萬物分子反應槽</title>
+  <title>化學合成實驗室 - 118 元素 × 全同位素 × 萬物分子反應槽</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -15,260 +15,193 @@
     }
     .ptable-grid {
       display: grid;
-      grid-template-columns: repeat(18, minmax(42px, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(18, minmax(40px, 1fr));
+      gap: 3px;
     }
-    /* 自訂捲軸樣式 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 select-none">
 
-  <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5">
+  <!-- 1. 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-3 sm:px-5 py-2.5">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <!-- 標題與徽章 -->
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-xl shadow-lg shadow-cyan-500/20">
-          ⚗️
-        </div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-xl shadow-lg shadow-cyan-500/20">⚗️</div>
         <div>
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">
             化學合成實驗室
           </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">完整 118 元素週期表 × 萬物分子動力反應槽</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">118 元素週期表 × 全元素同位素 × 萬物分子動力反應槽</p>
         </div>
       </div>
 
-      <!-- 遊戲模式切換器 -->
-      <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs sm:text-sm">
-        <button id="mode-challenge" onclick="setGameMode('challenge')" class="px-2.5 py-1.5 rounded-lg font-bold bg-cyan-600 text-white shadow transition">
-          🎯 任務挑戰
-        </button>
-        <button id="mode-sandbox" onclick="setGameMode('sandbox')" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition">
-          🧪 自由探索
-        </button>
-        <button id="mode-rush" onclick="setGameMode('rush')" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition">
-          ⏱️ 90秒競速
-        </button>
+      <!-- 模式切換 -->
+      <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+        <button id="mode-challenge" onclick="setGameMode('challenge')" class="px-2.5 py-1.5 rounded-lg font-bold bg-cyan-600 text-white shadow transition">🎯 任務挑戰</button>
+        <button id="mode-sandbox" onclick="setGameMode('sandbox')" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition">🧪 自由探索</button>
+        <button id="mode-rush" onclick="setGameMode('rush')" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition">⏱️ 90秒競速</button>
       </div>
 
-      <!-- 右側狀態與功能按鈕 -->
-      <div class="flex items-center gap-2 text-xs sm:text-sm">
-        <div id="timer-badge" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-300 font-mono font-extrabold">
-          ⏳ 90s
-        </div>
+      <!-- 狀態與功能按鈕 -->
+      <div class="flex items-center gap-2 text-xs">
+        <div id="timer-badge" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-300 font-mono font-extrabold">⏳ 90s</div>
         <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-bold">
           <span class="text-amber-400">🏆 <span id="score-val">0</span></span>
           <span class="text-slate-600">|</span>
           <span class="text-orange-400">🔥 <span id="combo-val">0</span></span>
         </div>
-        <button onclick="openPeriodicTable()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-md shadow-indigo-500/20 transition flex items-center gap-1">
-          <span>⚛️</span><span class="hidden sm:inline">118週期表</span>
+        <button onclick="openPeriodicTable()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow transition">⚛️ <span class="hidden sm:inline">118週期表</span></button>
+        <button onclick="openCodex()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold transition">
+          📘 圖鑑 <span id="codex-count" class="text-[11px] bg-slate-950 px-1.5 py-0.5 rounded-md text-slate-300">1/0</span>
         </button>
-        <button onclick="openCodex()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold transition flex items-center gap-1">
-          <span>📘</span><span>圖鑑</span> <span id="codex-count" class="text-xs bg-slate-950 px-1.5 py-0.5 rounded-md text-slate-300">1/125</span>
-        </button>
-        <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="切換音效">
-          🔊
-        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="切換音效">🔊</button>
       </div>
     </div>
   </header>
 
-  <!-- 提示訊息浮動通知列 -->
-  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
-    <div id="toast-content" class="px-4 py-2 rounded-xl bg-slate-900/95 border border-cyan-500/50 text-xs sm:text-sm font-bold text-white shadow-xl backdrop-blur-md">
+  <!-- 浮動 Toast 通知 -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 max-w-[92vw]">
+    <div id="toast-content" class="px-4 py-2 rounded-xl bg-slate-900/95 border border-cyan-500/50 text-xs sm:text-sm font-bold text-white shadow-2xl backdrop-blur-md text-center">
       系統就緒
     </div>
   </div>
 
-  <!-- 任務目標橫幅 -->
-  <section id="mission-banner" class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border-b border-slate-800/90 px-4 py-2.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+  <!-- 2. 任務目標橫幅 -->
+  <section id="mission-banner" class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border-b border-slate-800 px-4 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-extrabold tracking-wider">
-          合成目標
-        </span>
+        <span class="px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-extrabold">合成目標</span>
         <div>
           <div class="flex items-center gap-2">
-            <span id="mission-name" class="text-base sm:text-lg font-black text-white">水</span>
-            <span id="mission-formula" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-xs sm:text-sm font-bold">H2O</span>
+            <span id="mission-name" class="text-sm sm:text-base font-black text-white">水</span>
+            <span id="mission-formula" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-xs font-bold">H2O</span>
           </div>
-          <p id="mission-hint" class="text-xs text-slate-400">地球生命之源，由兩個氫原子與一個氧原子共價結合而成。</p>
+          <p id="mission-hint" class="text-[11px] text-slate-400">地球生命之源，由兩個氫原子與一個氧原子共價結合而成。</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btn-toggle-hint" onclick="toggleMissionFormula()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition">
-          👁️ 隱藏化學式
-        </button>
-        <button onclick="pickNextMission()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition">
-          ⏭️ 換一題
-        </button>
+        <button id="btn-toggle-hint" onclick="toggleMissionFormula()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300">👁️ 隱藏化學式</button>
+        <button onclick="pickNextMission()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300">⏭️ 換一題</button>
       </div>
     </div>
   </section>
 
   <!-- 主實驗室工作區 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-    
-    <!-- 左側：Canvas 物理反應燒杯與實驗控制設備 (7欄) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+    <!-- 3. 左側：Canvas 物理反應燒杯與控制設備 -->
     <div class="lg:col-span-7 flex flex-col gap-3">
-      <!-- 燒杯畫布容器 -->
       <div class="relative w-full h-[380px] sm:h-[440px] rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-2xl">
         <canvas id="lab-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
 
-        <!-- 左上角即時環境狀態標籤 -->
+        <!-- 左上角即時環境狀態 -->
         <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 pointer-events-none">
-          <span id="status-temp" class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700/80 text-xs font-bold text-sky-300">
-            🌡️ 25°C 常溫
-          </span>
-          <span id="status-ph" class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700/80 text-xs font-bold text-emerald-300">
-            💧 pH 7.0 中性溶液
-          </span>
-          <span id="status-gravity" class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700/80 text-xs font-bold text-slate-300">
-            ⬇️ 標準重力
-          </span>
+          <span id="status-temp" class="px-2 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700 text-[11px] font-bold text-sky-300">🌡️ 25°C 常溫</span>
+          <span id="status-ph" class="px-2 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700 text-[11px] font-bold text-emerald-300">💧 pH 7.0 中性溶液</span>
+          <span id="status-gravity" class="px-2 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700 text-[11px] font-bold text-slate-300">⬇️ 標準重力</span>
         </div>
 
-        <!-- 右上角燒杯快捷操作 -->
+        <!-- 右上角燒杯快捷按鈕 -->
         <div class="absolute top-3 right-3 flex items-center gap-1.5">
-          <button onclick="toggleGravity()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 backdrop-blur transition">
-            🎈 懸浮/重力
-          </button>
-          <button onclick="clearBeaker()" class="px-2.5 py-1.5 rounded-xl bg-rose-950/85 hover:bg-rose-900 border border-rose-700/70 text-xs font-bold text-rose-200 backdrop-blur transition">
-            🗑️ 清空燒杯
-          </button>
+          <button onclick="toggleGravity()" class="px-2.5 py-1 rounded-xl bg-slate-950/85 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">🎈 懸浮/重力</button>
+          <button onclick="clearBeaker()" class="px-2.5 py-1 rounded-xl bg-rose-950/85 hover:bg-rose-900 border border-rose-700/70 text-[11px] font-bold text-rose-200">🗑️ 清空燒杯</button>
         </div>
 
         <!-- 底部操作提示 -->
-        <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-none w-max max-w-[92%]">
-          <div class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 text-center">
-            💡 點擊右側元素投入燒杯 • 滑鼠/手指可撥動原子球 • 按 <kbd class="px-1 py-0.5 bg-slate-800 rounded text-slate-200">P</kbd> 開啟 118 週期表
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 pointer-events-none w-max max-w-[92%]">
+          <div class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-[10px] text-slate-400 text-center">
+            💡 點擊右側元素投入燒杯 • 滑鼠/手指可撥動原子球 • 按 <kbd class="px-1 bg-slate-800 rounded text-slate-200">P</kbd> 開啟 118 週期表
           </div>
         </div>
       </div>
 
-      <!-- 實驗設備控制台：本生燈控溫、磁力攪拌、電弧催化與點火按鈕 -->
-      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center shadow-lg">
-        <!-- 本生燈控溫滑桿 -->
+      <!-- 本生燈控溫、磁力攪拌、高壓電弧與啟動化學反應 -->
+      <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center shadow-lg">
         <div class="sm:col-span-5 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <div class="flex items-center justify-between text-xs font-bold mb-1">
             <span class="text-orange-400">🔥 本生燈控溫</span>
             <span id="temp-display" class="font-mono text-amber-300">25 °C</span>
           </div>
-          <input id="temp-slider" type="range" min="25" max="1000" step="25" value="25" oninput="updateTemperature(this.value)"
-            class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-orange-500" />
+          <input id="temp-slider" type="range" min="25" max="1000" step="25" value="25" oninput="updateTemperature(this.value)" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-orange-500" />
           <div class="flex justify-between text-[10px] text-slate-500 mt-1">
-            <span>25°C 常溫</span>
-            <span>500°C 中溫</span>
-            <span>1000°C 高溫催化</span>
+            <span>25°C 常溫</span><span>500°C 中溫</span><span>1000°C 高溫催化</span>
           </div>
         </div>
 
-        <!-- 攪拌與電弧按鈕 -->
-        <div class="sm:col-span-3 flex flex-col gap-2">
-          <button onclick="toggleStirrer()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center justify-center gap-1.5">
+        <div class="sm:col-span-3 flex flex-col gap-1.5">
+          <button onclick="toggleStirrer()" class="w-full py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1">
             <span>🌀 磁力攪拌:</span><span id="stir-state" class="text-slate-400">關</span>
           </button>
-          <button onclick="triggerElectricArc()" class="w-full py-2 px-3 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-600/60 text-xs font-bold text-indigo-300 transition flex items-center justify-center gap-1.5">
-            <span>⚡ 高壓電弧催化</span>
+          <button onclick="triggerElectricArc()" class="w-full py-1.5 px-2 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-600/60 text-xs font-bold text-indigo-300">
+            ⚡ 高壓電弧催化
           </button>
         </div>
 
-        <!-- 主啟動化學反應按鈕 -->
         <div class="sm:col-span-4">
-          <button onclick="synthesizeReaction()" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black text-sm sm:text-base shadow-lg shadow-cyan-500/25 active:scale-95 transition flex items-center justify-center gap-2">
-            <span>⚗️</span><span>啟動化學反應</span>
+          <button onclick="synthesizeReaction()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black text-sm shadow-lg shadow-cyan-500/20 active:scale-95 transition">
+            ⚗️ 啟動化學反應
           </button>
         </div>
       </div>
     </div>
 
-    <!-- 右側：原子比例計數器、批量投放倍率、快捷試劑架與合成紀錄 (5欄) -->
+    <!-- 4. 右側：原子統計、投放倍率、快捷試劑架與合成紀錄 -->
     <div class="lg:col-span-5 flex flex-col gap-3">
-      
-      <!-- 燒杯內當前原子比例 -->
-      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-lg">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs sm:text-sm font-extrabold text-slate-200 flex items-center gap-1.5">
-            <span>🧬</span><span>燒杯內當前原子比例</span>
-          </h2>
-          <span id="atom-total-badge" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-xs font-mono text-cyan-400">
-            0 / 600 顆
-          </span>
+      <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-lg">
+        <div class="flex items-center justify-between mb-1.5">
+          <h2 class="text-xs font-extrabold text-slate-200">🧬 燒杯內當前原子比例</h2>
+          <span id="atom-total-badge" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[11px] font-mono text-cyan-400">0 / 600 顆</span>
         </div>
-        <div id="beaker-inventory" class="min-h-[38px] flex flex-wrap gap-1.5 items-center">
-          <span class="text-xs text-slate-500 italic px-1">尚未投入任何原子，請點擊下方元素或開啟週期表...</span>
+        <div id="beaker-inventory" class="min-h-[34px] flex flex-wrap gap-1.5 items-center">
+          <span class="text-xs text-slate-500 italic">尚未投入任何原子，請點擊下方元素或開啟週期表/同位素...</span>
         </div>
       </div>
 
-      <!-- 快捷試劑架 -->
-      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex-1 flex flex-col shadow-lg">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex-1 flex flex-col shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
-            <h2 class="text-xs sm:text-sm font-extrabold text-slate-200">🧪 快捷試劑架 (可自訂)</h2>
-            <p class="text-[11px] text-slate-400">左鍵投入原子 • 右鍵可移除釘選</p>
+            <h2 class="text-xs font-extrabold text-slate-200">🧪 快捷試劑架 (可自訂)</h2>
+            <p class="text-[10px] text-slate-400">左鍵投入原子 • 右鍵移除釘選</p>
           </div>
-          <div class="flex items-center gap-1.5">
-            <!-- 批量投放倍率選擇器 (方便合成如海葵毒素等大分子) -->
-            <div class="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] font-mono">
-              <button onclick="setMultiplier(1)" id="mult-1" class="px-2 py-1 rounded bg-cyan-600 text-white font-bold">×1</button>
-              <button onclick="setMultiplier(10)" id="mult-10" class="px-2 py-1 rounded text-slate-400 hover:text-white">×10</button>
-              <button onclick="setMultiplier(50)" id="mult-50" class="px-2 py-1 rounded text-slate-400 hover:text-white">×50</button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px] font-mono">
+              <button onclick="setMultiplier(1)" id="mult-1" class="px-1.5 py-0.5 rounded bg-cyan-600 text-white font-bold">×1</button>
+              <button onclick="setMultiplier(10)" id="mult-10" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white">×10</button>
+              <button onclick="setMultiplier(50)" id="mult-50" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white">×50</button>
             </div>
-            <button onclick="openPeriodicTable()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/50 text-xs font-bold text-indigo-300 transition">
+            <button onclick="openIsotopeModal()" class="px-2 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/50 text-[11px] font-bold text-emerald-300 transition">
+              ☢️ 同位素
+            </button>
+            <button onclick="openPeriodicTable()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/50 text-[11px] font-bold text-indigo-300 transition">
               + 118 元素
             </button>
           </div>
         </div>
 
-        <!-- 元素按鈕網格 -->
-        <div id="element-shelf" class="grid grid-cols-4 sm:grid-cols-5 gap-2 mb-3">
-          <!-- 由 JS 動態生成 -->
-        </div>
+        <div id="element-shelf" class="grid grid-cols-4 sm:grid-cols-5 gap-1.5 mb-2 max-h-[260px] overflow-y-auto pr-1"></div>
 
-        <!-- 最近合成紀錄 -->
-        <div class="mt-auto pt-2.5 border-t border-slate-800/80">
-          <div class="text-xs font-bold text-slate-400 mb-1.5">📜 最近合成紀錄</div>
-          <div id="recent-log" class="max-h-[115px] overflow-y-auto space-y-1 text-xs">
+        <div class="mt-auto pt-2 border-t border-slate-800/80">
+          <div class="text-[11px] font-bold text-slate-400 mb-1">📜 最近合成紀錄</div>
+          <div id="recent-log" class="max-h-[100px] overflow-y-auto space-y-1 text-xs">
             <div class="text-slate-500 italic">尚無反應紀錄</div>
           </div>
         </div>
       </div>
-
     </div>
   </main>
 
-  <!-- 彈窗 1：完整 118 種國際標準元素週期表 -->
+  <!-- 5. 完整 118 種元素週期表彈窗 -->
   <div id="ptable-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-      <!-- 頂部標題與搜尋篩選 -->
-      <div class="p-3 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
-            <span>⚛️ 完整 118 種元素週期表</span>
-            <span class="text-xs font-normal text-slate-400">(左鍵投入焼杯 / 右鍵釘選至快捷架)</span>
-          </h3>
-        </div>
+      <div class="p-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-black text-white">⚛️ 完整 118 種元素週期表 <span class="text-xs font-normal text-slate-400">(左鍵投入 / 右鍵釘選至快捷架)</span></h3>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="ptable-search" type="text" placeholder="搜尋符號、原子序、中英文..." oninput="renderPeriodicTable()"
-            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500" />
-          <select id="ptable-cat-filter" onchange="renderPeriodicTable()"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none">
+          <input id="ptable-search" type="text" placeholder="搜尋符號、原子序、中英文..." oninput="renderPeriodicTable()" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500" />
+          <select id="ptable-cat-filter" onchange="renderPeriodicTable()" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none">
             <option value="all">全部分類 (118)</option>
             <option value="nonmetal">反應性非金屬</option>
             <option value="noble">稀有氣體</option>
@@ -280,78 +213,93 @@
             <option value="lanthanide">鑭系元素</option>
             <option value="actinide">錒系元素</option>
           </select>
-          <button onclick="closePeriodicTable()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
-            ✕ 關閉
-          </button>
+          <button onclick="closePeriodicTable()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ 關閉</button>
         </div>
       </div>
 
-      <!-- 週期表主體與元素詳情面板 -->
-      <div class="p-3 sm:p-4 overflow-auto flex-1 flex flex-col gap-3">
-        <!-- 懸停元素百科資訊條 -->
-        <div id="ptable-inspector" class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="p-3 overflow-auto flex-1 flex flex-col gap-2">
+        <div id="ptable-inspector" class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
-            <div id="insp-box" class="w-12 h-12 rounded-xl bg-sky-600/30 border border-sky-400 flex flex-col items-center justify-center font-black">
-              <span id="insp-z" class="text-[10px] text-slate-300 leading-none">1</span>
-              <span id="insp-sym" class="text-lg text-white leading-tight">H</span>
+            <div id="insp-box" class="w-11 h-11 rounded-xl bg-sky-600/30 border border-sky-400 flex flex-col items-center justify-center font-black">
+              <span id="insp-z" class="text-[9px] text-slate-300 leading-none">1</span>
+              <span id="insp-sym" class="text-base text-white leading-tight">H</span>
             </div>
             <div>
-              <div class="flex items-center gap-2">
-                <span id="insp-name" class="font-black text-white text-sm sm:text-base">氫 (Hydrogen)</span>
-                <span id="insp-cat" class="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-500/20 text-sky-300">反應性非金屬</span>
-                <span id="insp-mass" class="text-xs font-mono text-slate-400">原子量: 1.008</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="insp-name" class="font-black text-white text-sm">氫 (Hydrogen)</span>
+                <span id="insp-cat" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300">反應性非金屬</span>
+                <span id="insp-mass" class="text-[11px] font-mono text-slate-400">原子量: 1.008</span>
               </div>
-              <p id="insp-desc" class="text-xs text-slate-300 mt-0.5">宇宙中最豐富的元素，易燃氣體，可與氧燃燒生成水。</p>
+              <p id="insp-desc" class="text-[11px] text-slate-300">宇宙中最豐富的元素，易燃氣體，可與氧燃燒生成水。</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="togglePinElement(state.inspectorSym)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300">
-              📌 釘選/取消快捷架
-            </button>
-            <button onclick="spawnAtom(state.inspectorSym)" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white">
-              + 投入此元素
-            </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="togglePinElement(state.inspectorSym)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300">📌 釘選/取消</button>
+            <button onclick="spawnAtom(state.inspectorSym)" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white">+ 投入</button>
           </div>
         </div>
-
-        <!-- 18x9 標準週期表網格 -->
         <div class="overflow-x-auto pb-2">
-          <div id="ptable-grid" class="ptable-grid min-w-[820px]">
-            <!-- 由 JS 動態生成 118 格 -->
-          </div>
+          <div id="ptable-grid" class="ptable-grid min-w-[780px]"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 彈窗 2：萬物化合物圖鑑 -->
+  <!-- 6. 獨立「☢️ 同位素」選單彈窗 -->
+  <div id="isotope-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-900 border border-emerald-500/50 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-emerald-300">☢️ 全元素同位素資料庫與自訂核種產生器</h3>
+          <p class="text-[11px] text-slate-400">左鍵直接投入燒杯 • 右鍵釘選至快捷試劑架 • 化學反應皆與母元素相容 (如 D₂O、T₂O、²³⁵UF₆)</p>
+        </div>
+        <button onclick="closeIsotopeModal()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ 關閉</button>
+      </div>
+
+      <!-- 自訂核種產生器 -->
+      <div class="bg-slate-950/90 border-b border-slate-800 px-3 py-2.5 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-cyan-300">🛠️ 自訂核種產生器：</span>
+        <select id="iso-custom-el" onchange="updateCustomIsoPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs"></select>
+        <span class="text-slate-400">質量數 A =</span>
+        <input id="iso-custom-mass" type="number" min="1" max="320" value="14" oninput="updateCustomIsoPreview()" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs font-mono" />
+        <span id="iso-custom-preview" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[11px]">Z=6, N=8</span>
+        <button onclick="spawnCustomIsotope(false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">+ 投入燒杯</button>
+        <button onclick="spawnCustomIsotope(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold">📌 釘選至快捷架</button>
+      </div>
+
+      <!-- 篩選與搜尋 -->
+      <div class="px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900">
+        <div class="flex gap-1.5 text-[11px]">
+          <button onclick="setIsoFilter('all')" id="iso-f-all" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">全部 (<span id="iso-total-count">0</span>)</button>
+          <button onclick="setIsoFilter('stable')" id="iso-f-stable" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">穩定同位素</button>
+          <button onclick="setIsoFilter('radio')" id="iso-f-radio" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">放射性/核能</button>
+        </div>
+        <input id="iso-search" type="text" placeholder="搜尋元素/質量數 (如 U, 235, 14, D, T)..." oninput="renderIsotopeGrid()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-60 focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <div id="isotope-grid" class="p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 9. 化合物百科圖鑑彈窗 -->
   <div id="codex-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-3 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+      <div class="p-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-base sm:text-lg font-black text-white">📘 化學化合物百科圖鑑</h3>
-          <p class="text-xs text-slate-400">點擊已解鎖的分子卡片，可直接將該分子模型召喚至實驗台展示！</p>
+          <h3 class="text-sm sm:text-base font-black text-white">📘 化學化合物百科圖鑑</h3>
+          <p class="text-[11px] text-slate-400">點擊已解鎖卡片，可直接在燒杯中展示該分子球棍模型！</p>
         </div>
         <div class="flex items-center gap-2">
-          <input id="codex-search" type="text" placeholder="搜尋化合物名稱或化學式..." oninput="renderCodex()"
-            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500" />
-          <button onclick="closeCodex()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
-            ✕ 關閉
-          </button>
+          <input id="codex-search" type="text" placeholder="搜尋化合物名稱或化學式..." oninput="renderCodex()" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500" />
+          <button onclick="closeCodex()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ 關閉</button>
         </div>
       </div>
-      <div id="codex-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-        <!-- 由 JS 動態生成 -->
-      </div>
+      <div id="codex-grid" class="p-3 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
     </div>
   </div>
 
   <script>
-    /**
-     * ============================================================================
-     * 1. 完整 118 種國際標準元素週期表資料庫
-     * ============================================================================
-     */
+    /** ==================== 1. 完整 118 種元素週期表資料 ==================== **/
     const CATEGORY_STYLES = {
       nonmetal:   { label: '反應性非金屬', bg: '#0284c7', border: '#38bdf8' },
       noble:      { label: '稀有氣體',     bg: '#7c3aed', border: '#a78bfa' },
@@ -366,445 +314,395 @@
 
     const RAW_ELEMENTS = [
       [1,'H','氫','Hydrogen',1.008,'nonmetal',1,1,0,'宇宙中最豐富的元素，易燃氣體，可與氧燃燒生成水。'],
-      [2,'He','氦','Helium',4.0026,'noble',1,18,0,'第二輕的稀有氣體，常用於氣球與超導磁體冷卻。'],
-      [3,'Li','鋰','Lithium',6.94,'alkali',2,1,0,'最輕的固態金屬，現代鋰離子電池的核心元素，焰色呈紫紅色。'],
-      [4,'Be','鈹','Beryllium',9.0122,'alkaline',2,2,0,'輕質高剛性鹼土金屬，用於航太合金與韋伯太空望遠鏡鏡面。'],
-      [5,'B','硼','Boron',10.81,'metalloid',2,13,0,'類金屬元素，用於製造耐熱硼矽酸鹽玻璃與高強度纖維。'],
-      [6,'C','碳','Carbon',12.011,'nonmetal',2,14,0,'有機化學與所有地球生命的骨架核心，可形成鑽石與石墨。'],
-      [7,'N','氮','Nitrogen',14.007,'nonmetal',2,15,0,'佔地球大氣 78%，蛋白質與 DNA 的必需組成元素。'],
-      [8,'O','氧','Oxygen',15.999,'nonmetal',2,16,0,'地殼含量最高的元素，維持生物有氧呼吸與燃燒反應。'],
-      [9,'F','氟','Fluorine',18.998,'nonmetal',2,17,0,'電負度最強的極活潑鹵素，用於含氟牙膏與鐵氟龍材料。'],
-      [10,'Ne','氖','Neon',20.180,'noble',2,18,0,'高壓放電時會發出耀眼橘紅色光芒的霓虹燈稀有氣體。'],
-      [11,'Na','鈉','Sodium',22.990,'alkali',3,1,0,'質軟活潑的鹼金屬，遇水劇烈反應並產生金黃色焰色。'],
-      [12,'Mg','鎂','Magnesium',24.305,'alkaline',3,2,0,'燃燒時發出極耀眼白光的輕金屬，葉綠素分子的中心原子。'],
-      [13,'Al','鋁','Aluminum',26.982,'post',3,13,0,'地殼含量最高的金屬元素，輕量耐腐蝕，廣泛用於航太與包裝。'],
-      [14,'Si','矽','Silicon',28.085,'metalloid',3,14,0,'半導體微晶片、太陽能電池與石英玻璃的核心基礎元素。'],
-      [15,'P','磷','Phosphorus',30.974,'nonmetal',3,15,0,'DNA 骨架、ATP 能量分子與火柴、化肥的關鍵元素。'],
-      [16,'S','硫','Sulfur',32.06,'nonmetal',3,16,0,'黃色非金屬固體，用於製造硫酸、火藥與橡膠硫化。'],
-      [17,'Cl','氯','Chlorine',35.45,'nonmetal',3,17,0,'黃綠色刺激性鹵素氣體，與鈉結合即成為日常食鹽。'],
-      [18,'Ar','氬','Argon',39.948,'noble',3,18,0,'大氣中含量最高的稀有氣體，常用作電焊與燈泡保護氣。'],
-      [19,'K','鉀','Potassium',39.098,'alkali',4,1,0,'活潑鹼金屬，植物三大營養要素之一，焰色呈淺紫色。'],
-      [20,'Ca','鈣','Calcium',40.078,'alkaline',4,2,0,'人體骨骼、牙齒以及大理石、石灰岩的主要金屬元素。'],
-      [21,'Sc','鈧','Scandium',44.956,'transition',4,3,0,'輕量高強度航太鋁鈧合金與高強度體育器材添加元素。'],
-      [22,'Ti','鈦','Titanium',47.867,'transition',4,4,0,'高強度、低密度且具絕佳生物相容性的航太與人工關節金屬。'],
-      [23,'V','釩','Vanadium',50.942,'transition',4,5,0,'高強度工具鋼合金添加劑與全釩液流儲能電池核心。'],
-      [24,'Cr','鉻','Chromium',51.996,'transition',4,6,0,'不鏽鋼防鏽鍍層的核心元素，其化合物具有鮮豔多變的色彩。'],
-      [25,'Mn','錳','Manganese',54.938,'transition',4,7,0,'煉鋼脫氧劑與乾電池、過錳酸鉀強氧化劑的重要過渡金屬。'],
-      [26,'Fe','鐵','Iron',55.845,'transition',4,8,0,'人類文明最重要的結構金屬，也是血紅素攜帶氧氣的核心。'],
-      [27,'Co','鈷','Cobalt',58.933,'transition',4,9,0,'高溫超合金、強磁鐵、鋰電池正極與鈷藍顏料的關鍵金屬。'],
-      [28,'Ni','鎳','Nickel',58.693,'transition',4,10,0,'抗腐蝕硬幣合金、不鏽鋼與電動車高能量密度電池材料。'],
-      [29,'Cu','銅','Copper',63.546,'transition',4,11,0,'導電導熱性極佳的紅棕色金屬，電線電纜與青銅器核心。'],
-      [30,'Zn','鋅','Zinc',65.38,'transition',4,12,0,'鍍鋅防鏽鋼板、黃銅合金與人體免疫系統必需微量元素。'],
-      [31,'Ga','鎵','Gallium',69.723,'post',4,13,0,'熔點僅 29.8°C 放在手心就會融化，氮化鎵快充與 LED 核心。'],
-      [32,'Ge','鍺','Germanium',72.630,'metalloid',4,14,0,'早期電晶體與現代紅外線光學鏡頭、光纖通訊的類金屬。'],
-      [33,'As','砷','Arsenic',74.922,'metalloid',4,15,0,'類金屬元素，與鎵結合形成高速通訊晶片材料砷化鎵。'],
-      [34,'Se','硒','Selenium',78.971,'nonmetal',4,16,0,'具光電導性的非金屬，用於影印機感光鼓與抗氧化微量元素。'],
-      [35,'Br','溴','Bromine',79.904,'nonmetal',4,17,0,'常溫下唯一的液態非金屬元素，呈深紅棕色並具強烈氣味。'],
-      [36,'Kr','氪','Krypton',83.798,'noble',4,18,0,'放電時發出明亮白光的稀有氣體，曾用於定義國際標準公尺。'],
-      [37,'Rb','銣','Rubidium',85.468,'alkali',5,1,0,'極活潑軟質鹼金屬，用於高精度原子鐘與雷射冷卻實驗。'],
-      [38,'Sr','鍶','Strontium',87.62,'alkaline',5,2,0,'煙火中產生鮮豔深紅色火焰的鹼土金屬，亦用於光學原子鐘。'],
-      [39,'Y','釔','Yttrium',88.906,'transition',5,3,0,'白光 LED 螢光粉、雷射晶體與高溫超導體的重要稀土金屬。'],
-      [40,'Zr','鋯','Zirconium',91.224,'transition',5,4,0,'耐高溫耐腐蝕金屬，用於核反應爐燃料棒包殼與人造鑽石。'],
-      [41,'Nb','鈮','Niobium',92.906,'transition',5,5,0,'超導磁體導線（MRI 核磁共振儀）與高強度低合金鋼核心。'],
-      [42,'Mo','鉬','Molybdenum',95.95,'transition',5,6,0,'高熔點耐高溫合金鋼元素，也是固氮酶不可或缺的輔因子。'],
-      [43,'Tc','鎝','Technetium',98,'transition',5,7,1,'週期表中第一個純人工合成的放射性元素，廣泛用於核醫學造影。'],
-      [44,'Ru','釕','Ruthenium',101.07,'transition',5,8,0,'鉑族貴金屬，用於高耐磨電接點、硬碟磁層與高效催化劑。'],
-      [45,'Rh','銠','Rhodium',102.91,'transition',5,9,0,'極其珍貴的銀白色鉑族金屬，汽車觸媒轉化器淨化廢氣核心。'],
-      [46,'Pd','鈀','Palladium',106.42,'transition',5,10,0,'能大量吸收氫氣的貴金屬，有機合成交叉偶聯反應萬能催化劑。'],
-      [47,'Ag','銀','Silver',107.87,'transition',5,11,0,'所有金屬中導電導熱性與反光率最高的貴金屬。'],
-      [48,'Cd','鎘','Cadmium',112.41,'transition',5,12,0,'用於薄膜太陽能電池 (CdTe)、量子點顯示器與鎳鎘電池。'],
-      [49,'In','銦','Indium',114.82,'post',5,13,0,'觸控螢幕透明導電膜 (ITO) 與低熔點焊料的關鍵軟金屬。'],
-      [50,'Sn','錫','Tin',118.71,'post',5,14,0,'無鉛電子焊錫、馬口鐵罐頭鍍層與青銅合金的重要金屬。'],
-      [51,'Sb','銻','Antimony',121.76,'metalloid',5,15,0,'阻燃劑、鉛酸電池硬化合金與半導體摻雜劑的類金屬。'],
-      [52,'Te','碲','Tellurium',127.60,'metalloid',5,16,0,'熱電致冷晶片、相變記憶體與太陽能電池關鍵稀有類金屬。'],
-      [53,'I','碘','Iodine',126.90,'nonmetal',5,17,0,'紫黑色片狀固體鹵素，受熱直接昇華為紫色蒸氣，甲狀腺必需。'],
-      [54,'Xe','氙','Xenon',131.29,'noble',5,18,0,'重型稀有氣體，用於汽車高亮度氙氣頭燈、離子推進器與麻醉劑。'],
-      [55,'Cs','銫','Cesium',132.91,'alkali',6,1,0,'最活潑的穩定鹼金屬，銫-133 原子振盪頻率定義了國際「秒」。'],
-      [56,'Ba','鋇','Barium',137.33,'alkaline',6,2,0,'煙火綠色焰色來源，硫酸鋇可作為醫院腸胃 X 光無毒顯影劑。'],
-      [57,'La','鑭','Lanthanum',138.91,'lanthanide',8,3,0,'鑭系稀土元素之首，用於高折射率相機鏡頭與鎳氫電池。'],
-      [58,'Ce','鈰','Cerium',140.12,'lanthanide',8,4,0,'含量最豐富的稀土元素，用於打火機火石與精密玻璃拋光粉。'],
-      [59,'Pr','鐠','Praseodymium',140.91,'lanthanide',8,5,0,'用於強磁鐵合金、飛機引擎高強度金屬與護目鏡濾光玻璃。'],
-      [60,'Nd','釹','Neodymium',144.24,'lanthanide',8,6,0,'現代最強永久磁鐵「釹鐵硼磁鐵」核心，驅動電動車馬達與耳機。'],
-      [61,'Pm','鉕','Promethium',145,'lanthanide',8,7,1,'鑭系中唯一的純放射性元素，用於微型核電池與發光塗料。'],
-      [62,'Sm','釤','Samarium',150.36,'lanthanide',8,8,0,'釤鈷耐高溫永久磁鐵與核反應爐中子吸收控制棒材料。'],
-      [63,'Eu','銪','Europium',151.96,'lanthanide',8,9,0,'電視螢幕紅色螢光粉與歐元紙幣防偽螢光標記的關鍵稀土。'],
-      [64,'Gd','釓','Gadolinium',157.25,'lanthanide',8,10,0,'MRI 核磁共振顯影劑核心與極佳中子捕獲能力的稀土金屬。'],
-      [65,'Tb','鋱','Terbium',158.93,'lanthanide',8,11,0,'高效綠色螢光粉與超磁致伸縮聲納換能器合金材料。'],
-      [66,'Dy','鏑','Dysprosium',162.50,'lanthanide',8,12,0,'提升釹磁鐵在電動車馬達高溫環境下抗退磁能力的關鍵稀土。'],
-      [67,'Ho','鈥','Holmium',164.93,'lanthanide',8,13,0,'擁有所有元素中最強磁矩的稀土，用於醫用雷射手術儀。'],
-      [68,'Er','鉺','Erbium',167.26,'lanthanide',8,14,0,'海底光纖通訊系統「摻鉺光纖放大器 (EDFA)」的核心元素。'],
-      [69,'Tm','銩','Thulium',168.93,'lanthanide',8,15,0,'可攜式 X 光機射線源與高效率光纖雷射器的稀有鑭系元素。'],
-      [70,'Yb','鐿','Ytterbium',173.05,'lanthanide',8,16,0,'工業高功率光纖雷射切割機與高精度光學晶格鐘核心。'],
-      [71,'Lu','鎦','Lutetium',174.97,'lanthanide',8,17,0,'鑭系最後一個元素，用於正子斷層掃描 (PET) 閃爍晶體探測器。'],
-      [72,'Hf','鉿','Hafnium',178.49,'transition',6,4,0,'現代奈米製程 CPU 電晶體高介電常數閘極氧化層關鍵材料。'],
-      [73,'Ta','鉭','Tantalum',180.95,'transition',6,5,0,'極耐酸腐蝕的難熔金屬，用於高容量固態鉭質電容器與手術植入物。'],
-      [74,'W','鎢','Tungsten',183.84,'transition',6,6,0,'所有純金屬中熔點最高 (3422°C)，用於燈絲、穿甲彈與碳化鎢刀具。'],
-      [75,'Re','錸','Rhenium',186.21,'transition',6,7,0,'噴射戰鬥機渦輪葉片高溫鎳基超合金不可或缺的稀有金屬。'],
-      [76,'Os','鋨','Osmium',190.23,'transition',6,8,0,'自然界密度最高的穩定元素 (22.59 g/cm³)，用於高耐磨鋼筆尖。'],
-      [77,'Ir','銥','Iridium',192.22,'transition',6,9,0,'最耐腐蝕的鉑族貴金屬，白堊紀隕石撞擊地層的標誌性元素。'],
-      [78,'Pt','鉑','Platinum',195.08,'transition',6,10,0,'白金珠寶、燃料電池催化劑與抗癌藥物順鉑的核心貴金屬。'],
-      [79,'Au','金','Gold',196.97,'transition',6,11,0,'延展性最佳、永不生鏽的黃色貴金屬，晶片鍵合金線與貨幣儲備。'],
-      [80,'Hg','汞','Mercury',200.59,'transition',6,12,0,'俗稱水銀，常溫下唯一的液態金屬，曾用於溫度計與氣壓計。'],
-      [81,'Tl','鉈','Thallium',204.38,'post',6,13,0,'質軟重金屬，用於紅外線光學晶體與高溫超導材料研究。'],
-      [82,'Pb','鉛','Lead',207.2,'post',6,14,0,'高密度柔軟重金屬，用於汽車鉛酸蓄電池與 X 光輻射防護盾。'],
-      [83,'Bi','鉍','Bismuth',208.98,'post',6,15,0,'無毒重金屬，冷卻結晶時會形成彩虹階梯狀美麗晶體，亦作胃藥。'],
-      [84,'Po','釙','Polonium',209,'post',6,16,1,'居禮夫人發現的強放射性元素，曾用於太空探測器靜電消除器。'],
-      [85,'At','砈','Astatine',210,'metalloid',6,17,1,'地殼中最稀有的天然放射性鹵素，可用於靶向阿爾法癌症治療。'],
-      [86,'Rn','氡','Radon',222,'noble',6,18,1,'具放射性的重型稀有氣體，由鐳衰變產生，存在於花崗岩土壤中。'],
-      [87,'Fr','鍅','Francium',223,'alkali',7,1,1,'極度不穩定的放射性鹼金屬，半衰期僅 22 分鐘。'],
-      [88,'Ra','鐳','Radium',226,'alkaline',7,2,1,'居禮夫婦歷經千辛萬苦提煉出的強放射性發光鹼土金屬。'],
-      [89,'Ac','錒','Actinium',227,'actinide',9,3,1,'錒系元素之首，在黑暗中會因強放射性發出淡藍色微光。'],
-      [90,'Th','釷','Thorium',232.04,'actinide',9,4,1,'潛力巨大的新一代釷基熔鹽核能反應爐清潔燃料元素。'],
-      [91,'Pa','鏷','Protactinium',231.04,'actinide',9,5,1,'稀有的放射性錒系金屬，地質學家用於測定古海洋沉積物年代。'],
-      [92,'U','鈾','Uranium',238.03,'actinide',9,6,1,'天然最重的大量存在元素，核電廠核分裂發電的核心燃料。'],
-      [93,'Np','錼','Neptunium',237,'actinide',9,7,1,'人類發現的第一個超鈾元素，以海王星命名，用於中子探測器。'],
-      [94,'Pu','鈽','Plutonium',244,'actinide',9,8,1,'用於深空探測車 (如好奇號) 放射性同位素熱電機的關鍵核燃料。'],
-      [95,'Am','鋂','Americium',243,'actinide',9,9,1,'家用離子式煙霧偵測器內部釋放微弱 α 射線的核心元素。'],
-      [96,'Cm','鋦','Curium',247,'actinide',9,10,1,'紀念居禮夫婦命名，用於火星探測車阿爾法粒子 X 射線光譜儀。'],
-      [97,'Bk','鉳','Berkelium',247,'actinide',9,11,1,'以美國加州柏克萊命名，用於合成更重超重元素 (如 117 號 Ts)。'],
-      [98,'Cf','鉲','Californium',251,'actinide',9,12,1,'極強的中子發射源，用於核反應爐啟動點火與金屬探傷掃描。'],
-      [99,'Es','鑀','Einsteinium',252,'actinide',9,13,1,'紀念愛因斯坦命名，最早在首次氫彈試爆的珊瑚礁殘骸中被發現。'],
-      [100,'Fm','鐨','Fermium',257,'actinide',9,14,1,'紀念物理學家費米命名，無法透過中子捕獲製造更重元素的終點。'],
-      [101,'Md','鍆','Mendelevium',258,'actinide',9,15,1,'紀念元素週期表之父門得列夫命名，一次僅能合成數個原子。'],
-      [102,'No','鍩','Nobelium',259,'actinide',9,16,1,'紀念阿爾弗雷德·諾貝爾命名的二價超鈾錒系元素。'],
-      [103,'Lr','鐒','Lawrencium',266,'actinide',9,17,1,'紀念迴旋加速器發明人勞倫斯命名，錒系元素最後一位成員。'],
-      [104,'Rf','鑪','Rutherfordium',267,'transition',7,4,1,'紀念原子核發現者拉塞福命名的超重過渡金屬元素。'],
-      [105,'Db','𨧀','Dubnium',268,'transition',7,5,1,'以俄羅斯杜布納聯合核研究所命名的超重元素。'],
-      [106,'Sg','𨭎','Seaborgium',269,'transition',7,6,1,'唯一在世時便以其名字命名元素的核化學家西博格。'],
-      [107,'Bh','𨨏','Bohrium',270,'transition',7,7,1,'紀念量子力學奠基人尼爾斯·波耳命名的超重過渡元素。'],
-      [108,'Hs','𨭆','Hassium',277,'transition',7,8,1,'以德國黑森州命名的超重元素，化學性質與鋨相似。'],
-      [109,'Mt','䥑','Meitnerium',278,'transition',7,9,1,'紀念核分裂理論先驅莉澤·邁特納命名的超重元素。'],
-      [110,'Ds','鐽','Darmstadtium',281,'transition',7,10,1,'在德國達姆施塔特重離子研究所人工合成的超重元素。'],
-      [111,'Rg','錀','Roentgenium',282,'transition',7,11,1,'紀念 X 射線發現者倫琴命名的超重貴金屬同族元素。'],
-      [112,'Cn','鎶','Copernicium',285,'transition',7,12,1,'紀念日心說提出者哥白尼命名的極揮發性超重金屬。'],
-      [113,'Nh','鉨','Nihonium',286,'post',7,13,1,'亞洲科學家（日本理化學研究所）首度發現並命名的超重元素。'],
-      [114,'Fl','鈇','Flerovium',289,'post',7,14,1,'位於傳說中「穩定島」邊緣的超重元素，具有類似稀有氣體的惰性。'],
-      [115,'Mc','鏌','Moscovium',290,'post',7,15,1,'以俄羅斯莫斯科州命名的超重元素，衰變極快。'],
-      [116,'Lv','鉝','Livermorium',293,'post',7,16,1,'以美國勞倫斯利佛摩國家實驗室命名的超重元素。'],
-      [117,'Ts','鿬','Tennessine',294,'metalloid',7,17,1,'以美國田納西州命名的超重鹵素族元素，2010 年合成。'],
-      [118,'Og','鿫','Oganesson',294,'noble',7,18,1,'週期表目前最重的第 118 號元素，以核物理學家奧加涅相命名。']
+      [2,'He','氦','Helium',4.0026,'noble',1,18,0,'第二輕的稀有氣體，用於氣球與超導磁體冷卻。'],
+      [3,'Li','鋰','Lithium',6.94,'alkali',2,1,0,'最輕固態金屬，鋰電池核心元素，焰色呈紫紅色。'],
+      [4,'Be','鈹','Beryllium',9.0122,'alkaline',2,2,0,'輕質高剛性金屬，用於航太合金與太空望遠鏡。'],
+      [5,'B','硼','Boron',10.81,'metalloid',2,13,0,'類金屬，用於耐熱硼矽酸鹽玻璃與高強度纖維。'],
+      [6,'C','碳','Carbon',12.011,'nonmetal',2,14,0,'有機化學與地球生命的骨架核心。'],
+      [7,'N','氮','Nitrogen',14.007,'nonmetal',2,15,0,'佔地球大氣 78%，蛋白質與 DNA 必需元素。'],
+      [8,'O','氧','Oxygen',15.999,'nonmetal',2,16,0,'地殼含量最高元素，維持呼吸與燃燒反應。'],
+      [9,'F','氟','Fluorine',18.998,'nonmetal',2,17,0,'電負度最強的極活潑鹵素。'],
+      [10,'Ne','氖','Neon',20.180,'noble',2,18,0,'高壓放電發出耀眼橘紅色光芒的霓虹氣體。'],
+      [11,'Na','鈉','Sodium',22.990,'alkali',3,1,0,'活潑鹼金屬，遇水劇烈反應並呈金黃色焰色。'],
+      [12,'Mg','鎂','Magnesium',24.305,'alkaline',3,2,0,'燃燒發出極耀眼白光，葉綠素中心原子。'],
+      [13,'Al','鋁','Aluminum',26.982,'post',3,13,0,'地殼含量最高金屬，輕量耐腐蝕。'],
+      [14,'Si','矽','Silicon',28.085,'metalloid',3,14,0,'半導體微晶片與石英玻璃核心基礎。'],
+      [15,'P','磷','Phosphorus',30.974,'nonmetal',3,15,0,'DNA 骨架與 ATP 能量分子關鍵元素。'],
+      [16,'S','硫','Sulfur',32.06,'nonmetal',3,16,0,'黃色非金屬固體，用於製造硫酸與火藥。'],
+      [17,'Cl','氯','Chlorine',35.45,'nonmetal',3,17,0,'黃綠色鹵素氣體，與鈉結合即成食鹽。'],
+      [18,'Ar','氬','Argon',39.948,'noble',3,18,0,'大氣含量最高稀有氣體，用作保護氣。'],
+      [19,'K','鉀','Potassium',39.098,'alkali',4,1,0,'活潑鹼金屬，植物三大營養要素，焰色淺紫。'],
+      [20,'Ca','鈣','Calcium',40.078,'alkaline',4,2,0,'骨骼、牙齒與石灰岩主要金屬元素。'],
+      [21,'Sc','鈧','Scandium',44.956,'transition',4,3,0,'輕量高強度航太鋁鈧合金元素。'],
+      [22,'Ti','鈦','Titanium',47.867,'transition',4,4,0,'高強度低密度且具生物相容性的航太金屬。'],
+      [23,'V','釩','Vanadium',50.942,'transition',4,5,0,'工具鋼合金與液流儲能電池核心。'],
+      [24,'Cr','鉻','Chromium',51.996,'transition',4,6,0,'不鏽鋼防鏽鍍層核心元素。'],
+      [25,'Mn','錳','Manganese',54.938,'transition',4,7,0,'煉鋼脫氧劑與過錳酸鉀強氧化劑金屬。'],
+      [26,'Fe','鐵','Iron',55.845,'transition',4,8,0,'最重要結構金屬，血紅素攜氧核心。'],
+      [27,'Co','鈷','Cobalt',58.933,'transition',4,9,0,'高溫超合金、強磁鐵與鋰電池正極材料。'],
+      [28,'Ni','鎳','Nickel',58.693,'transition',4,10,0,'抗腐蝕合金、不鏽鋼與電動車電池材料。'],
+      [29,'Cu','銅','Copper',63.546,'transition',4,11,0,'導電導熱極佳的紅棕色金屬。'],
+      [30,'Zn','鋅','Zinc',65.38,'transition',4,12,0,'鍍鋅防鏽鋼板與黃銅合金元素。'],
+      [31,'Ga','鎵','Gallium',69.723,'post',4,13,0,'熔點 29.8°C，氮化鎵快充與 LED 核心。'],
+      [32,'Ge','鍺','Germanium',72.630,'metalloid',4,14,0,'光纖通訊與紅外線光學鏡頭類金屬。'],
+      [33,'As','砷','Arsenic',74.922,'metalloid',4,15,0,'用於製造高速通訊晶片材料砷化鎵。'],
+      [34,'Se','硒','Selenium',78.971,'nonmetal',4,16,0,'具光電導性非金屬與微量元素。'],
+      [35,'Br','溴','Bromine',79.904,'nonmetal',4,17,0,'常溫唯一的液態非金屬，深紅棕色。'],
+      [36,'Kr','氪','Krypton',83.798,'noble',4,18,0,'放電發出明亮白光的稀有氣體。'],
+      [37,'Rb','銣','Rubidium',85.468,'alkali',5,1,0,'極活潑鹼金屬，用於高精度原子鐘。'],
+      [38,'Sr','鍶','Strontium',87.62,'alkaline',5,2,0,'煙火深紅色火焰與光學原子鐘來源。'],
+      [39,'Y','釔','Yttrium',88.906,'transition',5,3,0,'白光 LED 螢光粉與高溫超導體稀土。'],
+      [40,'Zr','鋯','Zirconium',91.224,'transition',5,4,0,'耐高溫耐腐蝕，核燃料棒包殼材料。'],
+      [41,'Nb','鈮','Niobium',92.906,'transition',5,5,0,'超導磁體導線 (MRI) 核心元素。'],
+      [42,'Mo','鉬','Molybdenum',95.95,'transition',5,6,0,'高熔點耐高溫合金鋼元素。'],
+      [43,'Tc','鎝','Technetium',98,'transition',5,7,1,'第一個純人工合成的放射性元素。'],
+      [44,'Ru','釕','Ruthenium',101.07,'transition',5,8,0,'高耐磨電接點與高效催化貴金屬。'],
+      [45,'Rh','銠','Rhodium',102.91,'transition',5,9,0,'汽車觸媒轉化器淨化廢氣貴金屬。'],
+      [46,'Pd','鈀','Palladium',106.42,'transition',5,10,0,'能大量吸收氫氣的萬能催化貴金屬。'],
+      [47,'Ag','銀','Silver',107.87,'transition',5,11,0,'導電導熱與反光率最高的貴金屬。'],
+      [48,'Cd','鎘','Cadmium',112.41,'transition',5,12,0,'用於薄膜太陽能電池與量子點顯示器。'],
+      [49,'In','銦','Indium',114.82,'post',5,13,0,'觸控螢幕透明導電膜 (ITO) 核心。'],
+      [50,'Sn','錫','Tin',118.71,'post',5,14,0,'無鉛焊錫與青銅合金重要金屬。'],
+      [51,'Sb','銻','Antimony',121.76,'metalloid',5,15,0,'阻燃劑與鉛酸電池硬化合金類金屬。'],
+      [52,'Te','碲','Tellurium',127.60,'metalloid',5,16,0,'熱電致冷晶片與太陽能電池稀有類金屬。'],
+      [53,'I','碘','Iodine',126.90,'nonmetal',5,17,0,'紫黑色固體鹵素，受熱昇華為紫色蒸氣。'],
+      [54,'Xe','氙','Xenon',131.29,'noble',5,18,0,'重型稀有氣體，用於高亮度車燈與離子推進器。'],
+      [55,'Cs','銫','Cesium',132.91,'alkali',6,1,0,'最活潑穩定鹼金屬，定義國際時間「秒」。'],
+      [56,'Ba','鋇','Barium',137.33,'alkaline',6,2,0,'煙火綠色焰色與醫院 X 光顯影劑來源。'],
+      [57,'La','鑭','Lanthanum',138.91,'lanthanide',8,3,0,'鑭系之首，用於高折射率光學鏡頭。'],
+      [58,'Ce','鈰','Cerium',140.12,'lanthanide',8,4,0,'含量最豐富稀土，用於火石與玻璃拋光。'],
+      [59,'Pr','鐠','Praseodymium',140.91,'lanthanide',8,5,0,'用於強磁鐵合金與護目鏡濾光玻璃。'],
+      [60,'Nd','釹','Neodymium',144.24,'lanthanide',8,6,0,'最強永久磁鐵「釹鐵硼磁鐵」核心。'],
+      [61,'Pm','鉕','Promethium',145,'lanthanide',8,7,1,'鑭系中唯一的純放射性元素。'],
+      [62,'Sm','釤','Samarium',150.36,'lanthanide',8,8,0,'耐高溫釤鈷永久磁鐵材料。'],
+      [63,'Eu','銪','Europium',151.96,'lanthanide',8,9,0,'紅色螢光粉與防偽螢光標記稀土。'],
+      [64,'Gd','釓','Gadolinium',157.25,'lanthanide',8,10,0,'MRI 核磁共振顯影劑核心稀土。'],
+      [65,'Tb','鋱','Terbium',158.93,'lanthanide',8,11,0,'高效綠色螢光粉與聲納換能器材料。'],
+      [66,'Dy','鏑','Dysprosium',162.50,'lanthanide',8,12,0,'提升釹磁鐵高溫抗退磁能力的稀土。'],
+      [67,'Ho','鈥','Holmium',164.93,'lanthanide',8,13,0,'擁有最強磁矩的醫用雷射手術稀土。'],
+      [68,'Er','鉺','Erbium',167.26,'lanthanide',8,14,0,'海底光纖放大器 (EDFA) 核心元素。'],
+      [69,'Tm','銩','Thulium',168.93,'lanthanide',8,15,0,'可攜式 X 光射線源與光纖雷射器。'],
+      [70,'Yb','鐿','Ytterbium',173.05,'lanthanide',8,16,0,'高功率光纖雷射與光學晶格鐘核心。'],
+      [71,'Lu','鎦','Lutetium',174.97,'lanthanide',8,17,0,'PET 正子斷層掃描閃爍晶體材料。'],
+      [72,'Hf','鉿','Hafnium',178.49,'transition',6,4,0,'奈米製程 CPU 高介電閘極氧化層材料。'],
+      [73,'Ta','鉭','Tantalum',180.95,'transition',6,5,0,'極耐腐蝕難熔金屬，用於固態電容器。'],
+      [74,'W','鎢','Tungsten',183.84,'transition',6,6,0,'純金屬熔點最高 (3422°C)，用於燈絲與刀具。'],
+      [75,'Re','錸','Rhenium',186.21,'transition',6,7,0,'噴射引擎渦輪葉片高溫超合金材料。'],
+      [76,'Os','鋨','Osmium',190.23,'transition',6,8,0,'自然界密度最高的穩定元素。'],
+      [77,'Ir','銥','Iridium',192.22,'transition',6,9,0,'最耐腐蝕的鉑族貴金屬。'],
+      [78,'Pt','鉑','Platinum',195.08,'transition',6,10,0,'白金珠寶、燃料電池催化劑核心。'],
+      [79,'Au','金','Gold',196.97,'transition',6,11,0,'延展性最佳、永不生鏽的黃色貴金屬。'],
+      [80,'Hg','汞','Mercury',200.59,'transition',6,12,0,'常溫唯一的液態金屬，俗稱水銀。'],
+      [81,'Tl','鉈','Thallium',204.38,'post',6,13,0,'用於紅外線光學晶體的重金屬。'],
+      [82,'Pb','鉛','Lead',207.2,'post',6,14,0,'高密度重金屬，用於蓄電池與輻射防護。'],
+      [83,'Bi','鉍','Bismuth',208.98,'post',6,15,0,'無毒重金屬，結晶呈彩虹階梯狀。'],
+      [84,'Po','釙','Polonium',209,'post',6,16,1,'居禮夫人發現的強放射性元素。'],
+      [85,'At','砈','Astatine',210,'metalloid',6,17,1,'地殼最稀有的天然放射性鹵素。'],
+      [86,'Rn','氡','Radon',222,'noble',6,18,1,'具放射性的重型稀有氣體。'],
+      [87,'Fr','鍅','Francium',223,'alkali',7,1,1,'極度不穩定的放射性鹼金屬。'],
+      [88,'Ra','鐳','Radium',226,'alkaline',7,2,1,'居禮夫婦提煉的強放射性發光金屬。'],
+      [89,'Ac','錒','Actinium',227,'actinide',9,3,1,'錒系元素之首，發出淡藍色微光。'],
+      [90,'Th','釷','Thorium',232.04,'actinide',9,4,1,'新一代熔鹽核能反應爐清潔燃料。'],
+      [91,'Pa','鏷','Protactinium',231.04,'actinide',9,5,1,'稀有的放射性錒系金屬。'],
+      [92,'U','鈾','Uranium',238.03,'actinide',9,6,1,'核電廠核分裂發電核心燃料。'],
+      [93,'Np','錼','Neptunium',237,'actinide',9,7,1,'人類發現的第一個超鈾元素。'],
+      [94,'Pu','鈽','Plutonium',244,'actinide',9,8,1,'深空探測車放射性熱電機關鍵核燃料。'],
+      [95,'Am','鋂','Americium',243,'actinide',9,9,1,'家用離子式煙霧偵測器核心元素。'],
+      [96,'Cm','鋦','Curium',247,'actinide',9,10,1,'紀念居禮夫婦命名的超鈾元素。'],
+      [97,'Bk','鉳','Berkelium',247,'actinide',9,11,1,'用於合成更重超重元素的人工核素。'],
+      [98,'Cf','鉲','Californium',251,'actinide',9,12,1,'極強的中子發射源。'],
+      [99,'Es','鑀','Einsteinium',252,'actinide',9,13,1,'紀念愛因斯坦命名的人工元素。'],
+      [100,'Fm','鐨','Fermium',257,'actinide',9,14,1,'紀念物理學家費米命名的元素。'],
+      [101,'Md','鍆','Mendelevium',258,'actinide',9,15,1,'紀念週期表之父門得列夫命名。'],
+      [102,'No','鍩','Nobelium',259,'actinide',9,16,1,'紀念諾貝爾命名的錒系元素。'],
+      [103,'Lr','鐒','Lawrencium',266,'actinide',9,17,1,'紀念迴旋加速器發明人勞倫斯。'],
+      [104,'Rf','鑪','Rutherfordium',267,'transition',7,4,1,'超重過渡金屬元素。'],
+      [105,'Db','𨧀','Dubnium',268,'transition',7,5,1,'杜布納聯合核研究所命名。'],
+      [106,'Sg','𨭎','Seaborgium',269,'transition',7,6,1,'紀念核化學家西博格。'],
+      [107,'Bh','𨨏','Bohrium',270,'transition',7,7,1,'紀念物理學家尼爾斯·波耳。'],
+      [108,'Hs','𨭆','Hassium',277,'transition',7,8,1,'化學性質與鋨相似的超重元素。'],
+      [109,'Mt','䥑','Meitnerium',278,'transition',7,9,1,'紀念核分裂先驅莉澤·邁特納。'],
+      [110,'Ds','鐽','Darmstadtium',281,'transition',7,10,1,'人工合成超重過渡元素。'],
+      [111,'Rg','錀','Roentgenium',282,'transition',7,11,1,'紀念 X 射線發現者倫琴。'],
+      [112,'Cn','鎶','Copernicium',285,'transition',7,12,1,'紀念天文學家哥白尼。'],
+      [113,'Nh','鉨','Nihonium',286,'post',7,13,1,'亞洲首度發現命名的超重元素。'],
+      [114,'Fl','鈇','Flerovium',289,'post',7,14,1,'位於傳說「穩定島」邊緣的超重元素。'],
+      [115,'Mc','鏌','Moscovium',290,'post',7,15,1,'衰變極快的超重元素。'],
+      [116,'Lv','鉝','Livermorium',293,'post',7,16,1,'勞倫斯利佛摩國家實驗室命名。'],
+      [117,'Ts','鿬','Tennessine',294,'metalloid',7,17,1,'超重鹵素族元素。'],
+      [118,'Og','鿫','Oganesson',294,'noble',7,18,1,'週期表目前最重的第 118 號元素。']
     ];
 
     const ELEMENTS_LIST = RAW_ELEMENTS.map(([z, sym, name, en, mass, cat, row, col, rad, desc]) => ({
       z, sym, name, en, mass, cat, row, col,
       radioactive: rad === 1,
       desc,
+      baseSym: sym,
+      isIsotope: false,
       style: CATEGORY_STYLES[cat]
     }));
 
     const ELEMENTS_MAP = {};
     ELEMENTS_LIST.forEach(el => { ELEMENTS_MAP[el.sym] = el; });
 
-    /**
-     * ============================================================================
-     * 2. 經典化合物資料庫 + 萬物通用化學鍵合推導引擎
-     * ============================================================================
-     */
-    const COMPOUNDS = [
-      // 基礎氣體與單質
-      { id: 'H2', name: '氫氣', formula: 'H2', recipe: { H: 2 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '最輕的雙原子氣體，清潔能源燃料。', bonds: [['H','H',1]] },
-      { id: 'O2', name: '氧氣', formula: 'O2', recipe: { O: 2 }, ph: 7.0, minTemp: 25, color: '#0ea5e9', desc: '維持地球生物呼吸與助燃的雙原子氣體。', bonds: [['O','O',2]] },
-      { id: 'O3', name: '臭氧', formula: 'O3', recipe: { O: 3 }, ph: 7.0, minTemp: 25, color: '#6366f1', desc: '平流層中吸收紫外線的淡藍色特殊氣體。', bonds: [['O','O',2],['O','O',1]] },
-      { id: 'N2', name: '氮氣', formula: 'N2', recipe: { N: 2 }, ph: 7.0, minTemp: 25, color: '#818cf8', desc: '具備極穩定共價參鍵的惰性保護氣體。', bonds: [['N','N',3]] },
-      { id: 'Cl2', name: '氯氣', formula: 'Cl2', recipe: { Cl: 2 }, ph: 5.5, minTemp: 25, color: '#84cc16', desc: '黃綠色刺激性氣體，用於自來水消毒。', bonds: [['Cl','Cl',1]] },
-
-      // 水與過氧化物
-      { id: 'H2O', name: '水', formula: 'H2O', recipe: { H: 2, O: 1 }, ph: 7.0, minTemp: 25, color: '#0ea5e9', desc: '地球生命之源，極性共價溶劑。', bonds: [['O','H',1]] },
-      { id: 'H2O2', name: '過氧化氫 (雙氧水)', formula: 'H2O2', recipe: { H: 2, O: 2 }, ph: 6.2, minTemp: 25, color: '#7dd3fc', desc: '醫用消毒與強氧化劑，受二氧化錳催化可分解出氧氣。', bonds: [['O','O',1],['O','H',1]] },
-      { id: 'Na2O', name: '氧化鈉', formula: 'Na2O', recipe: { Na: 2, O: 1 }, ph: 13.5, minTemp: 25, color: '#f87171', desc: '白色鹼性氧化物，遇水劇烈化合生成氫氧化鈉。', bonds: [['O','Na',1]] },
-      { id: 'Na2O2', name: '過氧化鈉', formula: 'Na2O2', recipe: { Na: 2, O: 2 }, ph: 13.2, minTemp: 150, color: '#fde047', desc: '淡黃色粉末，潛水艇與太空艙中吸收二氧化碳並釋放氧氣的核心試劑。', bonds: [['O','O',1],['O','Na',1]] },
-      { id: 'NaO2', name: '超氧化鈉', formula: 'NaO2', recipe: { Na: 1, O: 2 }, ph: 13.0, minTemp: 25, color: '#facc15', desc: '橙黃色超氧化物，具備極強氧化性與供氧能力。', bonds: [['Na','O',1],['O','O',2]] },
-      { id: 'KO2', name: '超氧化鉀', formula: 'KO2', recipe: { K: 1, O: 2 }, ph: 13.4, minTemp: 25, color: '#fbbf24', desc: '消防員閉路式呼吸器使用的化學製氧劑。', bonds: [['K','O',1],['O','O',2]] },
-
-      // 常見氧化物
-      { id: 'CO', name: '一氧化碳', formula: 'CO', recipe: { C: 1, O: 1 }, ph: 7.0, minTemp: 100, color: '#94a3b8', desc: '碳不完全燃燒產生的無色有毒氣體，冶金工業重要還原劑。', bonds: [['C','O',3]] },
-      { id: 'CO2', name: '二氧化碳', formula: 'CO2', recipe: { C: 1, O: 2 }, ph: 5.6, minTemp: 25, color: '#64748b', desc: '植物光合作用原料與主要溫室氣體，固態稱為乾冰。', bonds: [['C','O',2]] },
-      { id: 'NO', name: '一氧化氮', formula: 'NO', recipe: { N: 1, O: 1 }, ph: 7.0, minTemp: 200, color: '#a5b4fc', desc: '閃電高溫下空氣中氮與氧結合生成的訊號分子。', bonds: [['N','O',2]] },
-      { id: 'NO2', name: '二氧化氮', formula: 'NO2', recipe: { N: 1, O: 2 }, ph: 3.5, minTemp: 25, color: '#ea580c', desc: '紅棕色刺激性氣體，形成酸雨與光化學煙霧的元兇之一。', bonds: [['N','O',2],['N','O',1]] },
-      { id: 'N2O', name: '一氧化二氮 (笑氣)', formula: 'N2O', recipe: { N: 2, O: 1 }, ph: 7.0, minTemp: 150, color: '#c4b5fd', desc: '微甜氣體，用於牙科麻醉、食品發泡與賽車引擎助燃。', bonds: [['N','N',2],['N','O',1]] },
-      { id: 'SO2', name: '二氧化硫', formula: 'SO2', recipe: { S: 1, O: 2 }, ph: 4.0, minTemp: 25, color: '#eab308', desc: '火山氣體成分，具有漂白與防腐作用，溶於水呈亞硫酸。', bonds: [['S','O',2]] },
-      { id: 'SO3', name: '三氧化硫', formula: 'SO3', recipe: { S: 1, O: 3 }, ph: 1.5, minTemp: 300, color: '#facc15', desc: '接觸法製硫酸的關鍵中間體，遇水劇烈放熱生成硫酸。', bonds: [['S','O',2]] },
-      { id: 'SiO2', name: '二氧化矽 (石英)', formula: 'SiO2', recipe: { Si: 1, O: 2 }, ph: 7.0, minTemp: 25, color: '#e2e8f0', desc: '水晶、砂礫與光纖玻璃的主要成分，共價網狀晶體。', bonds: [['Si','O',2]] },
-      { id: 'MgO', name: '氧化鎂', formula: 'MgO', recipe: { Mg: 1, O: 1 }, ph: 10.2, minTemp: 25, color: '#f8fafc', desc: '鎂帶燃燒生成的白色耐火粉末，亦用作胃藥制酸劑。', bonds: [['Mg','O',2]] },
-      { id: 'CaO', name: '氧化鈣 (生石灰)', formula: 'CaO', recipe: { Ca: 1, O: 1 }, ph: 12.5, minTemp: 200, color: '#f1f5f9', desc: '煆燒石灰石所得，遇水放出大量熱並生成熟石灰。', bonds: [['Ca','O',2]] },
-      { id: 'Al2O3', name: '氧化鋁 (剛玉)', formula: 'Al2O3', recipe: { Al: 2, O: 3 }, ph: 7.0, minTemp: 25, color: '#60a5fa', desc: '硬度極高的晶體，含微量鉻即成紅寶石，含鐵鈦則為藍寶石。', bonds: [['Al','O',1]] },
-      { id: 'Fe2O3', name: '氧化鐵 (鐵鏽)', formula: 'Fe2O3', recipe: { Fe: 2, O: 3 }, ph: 7.0, minTemp: 25, color: '#b91c1c', desc: '赤鐵礦與鐵鏽的主要成分，煉鐵高爐的核心原料。', bonds: [['Fe','O',1]] },
-      { id: 'Fe3O4', name: '四氧化三鐵 (磁鐵礦)', formula: 'Fe3O4', recipe: { Fe: 3, O: 4 }, ph: 7.0, minTemp: 300, color: '#334155', desc: '鐵在純氧中燃燒生成的黑色磁性晶體，天然磁石成分。', bonds: [['Fe','O',1]] },
-      { id: 'CuO', name: '氧化銅', formula: 'CuO', recipe: { Cu: 1, O: 1 }, ph: 7.0, minTemp: 150, color: '#1e293b', desc: '黑色固體氧化物，常用作陶瓷著色劑與有機分析氧化劑。', bonds: [['Cu','O',2]] },
-      { id: 'ZnO', name: '氧化鋅', formula: 'ZnO', recipe: { Zn: 1, O: 1 }, ph: 7.5, minTemp: 25, color: '#f8fafc', desc: '物理防曬乳與白色顏料核心成分，能有效阻隔紫外線。', bonds: [['Zn','O',2]] },
-      { id: 'MnO2', name: '二氧化錳', formula: 'MnO2', recipe: { Mn: 1, O: 2 }, ph: 7.0, minTemp: 25, color: '#1e1b4b', desc: '鹼性乾電池正極材料，也是雙氧水分解製氧的高效催化劑。', bonds: [['Mn','O',2]] },
-      { id: 'TiO2', name: '二氧化鈦', formula: 'TiO2', recipe: { Ti: 1, O: 2 }, ph: 7.0, minTemp: 25, color: '#ffffff', desc: '遮蓋力最強的白色顏料「鈦白粉」，具備光觸媒自潔功能。', bonds: [['Ti','O',2]] },
-      { id: 'HgO', name: '氧化汞 (三仙丹)', formula: 'HgO', recipe: { Hg: 1, O: 1 }, ph: 7.0, minTemp: 150, color: '#ef4444', desc: '拉瓦節與普利斯特里加熱分解此紅色粉末而發現了氧氣。', bonds: [['Hg','O',2]] },
-      { id: 'P4O10', name: '十氧化四磷', formula: 'P4O10', recipe: { P: 4, O: 10 }, ph: 1.5, minTemp: 100, color: '#f8fafc', desc: '白磷在充足氧氣中燃燒生成的極強脫水劑。', bonds: [['P','O',1]] },
-
-      // 無機酸、鹼與氫化物
-      { id: 'HCl', name: '氯化氫 / 鹽酸', formula: 'HCl', recipe: { H: 1, Cl: 1 }, ph: 1.0, minTemp: 25, color: '#f43f5e', desc: '人體胃酸主要成分，工業三大強酸之一。', bonds: [['H','Cl',1]] },
-      { id: 'HF', name: '氫氟酸', formula: 'HF', recipe: { H: 1, F: 1 }, ph: 3.2, minTemp: 25, color: '#fb7185', desc: '能腐蝕二氧化矽玻璃的特殊弱酸，半導體蝕刻關鍵化學品。', bonds: [['H','F',1]] },
-      { id: 'HBr', name: '氫溴酸', formula: 'HBr', recipe: { H: 1, Br: 1 }, ph: 1.1, minTemp: 25, color: '#e11d48', desc: '比鹽酸更強的無機強酸，用於製造溴化物與醫藥中間體。', bonds: [['H','Br',1]] },
-      { id: 'HI', name: '氫碘酸', formula: 'HI', recipe: { H: 1, I: 1 }, ph: 1.0, minTemp: 25, color: '#be123c', desc: '鹵化氫中最強的無氧酸與強還原劑。', bonds: [['H','I',1]] },
-      { id: 'H2S', name: '硫化氫', formula: 'H2S', recipe: { H: 2, S: 1 }, ph: 4.5, minTemp: 25, color: '#eab308', desc: '具有臭雞蛋氣味的火山與溫泉氣體。', bonds: [['S','H',1]] },
-      { id: 'NH3', name: '氨氣', formula: 'NH3', recipe: { N: 1, H: 3 }, ph: 11.2, minTemp: 200, color: '#a855f7', desc: '哈伯法合成化肥的核心原料，溶於水呈弱鹼性氨水。', bonds: [['N','H',1]] },
-      { id: 'H2SO4', name: '硫酸', formula: 'H2SO4', recipe: { H: 2, S: 1, O: 4 }, ph: 0.8, minTemp: 25, color: '#f43f5e', desc: '「工業之母」，具強烈脫水性與腐蝕性的二元強酸。', bonds: [['S','O',2],['S','H',1]] },
-      { id: 'HNO3', name: '硝酸', formula: 'HNO3', recipe: { H: 1, N: 1, O: 3 }, ph: 1.0, minTemp: 25, color: '#fb923c', desc: '具有強氧化性的強酸，與鹽酸 1:3 混合即成可溶解黃金的王水。', bonds: [['N','O',2],['N','H',1]] },
-      { id: 'H2CO3', name: '碳酸', formula: 'H2CO3', recipe: { H: 2, C: 1, O: 3 }, ph: 4.6, minTemp: 25, color: '#38bdf8', desc: '汽水與氣泡水中帶來清爽酸味的弱酸，受熱易分解為水與二氧化碳。', bonds: [['C','O',2],['C','H',1]] },
-      { id: 'H3PO4', name: '磷酸', formula: 'H3PO4', recipe: { H: 3, P: 1, O: 4 }, ph: 2.2, minTemp: 25, color: '#f97316', desc: '可樂飲料中的酸味劑，也是製造磷肥與金屬防鏽劑的核心。', bonds: [['P','O',2],['P','H',1]] },
-      { id: 'HClO', name: '次氯酸', formula: 'HClO', recipe: { H: 1, Cl: 1, O: 1 }, ph: 4.2, minTemp: 25, color: '#a3e635', desc: '白血球殺菌與環境消毒水中的高效殺菌有效成分。', bonds: [['O','H',1],['O','Cl',1]] },
-      { id: 'HClO4', name: '高氯酸', formula: 'HClO4', recipe: { H: 1, Cl: 1, O: 4 }, ph: 0.5, minTemp: 25, color: '#e11d48', desc: '常見無機含氧酸中最強的「超強酸」，高氯酸鹽為火箭固體推進劑。', bonds: [['Cl','O',2],['Cl','H',1]] },
-      { id: 'H3BO3', name: '硼酸', formula: 'H3BO3', recipe: { H: 3, B: 1, O: 3 }, ph: 5.2, minTemp: 25, color: '#2dd4bf', desc: '溫和的防腐洗眼液與無毒防蟑螂結晶粉末。', bonds: [['B','O',1],['O','H',1]] },
-      { id: 'HCN', name: '氫氰酸', formula: 'HCN', recipe: { H: 1, C: 1, N: 1 }, ph: 5.0, minTemp: 150, color: '#6366f1', desc: '帶有苦杏仁氣味的劇毒化合物，含碳氮參鍵。', bonds: [['C','H',1],['C','N',3]] },
-      { id: 'NaOH', name: '氫氧化鈉 (燒鹼)', formula: 'NaOH', recipe: { Na: 1, O: 1, H: 1 }, ph: 13.8, minTemp: 25, color: '#d946ef', desc: '製造手工皂、通樂與造紙工業的核心強鹼。', bonds: [['O','Na',1],['O','H',1]] },
-      { id: 'KOH', name: '氫氧化鉀 (苛性鉀)', formula: 'KOH', recipe: { K: 1, O: 1, H: 1 }, ph: 13.9, minTemp: 25, color: '#c026d3', desc: '鹼性電池電解液與液體皂製造的重要強鹼。', bonds: [['O','K',1],['O','H',1]] },
-      { id: 'Ca(OH)2', name: '氫氧化鈣 (熟石灰)', formula: 'Ca(OH)2', recipe: { Ca: 1, O: 2, H: 2 }, ph: 12.4, minTemp: 25, color: '#e879f9', desc: '澄清石灰水成分，通入二氧化碳會產生白色碳酸鈣混濁。', bonds: [['Ca','O',1],['O','H',1]] },
-
-      // 經典鹽類與礦物
-      { id: 'NaCl', name: '氯化鈉 (食鹽)', formula: 'NaCl', recipe: { Na: 1, Cl: 1 }, ph: 7.0, minTemp: 25, color: '#f8fafc', desc: '人類生理機能不可或缺的離子晶體，海洋鹹味來源。', bonds: [['Na','Cl',1]] },
-      { id: 'KCl', name: '氯化鉀', formula: 'KCl', recipe: { K: 1, Cl: 1 }, ph: 7.0, minTemp: 25, color: '#f1f5f9', desc: '低鈉健康鹽成分與重要農業鉀肥。', bonds: [['K','Cl',1]] },
-      { id: 'CaCl2', name: '氯化鈣', formula: 'CaCl2', recipe: { Ca: 1, Cl: 2 }, ph: 7.0, minTemp: 25, color: '#e2e8f0', desc: '衣櫃除濕盒吸濕劑與寒帶道路融雪劑。', bonds: [['Ca','Cl',1]] },
-      { id: 'AgCl', name: '氯化銀', formula: 'AgCl', recipe: { Ag: 1, Cl: 1 }, ph: 7.0, minTemp: 25, color: '#cbd5e1', desc: '經典白色沉澱物，見光易分解，曾用於傳統黑白攝影底片。', bonds: [['Ag','Cl',1]] },
-      { id: 'CaCO3', name: '碳酸鈣 (大理石)', formula: 'CaCO3', recipe: { Ca: 1, C: 1, O: 3 }, ph: 8.2, minTemp: 25, color: '#f8fafc', desc: '珍珠、貝殼、雞蛋殼、石灰岩與粉筆的主要成分。', bonds: [['C','O',2],['Ca','O',1]] },
-      { id: 'Na2CO3', name: '碳酸鈉 (純鹼/蘇打)', formula: 'Na2CO3', recipe: { Na: 2, C: 1, O: 3 }, ph: 11.4, minTemp: 25, color: '#c084fc', desc: '玻璃製造與洗滌劑的核心原料，水溶液呈明顯鹼性。', bonds: [['C','O',2],['Na','O',1]] },
-      { id: 'NaHCO3', name: '碳酸氫鈉 (小蘇打)', formula: 'NaHCO3', recipe: { Na: 1, H: 1, C: 1, O: 3 }, ph: 8.4, minTemp: 25, color: '#e9d5ff', desc: '烘焙膨鬆劑、環保清潔粉與乾粉滅火器成分。', bonds: [['C','O',2],['Na','O',1],['O','H',1]] },
-      { id: 'CuSO4', name: '硫酸銅 (膽礬)', formula: 'CuSO4', recipe: { Cu: 1, S: 1, O: 4 }, ph: 4.5, minTemp: 25, color: '#0284c7', desc: '水合結晶呈現迷人寶藍色的銅鹽，無水時為白色吸水粉末。', bonds: [['S','O',2],['Cu','O',1]] },
-      { id: 'BaSO4', name: '硫酸鋇 (重晶石)', formula: 'BaSO4', recipe: { Ba: 1, S: 1, O: 4 }, ph: 7.0, minTemp: 25, color: '#f8fafc', desc: '極難溶於水與胃酸的白色沉澱，醫院腸胃 X 光檢查「鋇餐」顯影劑。', bonds: [['S','O',2],['Ba','O',1]] },
-      { id: 'AgNO3', name: '硝酸銀', formula: 'AgNO3', recipe: { Ag: 1, N: 1, O: 3 }, ph: 6.5, minTemp: 25, color: '#94a3b8', desc: '檢測氯離子的經典試劑，遇氯離子立即生成白色氯化銀沉澱。', bonds: [['N','O',2],['Ag','O',1]] },
-      { id: 'KNO3', name: '硝酸鉀 (火硝)', formula: 'KNO3', recipe: { K: 1, N: 1, O: 3 }, ph: 7.0, minTemp: 25, color: '#f8fafc', desc: '黑火藥三大成分之一，亦用於抗敏感牙膏與無土栽培營養液。', bonds: [['N','O',2],['K','O',1]] },
-      { id: 'KClO3', name: '氯酸鉀', formula: 'KClO3', recipe: { K: 1, Cl: 1, O: 3 }, ph: 7.0, minTemp: 150, color: '#fde047', desc: '火柴頭與煙火製造的強氧化劑，受熱分解可製取純氧。', bonds: [['Cl','O',2],['K','O',1]] },
-      { id: 'KMnO4', name: '過錳酸鉀', formula: 'KMnO4', recipe: { K: 1, Mn: 1, O: 4 }, ph: 7.2, minTemp: 25, color: '#9333ea', desc: '深紫紅色晶體強氧化劑，溶於水呈現鮮豔紫紅色，用於水質淨化與消毒。', bonds: [['Mn','O',2],['K','O',1]] },
-      { id: 'K2Cr2O7', name: '重鉻酸鉀', formula: 'K2Cr2O7', recipe: { K: 2, Cr: 2, O: 7 }, ph: 4.5, minTemp: 25, color: '#f97316', desc: '鮮豔橙紅色強氧化劑，早期酒精呼氣測試儀遇乙醇會由橙轉綠。', bonds: [['Cr','O',2],['K','O',1]] },
-
-      // 有機化學、能源與生物大分子
-      { id: 'CH4', name: '甲烷 (天然氣)', formula: 'CH4', recipe: { C: 1, H: 4 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '最簡單的烷烴與沼氣主要成分，正四面體對稱結構。', bonds: [['C','H',1]] },
-      { id: 'C2H6', name: '乙烷', formula: 'C2H6', recipe: { C: 2, H: 6 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '天然氣第二大成分，蒸汽裂解生產乙烯的核心原料。', bonds: [['C','C',1],['C','H',1]] },
-      { id: 'C2H4', name: '乙烯', formula: 'C2H4', recipe: { C: 2, H: 4 }, ph: 7.0, minTemp: 200, color: '#2dd4bf', desc: '植物天然催熟激素，也是全球產量最大的石化塑膠單體原料。', bonds: [['C','C',2],['C','H',1]] },
-      { id: 'C2H2', name: '乙炔 (電石氣)', formula: 'C2H2', recipe: { C: 2, H: 2 }, ph: 7.0, minTemp: 300, color: '#fbbf24', desc: '含碳碳參鍵，與純氧燃燒的氧炔焰溫度高達 3000°C 可切割鋼鐵。', bonds: [['C','C',3],['C','H',1]] },
-      { id: 'C3H8', name: '丙烷 (液化石油氣)', formula: 'C3H8', recipe: { C: 3, H: 8 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '家用桶裝瓦斯與露營瓦斯罐的主要清潔燃料。', bonds: [['C','C',1],['C','H',1]] },
-      { id: 'C4H10', name: '丁烷 (打火機瓦斯)', formula: 'C4H10', recipe: { C: 4, H: 10 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '常溫加壓即可液化，廣泛用於打火機與攜帶式卡式爐。', bonds: [['C','C',1],['C','H',1]] },
-      { id: 'C6H6', name: '苯', formula: 'C6H6', recipe: { C: 6, H: 6 }, ph: 7.0, minTemp: 250, color: '#818cf8', desc: '凱庫勒發現的經典六元芳香環結構，現代芳香族化學基石。', bonds: [['C','C',2],['C','H',1]] },
-      { id: 'C8H18', name: '辛烷 (汽油核心)', formula: 'C8H18', recipe: { C: 8, H: 18 }, ph: 7.0, minTemp: 25, color: '#fb923c', desc: '定義汽油抗爆震「辛烷值 (92/95/98)」的標準烴類。', bonds: [['C','C',1],['C','H',1]] },
-      { id: 'CH3OH', name: '甲醇 (木精)', formula: 'CH3OH', recipe: { C: 1, H: 4, O: 1 }, ph: 7.0, minTemp: 150, color: '#60a5fa', desc: '最簡單的醇類溶劑與燃料電池燃料，切勿誤飲（具神經毒性）。', bonds: [['C','O',1],['C','H',1]] },
-      { id: 'C2H5OH', name: '乙醇 (酒精)', formula: 'C2H5OH', recipe: { C: 2, H: 6, O: 1 }, ph: 7.0, minTemp: 25, color: '#34d399', desc: '75% 醫用消毒酒精、酒類飲料與生質酒精燃料成分。', bonds: [['C','C',1],['C','O',1]] },
-      { id: 'CH3COOH', name: '乙酸 (醋酸)', formula: 'CH3COOH', recipe: { C: 2, H: 4, O: 2 }, ph: 3.4, minTemp: 25, color: '#fbbf24', desc: '食醋酸味來源，純無水乙酸在 16.6°C 以下會凝結成冰醋酸。', bonds: [['C','C',1],['C','O',2]] },
-      { id: 'CH3COCH3', name: '丙酮 (去光水)', formula: 'CH3COCH3', recipe: { C: 3, H: 6, O: 1 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '最簡單的酮類，能溶解指甲油與多種有機高分子的萬能溶劑。', bonds: [['C','O',2],['C','C',1]] },
-      { id: 'C3H8O3', name: '丙三醇 (甘油)', formula: 'C3H8O3', recipe: { C: 3, H: 8, O: 3 }, ph: 7.0, minTemp: 25, color: '#a7f3d0', desc: '護膚保濕霜與化妝品核心成分，硝化後可製成硝化甘油。', bonds: [['C','C',1],['C','O',1]] },
-      { id: 'CH4N2O', name: '尿素', formula: 'CH4N2O', recipe: { C: 1, H: 4, N: 2, O: 1 }, ph: 7.2, minTemp: 150, color: '#e2e8f0', desc: '維勒首次在實驗室用無機物合成出的有機物，打破「生命力論」。', bonds: [['C','O',2],['C','N',1]] },
-      { id: 'C6H12O6', name: '葡萄糖', formula: 'C6H12O6', recipe: { C: 6, H: 12, O: 6 }, ph: 7.0, minTemp: 25, color: '#fde047', desc: '綠色植物光合作用產物，大腦與人體細胞最直接的能量來源。', bonds: [['C','C',1],['C','O',1]] },
-      { id: 'C12H22O11', name: '蔗糖', formula: 'C12H22O11', recipe: { C: 12, H: 22, O: 11 }, ph: 7.0, minTemp: 25, color: '#fef08a', desc: '由一分子葡萄糖與一分子果糖縮合而成的日常雙醣。', bonds: [['C','C',1],['C','O',1]] },
-      { id: 'C6H8O6', name: '維生素 C (抗壞血酸)', formula: 'C6H8O6', recipe: { C: 6, H: 8, O: 6 }, ph: 3.0, minTemp: 25, color: '#fb923c', desc: '柑橘類水果中的天然抗氧化劑，預防壞血病的必需維生素。', bonds: [['C','C',1],['C','O',2]] },
-      { id: 'C9H8O4', name: '阿斯匹靈 (乙醯水楊酸)', formula: 'C9H8O4', recipe: { C: 9, H: 8, O: 4 }, ph: 3.5, minTemp: 100, color: '#f8fafc', desc: '人類歷史上最經典的解熱鎮痛與抗血栓百年神藥。', bonds: [['C','C',2],['C','O',2]] },
-      { id: 'C8H10N4O2', name: '咖啡因', formula: 'C8H10N4O2', recipe: { C: 8, H: 10, N: 4, O: 2 }, ph: 7.0, minTemp: 100, color: '#a855f7', desc: '咖啡與茶葉中的天然中樞神經興奮劑，阻斷腺苷受體消除睡意。', bonds: [['C','N',1],['C','O',2]] },
-      { id: 'C7H5N3O6', name: '三硝基甲苯 (TNT)', formula: 'C7H5N3O6', recipe: { C: 7, H: 5, N: 3, O: 6 }, ph: 7.0, minTemp: 200, color: '#facc15', desc: '性質穩定、需雷管引爆的經典黃色高能炸藥。', bonds: [['C','C',2],['N','O',2]] },
-      { id: 'C8H8', name: '立方烷 (Cubane)', formula: 'C8H8', recipe: { C: 8, H: 8 }, ph: 7.0, minTemp: 150, color: '#38bdf8', desc: '由 8 個碳原子構成正立方體骨架的高張力柏拉圖烴分子，鍵角僅 90°。', bonds: [['C','C',1],['C','H',1]] },
-      { id: 'ONC', name: '八硝基立方烷 (Octanitrocubane)', formula: 'C8(NO2)8', recipe: { C: 8, N: 8, O: 16 }, ph: 7.0, minTemp: 150, color: '#f59e0b', desc: '理論威力最強的非核高能材料！正立方體 8 個碳頂點全數接上硝基 (-NO2)，蘊含極大環張力。', bonds: [['C','C',1],['C','N',1],['N','O',2]] },
-      { id: 'RDX', name: '黑索金 (RDX)', formula: 'C3H6N6O6', recipe: { C: 3, H: 6, N: 6, O: 6 }, ph: 7.0, minTemp: 150, color: '#fbbf24', desc: 'C4 塑膠炸藥的核心高能硝胺成分，爆速極高。', bonds: [['C','N',1],['N','O',2]] },
-      { id: 'HMX', name: '奧克托今 (HMX)', formula: 'C4H8N8O8', recipe: { C: 4, H: 8, N: 8, O: 8 }, ph: 7.0, minTemp: 150, color: '#f97316', desc: '八元環狀四硝胺高能材料，廣泛用於航太火箭推進劑與精密爆破。', bonds: [['C','N',1],['N','O',2]] },
-      { id: 'PALYTOXIN', name: '海葵毒素 (Palytoxin)', formula: 'C129H223N3O54', recipe: { C: 129, H: 223, N: 3, O: 54 }, ph: 7.0, minTemp: 25, color: '#ec4899', desc: '自然界最複雜的巨型非蛋白生物分子之一，擁有高達 409 顆原子！', bonds: [['C','C',1],['C','O',1]] },
-
-      // 半導體、稀有氣體、貴金屬與核能材料
-      { id: 'SiC', name: '碳化矽 (金剛砂)', formula: 'SiC', recipe: { Si: 1, C: 1 }, ph: 7.0, minTemp: 500, color: '#2dd4bf', desc: '第三代寬能隙半導體核心，用於電動車高壓逆變器與超硬磨料。', bonds: [['Si','C',2]] },
-      { id: 'GaN', name: '氮化鎵', formula: 'GaN', recipe: { Ga: 1, N: 1 }, ph: 7.0, minTemp: 400, color: '#38bdf8', desc: '現代掌上型 GaN 快速充電器與高亮度藍光 LED 的關鍵半導體。', bonds: [['Ga','N',3]] },
-      { id: 'GaAs', name: '砷化鎵', formula: 'GaAs', recipe: { Ga: 1, As: 1 }, ph: 7.0, minTemp: 400, color: '#6366f1', desc: '5G 手機射頻晶片、衛星通訊與紅外線雷射二極體核心材料。', bonds: [['Ga','As',3]] },
-      { id: 'BN', name: '氮化硼', formula: 'BN', recipe: { B: 1, N: 1 }, ph: 7.0, minTemp: 400, color: '#f8fafc', desc: '結構與碳極為相似，立方氮化硼硬度僅次於鑽石，六方結構為白石墨。', bonds: [['B','N',3]] },
-      { id: 'WC', name: '碳化鎢', formula: 'WC', recipe: { W: 1, C: 1 }, ph: 7.0, minTemp: 600, color: '#94a3b8', desc: '莫氏硬度高達 9 的超硬工業鑽頭、切削刀具與防刮戒指材料。', bonds: [['W','C',2]] },
-      { id: 'SF6', name: '六氟化硫', formula: 'SF6', recipe: { S: 1, F: 6 }, ph: 7.0, minTemp: 25, color: '#a78bfa', desc: '密度為空氣 5 倍的無毒重氣體，吸入後會讓說話聲音變得極為低沉！', bonds: [['S','F',1]] },
-      { id: 'XeF4', name: '四氟化氙', formula: 'XeF4', recipe: { Xe: 1, F: 4 }, ph: 7.0, minTemp: 300, color: '#c084fc', desc: '歷史上最早合成的稀有氣體二元化合物之一，呈平面正方形結構。', bonds: [['Xe','F',1]] },
-      { id: 'AuCl3', name: '三氯化金', formula: 'AuCl3', recipe: { Au: 1, Cl: 3 }, ph: 3.5, minTemp: 150, color: '#fbbf24', desc: '黃金溶於王水後結晶得到的紅棕色貴金屬化合物。', bonds: [['Au','Cl',1]] },
-      { id: 'UF6', name: '六氟化鈾', formula: 'UF6', recipe: { U: 1, F: 6 }, ph: 4.0, minTemp: 100, color: '#38bdf8', desc: '離心機濃縮鈾-235 核燃料時使用的關鍵揮發性氣體。', bonds: [['U','F',1]] },
-      { id: 'UO2', name: '二氧化鈾', formula: 'UO2', recipe: { U: 1, O: 2 }, ph: 7.0, minTemp: 300, color: '#0284c7', desc: '核電廠燃料棒芯塊的黑色陶瓷核燃料形式。', bonds: [['U','O',2]] },
-
-      // 全氮高能材料：五唑負離子鹽 (Pentazolate salts) 與疊氮化物
-      { id: 'NaN5', name: '五唑化鈉 (五唑負離子鹽)', formula: 'NaN5', recipe: { Na: 1, N: 5 }, ph: 7.5, minTemp: 25, color: '#6366f1', desc: '由芳香環狀五唑負離子 (N5-) 與鈉離子構成的超高能量密度全氮含能鹽類。', bonds: [['N','N',2],['Na','N',1]] },
-      { id: 'KN5', name: '五唑化鉀', formula: 'KN5', recipe: { K: 1, N: 5 }, ph: 7.5, minTemp: 25, color: '#818cf8', desc: '含平面五元全氮芳香環 N5- 的高能量密度材料。', bonds: [['N','N',2],['K','N',1]] },
-      { id: 'LiN5', name: '五唑化鋰', formula: 'LiN5', recipe: { Li: 1, N: 5 }, ph: 7.5, minTemp: 25, color: '#a5b4fc', desc: '含氮量極高的高壓全氮含能材料，分解僅產生無污染氮氣。', bonds: [['N','N',2],['Li','N',1]] },
-      { id: 'NaN3', name: '疊氮化鈉', formula: 'NaN3', recipe: { Na: 1, N: 3 }, ph: 8.5, minTemp: 25, color: '#38bdf8', desc: '汽車安全氣囊充氣核心試劑，受撞擊電火花觸發瞬間分解產生大量氮氣。', bonds: [['N','N',2],['Na','N',1]] }
+    /** ==================== 2. 全 118 元素同位素資料庫 ==================== **/
+    const ISOTOPES_LIST = [];
+    const SPECIAL_ISOTOPES = [
+      { sym: 'D', baseSym: 'H', mass: 2, name: '氘 (重氫)', rad: false, desc: '氫的穩定同位素 (1p+1n)，可合成重水 D₂O 與半重水 HDO。' },
+      { sym: 'T', baseSym: 'H', mass: 3, name: '氚 (超重氫)', rad: true, desc: '氫的放射性同位素 (1p+2n)，可合成超重水 T₂O 與核融合燃料。' },
+      { sym: '13C', baseSym: 'C', mass: 13, name: '碳-13', rad: false, desc: '穩定碳同位素，用於核磁共振 (NMR) 與代謝追蹤。' },
+      { sym: '14C', baseSym: 'C', mass: 14, name: '碳-14', rad: true, desc: '考古學放射性碳定年法核心核種，半衰期 5730 年。' },
+      { sym: '15N', baseSym: 'N', mass: 15, name: '氮-15', rad: false, desc: '穩定氮同位素，用於農業與分子生物學示蹤。' },
+      { sym: '18O', baseSym: 'O', mass: 18, name: '氧-18', rad: false, desc: '重氧穩定同位素，可用於合成重氧水與古氣候分析。' },
+      { sym: '18F', baseSym: 'F', mass: 18, name: '氟-18', rad: true, desc: '正子斷層掃描 (PET) 最常用的醫用短半衰期同位素。' },
+      { sym: '60Co', baseSym: 'Co', mass: 60, name: '鈷-60', rad: true, desc: '強 γ 射線源，用於工業探傷、食品滅菌與放射治療。' },
+      { sym: '131I', baseSym: 'I', mass: 131, name: '碘-131', rad: true, desc: '甲狀腺疾病診斷與治療的重要放射性碘同位素。' },
+      { sym: '137Cs', baseSym: 'Cs', mass: 137, name: '銫-137', rad: true, desc: '核分裂主要產物之一，半衰期約 30.17 年。' },
+      { sym: '235U', baseSym: 'U', mass: 235, name: '鈾-235', rad: true, desc: '唯一天然存在的易裂變核素，核電廠核心燃料。' },
+      { sym: '238U', baseSym: 'U', mass: 238, name: '鈾-238', rad: true, desc: '天然鈾中佔比超過 99.2% 的主要同位素。' },
+      { sym: '239Pu', baseSym: 'Pu', mass: 239, name: '鈽-239', rad: true, desc: '重要的易裂變人造核燃料同位素。' }
     ];
 
-    // 118 元素常見化合價表（供萬物通用化學推導引擎使用）
-    const COMMON_VALENCES = {
-      H: [1], He: [], Li: [1], Be: [2], B: [3], C: [4, 2], N: [3, 5], O: [2], F: [1], Ne: [],
-      Na: [1], Mg: [2], Al: [3], Si: [4], P: [3, 5], S: [2, 4, 6], Cl: [1, 3, 5, 7], Ar: [],
-      K: [1], Ca: [2], Sc: [3], Ti: [4, 3], V: [5, 4, 3], Cr: [3, 6], Mn: [2, 4, 7], Fe: [2, 3],
-      Co: [2, 3], Ni: [2], Cu: [1, 2], Zn: [2], Ga: [3], Ge: [4], As: [3, 5], Se: [2, 4, 6], Br: [1, 5], Kr: [2],
-      Rb: [1], Sr: [2], Y: [3], Zr: [4], Nb: [5], Mo: [6, 4], Tc: [7, 4], Ru: [3, 4, 8], Rh: [3], Pd: [2, 4],
-      Ag: [1], Cd: [2], In: [3], Sn: [2, 4], Sb: [3, 5], Te: [2, 4, 6], I: [1, 5, 7], Xe: [2, 4, 6],
-      Cs: [1], Ba: [2], La: [3], Ce: [3, 4], Pr: [3], Nd: [3], Pm: [3], Sm: [3], Eu: [2, 3], Gd: [3],
-      Tb: [3], Dy: [3], Ho: [3], Er: [3], Tm: [3], Yb: [3], Lu: [3], Hf: [4], Ta: [5], W: [6, 4],
-      Re: [7, 4], Os: [4, 8], Ir: [3, 4], Pt: [2, 4], Au: [1, 3], Hg: [1, 2], Tl: [1, 3], Pb: [2, 4],
-      Bi: [3, 5], Po: [2, 4], At: [1], Rn: [2], Fr: [1], Ra: [2], Ac: [3], Th: [4], Pa: [5],
-      U: [4, 6], Np: [5], Pu: [4], Am: [3], Cm: [3], Bk: [3], Cf: [3], Es: [3], Fm: [3], Md: [3],
-      No: [2], Lr: [3], Rf: [4], Db: [5], Sg: [6], Bh: [7], Hs: [8], Mt: [3], Ds: [4], Rg: [3],
-      Cn: [2], Nh: [1], Fl: [2], Mc: [1], Lv: [2], Ts: [1], Og: [2, 4]
-    };
-
-    function gcd(a, b) {
-      return b === 0 ? a : gcd(b, a % b);
+    function registerIsotope(sym, baseSym, mass, name, rad, desc) {
+      if (ELEMENTS_MAP[sym]) return ELEMENTS_MAP[sym];
+      const base = ELEMENTS_MAP[baseSym];
+      if (!base) return null;
+      const isoObj = {
+        z: base.z,
+        sym,
+        baseSym,
+        name,
+        en: `${base.en}-${mass}`,
+        mass,
+        neutrons: Math.max(0, Math.round(mass) - base.z),
+        cat: base.cat,
+        row: 0,
+        col: 0,
+        radioactive: rad,
+        isIsotope: true,
+        desc,
+        style: rad
+          ? { label: '放射性同位素', bg: '#065f46', border: '#34d399' }
+          : { label: '穩定同位素', bg: '#075985', border: '#38bdf8' }
+      };
+      ELEMENTS_MAP[sym] = isoObj;
+      ISOTOPES_LIST.push(isoObj);
+      return isoObj;
     }
 
-    /**
-     * 萬物通用化學鍵合推導引擎：
-     * 當玩家投入不在預設清單的任意 118 種元素組合時，自動依據化合價規則推導出合法化合物！
-     */
+    // 註冊精選特殊同位素
+    SPECIAL_ISOTOPES.forEach(s => registerIsotope(s.sym, s.baseSym, s.mass, s.name, s.rad, s.desc));
+
+    // 自動為全週期表 118 種元素生成代表性同位素
+    ELEMENTS_LIST.forEach(el => {
+      const m = Math.round(el.mass);
+      const sym = `${m}${el.sym}`;
+      if (!ELEMENTS_MAP[sym] && el.sym !== 'H') {
+        registerIsotope(
+          sym,
+          el.sym,
+          m,
+          `${el.name}-${m}`,
+          el.radioactive,
+          `${el.name} (${el.sym}) 的代表性${el.radioactive ? '放射性' : '穩定'}核種（Z=${el.z}, N=${Math.max(0, m - el.z)}）。`
+        );
+      }
+    });
+
+    /** ==================== 3. 化合物資料庫與萬物推導引擎 ==================== **/
+    const COMPOUNDS = [
+      // 基礎單質與水/同位素水
+      { id: 'H2', name: '氫氣', formula: 'H2', recipe: { H: 2 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '最輕的雙原子氣體，清潔能源燃料。', bonds: [['H','H',1]] },
+      { id: 'D2', name: '氘氣 (重氫氣)', formula: 'D2', recipe: { D: 2 }, ph: 7.0, minTemp: 25, color: '#7dd3fc', desc: '由兩個氘原子組成的穩定同位素氣體，核融合發電原料。', bonds: [['D','D',1]] },
+      { id: 'T2', name: '氚氣 (超重氫氣)', formula: 'T2', recipe: { T: 2 }, ph: 7.0, minTemp: 25, color: '#34d399', desc: '具放射性的超重氫氣體，發出微弱螢光。', bonds: [['T','T',1]] },
+      { id: 'O2', name: '氧氣', formula: 'O2', recipe: { O: 2 }, ph: 7.0, minTemp: 25, color: '#0ea5e9', desc: '維持呼吸與助燃的雙原子氣體。', bonds: [['O','O',2]] },
+      { id: 'N2', name: '氮氣', formula: 'N2', recipe: { N: 2 }, ph: 7.0, minTemp: 25, color: '#818cf8', desc: '具備極穩定共價參鍵的惰性氣體。', bonds: [['N','N',3]] },
+      { id: 'Cl2', name: '氯氣', formula: 'Cl2', recipe: { Cl: 2 }, ph: 5.5, minTemp: 25, color: '#84cc16', desc: '黃綠色刺激性氣體，用於消毒。', bonds: [['Cl','Cl',1]] },
+      { id: 'H2O', name: '水', formula: 'H2O', recipe: { H: 2, O: 1 }, ph: 7.0, minTemp: 25, color: '#0ea5e9', desc: '地球生命之源，極性共價溶劑。', bonds: [['O','H',1]] },
+      { id: 'D2O', name: '重水 (氧化氘)', formula: 'D2O', recipe: { D: 2, O: 1 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '由兩個氘 (²H) 與一個氧構成，密度比一般水高約 11%，用於重水核反應爐減速劑。', bonds: [['O','D',1]] },
+      { id: 'T2O', name: '超重水 (氧化氚)', formula: 'T2O', recipe: { T: 2, O: 1 }, ph: 7.0, minTemp: 25, color: '#10b981', desc: '由兩個放射性氚 (³H) 與一個氧構成，具有 β 衰變放射性。', bonds: [['O','T',1]] },
+      { id: 'HDO', name: '半重水', formula: 'HDO', recipe: { H: 1, D: 1, O: 1 }, ph: 7.0, minTemp: 25, color: '#0284c7', desc: '同時含有一個氫與一個氘的混合同位素水分子。', bonds: [['O','H',1],['O','D',1]] },
+      { id: 'H2O2', name: '過氧化氫 (雙氧水)', formula: 'H2O2', recipe: { H: 2, O: 2 }, ph: 6.2, minTemp: 25, color: '#7dd3fc', desc: '醫用消毒與強氧化劑。', bonds: [['O','O',1],['O','H',1]] },
+
+      // 常見氧化物、過氧化物與超氧化物
+      { id: 'CO', name: '一氧化碳', formula: 'CO', recipe: { C: 1, O: 1 }, ph: 7.0, minTemp: 100, color: '#94a3b8', desc: '碳不完全燃燒產生的無色有毒氣體。', bonds: [['C','O',3]] },
+      { id: 'CO2', name: '二氧化碳', formula: 'CO2', recipe: { C: 1, O: 2 }, ph: 5.6, minTemp: 25, color: '#64748b', desc: '光合作用原料與主要溫室氣體，固態為乾冰。', bonds: [['C','O',2]] },
+      { id: 'NO2', name: '二氧化氮', formula: 'NO2', recipe: { N: 1, O: 2 }, ph: 3.5, minTemp: 25, color: '#ea580c', desc: '紅棕色刺激性氣體，形成酸雨元兇之一。', bonds: [['N','O',2],['N','O',1]] },
+      { id: 'SO2', name: '二氧化硫', formula: 'SO2', recipe: { S: 1, O: 2 }, ph: 4.0, minTemp: 25, color: '#eab308', desc: '火山氣體成分，具漂白與防腐作用。', bonds: [['S','O',2]] },
+      { id: 'SiO2', name: '二氧化矽 (石英)', formula: 'SiO2', recipe: { Si: 1, O: 2 }, ph: 7.0, minTemp: 25, color: '#e2e8f0', desc: '水晶、砂礫與光纖玻璃的主要成分。', bonds: [['Si','O',2]] },
+      { id: 'MgO', name: '氧化鎂', formula: 'MgO', recipe: { Mg: 1, O: 1 }, ph: 10.2, minTemp: 25, color: '#f8fafc', desc: '鎂帶燃燒生成的白色耐火粉末。', bonds: [['Mg','O',2]] },
+      { id: 'CaO', name: '氧化鈣 (生石灰)', formula: 'CaO', recipe: { Ca: 1, O: 1 }, ph: 12.5, minTemp: 200, color: '#f1f5f9', desc: '遇水放出大量熱並生成熟石灰。', bonds: [['Ca','O',2]] },
+      { id: 'Al2O3', name: '氧化鋁 (剛玉)', formula: 'Al2O3', recipe: { Al: 2, O: 3 }, ph: 7.0, minTemp: 25, color: '#60a5fa', desc: '硬度極高的晶體，紅藍寶石母體。', bonds: [['Al','O',1]] },
+      { id: 'Fe2O3', name: '氧化鐵 (鐵鏽)', formula: 'Fe2O3', recipe: { Fe: 2, O: 3 }, ph: 7.0, minTemp: 25, color: '#b91c1c', desc: '赤鐵礦與鐵鏽的主要成分。', bonds: [['Fe','O',1]] },
+      { id: 'MnO2', name: '二氧化錳', formula: 'MnO2', recipe: { Mn: 1, O: 2 }, ph: 7.0, minTemp: 25, color: '#1e1b4b', desc: '乾電池正極材料與雙氧水分解催化劑。', bonds: [['Mn','O',2]] },
+      { id: 'Na2O', name: '氧化鈉', formula: 'Na2O', recipe: { Na: 2, O: 1 }, ph: 13.5, minTemp: 25, color: '#f87171', desc: '白色鹼性氧化物，遇水生成氫氧化鈉。', bonds: [['O','Na',1]] },
+      { id: 'Na2O2', name: '過氧化鈉', formula: 'Na2O2', recipe: { Na: 2, O: 2 }, ph: 13.2, minTemp: 150, color: '#fde047', desc: '潛水艇與太空艙吸收二氧化碳並供氧的試劑。', bonds: [['O','O',1],['O','Na',1]] },
+      { id: 'NaO2', name: '超氧化鈉', formula: 'NaO2', recipe: { Na: 1, O: 2 }, ph: 13.0, minTemp: 25, color: '#facc15', desc: '橙黃色超氧化物，具備極強氧化與供氧能力。', bonds: [['Na','O',1],['O','O',2]] },
+      { id: 'KO2', name: '超氧化鉀', formula: 'KO2', recipe: { K: 1, O: 2 }, ph: 13.4, minTemp: 25, color: '#fbbf24', desc: '消防員閉路式呼吸器化學製氧劑。', bonds: [['K','O',1],['O','O',2]] },
+
+      // 酸、鹼與經典鹽類
+      { id: 'HCl', name: '氯化氫 / 鹽酸', formula: 'HCl', recipe: { H: 1, Cl: 1 }, ph: 1.0, minTemp: 25, color: '#f43f5e', desc: '人體胃酸主要成分，工業三大強酸之一。', bonds: [['H','Cl',1]] },
+      { id: 'NH3', name: '氨氣', formula: 'NH3', recipe: { N: 1, H: 3 }, ph: 11.2, minTemp: 200, color: '#a855f7', desc: '哈伯法合成化肥核心原料，水溶液呈弱鹼性。', bonds: [['N','H',1]] },
+      { id: 'H2SO4', name: '硫酸', formula: 'H2SO4', recipe: { H: 2, S: 1, O: 4 }, ph: 0.8, minTemp: 25, color: '#f43f5e', desc: '「工業之母」，具強烈脫水性之二元強酸。', bonds: [['S','O',2],['S','H',1]] },
+      { id: 'HNO3', name: '硝酸', formula: 'HNO3', recipe: { H: 1, N: 1, O: 3 }, ph: 1.0, minTemp: 25, color: '#fb923c', desc: '具強氧化性的強酸，與鹽酸混合成王水。', bonds: [['N','O',2],['N','H',1]] },
+      { id: 'NaOH', name: '氫氧化鈉 (燒鹼)', formula: 'NaOH', recipe: { Na: 1, O: 1, H: 1 }, ph: 13.8, minTemp: 25, color: '#d946ef', desc: '製造肥皂與造紙的核心強鹼。', bonds: [['O','Na',1],['O','H',1]] },
+      { id: 'NaCl', name: '氯化鈉 (食鹽)', formula: 'NaCl', recipe: { Na: 1, Cl: 1 }, ph: 7.0, minTemp: 25, color: '#f8fafc', desc: '日常食鹽，經典離子晶體。', bonds: [['Na','Cl',1]] },
+      { id: 'CaCO3', name: '碳酸鈣 (大理石)', formula: 'CaCO3', recipe: { Ca: 1, C: 1, O: 3 }, ph: 8.2, minTemp: 25, color: '#f8fafc', desc: '貝殼、珍珠與石灰岩主要成分。', bonds: [['C','O',2],['Ca','O',1]] },
+      { id: 'CuSO4', name: '硫酸銅 (膽礬)', formula: 'CuSO4', recipe: { Cu: 1, S: 1, O: 4 }, ph: 4.5, minTemp: 25, color: '#0284c7', desc: '水合結晶呈迷人寶藍色的銅鹽。', bonds: [['S','O',2],['Cu','O',1]] },
+      { id: 'AgCl', name: '氯化銀', formula: 'AgCl', recipe: { Ag: 1, Cl: 1 }, ph: 7.0, minTemp: 25, color: '#cbd5e1', desc: '經典白色沉澱，見光易分解。', bonds: [['Ag','Cl',1]] },
+      { id: 'KMnO4', name: '過錳酸鉀', formula: 'KMnO4', recipe: { K: 1, Mn: 1, O: 4 }, ph: 7.2, minTemp: 25, color: '#9333ea', desc: '深紫紅色晶體強氧化劑，溶於水呈鮮豔紫紅色。', bonds: [['Mn','O',2],['K','O',1]] },
+      { id: 'K2Cr2O7', name: '重鉻酸鉀', formula: 'K2Cr2O7', recipe: { K: 2, Cr: 2, O: 7 }, ph: 4.5, minTemp: 25, color: '#f97316', desc: '鮮豔橙紅色強氧化劑。', bonds: [['Cr','O',2],['K','O',1]] },
+
+      // 有機物與傳奇高能/巨分子
+      { id: 'CH4', name: '甲烷 (天然氣)', formula: 'CH4', recipe: { C: 1, H: 4 }, ph: 7.0, minTemp: 25, color: '#38bdf8', desc: '最簡單的烷烴與沼氣主要成分。', bonds: [['C','H',1]] },
+      { id: 'C2H4', name: '乙烯', formula: 'C2H4', recipe: { C: 2, H: 4 }, ph: 7.0, minTemp: 200, color: '#2dd4bf', desc: '植物催熟激素與塑膠工業核心單體。', bonds: [['C','C',2],['C','H',1]] },
+      { id: 'C2H2', name: '乙炔 (電石氣)', formula: 'C2H2', recipe: { C: 2, H: 2 }, ph: 7.0, minTemp: 300, color: '#fbbf24', desc: '含碳碳參鍵，氧炔焰高溫可切割鋼鐵。', bonds: [['C','C',3],['C','H',1]] },
+      { id: 'C6H6', name: '苯', formula: 'C6H6', recipe: { C: 6, H: 6 }, ph: 7.0, minTemp: 250, color: '#818cf8', desc: '經典六元芳香環結構。', bonds: [['C','C',2],['C','H',1]] },
+      { id: 'C2H5OH', name: '乙醇 (酒精)', formula: 'C2H5OH', recipe: { C: 2, H: 6, O: 1 }, ph: 7.0, minTemp: 25, color: '#34d399', desc: '醫用消毒酒精與生質燃料。', bonds: [['C','C',1],['C','O',1]] },
+      { id: 'C6H12O6', name: '葡萄糖', formula: 'C6H12O6', recipe: { C: 6, H: 12, O: 6 }, ph: 7.0, minTemp: 25, color: '#fde047', desc: '細胞最直接的能量來源。', bonds: [['C','C',1],['C','O',1]] },
+      { id: 'C8H8', name: '立方烷 (Cubane)', formula: 'C8H8', recipe: { C: 8, H: 8 }, ph: 7.0, minTemp: 150, color: '#38bdf8', desc: '由 8 個碳構成正立方體的高張力烴分子。', bonds: [['C','C',1],['C','H',1]] },
+      { id: 'ONC', name: '八硝基立方烷 (Octanitrocubane)', formula: 'C8(NO2)8', recipe: { C: 8, N: 8, O: 16 }, ph: 7.0, minTemp: 150, color: '#f59e0b', desc: '理論威力最強的非核高能材料！立方體 8 頂點全接硝基。', bonds: [['C','C',1],['C','N',1],['N','O',2]] },
+      { id: 'RDX', name: '黑索金 (RDX)', formula: 'C3H6N6O6', recipe: { C: 3, H: 6, N: 6, O: 6 }, ph: 7.0, minTemp: 150, color: '#fbbf24', desc: 'C4 塑膠炸藥核心高能硝胺成分。', bonds: [['C','N',1],['N','O',2]] },
+      { id: 'HMX', name: '奧克托今 (HMX)', formula: 'C4H8N8O8', recipe: { C: 4, H: 8, N: 8, O: 8 }, ph: 7.0, minTemp: 150, color: '#f97316', desc: '航太火箭推進劑與精密爆破高能材料。', bonds: [['C','N',1],['N','O',2]] },
+      { id: 'PALYTOXIN', name: '海葵毒素 (Palytoxin)', formula: 'C129H223N3O54', recipe: { C: 129, H: 223, N: 3, O: 54 }, ph: 7.0, minTemp: 25, color: '#ec4899', desc: '自然界最複雜的巨型非蛋白生物分子之一（409 顆原子）！', bonds: [['C','C',1],['C','O',1]] },
+
+      // 半導體、稀有氣體、核燃料與全氮鹽
+      { id: 'BN', name: '氮化硼', formula: 'BN', recipe: { B: 1, N: 1 }, ph: 7.0, minTemp: 400, color: '#f8fafc', desc: '立方氮化硼硬度僅次於鑽石，六方結構為白石墨。', bonds: [['B','N',3]] },
+      { id: 'SF6', name: '六氟化硫', formula: 'SF6', recipe: { S: 1, F: 6 }, ph: 7.0, minTemp: 25, color: '#a78bfa', desc: '密度為空氣 5 倍的無毒重氣體。', bonds: [['S','F',1]] },
+      { id: 'XeF4', name: '四氟化氙', formula: 'XeF4', recipe: { Xe: 1, F: 4 }, ph: 7.0, minTemp: 300, color: '#c084fc', desc: '最早合成的稀有氣體化合物之一。', bonds: [['Xe','F',1]] },
+      { id: 'UF6', name: '六氟化鈾', formula: 'UF6', recipe: { U: 1, F: 6 }, ph: 4.0, minTemp: 100, color: '#38bdf8', desc: '離心機濃縮鈾核燃料使用的揮發性氣體。', bonds: [['U','F',1]] },
+      { id: 'UO2', name: '二氧化鈾', formula: 'UO2', recipe: { U: 1, O: 2 }, ph: 7.0, minTemp: 300, color: '#0284c7', desc: '核電廠燃料棒芯塊的黑色陶瓷形式。', bonds: [['U','O',2]] },
+      { id: 'NaN5', name: '五唑化鈉 (五唑負離子鹽)', formula: 'NaN5', recipe: { Na: 1, N: 5 }, ph: 7.5, minTemp: 25, color: '#6366f1', desc: '含平面五元全氮芳香環 N5- 的高能量密度材料。', bonds: [['N','N',2],['Na','N',1]] },
+      { id: 'NaN3', name: '疊氮化鈉', formula: 'NaN3', recipe: { Na: 1, N: 3 }, ph: 8.5, minTemp: 25, color: '#38bdf8', desc: '汽車安全氣囊充氣核心試劑。', bonds: [['N','N',2],['Na','N',1]] }
+    ];
+
+    const COMMON_VALENCES = {
+      H:[1], He:[], Li:[1], Be:[2], B:[3], C:[4,2], N:[3,5], O:[2], F:[1], Ne:[],
+      Na:[1], Mg:[2], Al:[3], Si:[4], P:[3,5], S:[2,4,6], Cl:[1,3,5,7], Ar:[],
+      K:[1], Ca:[2], Sc:[3], Ti:[4,3], V:[5,4,3], Cr:[3,6], Mn:[2,4,7], Fe:[2,3],
+      Co:[2,3], Ni:[2], Cu:[1,2], Zn:[2], Ga:[3], Ge:[4], As:[3,5], Se:[2,4,6], Br:[1,5], Kr:[2],
+      Rb:[1], Sr:[2], Y:[3], Zr:[4], Nb:[5], Mo:[6,4], Tc:[7,4], Ru:[3,4,8], Rh:[3], Pd:[2,4],
+      Ag:[1], Cd:[2], In:[3], Sn:[2,4], Sb:[3,5], Te:[2,4,6], I:[1,5,7], Xe:[2,4,6],
+      Cs:[1], Ba:[2], La:[3], Ce:[3,4], Pr:[3], Nd:[3], Pm:[3], Sm:[3], Eu:[2,3], Gd:[3],
+      Tb:[3], Dy:[3], Ho:[3], Er:[3], Tm:[3], Yb:[3], Lu:[3], Hf:[4], Ta:[5], W:[6,4],
+      Re:[7,4], Os:[4,8], Ir:[3,4], Pt:[2,4], Au:[1,3], Hg:[1,2], Tl:[1,3], Pb:[2,4],
+      Bi:[3,5], Po:[2,4], At:[1], Rn:[2], Fr:[1], Ra:[2], Ac:[3], Th:[4], Pa:[5],
+      U:[4,6], Np:[5], Pu:[4], Am:[3], Cm:[3], Bk:[3], Cf:[3], Es:[3], Fm:[3], Md:[3],
+      No:[2], Lr:[3], Rf:[4], Db:[5], Sg:[6], Bh:[7], Hs:[8], Mt:[3], Ds:[4], Rg:[3],
+      Cn:[2], Nh:[1], Fl:[2], Mc:[1], Lv:[2], Ts:[1], Og:[2,4]
+    };
+
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
     function tryUniversalSynthesis(counts) {
       const syms = Object.keys(counts);
       const totalAtoms = Object.values(counts).reduce((a, b) => a + b, 0);
       if (totalAtoms < 2) return null;
 
-      // 情況 A：任意鏈長有機烴類 CnHm (烷烴、烯烴、炔烴、環烴)
-      if (syms.length === 2 && counts.C && counts.H) {
-        const c = counts.C, h = counts.H;
-        if (h >= 2 && h <= 2 * c + 2 && h % 2 === 0) {
-          const typeName = h === 2 * c + 2 ? '烷烴' : (h === 2 * c ? '烯烴' : (h === 2 * c - 2 ? '炔烴' : '不飽和烴'));
-          const formula = `C${c > 1 ? c : ''}H${h}`;
-          const id = `UNI_${formula}`;
-          let existing = COMPOUNDS.find(x => x.id === id);
-          if (!existing) {
-            existing = {
-              id,
-              name: `${c}碳${typeName}`,
-              formula,
-              recipe: { ...counts },
-              ph: 7.0,
-              minTemp: 25,
-              color: '#38bdf8',
-              desc: `由萬物鍵合引擎推導合成的 ${c} 碳有機${typeName}分子。`,
-              bonds: [['C', 'C', 1], ['C', 'H', 1]]
-            };
-            COMPOUNDS.push(existing);
-          }
-          return existing;
-        }
-      }
+      // 將同位素折算回母元素進行化合價驗證
+      const baseCounts = {};
+      let hasIsotope = false;
+      syms.forEach(s => {
+        const el = ELEMENTS_MAP[s];
+        const b = el ? el.baseSym : s;
+        if (el && el.isIsotope) hasIsotope = true;
+        baseCounts[b] = (baseCounts[b] || 0) + counts[s];
+      });
 
-      // 情況 B：金屬/類金屬氫氧化物 M(OH)n
-      if (syms.length === 3 && counts.O && counts.H && counts.O === counts.H) {
-        const metalSym = syms.find(s => s !== 'O' && s !== 'H');
-        const metalEl = ELEMENTS_MAP[metalSym];
-        const mCnt = counts[metalSym];
-        const ohCnt = counts.O;
-        const valences = COMMON_VALENCES[metalSym] || [];
-        if (metalEl && mCnt === 1 && valences.includes(ohCnt)) {
-          const formula = ohCnt === 1 ? `${metalSym}OH` : `${metalSym}(OH)${ohCnt}`;
-          const id = `UNI_${formula}`;
-          let existing = COMPOUNDS.find(x => x.id === id);
-          if (!existing) {
-            existing = {
-              id,
-              name: `氫氧化${metalEl.name}`,
-              formula,
-              recipe: { ...counts },
-              ph: 12.2,
-              minTemp: 25,
-              color: '#e879f9',
-              desc: `由 ${metalEl.name} (${metalSym}) 與氫氧根鍵結形成的鹼性氫氧化物。`,
-              bonds: [[metalSym, 'O', 1], ['O', 'H', 1]]
-            };
-            COMPOUNDS.push(existing);
-          }
-          return existing;
-        }
-      }
+      const bSyms = Object.keys(baseCounts);
+      const buildFormula = () => syms.map(s => `${s}${counts[s] > 1 ? counts[s] : ''}`).join('');
 
-      // 情況 C：二元化合價平衡化合物 (氧化物、鹵化物、硫化物、氮化物、氫化物、碳化物)
-      if (syms.length === 2) {
-        // 特殊多氮陰離子規則：支援任意金屬的五唑負離子鹽 M(N5)n 與疊氮化物 M(N3)n
-        if (counts.N && counts.N >= 3) {
-          const metalSym = syms.find(s => s !== 'N');
-          const metalEl = ELEMENTS_MAP[metalSym];
-          const mCnt = counts[metalSym];
-          const nCnt = counts.N;
-          const mVals = COMMON_VALENCES[metalSym] || [];
-          if (metalEl && mCnt === 1) {
-            if (nCnt % 5 === 0 && mVals.includes(nCnt / 5)) {
-              const rad = nCnt / 5;
-              const formula = rad === 1 ? `${metalSym}N5` : `${metalSym}(N5)${rad}`;
-              const id = `UNI_${formula}`;
-              let existing = COMPOUNDS.find(x => x.id === id);
-              if (!existing) {
-                existing = {
-                  id,
-                  name: `五唑化${metalEl.name} (五唑負離子鹽)`,
-                  formula,
-                  recipe: { ...counts },
-                  ph: 7.5,
-                  minTemp: 25,
-                  color: '#6366f1',
-                  desc: `由芳香環狀五唑負離子 (N5-) 與 ${metalEl.name} 陽離子結合而成的超高能量全氮鹽類。`,
-                  bonds: [['N', 'N', 2], [metalSym, 'N', 1]]
-                };
-                COMPOUNDS.push(existing);
-              }
-              return existing;
-            }
-            if (nCnt % 3 === 0 && mVals.includes(nCnt / 3)) {
-              const rad = nCnt / 3;
-              const formula = rad === 1 ? `${metalSym}N3` : `${metalSym}(N3)${rad}`;
-              const id = `UNI_${formula}`;
-              let existing = COMPOUNDS.find(x => x.id === id);
-              if (!existing) {
-                existing = {
-                  id,
-                  name: `疊氮化${metalEl.name}`,
-                  formula,
-                  recipe: { ...counts },
-                  ph: 8.0,
-                  minTemp: 25,
-                  color: '#38bdf8',
-                  desc: `由線性疊氮負離子 (N3-) 與 ${metalEl.name} 結合而成的含能疊氮化合物。`,
-                  bonds: [['N', 'N', 2], [metalSym, 'N', 1]]
-                };
-                COMPOUNDS.push(existing);
-              }
-              return existing;
-            }
-          }
-        }
-
-        const anionPriority = ['F', 'Cl', 'Br', 'I', 'O', 'S', 'Se', 'Te', 'N', 'P', 'C', 'H'];
-        const anionNames = {
-          F: '氟化', Cl: '氯化', Br: '溴化', I: '碘化',
-          O: '氧化', S: '硫化', Se: '硒化', Te: '碲化',
-          N: '氮化', P: '磷化', C: '碳化', H: '氫化'
-        };
-        const anionValence = {
-          F: 1, Cl: 1, Br: 1, I: 1,
-          O: 2, S: 2, Se: 2, Te: 2,
-          N: 3, P: 3, C: 4, H: 1
-        };
-
-        let anion = anionPriority.find(a => syms.includes(a));
-        let cation = syms.find(s => s !== anion);
-        if (!anion || !cation) return null;
-
-        // 若兩者皆在 anionPriority 中，電負度較高(較靠前)者為陰離子
-        if (anionPriority.includes(cation) && anionPriority.indexOf(cation) < anionPriority.indexOf(anion)) {
-          [cation, anion] = [anion, cation];
-        }
-
-        const catEl = ELEMENTS_MAP[cation];
-        const anEl = ELEMENTS_MAP[anion];
-        const cCnt = counts[cation];
-        const aCnt = counts[anion];
-        const aVal = anionValence[anion];
-        const cVals = COMMON_VALENCES[cation] || [];
-
-        const isValid = cVals.some(v => {
-          const g = gcd(v, aVal);
-          return (aVal / g === cCnt) && (v / g === aCnt);
+      // 1. 檢查折算母元素後是否完全匹配預設化合物（支援例如 235U + F6 => 235UF6）
+      if (hasIsotope) {
+        const baseMatch = COMPOUNDS.find(comp => {
+          if (Object.keys(comp.recipe).length !== bSyms.length) return false;
+          return bSyms.every(k => comp.recipe[k] === baseCounts[k]);
         });
-
-        if (isValid && catEl && anEl) {
-          const formula = `${cation}${cCnt > 1 ? cCnt : ''}${anion}${aCnt > 1 ? aCnt : ''}`;
-          const id = `UNI_${formula}`;
+        if (baseMatch) {
+          const formula = buildFormula();
+          const id = `ISO_${formula}`;
           let existing = COMPOUNDS.find(x => x.id === id);
           if (!existing) {
             existing = {
               id,
-              name: `${anionNames[anion]}${catEl.name}`,
+              name: `${baseMatch.name} (同位素標記)`,
               formula,
               recipe: { ...counts },
-              ph: anion === 'O' && catEl.cat === 'alkali' ? 13.0 : 7.0,
-              minTemp: 25,
-              color: catEl.style.border,
-              desc: `由萬物化學鍵合引擎推導出的二元化合物（${catEl.name} + ${anEl.name} 化合價完全平衡）。`,
+              ph: baseMatch.ph,
+              minTemp: baseMatch.minTemp,
+              color: '#34d399',
+              desc: `由同位素核種替換合成的 ${baseMatch.name} 標記化合物，化學性質與原物質相同。`,
+              bonds: baseMatch.bonds
+            };
+            COMPOUNDS.push(existing);
+          }
+          return existing;
+        }
+      }
+
+      // 2. 五唑負離子鹽 M(N5)n 與疊氮鹽 M(N3)n
+      if (bSyms.length === 2 && baseCounts.N >= 3) {
+        const mSym = bSyms.find(s => s !== 'N');
+        const mEl = ELEMENTS_MAP[mSym];
+        const mCnt = baseCounts[mSym];
+        const nCnt = baseCounts.N;
+        const mVals = COMMON_VALENCES[mSym] || [];
+        if (mEl && mCnt === 1 && nCnt % 5 === 0 && mVals.includes(nCnt / 5)) {
+          const formula = buildFormula();
+          const id = `UNI_${formula}`;
+          let existing = COMPOUNDS.find(x => x.id === id);
+          if (!existing) {
+            existing = {
+              id, name: `五唑化${mEl.name} (五唑負離子鹽)`, formula, recipe: { ...counts },
+              ph: 7.5, minTemp: 25, color: '#6366f1',
+              desc: `由芳香環狀五唑負離子 (N5-) 與 ${mEl.name} 構成的高能量全氮鹽類。`,
+              bonds: [['N','N',2],[mSym,'N',1]]
+            };
+            COMPOUNDS.push(existing);
+          }
+          return existing;
+        }
+        if (mEl && mCnt === 1 && nCnt % 3 === 0 && mVals.includes(nCnt / 3)) {
+          const formula = buildFormula();
+          const id = `UNI_${formula}`;
+          let existing = COMPOUNDS.find(x => x.id === id);
+          if (!existing) {
+            existing = {
+              id, name: `疊氮化${mEl.name}`, formula, recipe: { ...counts },
+              ph: 8.0, minTemp: 25, color: '#38bdf8',
+              desc: `由疊氮負離子 (N3-) 與 ${mEl.name} 結合的含能化合物。`,
+              bonds: [['N','N',2],[mSym,'N',1]]
+            };
+            COMPOUNDS.push(existing);
+          }
+          return existing;
+        }
+      }
+
+      // 3. 一般二元化合價平衡化合物
+      if (bSyms.length === 2) {
+        const anionOrder = ['F','Cl','Br','I','O','S','Se','Te','N','P','C','H'];
+        const anionName = { F:'氟化',Cl:'氯化',Br:'溴化',I:'碘化',O:'氧化',S:'硫化',Se:'硒化',Te:'碲化',N:'氮化',P:'磷化',C:'碳化',H:'氫化' };
+        const anionVal = { F:1,Cl:1,Br:1,I:1,O:2,S:2,Se:2,Te:2,N:3,P:3,C:4,H:1 };
+        let anion = anionOrder.find(a => bSyms.includes(a));
+        let cation = bSyms.find(s => s !== anion);
+        if (!anion || !cation) return null;
+        if (anionOrder.includes(cation) && anionOrder.indexOf(cation) < anionOrder.indexOf(anion)) [cation, anion] = [anion, cation];
+
+        const cCnt = baseCounts[cation], aCnt = baseCounts[anion];
+        const aVal = anionVal[anion];
+        const cVals = COMMON_VALENCES[cation] || [];
+        const valid = cVals.some(v => { const g = gcd(v, aVal); return (aVal / g === cCnt) && (v / g === aCnt); });
+        if (valid) {
+          const catEl = ELEMENTS_MAP[cation];
+          const formula = buildFormula();
+          const id = `UNI_${formula}`;
+          let existing = COMPOUNDS.find(x => x.id === id);
+          if (!existing) {
+            existing = {
+              id, name: `${anionName[anion]}${catEl.name}`, formula, recipe: { ...counts },
+              ph: anion === 'O' && catEl.cat === 'alkali' ? 13.0 : 7.0, minTemp: 25, color: catEl.style.border,
+              desc: `由萬物鍵合推導引擎驗證的化合價平衡化合物。`,
               bonds: [[cation, anion, Math.min(3, aVal)]]
             };
             COMPOUNDS.push(existing);
@@ -813,58 +711,10 @@
         }
       }
 
-      // 情況 D：常見含氧酸鹽 (碳酸鹽 CO3、硫酸鹽 SO4、硝酸鹽 NO3、磷酸鹽 PO4)
-      if (syms.length === 3 && counts.O) {
-        const oxyAnions = [
-          { core: 'C', oRatio: 3, val: 2, name: '碳酸' },
-          { core: 'S', oRatio: 4, val: 2, name: '硫酸' },
-          { core: 'N', oRatio: 3, val: 1, name: '硝酸' },
-          { core: 'P', oRatio: 4, val: 3, name: '磷酸' }
-        ];
-        for (const oxy of oxyAnions) {
-          if (counts[oxy.core] && counts.O === counts[oxy.core] * oxy.oRatio) {
-            const metalSym = syms.find(s => s !== oxy.core && s !== 'O');
-            const metalEl = ELEMENTS_MAP[metalSym];
-            const mCnt = counts[metalSym];
-            const radCnt = counts[oxy.core];
-            const mVals = COMMON_VALENCES[metalSym] || [];
-            const ok = mVals.some(v => {
-              const g = gcd(v, oxy.val);
-              return (oxy.val / g === mCnt) && (v / g === radCnt);
-            });
-            if (ok && metalEl) {
-              const radStr = radCnt > 1 ? `(${oxy.core}O${oxy.oRatio})${radCnt}` : `${oxy.core}O${oxy.oRatio}`;
-              const formula = `${metalSym}${mCnt > 1 ? mCnt : ''}${radStr}`;
-              const id = `UNI_${formula}`;
-              let existing = COMPOUNDS.find(x => x.id === id);
-              if (!existing) {
-                existing = {
-                  id,
-                  name: `${oxy.name}${metalEl.name}`,
-                  formula,
-                  recipe: { ...counts },
-                  ph: oxy.core === 'C' ? 8.5 : 7.0,
-                  minTemp: 25,
-                  color: metalEl.style.border,
-                  desc: `由 ${metalEl.name} 陽離子與${oxy.name}根離子結合而成的穩定離子鹽類。`,
-                  bonds: [[oxy.core, 'O', 2], [metalSym, 'O', 1]]
-                };
-                COMPOUNDS.push(existing);
-              }
-              return existing;
-            }
-          }
-        }
-      }
-
       return null;
     }
 
-    /**
-     * ============================================================================
-     * 3. 全域狀態管理、音效與提示系統
-     * ============================================================================
-     */
+    /** ==================== 4. 全域狀態、音效與 Toast ==================== **/
     const state = {
       mode: 'challenge',
       score: 0,
@@ -885,8 +735,9 @@
       activeMolecule: null,
       unlockedCompounds: new Set(['H2O']),
       currentMission: null,
-      pinnedElements: ['H','C','N','O','Na','Mg','Al','Si','P','S','Cl','K','Ca','Fe','Cu','Zn','Ag','Xe','Au','U'],
+      pinnedElements: ['H','D','T','C','N','O','Na','Mg','Al','Si','P','S','Cl','K','Ca','Fe','Cu','Zn','Ag','U'],
       inspectorSym: 'H',
+      isoFilter: 'all',
       draggingAtom: null
     };
 
@@ -899,43 +750,31 @@
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
+        osc.connect(gain); gain.connect(audioCtx.destination);
         if (type === 'drop') {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
-          osc.frequency.exponentialRampToValueAtTime(280, now + 0.09);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.start(now);
-          osc.stop(now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.08);
+          gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
         } else if (type === 'success') {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(523.25, now);
           osc.frequency.setValueAtTime(659.25, now + 0.08);
           osc.frequency.setValueAtTime(783.99, now + 0.16);
           osc.frequency.setValueAtTime(1046.5, now + 0.24);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now);
-          osc.stop(now + 0.45);
+          gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now); osc.stop(now + 0.42);
         } else if (type === 'zap') {
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(180, now);
-          osc.frequency.linearRampToValueAtTime(920, now + 0.14);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.start(now);
-          osc.stop(now + 0.16);
+          osc.frequency.setValueAtTime(180, now); osc.frequency.linearRampToValueAtTime(920, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
         } else {
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(160, now);
-          osc.frequency.linearRampToValueAtTime(110, now + 0.22);
-          gain.gain.setValueAtTime(0.11, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now);
-          osc.stop(now + 0.22);
+          osc.frequency.setValueAtTime(160, now); osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
         }
       } catch (e) {}
     }
@@ -943,7 +782,7 @@
     function toggleSound() {
       state.soundEnabled = !state.soundEnabled;
       document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
-      showToast(state.soundEnabled ? '🔊 實驗室音效已開啟' : '🔇 實驗室音效已靜音');
+      showToast(state.soundEnabled ? '🔊 音效已開啟' : '🔇 音效已靜音');
     }
 
     let toastTimeout = null;
@@ -952,28 +791,20 @@
       const content = document.getElementById('toast-content');
       if (!box || !content) return;
       content.textContent = msg;
-      content.className = `px-4 py-2 rounded-xl bg-slate-900/95 border ${borderClass} text-xs sm:text-sm font-bold text-white shadow-xl backdrop-blur-md whitespace-nowrap`;
+      content.className = `px-4 py-2 rounded-xl bg-slate-900/95 border ${borderClass} text-xs sm:text-sm font-bold text-white shadow-2xl backdrop-blur-md text-center`;
       box.classList.remove('opacity-0', '-translate-y-2');
       box.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         box.classList.remove('opacity-100', 'translate-y-0');
         box.classList.add('opacity-0', '-translate-y-2');
-      }, 2600);
+      }, 4200);
     }
 
-    /**
-     * ============================================================================
-     * 4. 遊戲模式、任務控制與實驗設備邏輯
-     * ============================================================================
-     */
+    /** ==================== 5. 模式、任務與設備控制 ==================== **/
     function setGameMode(mode) {
       state.mode = mode;
-      if (state.rushTimerId) {
-        clearInterval(state.rushTimerId);
-        state.rushTimerId = null;
-      }
-
+      if (state.rushTimerId) { clearInterval(state.rushTimerId); state.rushTimerId = null; }
       ['challenge', 'sandbox', 'rush'].forEach(m => {
         const btn = document.getElementById(`mode-${m}`);
         if (!btn) return;
@@ -981,36 +812,30 @@
           ? 'px-2.5 py-1.5 rounded-lg font-bold bg-cyan-600 text-white shadow transition'
           : 'px-2.5 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition';
       });
-
       const missionBanner = document.getElementById('mission-banner');
       const timerBadge = document.getElementById('timer-badge');
-
       if (mode === 'sandbox') {
         missionBanner.classList.add('hidden');
         timerBadge.classList.add('hidden');
-        showToast('🧪 自由探索模式：任意組合 118 種元素發掘萬物化合物！');
+        showToast('🧪 自由探索模式：任意組合 118 元素與同位素！');
       } else if (mode === 'challenge') {
         missionBanner.classList.remove('hidden');
         timerBadge.classList.add('hidden');
         pickNextMission();
-        showToast('🎯 任務挑戰模式：依照上方目標投入正確比例原子');
-      } else if (mode === 'rush') {
+      } else {
         missionBanner.classList.remove('hidden');
         timerBadge.classList.remove('hidden');
-        state.score = 0;
-        state.combo = 0;
-        state.rushTime = 90;
+        state.score = 0; state.combo = 0; state.rushTime = 90;
         timerBadge.textContent = `⏳ ${state.rushTime}s`;
         updateHeaderUI();
         pickNextMission();
-        showToast('⏱️ 90秒限時競速開始！盡可能合成更多目標化合物！', 'border-rose-500');
+        showToast('⏱️ 90秒限時競速開始！', 'border-rose-500');
         state.rushTimerId = setInterval(() => {
           state.rushTime--;
           timerBadge.textContent = `⏳ ${state.rushTime}s`;
           if (state.rushTime <= 0) {
-            clearInterval(state.rushTimerId);
-            state.rushTimerId = null;
-            showToast(`🏁 時間到！最終競速總分：${state.score} 分`, 'border-amber-400');
+            clearInterval(state.rushTimerId); state.rushTimerId = null;
+            showToast(`🏁 時間到！最終總分：${state.score} 分`, 'border-amber-400');
             setGameMode('challenge');
           }
         }, 1000);
@@ -1022,11 +847,8 @@
       [1, 10, 50].forEach(m => {
         const btn = document.getElementById(`mult-${m}`);
         if (!btn) return;
-        btn.className = m === mult
-          ? 'px-2 py-1 rounded bg-cyan-600 text-white font-bold'
-          : 'px-2 py-1 rounded text-slate-400 hover:text-white';
+        btn.className = m === mult ? 'px-1.5 py-0.5 rounded bg-cyan-600 text-white font-bold' : 'px-1.5 py-0.5 rounded text-slate-400 hover:text-white';
       });
-      showToast(`⚡ 單次投放倍率已切換為 ×${mult} 顆`);
     }
 
     function updateHeaderUI() {
@@ -1036,28 +858,18 @@
     }
 
     function pickNextMission() {
-      // 任務挑戰從原子總數 <= 25 的可快速合成化合物中挑選（排除 409 原子的海葵毒素以免卡關）
-      const candidates = COMPOUNDS.filter(c => {
-        const sum = Object.values(c.recipe).reduce((a, b) => a + b, 0);
-        return sum <= 25 && (!state.currentMission || c.id !== state.currentMission.id);
-      });
+      const candidates = COMPOUNDS.filter(c => Object.values(c.recipe).reduce((a, b) => a + b, 0) <= 20 && (!state.currentMission || c.id !== state.currentMission.id));
       const chosen = candidates[Math.floor(Math.random() * candidates.length)] || COMPOUNDS[0];
       state.currentMission = chosen;
-
       document.getElementById('mission-name').textContent = chosen.name;
-      const formulaEl = document.getElementById('mission-formula');
-      formulaEl.textContent = state.hideFormula ? '???' : chosen.formula;
-      const tempNote = chosen.minTemp > 25 ? ` (需加熱至 ≥ ${chosen.minTemp}°C)` : '';
-      document.getElementById('mission-hint').textContent = chosen.desc + tempNote;
+      document.getElementById('mission-formula').textContent = state.hideFormula ? '???' : chosen.formula;
+      document.getElementById('mission-hint').textContent = chosen.desc + (chosen.minTemp > 25 ? ` (需加熱至 ≥ ${chosen.minTemp}°C)` : '');
     }
 
     function toggleMissionFormula() {
       state.hideFormula = !state.hideFormula;
-      const btn = document.getElementById('btn-toggle-hint');
-      btn.textContent = state.hideFormula ? '👁️ 顯示化學式' : '👁️ 隱藏化學式';
-      if (state.currentMission) {
-        document.getElementById('mission-formula').textContent = state.hideFormula ? '???' : state.currentMission.formula;
-      }
+      document.getElementById('btn-toggle-hint').textContent = state.hideFormula ? '👁️ 顯示化學式' : '👁️ 隱藏化學式';
+      if (state.currentMission) document.getElementById('mission-formula').textContent = state.hideFormula ? '???' : state.currentMission.formula;
     }
 
     function updateTemperature(val) {
@@ -1066,13 +878,13 @@
       const tag = document.getElementById('status-temp');
       if (state.temperature >= 600) {
         tag.textContent = `🔥 ${state.temperature}°C 烈焰高溫`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-orange-950/85 backdrop-blur border border-orange-500/80 text-xs font-bold text-orange-300';
+        tag.className = 'px-2 py-1 rounded-lg bg-orange-950/85 border border-orange-500 text-[11px] font-bold text-orange-300';
       } else if (state.temperature >= 150) {
         tag.textContent = `🌡️ ${state.temperature}°C 加熱催化`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-amber-950/80 backdrop-blur border border-amber-500/70 text-xs font-bold text-amber-300';
+        tag.className = 'px-2 py-1 rounded-lg bg-amber-950/80 border border-amber-500 text-[11px] font-bold text-amber-300';
       } else {
         tag.textContent = `🌡️ ${state.temperature}°C 常溫`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700/80 text-xs font-bold text-sky-300';
+        tag.className = 'px-2 py-1 rounded-lg bg-slate-950/75 border border-slate-700 text-[11px] font-bold text-sky-300';
       }
     }
 
@@ -1081,14 +893,11 @@
       const el = document.getElementById('stir-state');
       el.textContent = state.stirring ? '開' : '關';
       el.className = state.stirring ? 'text-cyan-400' : 'text-slate-400';
-      showToast(state.stirring ? '🌀 磁力攪拌子已啟動' : '⏹️ 磁力攪拌子已停止');
     }
 
     function toggleGravity() {
       state.zeroGravity = !state.zeroGravity;
-      const tag = document.getElementById('status-gravity');
-      tag.textContent = state.zeroGravity ? '🎈 布朗懸浮模式' : '⬇️ 標準重力';
-      showToast(state.zeroGravity ? '🎈 已切換為無重力布朗懸浮運動' : '⬇️ 已恢復標準重力沉降');
+      document.getElementById('status-gravity').textContent = state.zeroGravity ? '🎈 布朗懸浮模式' : '⬇️ 標準重力';
     }
 
     function triggerElectricArc() {
@@ -1096,114 +905,66 @@
       playTone('zap');
       for (let i = 0; i < 3; i++) {
         const pts = [];
-        const steps = 8;
         const startX = b.x + b.w * (0.2 + Math.random() * 0.6);
         const endX = b.x + b.w * (0.2 + Math.random() * 0.6);
-        for (let s = 0; s <= steps; s++) {
-          const t = s / steps;
-          pts.push({
-            x: startX + (endX - startX) * t + (s > 0 && s < steps ? (Math.random() - 0.5) * 45 : 0),
-            y: b.y + 10 + (b.h - 20) * t
-          });
+        for (let s = 0; s <= 8; s++) {
+          const t = s / 8;
+          pts.push({ x: startX + (endX - startX) * t + (s > 0 && s < 8 ? (Math.random() - 0.5) * 42 : 0), y: b.y + 10 + (b.h - 20) * t });
         }
-        state.lightningBolts.push({ points: pts, alpha: 1, color: '#a5b4fc', glow: '#6366f1' });
+        state.lightningBolts.push({ points: pts, alpha: 1 });
       }
-      state.atoms.forEach(a => {
-        a.vx += (Math.random() - 0.5) * 14;
-        a.vy += (Math.random() - 0.5) * 14;
-      });
-      const nobleColors = { He: '#fde047', Ne: '#f97316', Ar: '#a855f7', Kr: '#e2e8f0', Xe: '#38bdf8' };
-      const noble = state.atoms.find(a => nobleColors[a.sym]);
-      if (noble) {
-        const nc = nobleColors[noble.sym];
-        spawnBurstParticles(b.cx, b.cy, 35, nc, 'spark');
-        showToast(`⚡ 稀有氣體 ${noble.el.name} (${noble.sym}) 釋放特徵霓虹輝光！`, 'border-indigo-400');
-      } else {
-        showToast('⚡ 高壓電弧激發分子熱動能！', 'border-indigo-400');
-      }
+      state.atoms.forEach(a => { a.vx += (Math.random() - 0.5) * 14; a.vy += (Math.random() - 0.5) * 14; });
+      showToast('⚡ 高壓電弧激發分子熱動能！', 'border-indigo-400');
     }
 
     function clearBeaker() {
-      state.atoms = [];
-      state.activeMolecule = null;
-      state.currentPH = 7.0;
+      state.atoms = []; state.activeMolecule = null;
       state.liquidColor = { r: 14, g: 165, b: 233, a: 0.22 };
-      updatePHUI(7.0);
-      updateInventoryUI();
-      showToast('🗑️ 燒杯已清洗乾淨');
+      updatePHUI(7.0); updateInventoryUI();
     }
 
     function updatePHUI(ph) {
       state.currentPH = ph;
       const tag = document.getElementById('status-ph');
-      if (ph < 4.5) {
-        tag.textContent = `🧪 pH ${ph.toFixed(1)} 強酸性溶液`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-rose-950/85 backdrop-blur border border-rose-500/70 text-xs font-bold text-rose-300';
-      } else if (ph < 6.5) {
-        tag.textContent = `🍋 pH ${ph.toFixed(1)} 弱酸性溶液`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-amber-950/85 backdrop-blur border border-amber-500/70 text-xs font-bold text-amber-300';
-      } else if (ph > 9.5) {
-        tag.textContent = `🧼 pH ${ph.toFixed(1)} 強鹼性溶液`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-fuchsia-950/85 backdrop-blur border border-fuchsia-500/70 text-xs font-bold text-fuchsia-300';
-      } else if (ph > 7.5) {
-        tag.textContent = `🫧 pH ${ph.toFixed(1)} 弱鹼性溶液`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-indigo-950/85 backdrop-blur border border-indigo-500/70 text-xs font-bold text-indigo-300';
-      } else {
-        tag.textContent = `💧 pH ${ph.toFixed(1)} 中性溶液`;
-        tag.className = 'px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700/80 text-xs font-bold text-emerald-300';
-      }
+      if (ph < 4.5) { tag.textContent = `🧪 pH ${ph.toFixed(1)} 強酸性`; tag.className = 'px-2 py-1 rounded-lg bg-rose-950/85 border border-rose-500 text-[11px] font-bold text-rose-300'; }
+      else if (ph < 6.5) { tag.textContent = `🍋 pH ${ph.toFixed(1)} 弱酸性`; tag.className = 'px-2 py-1 rounded-lg bg-amber-950/85 border border-amber-500 text-[11px] font-bold text-amber-300'; }
+      else if (ph > 9.5) { tag.textContent = `🧼 pH ${ph.toFixed(1)} 強鹼性`; tag.className = 'px-2 py-1 rounded-lg bg-fuchsia-950/85 border border-fuchsia-500 text-[11px] font-bold text-fuchsia-300'; }
+      else if (ph > 7.5) { tag.textContent = `🫧 pH ${ph.toFixed(1)} 弱鹼性`; tag.className = 'px-2 py-1 rounded-lg bg-indigo-950/85 border border-indigo-500 text-[11px] font-bold text-indigo-300'; }
+      else { tag.textContent = `💧 pH ${ph.toFixed(1)} 中性溶液`; tag.className = 'px-2 py-1 rounded-lg bg-slate-950/75 border border-slate-700 text-[11px] font-bold text-emerald-300'; }
     }
 
     function hexToRgb(hex) {
-      const clean = hex.replace('#', '');
-      const num = parseInt(clean, 16);
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      const n = parseInt(hex.replace('#', ''), 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
     }
 
     function addRecentLog(comp, points) {
       const logBox = document.getElementById('recent-log');
-      if (!logBox) return;
       if (logBox.querySelector('.italic')) logBox.innerHTML = '';
       const row = document.createElement('div');
-      row.className = 'flex items-center justify-between px-2 py-1 rounded-lg bg-slate-950/70 border border-slate-800/80';
-      row.innerHTML = `
-        <span class="text-cyan-300 font-bold truncate">✓ ${comp.formula} ${comp.name}</span>
-        <span class="text-amber-400 font-mono text-[11px] shrink-0">+${points}</span>
-      `;
+      row.className = 'flex items-center justify-between px-2 py-1 rounded bg-slate-950/70 border border-slate-800';
+      row.innerHTML = `<span class="text-cyan-300 font-bold truncate">✓ ${comp.formula} ${comp.name}</span><span class="text-amber-400 font-mono">+${points}</span>`;
       logBox.prepend(row);
       while (logBox.children.length > 15) logBox.removeChild(logBox.lastChild);
     }
 
-    /**
-     * ============================================================================
-     * 5. 快捷試劑架與 118 元素週期表視窗渲染
-     * ============================================================================
-     */
+    /** ==================== 6. 快捷架、週期表、同位素與圖鑑視窗 ==================== **/
     function initElementShelf() {
       const shelf = document.getElementById('element-shelf');
-      if (!shelf) return;
       shelf.innerHTML = '';
       state.pinnedElements.forEach(sym => {
         const el = ELEMENTS_MAP[sym];
         if (!el) return;
         const btn = document.createElement('button');
-        btn.className = 'p-2 rounded-xl border text-left transition hover:scale-105 active:scale-95 flex flex-col justify-between shadow-sm';
-        btn.style.backgroundColor = `${el.style.bg}25`;
-        btn.style.borderColor = `${el.style.border}80`;
-        btn.title = `${el.z} ${el.name} (${el.sym}) - 左鍵投入 / 右鍵移除釘選`;
+        btn.className = 'p-1.5 rounded-xl border text-left transition hover:scale-105 active:scale-95 flex flex-col justify-between';
+        btn.style.backgroundColor = `${el.style.bg}28`;
+        btn.style.borderColor = `${el.style.border}85`;
         btn.onclick = () => spawnAtom(sym);
-        btn.oncontextmenu = (e) => {
-          e.preventDefault();
-          togglePinElement(sym);
-        };
+        btn.oncontextmenu = (e) => { e.preventDefault(); togglePinElement(sym); };
         btn.innerHTML = `
-          <div class="flex items-center justify-between w-full text-[10px] text-slate-300 font-mono">
-            <span>${el.z}</span>
-            ${el.radioactive ? '<span class="text-amber-400">☢️</span>' : ''}
-          </div>
-          <div class="text-base sm:text-lg font-black leading-tight" style="color: ${el.style.border}">${el.sym}</div>
-          <div class="text-[11px] text-slate-200 font-bold truncate">${el.name}</div>
-        `;
+          <div class="flex justify-between w-full text-[9px] text-slate-300 font-mono"><span>${el.z}</span>${el.radioactive ? '<span>☢️</span>' : ''}</div>
+          <div class="text-sm sm:text-base font-black leading-tight truncate" style="color:${el.style.border}">${el.sym}</div>
+          <div class="text-[10px] text-slate-200 font-bold truncate">${el.name}</div>`;
         shelf.appendChild(btn);
       });
     }
@@ -1211,12 +972,8 @@
     function togglePinElement(sym) {
       const idx = state.pinnedElements.indexOf(sym);
       if (idx >= 0) {
-        if (state.pinnedElements.length <= 4) {
-          showToast('⚠️ 快捷試劑架至少需保留 4 種元素', 'border-amber-500');
-          return;
-        }
+        if (state.pinnedElements.length <= 4) { showToast('⚠️ 快捷架至少需保留 4 種元素', 'border-amber-500'); return; }
         state.pinnedElements.splice(idx, 1);
-        showToast(`📌 已從快捷架移除 ${ELEMENTS_MAP[sym].name} (${sym})`);
       } else {
         state.pinnedElements.push(sym);
         showToast(`📌 已將 ${ELEMENTS_MAP[sym].name} (${sym}) 釘選至快捷架！`, 'border-amber-400');
@@ -1229,479 +986,362 @@
       if (!el) return;
       state.inspectorSym = sym;
       const box = document.getElementById('insp-box');
-      box.style.backgroundColor = `${el.style.bg}40`;
-      box.style.borderColor = el.style.border;
+      box.style.backgroundColor = `${el.style.bg}40`; box.style.borderColor = el.style.border;
       document.getElementById('insp-z').textContent = el.z;
       document.getElementById('insp-sym').textContent = el.sym;
       document.getElementById('insp-name').textContent = `${el.name} (${el.en})`;
-      const catTag = document.getElementById('insp-cat');
-      catTag.textContent = el.style.label;
-      catTag.style.backgroundColor = `${el.style.bg}40`;
-      catTag.style.color = el.style.border;
+      document.getElementById('insp-cat').textContent = el.style.label;
       document.getElementById('insp-mass').textContent = `原子量: ${el.mass}`;
       document.getElementById('insp-desc').textContent = el.desc;
     }
 
-    function openPeriodicTable() {
-      document.getElementById('ptable-modal').classList.remove('hidden');
-      renderPeriodicTable();
-    }
-
-    function closePeriodicTable() {
-      document.getElementById('ptable-modal').classList.add('hidden');
-    }
-
+    function openPeriodicTable() { document.getElementById('ptable-modal').classList.remove('hidden'); renderPeriodicTable(); }
+    function closePeriodicTable() { document.getElementById('ptable-modal').classList.add('hidden'); }
     function renderPeriodicTable() {
       const grid = document.getElementById('ptable-grid');
-      if (!grid) return;
       const query = (document.getElementById('ptable-search').value || '').trim().toLowerCase();
-      const catFilter = document.getElementById('ptable-cat-filter').value;
+      const cat = document.getElementById('ptable-cat-filter').value;
       grid.innerHTML = '';
-
       ELEMENTS_LIST.forEach(el => {
-        const matchQuery = !query ||
-          el.sym.toLowerCase().includes(query) ||
-          el.name.includes(query) ||
-          el.en.toLowerCase().includes(query) ||
-          String(el.z) === query;
-        const matchCat = catFilter === 'all' || el.cat === catFilter;
-        const dimmed = !(matchQuery && matchCat);
-
+        const match = (!query || el.sym.toLowerCase().includes(query) || el.name.includes(query) || el.en.toLowerCase().includes(query) || String(el.z) === query) && (cat === 'all' || el.cat === cat);
         const cell = document.createElement('button');
-        cell.style.gridRow = el.row;
-        cell.style.gridColumn = el.col;
+        cell.style.gridRow = el.row; cell.style.gridColumn = el.col;
         cell.style.backgroundColor = `${el.style.bg}35`;
         cell.style.borderColor = state.pinnedElements.includes(el.sym) ? '#fbbf24' : `${el.style.border}80`;
-        cell.className = `p-1 rounded-lg border flex flex-col items-center justify-center transition hover:scale-110 hover:z-10 ${dimmed ? 'opacity-20' : 'opacity-100'}`;
+        cell.className = `p-1 rounded border flex flex-col items-center justify-center transition hover:scale-110 ${match ? 'opacity-100' : 'opacity-20'}`;
         cell.onmouseenter = () => inspectElement(el.sym);
-        cell.onclick = () => {
-          inspectElement(el.sym);
-          spawnAtom(el.sym);
-        };
-        cell.oncontextmenu = (e) => {
-          e.preventDefault();
-          togglePinElement(el.sym);
-          renderPeriodicTable();
-        };
-        cell.innerHTML = `
-          <span class="text-[9px] text-slate-300 font-mono leading-none">${el.z}</span>
-          <span class="text-xs sm:text-sm font-black leading-tight" style="color:${el.style.border}">${el.sym}</span>
-          <span class="text-[9px] text-slate-200 truncate w-full text-center leading-none">${el.name}</span>
-        `;
+        cell.onclick = () => { inspectElement(el.sym); spawnAtom(el.sym); };
+        cell.oncontextmenu = (e) => { e.preventDefault(); togglePinElement(el.sym); renderPeriodicTable(); };
+        cell.innerHTML = `<span class="text-[8px] text-slate-300 font-mono leading-none">${el.z}</span><span class="text-xs font-black" style="color:${el.style.border}">${el.sym}</span><span class="text-[8px] text-slate-200 truncate w-full text-center leading-none">${el.name}</span>`;
         grid.appendChild(cell);
       });
     }
 
-    /**
-     * ============================================================================
-     * 6. 化合物百科圖鑑彈窗渲染
-     * ============================================================================
-     */
-    function openCodex() {
-      document.getElementById('codex-modal').classList.remove('hidden');
-      renderCodex();
+    function openIsotopeModal() {
+      const sel = document.getElementById('iso-custom-el');
+      if (sel.options.length === 0) {
+        ELEMENTS_LIST.forEach(el => {
+          const opt = document.createElement('option');
+          opt.value = el.sym;
+          opt.textContent = `${el.z} ${el.sym} (${el.name})`;
+          if (el.sym === 'C') opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+      updateCustomIsoPreview();
+      document.getElementById('iso-total-count').textContent = ISOTOPES_LIST.length;
+      document.getElementById('isotope-modal').classList.remove('hidden');
+      renderIsotopeGrid();
+    }
+    function closeIsotopeModal() { document.getElementById('isotope-modal').classList.add('hidden'); }
+    function setIsoFilter(f) {
+      state.isoFilter = f;
+      ['all', 'stable', 'radio'].forEach(k => {
+        document.getElementById(`iso-f-${k}`).className = k === f
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold';
+      });
+      renderIsotopeGrid();
+    }
+    function updateCustomIsoPreview() {
+      const sym = document.getElementById('iso-custom-el').value || 'C';
+      const el = ELEMENTS_MAP[sym];
+      const mass = Math.max(el.z, parseInt(document.getElementById('iso-custom-mass').value, 10) || Math.round(el.mass));
+      document.getElementById('iso-custom-preview').textContent = `Z=${el.z}, N=${mass - el.z} (${mass}${el.sym})`;
+    }
+    function spawnCustomIsotope(pinIt) {
+      const baseSym = document.getElementById('iso-custom-el').value || 'C';
+      const baseEl = ELEMENTS_MAP[baseSym];
+      const mass = Math.max(baseEl.z, parseInt(document.getElementById('iso-custom-mass').value, 10) || Math.round(baseEl.mass));
+      const isoSym = `${mass}${baseSym}`;
+      const isRad = baseEl.radioactive || Math.abs(mass - baseEl.mass) >= 2;
+      registerIsotope(isoSym, baseSym, mass, `${baseEl.name}-${mass}`, isRad, `自訂核種：質子數 Z=${baseEl.z}，中子數 N=${mass - baseEl.z}。`);
+      if (pinIt) {
+        if (!state.pinnedElements.includes(isoSym)) state.pinnedElements.push(isoSym);
+        initElementShelf();
+        showToast(`📌 已將自訂同位素 ${baseEl.name}-${mass} (${isoSym}) 釘選至快捷架！`, 'border-emerald-400');
+      } else {
+        spawnAtom(isoSym);
+      }
+      document.getElementById('iso-total-count').textContent = ISOTOPES_LIST.length;
+      renderIsotopeGrid();
+    }
+    function renderIsotopeGrid() {
+      const grid = document.getElementById('isotope-grid');
+      const q = (document.getElementById('iso-search').value || '').trim().toLowerCase();
+      grid.innerHTML = '';
+      ISOTOPES_LIST.forEach(iso => {
+        if (state.isoFilter === 'stable' && iso.radioactive) return;
+        if (state.isoFilter === 'radio' && !iso.radioactive) return;
+        if (q && !iso.sym.toLowerCase().includes(q) && !iso.name.toLowerCase().includes(q) && !iso.baseSym.toLowerCase().includes(q)) return;
+        const card = document.createElement('button');
+        card.className = 'p-2 rounded-xl border text-left transition hover:scale-[1.03] flex flex-col justify-between';
+        card.style.backgroundColor = `${iso.style.bg}35`;
+        card.style.borderColor = `${iso.style.border}80`;
+        card.onclick = () => spawnAtom(iso.sym);
+        card.oncontextmenu = (e) => { e.preventDefault(); togglePinElement(iso.sym); };
+        card.innerHTML = `
+          <div class="flex justify-between w-full text-[10px] font-mono text-slate-300"><span>Z=${iso.z} N=${iso.neutrons}</span><span>${iso.radioactive ? '☢️' : '●'}</span></div>
+          <div class="text-sm font-black" style="color:${iso.style.border}">${iso.sym} <span class="text-xs text-white font-bold">${iso.name}</span></div>
+          <div class="text-[10px] text-slate-400 truncate">${iso.desc}</div>`;
+        grid.appendChild(card);
+      });
     }
 
-    function closeCodex() {
-      document.getElementById('codex-modal').classList.add('hidden');
-    }
-
+    function openCodex() { document.getElementById('codex-modal').classList.remove('hidden'); renderCodex(); }
+    function closeCodex() { document.getElementById('codex-modal').classList.add('hidden'); }
     function renderCodex() {
       const grid = document.getElementById('codex-grid');
-      if (!grid) return;
       const q = (document.getElementById('codex-search').value || '').trim().toLowerCase();
       grid.innerHTML = '';
-
       COMPOUNDS.forEach(comp => {
         if (q && !comp.name.toLowerCase().includes(q) && !comp.formula.toLowerCase().includes(q)) return;
         const unlocked = state.unlockedCompounds.has(comp.id);
         const card = document.createElement('div');
         card.className = unlocked
-          ? 'p-3 rounded-xl bg-slate-950/90 border border-cyan-500/40 hover:border-cyan-400 cursor-pointer transition flex flex-col justify-between'
-          : 'p-3 rounded-xl bg-slate-950/40 border border-slate-800/80 opacity-65 flex flex-col justify-between';
-
-        if (unlocked) {
-          card.onclick = () => {
-            closeCodex();
-            showcaseMolecule(comp);
-            showToast(`🔬 已將「${comp.name} (${comp.formula})」召喚至實驗台！`);
-          };
-        }
-
+          ? 'p-3 rounded-xl bg-slate-950/90 border border-cyan-500/40 hover:border-cyan-400 cursor-pointer transition'
+          : 'p-3 rounded-xl bg-slate-950/40 border border-slate-800 opacity-65';
+        if (unlocked) card.onclick = () => { closeCodex(); showcaseMolecule(comp); };
         const recipeStr = Object.entries(comp.recipe).map(([s, c]) => `${s}×${c}`).join(' + ');
         card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="font-black text-sm ${unlocked ? 'text-white' : 'text-slate-400'}">
-                ${unlocked ? comp.name : '🔒 未解鎖物質'}
-              </span>
-              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-xs text-cyan-300">
-                ${comp.formula}
-              </span>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed mb-2">
-              ${unlocked ? comp.desc : `線索配方：${recipeStr}`}
-            </p>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-sm ${unlocked ? 'text-white' : 'text-slate-400'}">${unlocked ? comp.name : '🔒 未解鎖物質'}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-xs text-cyan-300">${comp.formula}</span>
           </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1.5 border-t border-slate-800/70">
-            <span>配方: ${recipeStr}</span>
-            <span>${comp.minTemp > 25 ? `🔥 ≥${comp.minTemp}°C` : '🌡️ 常溫'}</span>
-          </div>
-        `;
+          <p class="text-[11px] text-slate-400 mb-1">${unlocked ? comp.desc : `配方線索：${recipeStr}`}</p>
+          <div class="text-[10px] text-slate-500">配方: ${recipeStr} ${comp.minTemp > 25 ? `• 🔥 ≥${comp.minTemp}°C` : ''}</div>`;
         grid.appendChild(card);
       });
     }
 
-    /**
-     * ============================================================================
-     * 7. 核心化學合成判定、分子結構展示與原子物理引擎
-     * ============================================================================
-     */
+    /** ==================== 7. 化學反應判定與分子球棍模型 ==================== **/
     function synthesizeReaction() {
-      if (state.atoms.length === 0) {
-        showToast('⚠️ 燒杯是空的！請先投入原子再啟動反應', 'border-amber-500');
-        playTone('error');
-        return;
-      }
-
+      if (state.atoms.length === 0) { showToast('⚠️ 燒杯是空的！', 'border-amber-500'); playTone('error'); return; }
       const counts = {};
       state.atoms.forEach(a => { counts[a.sym] = (counts[a.sym] || 0) + 1; });
 
-      let matched = COMPOUNDS.find(comp => {
-        const keysA = Object.keys(comp.recipe);
-        const keysB = Object.keys(counts);
-        if (keysA.length !== keysB.length) return false;
-        return keysA.every(k => comp.recipe[k] === counts[k]);
-      });
+      let matched = COMPOUNDS.find(c => {
+        const ka = Object.keys(c.recipe), kb = Object.keys(counts);
+        return ka.length === kb.length && ka.every(k => c.recipe[k] === counts[k]);
+      }) || tryUniversalSynthesis(counts);
 
       if (!matched) {
-        matched = tryUniversalSynthesis(counts);
-      }
-
-      if (!matched) {
-        state.combo = 0;
-        updateHeaderUI();
-        const b = getBeakerBounds();
-        spawnBurstParticles(b.cx, b.cy, 25, '#94a3b8', 'smoke');
-        showToast('💨 原子比例不符合化合價鍵結規則，無法形成穩定化合物！', 'border-rose-500');
-        playTone('error');
+        state.combo = 0; updateHeaderUI(); playTone('error');
+        showToast('💨 原子比例不符合化合價鍵結規則！', 'border-rose-500');
         return;
       }
 
       if (state.temperature < matched.minTemp) {
-        showToast(`🌡️ 活化能不足！合成「${matched.name}」需將本生燈調至 ≥ ${matched.minTemp}°C`, 'border-orange-500');
-        playTone('error');
+        showToast(`🌡️ 活化能不足！合成「${matched.name}」需 ≥ ${matched.minTemp}°C`, 'border-orange-500');
+        playTone('error'); return;
+      }
+
+      const isMissionMatch = state.currentMission && state.currentMission.id === matched.id;
+      if (state.mode !== 'sandbox' && !isMissionMatch) {
+        state.combo = 0; updateHeaderUI(); playTone('error');
+        const b = getBeakerBounds();
+        spawnBurstParticles(b.cx, b.cy, 25, '#f43f5e', 'smoke');
+        showToast(
+          `❌ 失敗！這是 ${matched.name} (${matched.formula})，與任務「${state.currentMission.name} (${state.currentMission.formula})」不符！如果想自由探索請選擇上方的「🧪 自由探索」模式。`,
+          'border-rose-500'
+        );
         return;
       }
 
       playTone('success');
-      const isNew = !state.unlockedCompounds.has(matched.id);
       state.unlockedCompounds.add(matched.id);
-
       let gained = 100 + Object.values(matched.recipe).reduce((a, b) => a + b, 0) * 15;
-      if (matched.minTemp > 25 && state.temperature >= matched.minTemp) gained *= 1.5;
-
-      const isMissionMatch = state.currentMission && state.currentMission.id === matched.id;
       if (state.mode !== 'sandbox' && isMissionMatch) {
-        state.combo++;
-        gained = Math.round(gained * (1 + state.combo * 0.25));
-        state.score += gained;
-        showToast(`🎉 任務達成！成功合成 ${matched.name} (${matched.formula}) +${gained}分！`, 'border-emerald-400');
+        state.combo++; gained = Math.round(gained * (1 + state.combo * 0.25)); state.score += gained;
+        showToast(`🎉 任務達成！合成 ${matched.name} (${matched.formula}) +${gained}分！`, 'border-emerald-400');
         pickNextMission();
       } else {
-        gained = Math.round(gained);
         state.score += gained;
-        showToast(`${isNew ? '✨ 解鎖新圖鑑！' : '⚗️ 合成成功：'}${matched.name} (${matched.formula}) +${gained}分`, 'border-cyan-400');
+        showToast(`⚗️ 合成成功：${matched.name} (${matched.formula}) +${gained}分`, 'border-cyan-400');
       }
-
-      updateHeaderUI();
-      addRecentLog(matched, gained);
-      showcaseMolecule(matched);
+      updateHeaderUI(); addRecentLog(matched, gained); showcaseMolecule(matched);
     }
 
     function showcaseMolecule(comp) {
-      state.atoms = [];
-      updateInventoryUI();
-
+      state.atoms = []; updateInventoryUI();
       const rgb = hexToRgb(comp.color || '#38bdf8');
       state.liquidColor = { r: rgb.r, g: rgb.g, b: rgb.b, a: 0.26 };
       updatePHUI(comp.ph || 7.0);
-
       const b = getBeakerBounds();
-      spawnBurstParticles(b.cx, b.cy, 45, comp.color || '#38bdf8', 'spark');
+      spawnBurstParticles(b.cx, b.cy, 40, comp.color || '#38bdf8', 'spark');
 
-      const nodes = [];
       const entries = Object.entries(comp.recipe);
-      const totalAtoms = entries.reduce((s, [, c]) => s + c, 0);
-      const scaleDown = totalAtoms > 30 ? 30 / totalAtoms : 1;
-
+      const total = entries.reduce((s, [, c]) => s + c, 0);
+      const scaleDown = total > 30 ? 30 / total : 1;
+      const nodes = [];
       entries.forEach(([sym, cnt]) => {
-        const displayCnt = Math.max(1, Math.round(cnt * scaleDown));
-        const el = ELEMENTS_MAP[sym] || ELEMENTS_MAP['C'];
-        for (let i = 0; i < displayCnt; i++) {
-          nodes.push({ sym, el });
-        }
+        const el = ELEMENTS_MAP[sym] || ELEMENTS_MAP.C;
+        for (let i = 0; i < Math.max(1, Math.round(cnt * scaleDown)); i++) nodes.push({ sym, el });
       });
 
       const n = nodes.length;
-      const orbitR = Math.min(b.w, b.h) * (n <= 3 ? 0.14 : 0.24);
-      const positioned = nodes.map((node, idx) => {
-        if (n === 1) return { ...node, dx: 0, dy: 0 };
-        if (idx === 0 && n >= 3 && n <= 8) return { ...node, dx: 0, dy: 0 };
-        const ringIdx = (n >= 3 && n <= 8) ? idx - 1 : idx;
-        const ringTotal = (n >= 3 && n <= 8) ? n - 1 : n;
-        const angle = (ringIdx / ringTotal) * Math.PI * 2 - Math.PI / 2;
-        return {
-          ...node,
-          dx: Math.cos(angle) * orbitR,
-          dy: Math.sin(angle) * orbitR
-        };
-      });
+      const orbitR = Math.min(b.w, b.h) * (n <= 3 ? 0.17 : 0.25);
+      const positioned = [], edges = [];
+      const getOrder = (a, b) => {
+        const f = (comp.bonds || []).find(bd => (bd[0] === a && bd[1] === b) || (bd[1] === a && bd[0] === b));
+        return f ? f[2] : 1;
+      };
 
-      const edges = [];
-      if (positioned.length >= 2) {
-        const definedBonds = comp.bonds || [];
-        for (let i = 1; i < positioned.length; i++) {
-          const targetIdx = (positioned.length >= 3 && positioned.length <= 8) ? 0 : i - 1;
-          const aSym = positioned[targetIdx].sym;
-          const bSym = positioned[i].sym;
-          const matchBond = definedBonds.find(bd =>
-            (bd[0] === aSym && bd[1] === bSym) || (bd[1] === aSym && bd[0] === bSym)
-          );
-          edges.push({
-            from: targetIdx,
-            to: i,
-            order: matchBond ? matchBond[2] : 1
-          });
+      if (comp.id === 'NaN5' || (n === 6 && nodes.filter(x => x.el.baseSym === 'N').length === 5)) {
+        const ns = nodes.filter(x => x.el.baseSym === 'N');
+        const m = nodes.find(x => x.el.baseSym !== 'N');
+        const r = orbitR * 0.78;
+        ns.forEach((nd, i) => { const ang = (i / 5) * Math.PI * 2 - Math.PI / 2; positioned.push({ ...nd, dx: Math.cos(ang) * r, dy: Math.sin(ang) * r }); });
+        for (let i = 0; i < 5; i++) edges.push({ from: i, to: (i + 1) % 5, order: i % 2 === 0 ? 2 : 1 });
+        if (m) { positioned.push({ ...m, dx: 0, dy: -r * 1.9 }); edges.push({ from: 0, to: 5, order: 1 }); }
+      } else if (comp.id === 'C6H6') {
+        const cs = nodes.filter(x => x.el.baseSym === 'C'), hs = nodes.filter(x => x.el.baseSym === 'H');
+        cs.forEach((nd, i) => { const ang = (i / 6) * Math.PI * 2 - Math.PI / 2; positioned.push({ ...nd, dx: Math.cos(ang) * orbitR * 0.68, dy: Math.sin(ang) * orbitR * 0.68 }); });
+        hs.forEach((nd, i) => { const ang = (i / 6) * Math.PI * 2 - Math.PI / 2; positioned.push({ ...nd, dx: Math.cos(ang) * orbitR * 1.25, dy: Math.sin(ang) * orbitR * 1.25 }); });
+        for (let i = 0; i < 6; i++) { edges.push({ from: i, to: (i + 1) % 6, order: i % 2 === 0 ? 2 : 1 }); edges.push({ from: i, to: 6 + i, order: 1 }); }
+      } else {
+        const isTerm = s => ['H','D','T','F','Cl','Br','I'].includes(s);
+        let cIdx = 0, best = -999;
+        nodes.forEach((nd, i) => {
+          let sc = !isTerm(nd.el.baseSym) ? 100 : 0;
+          if (['C','Si','N','P','S','O'].includes(nd.el.baseSym)) sc += 25;
+          if (sc > best) { best = sc; cIdx = i; }
+        });
+        const ord = [nodes[cIdx], ...nodes.filter((_, i) => i !== cIdx)];
+        if (n === 1) positioned.push({ ...ord[0], dx: 0, dy: 0 });
+        else if (n === 2) {
+          positioned.push({ ...ord[0], dx: -orbitR * 0.55, dy: 0 }, { ...ord[1], dx: orbitR * 0.55, dy: 0 });
+          edges.push({ from: 0, to: 1, order: getOrder(ord[0].el.baseSym, ord[1].el.baseSym) });
+        } else if (n === 3) {
+          const lin = ['CO2','HCN'].includes(comp.id);
+          const half = lin ? Math.PI / 2 : (104.5 / 2) * (Math.PI / 180);
+          positioned.push({ ...ord[0], dx: 0, dy: lin ? 0 : -orbitR * 0.2 }, { ...ord[1], dx: -Math.sin(half) * orbitR, dy: lin ? 0 : Math.cos(half) * orbitR }, { ...ord[2], dx: Math.sin(half) * orbitR, dy: lin ? 0 : Math.cos(half) * orbitR });
+          edges.push({ from: 0, to: 1, order: getOrder(ord[0].el.baseSym, ord[1].el.baseSym) }, { from: 0, to: 2, order: getOrder(ord[0].el.baseSym, ord[2].el.baseSym) });
+        } else {
+          positioned.push({ ...ord[0], dx: 0, dy: 0 });
+          for (let i = 1; i < n; i++) {
+            const ang = ((i - 1) / (n - 1)) * Math.PI * 2 - Math.PI / 2;
+            positioned.push({ ...ord[i], dx: Math.cos(ang) * orbitR, dy: Math.sin(ang) * orbitR });
+            edges.push({ from: 0, to: i, order: getOrder(ord[0].el.baseSym, ord[i].el.baseSym) });
+          }
         }
       }
-
-      state.activeMolecule = {
-        comp,
-        nodes: positioned,
-        edges,
-        angle: 0,
-        scale: 0.1
-      };
+      state.activeMolecule = { comp, nodes: positioned, edges, angle: 0, scale: 0.1 };
     }
 
     function spawnAtom(sym) {
       const el = ELEMENTS_MAP[sym];
       if (!el) return;
-
-      const mult = state.spawnMultiplier || 1;
       const room = 600 - state.atoms.length;
-      if (room <= 0) {
-        showToast('⚠️ 燒杯已達 600 顆原子容量上限！請先啟動反應或清空', 'border-amber-500');
-        return;
-      }
-      const countToAdd = Math.min(mult, room);
-
+      if (room <= 0) { showToast('⚠️ 已達 600 顆上限', 'border-amber-500'); return; }
+      const cnt = Math.min(state.spawnMultiplier || 1, room);
       const b = getBeakerBounds();
-      const totalAfter = state.atoms.length + countToAdd;
-      const scaleFactor = totalAfter > 120 ? 0.36 : (totalAfter > 40 ? 0.55 : 1.0);
-      const baseRadius = Math.min(24, Math.max(15, 13 + Math.log10(el.z + 1) * 4.5));
-      const radius = Math.max(5.5, baseRadius * scaleFactor);
-
-      if (totalAfter > 40) {
-        state.atoms.forEach(a => {
-          const origR = Math.min(24, Math.max(15, 13 + Math.log10(a.el.z + 1) * 4.5));
-          a.r = Math.max(5.5, origR * scaleFactor);
-        });
-      }
-
-      for (let i = 0; i < countToAdd; i++) {
+      const total = state.atoms.length + cnt;
+      const scale = total > 120 ? 0.36 : (total > 40 ? 0.55 : 1.0);
+      const r = Math.max(6, Math.min(22, 13 + Math.log10(el.z + 1) * 4.5) * scale);
+      for (let i = 0; i < cnt; i++) {
         state.atoms.push({
-          sym: el.sym,
-          el: el,
+          sym, el,
           x: b.cx + (Math.random() - 0.5) * (b.w * 0.72),
-          y: b.y + 18 + Math.random() * 45,
-          vx: (Math.random() - 0.5) * 4,
-          vy: 1.5 + Math.random() * 2,
-          r: radius,
-          mass: Math.max(1, Math.sqrt(el.mass))
+          y: b.y + 18 + Math.random() * 40,
+          vx: (Math.random() - 0.5) * 4, vy: 1.5 + Math.random() * 2,
+          r, mass: Math.max(1, Math.sqrt(el.mass))
         });
       }
-
       state.activeMolecule = null;
       playTone('drop');
       updateInventoryUI();
-
       if (el.cat === 'alkali') {
-        const flameColors = { Li: '#f43f5e', Na: '#fbbf24', K: '#c084fc', Rb: '#e11d48', Cs: '#38bdf8', Fr: '#fb7185' };
-        const fc = flameColors[el.sym] || '#fbbf24';
-        spawnBurstParticles(b.cx, b.y + b.h * 0.35, 22, fc, 'spark');
-        showToast(`🔥 鹼金屬 ${el.name} (${el.sym}) 遇水產生特徵焰色反應！`, 'border-amber-400');
+        spawnBurstParticles(b.cx, b.y + b.h * 0.35, 20, el.sym === 'K' ? '#c084fc' : '#fbbf24', 'spark');
       }
     }
 
     function spawnBurstParticles(x, y, count, color, kind = 'spark') {
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 1 + Math.random() * 4.5;
-        state.particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - (kind === 'bubble' ? 1.5 : 0.5),
-          r: kind === 'bubble' ? 2 + Math.random() * 3.5 : 1.8 + Math.random() * 2.5,
-          color,
-          alpha: 1,
-          kind
-        });
+        const ang = Math.random() * Math.PI * 2, spd = 1 + Math.random() * 4.5;
+        state.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (kind === 'bubble' ? 1.5 : 0.4), r: kind === 'bubble' ? 2 + Math.random() * 3 : 2 + Math.random() * 2, color, alpha: 1, kind });
       }
     }
 
     function updateInventoryUI() {
       const box = document.getElementById('beaker-inventory');
       document.getElementById('atom-total-badge').textContent = `${state.atoms.length} / 600 顆`;
-
       if (state.atoms.length === 0) {
-        box.innerHTML = '<span class="text-xs text-slate-500 italic px-1">尚未投入任何原子，請點擊下方元素或開啟週期表...</span>';
+        box.innerHTML = '<span class="text-xs text-slate-500 italic">尚未投入任何原子...</span>';
         return;
       }
-
       const counts = {};
       state.atoms.forEach(a => { counts[a.sym] = (counts[a.sym] || 0) + 1; });
-
       box.innerHTML = '';
       Object.entries(counts).forEach(([sym, cnt]) => {
         const el = ELEMENTS_MAP[sym];
         const chip = document.createElement('button');
-        chip.className = 'px-2.5 py-1 rounded-lg border text-xs font-extrabold flex items-center gap-1 hover:brightness-125 transition';
-        chip.style.backgroundColor = `${el.style.bg}45`;
-        chip.style.borderColor = el.style.border;
-        chip.title = `點擊移除 ${Math.min(cnt, state.spawnMultiplier)} 顆此原子`;
+        chip.className = 'px-2 py-0.5 rounded-lg border text-xs font-extrabold flex items-center gap-1';
+        chip.style.backgroundColor = `${el.style.bg}45`; chip.style.borderColor = el.style.border;
         chip.onclick = () => {
-          let toRemove = Math.min(cnt, state.spawnMultiplier || 1);
-          while (toRemove > 0) {
-            const idx = state.atoms.findIndex(a => a.sym === sym);
-            if (idx >= 0) state.atoms.splice(idx, 1);
-            toRemove--;
-          }
+          let rem = Math.min(cnt, state.spawnMultiplier || 1);
+          while (rem-- > 0) { const idx = state.atoms.findIndex(a => a.sym === sym); if (idx >= 0) state.atoms.splice(idx, 1); }
           updateInventoryUI();
         };
-        chip.innerHTML = `<span>${sym}</span><span class="text-slate-200 font-mono">×${cnt}</span>`;
+        chip.innerHTML = `<span>${sym}</span><span class="font-mono">×${cnt}</span>`;
         box.appendChild(chip);
       });
     }
 
-    /**
-     * ============================================================================
-     * 8. Canvas 尺寸自適應、物理碰撞模擬與主渲染迴圈
-     * ============================================================================
-     */
+    /** ==================== 8. Canvas 物理與渲染迴圈 ==================== **/
     const canvasEl = document.getElementById('lab-canvas');
     const ctx = canvasEl ? canvasEl.getContext('2d') : null;
-    let canvasWidth = 800;
-    let canvasHeight = 460;
+    let canvasWidth = 800, canvasHeight = 440;
 
     function resizeCanvas() {
       if (!canvasEl) return;
-      const container = canvasEl.parentElement;
-      if (!container) return;
-      const rect = container.getBoundingClientRect();
+      const rect = canvasEl.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvasWidth = Math.max(300, rect.width);
-      canvasHeight = Math.max(340, rect.height || 440);
-      canvasEl.width = Math.floor(canvasWidth * dpr);
-      canvasEl.height = Math.floor(canvasHeight * dpr);
-      canvasEl.style.width = `${canvasWidth}px`;
-      canvasEl.style.height = `${canvasHeight}px`;
+      canvasWidth = Math.max(300, rect.width); canvasHeight = Math.max(340, rect.height || 440);
+      canvasEl.width = Math.floor(canvasWidth * dpr); canvasEl.height = Math.floor(canvasHeight * dpr);
+      canvasEl.style.width = `${canvasWidth}px`; canvasEl.style.height = `${canvasHeight}px`;
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-
     window.addEventListener('resize', resizeCanvas);
 
     function getBeakerBounds() {
-      const w = Math.min(420, canvasWidth * 0.72);
-      const h = Math.min(280, canvasHeight * 0.62);
-      const x = (canvasWidth - w) / 2;
-      const y = (canvasHeight - h) / 2 + 12;
+      const w = Math.min(420, canvasWidth * 0.72), h = Math.min(280, canvasHeight * 0.62);
+      const x = (canvasWidth - w) / 2, y = (canvasHeight - h) / 2 + 12;
       return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
     }
 
     function getPointerPos(e) {
-      const rect = canvasEl.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
+      const r = canvasEl.getBoundingClientRect();
+      return { x: (e.touches ? e.touches[0].clientX : e.clientX) - r.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - r.top };
     }
-
-    function handlePointerDown(e) {
-      const pos = getPointerPos(e);
-      for (let i = state.atoms.length - 1; i >= 0; i--) {
-        const a = state.atoms[i];
-        if (Math.hypot(pos.x - a.x, pos.y - a.y) <= a.r + 10) {
-          state.draggingAtom = a;
-          break;
-        }
-      }
-    }
-
-    function handlePointerMove(e) {
-      const pos = getPointerPos(e);
-      if (state.draggingAtom) {
-        state.draggingAtom.vx = (pos.x - state.draggingAtom.x) * 0.35;
-        state.draggingAtom.vy = (pos.y - state.draggingAtom.y) * 0.35;
-        state.draggingAtom.x = pos.x;
-        state.draggingAtom.y = pos.y;
-      }
-    }
-
-    function handlePointerUp() {
-      state.draggingAtom = null;
-    }
-
     if (canvasEl) {
-      canvasEl.addEventListener('mousedown', handlePointerDown);
-      window.addEventListener('mousemove', handlePointerMove);
-      window.addEventListener('mouseup', handlePointerUp);
-      canvasEl.addEventListener('touchstart', handlePointerDown, { passive: true });
-      canvasEl.addEventListener('touchmove', handlePointerMove, { passive: true });
-      canvasEl.addEventListener('touchend', handlePointerUp);
+      canvasEl.addEventListener('mousedown', e => {
+        const p = getPointerPos(e);
+        for (let i = state.atoms.length - 1; i >= 0; i--) if (Math.hypot(p.x - state.atoms[i].x, p.y - state.atoms[i].y) <= state.atoms[i].r + 10) { state.draggingAtom = state.atoms[i]; break; }
+      });
+      window.addEventListener('mousemove', e => {
+        if (!state.draggingAtom) return;
+        const p = getPointerPos(e);
+        state.draggingAtom.vx = (p.x - state.draggingAtom.x) * 0.35; state.draggingAtom.vy = (p.y - state.draggingAtom.y) * 0.35;
+        state.draggingAtom.x = p.x; state.draggingAtom.y = p.y;
+      });
+      window.addEventListener('mouseup', () => { state.draggingAtom = null; });
     }
 
     function updatePhysics() {
       const b = getBeakerBounds();
       const tempFactor = 1 + (state.temperature - 25) / 300;
-      const hasRadioactive = state.atoms.some(a => a.el.radioactive);
+      const radAtom = state.atoms.find(a => a.el.radioactive);
+      if (radAtom && Math.random() < 0.25) spawnBurstParticles(radAtom.x, radAtom.y, 1, '#38bdf8', 'spark');
+      if (state.temperature > 100 && Math.random() < state.temperature / 1200) spawnBurstParticles(b.x + 20 + Math.random() * (b.w - 40), b.y + b.h - 10, 1, 'rgba(255,255,255,0.45)', 'bubble');
 
-      if (hasRadioactive && Math.random() < 0.25) {
-        const radAtom = state.atoms.find(a => a.el.radioactive);
-        if (radAtom) spawnBurstParticles(radAtom.x, radAtom.y, 1, '#38bdf8', 'spark');
-      }
-
-      if (state.temperature > 100 && Math.random() < (state.temperature / 1200)) {
-        spawnBurstParticles(b.x + 20 + Math.random() * (b.w - 40), b.y + b.h - 10, 1, 'rgba(255,255,255,0.5)', 'bubble');
-      }
-
-      for (let i = 0; i < state.atoms.length; i++) {
-        const a = state.atoms[i];
+      for (const a of state.atoms) {
         if (a === state.draggingAtom) continue;
-
-        if (!state.zeroGravity) {
-          a.vy += 0.28;
-        } else {
-          a.vx += (Math.random() - 0.5) * 0.25 * tempFactor;
-          a.vy += (Math.random() - 0.5) * 0.25 * tempFactor;
-        }
-
-        if (state.temperature > 50) {
-          a.vx += (Math.random() - 0.5) * 0.16 * tempFactor;
-          a.vy += (Math.random() - 0.5) * 0.16 * tempFactor;
-        }
-
-        if (state.stirring) {
-          const dx = a.x - b.cx;
-          a.vx += -dx * 0.012;
-          if (a.y > b.y + b.h * 0.65) a.vy -= 0.55;
-        }
-
-        a.x += a.vx;
-        a.y += a.vy;
-        a.vx *= 0.985;
-        a.vy *= 0.985;
-
+        if (!state.zeroGravity) a.vy += 0.28;
+        else { a.vx += (Math.random() - 0.5) * 0.25 * tempFactor; a.vy += (Math.random() - 0.5) * 0.25 * tempFactor; }
+        if (state.temperature > 50) { a.vx += (Math.random() - 0.5) * 0.14 * tempFactor; a.vy += (Math.random() - 0.5) * 0.14 * tempFactor; }
+        if (state.stirring) { a.vx += -(a.x - b.cx) * 0.012; if (a.y > b.y + b.h * 0.65) a.vy -= 0.55; }
+        a.x += a.vx; a.y += a.vy; a.vx *= 0.985; a.vy *= 0.985;
         if (a.x - a.r < b.x + 6) { a.x = b.x + 6 + a.r; a.vx = Math.abs(a.vx) * 0.78; }
         if (a.x + a.r > b.x + b.w - 6) { a.x = b.x + b.w - 6 - a.r; a.vx = -Math.abs(a.vx) * 0.78; }
         if (a.y - a.r < b.y + 6) { a.y = b.y + 6 + a.r; a.vy = Math.abs(a.vy) * 0.78; }
@@ -1711,240 +1351,119 @@
       for (let i = 0; i < state.atoms.length; i++) {
         for (let j = i + 1; j < state.atoms.length; j++) {
           const a = state.atoms[i], c = state.atoms[j];
-          const dx = c.x - a.x, dy = c.y - a.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = a.r + c.r;
-          if (dist > 0 && dist < minDist) {
-            const nx = dx / dist, ny = dy / dist;
-            const overlap = (minDist - dist) * 0.5;
-            a.x -= nx * overlap; a.y -= ny * overlap;
-            c.x += nx * overlap; c.y += ny * overlap;
-
-            const dvx = c.vx - a.vx, dvy = c.vy - a.vy;
-            const dot = dvx * nx + dvy * ny;
+          const dx = c.x - a.x, dy = c.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + c.r;
+          if (dist > 0 && dist < minD) {
+            const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+            a.x -= nx * ov; a.y -= ny * ov; c.x += nx * ov; c.y += ny * ov;
+            const dot = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
             if (dot < 0) {
-              const imp = (1.65 * dot) / (a.mass + c.mass);
-              a.vx += imp * c.mass * nx;
-              a.vy += imp * c.mass * ny;
-              c.vx -= imp * a.mass * nx;
-              c.vy -= imp * a.mass * ny;
+              const imp = (1.6 * dot) / (a.mass + c.mass);
+              a.vx += imp * c.mass * nx; a.vy += imp * c.mass * ny;
+              c.vx -= imp * a.mass * nx; c.vy -= imp * a.mass * ny;
             }
           }
         }
       }
 
       for (let i = state.particles.length - 1; i >= 0; i--) {
-        const p = state.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= p.kind === 'bubble' ? 0.015 : 0.025;
+        const p = state.particles[i]; p.x += p.vx; p.y += p.vy; p.alpha -= p.kind === 'bubble' ? 0.015 : 0.025;
         if (p.alpha <= 0) state.particles.splice(i, 1);
       }
-
       for (let i = state.lightningBolts.length - 1; i >= 0; i--) {
         state.lightningBolts[i].alpha -= 0.06;
         if (state.lightningBolts[i].alpha <= 0) state.lightningBolts.splice(i, 1);
       }
-
-      if (state.activeMolecule) {
-        state.activeMolecule.angle += 0.012;
-        state.activeMolecule.scale += (1 - state.activeMolecule.scale) * 0.14;
-      }
+      if (state.activeMolecule) { state.activeMolecule.angle += 0.012; state.activeMolecule.scale += (1 - state.activeMolecule.scale) * 0.14; }
     }
 
     function renderCanvas() {
       if (!ctx) return;
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-      ctx.strokeStyle = 'rgba(51, 65, 85, 0.22)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < canvasWidth; x += 32) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasHeight); ctx.stroke();
-      }
-      for (let y = 0; y < canvasHeight; y += 32) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasWidth, y); ctx.stroke();
-      }
+      ctx.strokeStyle = 'rgba(51,65,85,0.22)'; ctx.lineWidth = 1;
+      for (let x = 0; x < canvasWidth; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasHeight); ctx.stroke(); }
+      for (let y = 0; y < canvasHeight; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasWidth, y); ctx.stroke(); }
 
       const b = getBeakerBounds();
-      const hasRadioactive = state.atoms.some(a => a.el.radioactive);
-
       if (state.temperature > 25) {
-        const intensity = (state.temperature - 25) / 975;
-        const flameCount = 5;
-        for (let i = 0; i < flameCount; i++) {
-          const fx = b.x + b.w * (0.18 + (i / (flameCount - 1)) * 0.64);
-          const fy = b.y + b.h + 6;
-          const fh = (14 + intensity * 28) * (0.85 + Math.sin(Date.now() * 0.02 + i) * 0.2);
-          const grad = ctx.createRadialGradient(fx, fy + fh * 0.4, 2, fx, fy + fh * 0.4, fh);
-          grad.addColorStop(0, state.temperature > 600 ? 'rgba(56, 189, 248, 0.95)' : 'rgba(251, 146, 60, 0.9)');
-          grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(fx, fy + fh * 0.35, fh * 0.75, 0, Math.PI * 2);
-          ctx.fill();
+        const int = (state.temperature - 25) / 975;
+        for (let i = 0; i < 5; i++) {
+          const fx = b.x + b.w * (0.18 + (i / 4) * 0.64), fy = b.y + b.h + 6;
+          const fh = (14 + int * 26) * (0.85 + Math.sin(Date.now() * 0.02 + i) * 0.2);
+          const g = ctx.createRadialGradient(fx, fy + fh * 0.4, 2, fx, fy + fh * 0.4, fh);
+          g.addColorStop(0, state.temperature > 600 ? 'rgba(56,189,248,0.95)' : 'rgba(251,146,60,0.9)');
+          g.addColorStop(1, 'rgba(239,68,68,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy + fh * 0.35, fh * 0.75, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      const liquidTop = b.y + b.h * 0.26;
       const lc = state.liquidColor;
-      ctx.fillStyle = hasRadioactive
-        ? 'rgba(14, 165, 233, 0.34)'
-        : `rgba(${lc.r}, ${lc.g}, ${lc.b}, ${lc.a})`;
-      ctx.beginPath();
-      ctx.roundRect(b.x + 4, liquidTop, b.w - 8, b.y + b.h - liquidTop - 4, [0, 0, 16, 16]);
-      ctx.fill();
+      const hasRad = state.atoms.some(a => a.el.radioactive);
+      ctx.fillStyle = hasRad ? 'rgba(14,165,233,0.34)' : `rgba(${lc.r},${lc.g},${lc.b},${lc.a})`;
+      ctx.beginPath(); ctx.roundRect(b.x + 4, b.y + b.h * 0.26, b.w - 8, b.h * 0.74 - 4, [0, 0, 16, 16]); ctx.fill();
 
       if (state.stirring) {
-        const stirW = 46 * Math.abs(Math.cos(Date.now() * 0.015));
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.roundRect(b.cx - stirW / 2, b.y + b.h - 14, Math.max(8, stirW), 7, 4);
-        ctx.fill();
+        const sw = 44 * Math.abs(Math.cos(Date.now() * 0.015));
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(b.cx - sw / 2, b.y + b.h - 14, Math.max(8, sw), 7, 4); ctx.fill();
       }
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(b.x - 10, b.y - 8);
-      ctx.lineTo(b.x, b.y + 6);
-      ctx.lineTo(b.x, b.y + b.h - 18);
-      ctx.quadraticCurveTo(b.x, b.y + b.h, b.x + 18, b.y + b.h);
-      ctx.lineTo(b.x + b.w - 18, b.y + b.h);
-      ctx.quadraticCurveTo(b.x + b.w, b.y + b.h, b.x + b.w, b.y + b.h - 18);
-      ctx.lineTo(b.x + b.w, b.y + 6);
-      ctx.lineTo(b.x + b.w + 10, b.y - 8);
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
-      ctx.font = '10px monospace';
-      [0.35, 0.55, 0.75].forEach((ratio, idx) => {
-        const my = b.y + b.h * ratio;
-        ctx.fillRect(b.x + 8, my, 12, 1.5);
-        ctx.fillText(`${(3 - idx) * 200}ml`, b.x + 24, my + 3);
-      });
+      ctx.strokeStyle = 'rgba(148,163,184,0.65)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(b.x - 10, b.y - 8); ctx.lineTo(b.x, b.y + 6); ctx.lineTo(b.x, b.y + b.h - 18);
+      ctx.quadraticCurveTo(b.x, b.y + b.h, b.x + 18, b.y + b.h); ctx.lineTo(b.x + b.w - 18, b.y + b.h);
+      ctx.quadraticCurveTo(b.x + b.w, b.y + b.h, b.x + b.w, b.y + b.h - 18); ctx.lineTo(b.x + b.w, b.y + 6); ctx.lineTo(b.x + b.w + 10, b.y - 8); ctx.stroke();
 
       for (const a of state.atoms) {
-        ctx.save();
-        const grad = ctx.createRadialGradient(a.x - a.r * 0.3, a.y - a.r * 0.3, a.r * 0.1, a.x, a.y, a.r);
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.35, a.el.style.border);
-        grad.addColorStop(1, a.el.style.bg);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-        ctx.fill();
-
+        const g = ctx.createRadialGradient(a.x - a.r * 0.3, a.y - a.r * 0.3, a.r * 0.1, a.x, a.y, a.r);
+        g.addColorStop(0, '#fff'); g.addColorStop(0.35, a.el.style.border); g.addColorStop(1, a.el.style.bg);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
         if (a.r >= 9) {
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `800 ${Math.max(9, Math.round(a.r * 0.75))}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(a.sym, a.x, a.y + 0.5);
+          ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.max(8, Math.round(a.r * 0.72))}px Inter, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.sym, a.x, a.y + 0.5);
         }
-        ctx.restore();
       }
 
       if (state.activeMolecule) {
         const mol = state.activeMolecule;
-        ctx.save();
-        ctx.translate(b.cx, b.cy);
-        ctx.scale(mol.scale, mol.scale);
-
-        const rotNodes = mol.nodes.map(nd => {
+        ctx.save(); ctx.translate(b.cx, b.cy); ctx.scale(mol.scale, mol.scale);
+        const rot = mol.nodes.map(nd => {
           const cos = Math.cos(mol.angle), sin = Math.sin(mol.angle);
-          return {
-            ...nd,
-            x: nd.dx * cos - nd.dy * sin,
-            y: nd.dx * sin + nd.dy * cos
-          };
+          return { ...nd, x: nd.dx * cos - nd.dy * sin, y: nd.dx * sin + nd.dy * cos };
         });
-
-        for (const edge of mol.edges) {
-          const p1 = rotNodes[edge.from], p2 = rotNodes[edge.to];
-          if (!p1 || !p2) continue;
-          const dx = p2.x - p1.x, dy = p2.y - p1.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len, ny = dx / len;
-          ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
-          ctx.lineWidth = edge.order > 1 ? 2.4 : 3.5;
-
-          const offsets = edge.order === 3 ? [-4.5, 0, 4.5] : (edge.order === 2 ? [-3, 3] : [0]);
-          offsets.forEach(off => {
-            ctx.beginPath();
-            ctx.moveTo(p1.x + nx * off, p1.y + ny * off);
-            ctx.lineTo(p2.x + nx * off, p2.y + ny * off);
-            ctx.stroke();
+        for (const e of mol.edges) {
+          const p1 = rot[e.from], p2 = rot[e.to]; if (!p1 || !p2) continue;
+          const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+          ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = e.order > 1 ? 2.4 : 3.5;
+          (e.order === 3 ? [-4.5, 0, 4.5] : (e.order === 2 ? [-3, 3] : [0])).forEach(off => {
+            ctx.beginPath(); ctx.moveTo(p1.x + nx * off, p1.y + ny * off); ctx.lineTo(p2.x + nx * off, p2.y + ny * off); ctx.stroke();
           });
         }
-
-        const nodeR = rotNodes.length > 15 ? 11 : 17;
-        for (const nd of rotNodes) {
-          const grad = ctx.createRadialGradient(nd.x - nodeR * 0.3, nd.y - nodeR * 0.3, 2, nd.x, nd.y, nodeR);
-          grad.addColorStop(0, '#ffffff');
-          grad.addColorStop(0.4, nd.el.style.border);
-          grad.addColorStop(1, nd.el.style.bg);
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(nd.x, nd.y, nodeR, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `800 ${nodeR > 12 ? 12 : 9}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(nd.sym, nd.x, nd.y);
+        const nr = rot.length > 15 ? 11 : 17;
+        for (const nd of rot) {
+          const g = ctx.createRadialGradient(nd.x - nr * 0.3, nd.y - nr * 0.3, 2, nd.x, nd.y, nr);
+          g.addColorStop(0, '#fff'); g.addColorStop(0.4, nd.el.style.border); g.addColorStop(1, nd.el.style.bg);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(nd.x, nd.y, nr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = `800 ${nr > 12 ? 11 : 8}px Inter, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nd.sym, nd.x, nd.y);
         }
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '800 15px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(`${mol.comp.name} (${mol.comp.formula})`, 0, b.h * 0.41);
         ctx.restore();
       }
 
-      for (const p of state.particles) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
+      for (const p of state.particles) { ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
       for (const bolt of state.lightningBolts) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, bolt.alpha);
-        ctx.strokeStyle = bolt.color || '#a5b4fc';
-        ctx.shadowColor = bolt.glow || '#6366f1';
-        ctx.shadowBlur = 16;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        bolt.points.forEach((pt, idx) => {
-          if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
-        ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.globalAlpha = Math.max(0, bolt.alpha); ctx.strokeStyle = '#a5b4fc'; ctx.shadowColor = '#6366f1'; ctx.shadowBlur = 16; ctx.lineWidth = 3;
+        ctx.beginPath(); bolt.points.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke(); ctx.restore();
       }
     }
 
-    function renderLoop() {
-      updatePhysics();
-      renderCanvas();
-      requestAnimationFrame(renderLoop);
-    }
+    function renderLoop() { updatePhysics(); renderCanvas(); requestAnimationFrame(renderLoop); }
 
-    window.addEventListener('keydown', (e) => {
+    window.addEventListener('keydown', e => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
       if (e.key === 'p' || e.key === 'P') {
-        const modal = document.getElementById('ptable-modal');
-        if (modal && modal.classList.contains('hidden')) openPeriodicTable();
-        else if (modal) closePeriodicTable();
-      } else if (e.key === 'Escape') {
-        closePeriodicTable();
-        closeCodex();
-      }
+        const m = document.getElementById('ptable-modal');
+        if (m.classList.contains('hidden')) openPeriodicTable(); else closePeriodicTable();
+      } else if (e.key === 'Escape') { closePeriodicTable(); closeIsotopeModal(); closeCodex(); }
     });
 
     window.onload = function () {
