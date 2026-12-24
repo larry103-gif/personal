@@ -20,7 +20,7 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
-            background-color: #041923;
+            background-color: #081c4a;
             font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
             touch-action: manipulation;
         }
@@ -39,6 +39,33 @@
             display: block;
             width: 100%;
             height: 100%;
+        }
+
+        /* 經典 Scratch Score / Your Best 白色圓角膠囊 + 橘色數字框 */
+        .scratch-pill {
+            background: #f0f4f8;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 6px 4px 12px;
+            color: #475569;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        .scratch-value {
+            background: linear-gradient(180deg, #ffa726 0%, #fb8c00 100%);
+            color: #ffffff;
+            border-radius: 6px;
+            padding: 2px 10px;
+            min-width: 52px;
+            text-align: center;
+            font-weight: 900;
+            text-shadow: 0 1px 0 rgba(0,0,0,0.2);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
         }
 
         /* 經典 Geometry Dash 按鈕立體光澤效果 */
@@ -60,7 +87,7 @@
 
         .gd-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 2px 0 #144d00, 0 0 12px rgba(102, 255, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+            box-shadow: 0 2px 0 #144d00, inset 0 2px 0 rgba(255, 255, 255, 0.4);
         }
 
         .gd-btn-yellow {
@@ -68,12 +95,9 @@
             box-shadow: 0 5px 0 #7a3b00, 0 0 18px rgba(255, 200, 0, 0.4), inset 0 4px 0 rgba(255, 255, 255, 0.6);
         }
 
-        .gd-btn-yellow:hover {
-            box-shadow: 0 7px 0 #7a3b00, 0 0 24px rgba(255, 200, 0, 0.65), inset 0 4px 0 rgba(255, 255, 255, 0.7);
-        }
-
         .gd-btn-yellow:active {
-            box-shadow: 0 1px 0 #7a3b00, inset 0 2px 0 rgba(255, 255, 255, 0.4);
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7a3b00;
         }
 
         .gd-btn-cyan {
@@ -104,20 +128,45 @@
             text-shadow: 0 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
         }
 
+        .arrow-btn {
+            width: 52px;
+            height: 52px;
+            background: #ffffff;
+            border: 4px solid #000000;
+            border-radius: 14px;
+            box-shadow: 0 5px 0 #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111827;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            cursor: pointer;
+        }
+
+        .arrow-btn:hover {
+            transform: scale(1.08);
+            background: #fef08a;
+        }
+
+        .arrow-btn:active {
+            transform: translateY(3px) scale(0.98);
+            box-shadow: 0 2px 0 #000000;
+        }
+
         .glass-panel {
-            background: rgba(3, 28, 39, 0.88);
-            border: 3px solid #00e5ff;
-            box-shadow: 0 0 35px rgba(0, 229, 255, 0.25), inset 0 0 20px rgba(0, 229, 255, 0.1);
+            background: rgba(10, 20, 42, 0.9);
+            border: 3px solid #38bdf8;
+            box-shadow: 0 0 35px rgba(56, 189, 248, 0.3), inset 0 0 20px rgba(56, 189, 248, 0.12);
             backdrop-filter: blur(8px);
         }
 
         @keyframes floatCube {
-            0%, 100% { transform: translateY(0px) rotate(12deg); }
-            50% { transform: translateY(-10px) rotate(18deg); }
+            0%, 100% { transform: translateY(0px) rotate(10deg); }
+            50% { transform: translateY(-8px) rotate(15deg); }
         }
 
         .animate-float-cube {
-            animation: floatCube 2.6s ease-in-out infinite;
+            animation: floatCube 2.2s ease-in-out infinite;
         }
     </style>
 </head>
@@ -127,123 +176,146 @@
         <canvas id="gameCanvas"></canvas>
 
         <!-- 頂部 HUD (遊戲進行時顯示) -->
-        <div id="hud" class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-center justify-between gap-3 hidden">
-            <!-- 左側：關卡與嘗試次數 -->
-            <div class="flex flex-col items-start gap-0.5 min-w-[90px] sm:min-w-[140px]">
-                <div id="hud-level-name" class="text-xs sm:text-sm font-bold text-cyan-300 tracking-wider drop-shadow-[0_2px_0_#000]">
-                    LEVEL 1 • 青光衝刺
+        <div id="hud" class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-center justify-between gap-2 sm:gap-4 hidden">
+            <!-- 左上：Scratch 風格 Score 膠囊 + 模式徽章 -->
+            <div class="flex flex-col items-start gap-1.5 min-w-[110px]">
+                <div class="scratch-pill">
+                    <span>Score</span>
+                    <span id="hud-score" class="scratch-value">0</span>
                 </div>
-                <div id="hud-attempts" class="text-sm sm:text-base font-black text-white drop-shadow-[0_2px_0_#000]">
-                    嘗試次數：1
+                <div class="flex items-center gap-1.5">
+                    <span id="hud-mode-badge" class="hidden px-2 py-0.5 rounded-md border-2 border-black text-xs font-black tracking-wide shadow">
+                        飛船模式
+                    </span>
+                    <span id="hud-dj-badge" class="hidden px-2 py-0.5 rounded-md border-2 border-black bg-yellow-300 text-black text-xs font-black tracking-wide shadow">
+                        二段跳：就緒
+                    </span>
                 </div>
             </div>
 
-            <!-- 中間：進度條 (0% ~ 100%) -->
-            <div class="flex-1 max-w-md flex items-center gap-2 sm:gap-3">
-                <div class="relative flex-1 h-4 sm:h-5 bg-black/70 border-2 border-cyan-400/90 rounded-full overflow-hidden shadow-[0_0_12px_rgba(0,229,255,0.4)]">
-                    <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-lime-400 to-yellow-300 rounded-full transition-[width] duration-75"></div>
+            <!-- 中間：進度條 (0% ~ 100%) + 嘗試次數 -->
+            <div class="flex-1 max-w-md flex flex-col items-center gap-1">
+                <div class="w-full flex items-center gap-2">
+                    <div class="relative flex-1 h-4 sm:h-5 bg-black/65 border-2 border-white/90 rounded-full overflow-hidden shadow-[0_0_12px_rgba(255,255,255,0.35)]">
+                        <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-cyan-300 via-lime-300 to-yellow-300 rounded-full transition-[width] duration-75"></div>
+                    </div>
+                    <span id="progress-text" class="text-sm sm:text-base font-black text-white min-w-[40px] text-right drop-shadow-[0_2px_0_#000]">0%</span>
                 </div>
-                <span id="progress-text" class="text-sm sm:text-base font-black text-yellow-300 min-w-[42px] text-right drop-shadow-[0_2px_0_#000]">0%</span>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-white/95 drop-shadow-[0_1.5px_0_#000]">
+                    <span id="hud-level-name">LEVEL 1 • 藍光狂想</span>
+                    <span id="hud-attempts" class="text-yellow-300">Attempt 1</span>
+                </div>
             </div>
 
-            <!-- 右側：控制按鈕 (音效、重來、暫停) -->
-            <div class="pointer-events-auto flex items-center gap-2">
-                <button id="btn-mute" title="切換音效" class="gd-btn-cyan w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-black flex items-center justify-center text-white">
-                    <!-- SVG 喇叭圖示 -->
-                    <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
-                    </svg>
-                    <svg id="icon-sound-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
-                    </svg>
-                </button>
-                <button id="btn-restart" title="重新開始" class="gd-btn-yellow w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-black flex items-center justify-center text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                </button>
-                <button id="btn-pause" title="暫停" class="gd-btn-cyan w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-black flex items-center justify-center text-white">
-                    <svg id="icon-pause" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-                    </svg>
-                    <svg id="icon-play-small" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"></path>
-                    </svg>
-                </button>
+            <!-- 右上：Scratch 風格 Your Best 膠囊 + 控制按鈕 -->
+            <div class="flex flex-col items-end gap-1.5">
+                <div class="scratch-pill">
+                    <span>Your Best</span>
+                    <span id="hud-best" class="scratch-value">0</span>
+                </div>
+                <div class="pointer-events-auto flex items-center gap-1.5">
+                    <button id="btn-mute" title="切換音樂/音效" class="gd-btn-cyan w-9 h-9 rounded-lg border-2 border-black flex items-center justify-center text-white cursor-pointer">
+                        <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                        </svg>
+                        <svg id="icon-sound-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+                        </svg>
+                    </button>
+                    <button id="btn-restart" title="重新開始 (R)" class="gd-btn-yellow w-9 h-9 rounded-lg border-2 border-black flex items-center justify-center text-white cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                    <button id="btn-pause" title="暫停 (P / Esc)" class="gd-btn-cyan w-9 h-9 rounded-lg border-2 border-black flex items-center justify-center text-white cursor-pointer">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- 開始畫面 Overlay -->
-        <div id="start-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-[#03151e]/75 via-[#052330]/65 to-[#021118]/85 backdrop-blur-[2px]">
+        <!-- 開始畫面 & 經典左右箭頭關卡選擇器 -->
+        <div id="start-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
             <!-- 標題區 -->
-            <div class="relative flex flex-col items-center mb-5 sm:mb-7">
+            <div class="relative flex flex-col items-center mb-5">
                 <div class="relative inline-block">
-                    <h1 class="gd-title text-4xl sm:text-6xl md:text-7xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-yellow-400 to-orange-500 text-center leading-tight">
+                    <h1 class="gd-title text-4xl sm:text-6xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-yellow-400 to-orange-500 text-center leading-tight">
                         GEOMETRY DASH
                     </h1>
                     <span class="gd-badge-lite absolute -bottom-3 -right-2 sm:-right-6 px-3 py-0.5 rounded-lg text-sm sm:text-lg font-black tracking-widest -rotate-6">
                         LITE
                     </span>
                 </div>
-                <p class="mt-5 text-cyan-200 text-sm sm:text-base font-bold tracking-widest drop-shadow-[0_2px_0_#000]">
-                    節奏幾何跳躍 • 點擊 / 空白鍵 跳躍
+                <p class="mt-4 text-white text-sm sm:text-base font-bold tracking-wider drop-shadow-[0_2px_0_#000]">
+                    高速節奏跳躍 • 3 首獨立配樂 • 飛船 & 二段跳模式
                 </p>
             </div>
 
-            <!-- 經典黃橘發光青眼方塊 SVG 圖示 -->
-            <div class="animate-float-cube mb-6 sm:mb-8">
-                <svg width="110" height="110" viewBox="0 0 120 120" class="drop-shadow-[0_0_25px_rgba(255,190,0,0.65)]">
-                    <defs>
-                        <linearGradient id="cubeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#ffe600"/>
-                            <stop offset="60%" stop-color="#ffb000"/>
-                            <stop offset="100%" stop-color="#ff6a00"/>
-                        </linearGradient>
-                        <radialGradient id="cyanGlow" cx="50%" cy="50%" r="55%">
-                            <stop offset="0%" stop-color="#b8ffff"/>
-                            <stop offset="55%" stop-color="#00f0ff"/>
-                            <stop offset="100%" stop-color="#00a8d6"/>
-                        </radialGradient>
-                    </defs>
-                    <!-- 外框與方塊本體 -->
-                    <rect x="8" y="8" width="104" height="104" rx="14" fill="url(#cubeGrad)" stroke="#000000" stroke-width="8"/>
-                    <!-- 內部微弱反光 -->
-                    <path d="M16 20 Q60 12 104 20 L104 52 Q60 40 16 62 Z" fill="rgba(255,255,255,0.22)"/>
-                    <!-- 左菱形眼 -->
-                    <polygon points="36,30 50,44 36,58 22,44" fill="url(#cyanGlow)" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-                    <!-- 右菱形眼 -->
-                    <polygon points="84,30 98,44 84,58 70,44" fill="url(#cyanGlow)" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-                    <!-- 長方形發光嘴 -->
-                    <rect x="24" y="72" width="72" height="18" rx="3" fill="url(#cyanGlow)" stroke="#000000" stroke-width="5"/>
-                </svg>
-            </div>
+            <!-- 關卡選擇卡片區 (帶大型左右箭頭) -->
+            <div class="flex items-center justify-center gap-3 sm:gap-6 w-full max-w-2xl mb-6">
+                <button id="btn-prev-level" class="arrow-btn shrink-0" aria-label="上一關">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M15.5 4.5L6.5 12l9 7.5z"/>
+                    </svg>
+                </button>
 
-            <!-- 關卡選擇卡片 -->
-            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6">
-                <button data-level="0" class="level-select-btn px-4 py-2 rounded-xl border-2 border-cyan-300 bg-cyan-500/30 text-white font-bold text-sm sm:text-base shadow-[0_0_15px_rgba(0,229,255,0.45)] transition hover:scale-105 cursor-pointer">
-                    1. 青光衝刺 <span class="text-lime-300 text-xs block sm:inline">簡單</span>
-                </button>
-                <button data-level="1" class="level-select-btn px-4 py-2 rounded-xl border-2 border-white/30 bg-black/40 text-cyan-100 font-bold text-sm sm:text-base transition hover:scale-105 cursor-pointer">
-                    2. 霓虹迷陣 <span class="text-yellow-300 text-xs block sm:inline">普通</span>
-                </button>
-                <button data-level="2" class="level-select-btn px-4 py-2 rounded-xl border-2 border-white/30 bg-black/40 text-cyan-100 font-bold text-sm sm:text-base transition hover:scale-105 cursor-pointer">
-                    3. 極限節拍 <span class="text-orange-400 text-xs block sm:inline">困難</span>
+                <!-- 中間展示當前選擇關卡的彩色卡片 -->
+                <div id="level-card" class="flex-1 max-w-md rounded-3xl border-4 border-black p-5 sm:p-6 shadow-[0_8px_0_#000] transition-all duration-200 flex flex-col items-center text-center relative overflow-hidden">
+                    <div class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/50 border border-white/50 text-white text-xs font-bold" id="card-best">
+                        Best: 0
+                    </div>
+
+                    <!-- 動態主題圖示 -->
+                    <div id="card-icon" class="animate-float-cube my-2"></div>
+
+                    <h2 id="card-title" class="gd-title text-2xl sm:text-3xl font-black text-white tracking-wide mt-1">
+                        藍光狂想
+                    </h2>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
+                        <span id="card-difficulty" class="px-3 py-0.5 rounded-full border-2 border-black text-xs sm:text-sm font-black bg-lime-300 text-black">
+                            簡單 • 460 px/s
+                        </span>
+                        <span id="card-feature" class="px-3 py-0.5 rounded-full border-2 border-black text-xs sm:text-sm font-black bg-yellow-300 text-black">
+                            經典單跳
+                        </span>
+                    </div>
+
+                    <div id="card-track" class="mt-3 text-xs sm:text-sm font-bold text-white/95 bg-black/35 px-3 py-1 rounded-lg border border-white/25">
+                        配樂 1：Eurodance 132 BPM
+                    </div>
+
+                    <!-- 3 個關卡圓點指示器 -->
+                    <div class="flex items-center gap-2 mt-4">
+                        <button data-level="0" class="level-dot w-3.5 h-3.5 rounded-full border-2 border-black bg-white cursor-pointer"></button>
+                        <button data-level="1" class="level-dot w-3.5 h-3.5 rounded-full border-2 border-black bg-white/40 cursor-pointer"></button>
+                        <button data-level="2" class="level-dot w-3.5 h-3.5 rounded-full border-2 border-black bg-white/40 cursor-pointer"></button>
+                    </div>
+                </div>
+
+                <button id="btn-next-card" class="arrow-btn shrink-0" aria-label="下一關">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8.5 4.5l9 7.5-9 7.5z"/>
+                    </svg>
                 </button>
             </div>
 
             <!-- 開始按鈕 -->
-            <button id="btn-start" class="gd-btn px-10 sm:px-14 py-3.5 sm:py-4 rounded-2xl text-2xl sm:text-3xl font-black tracking-wider flex items-center gap-3">
+            <button id="btn-start" class="gd-btn px-12 py-3.5 rounded-2xl text-2xl sm:text-3xl font-black tracking-wider flex items-center gap-3">
                 <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M8 5v14l11-7z"></path>
                 </svg>
-                開始遊戲
+                開始挑戰
             </button>
 
-            <div class="mt-6 text-xs sm:text-sm text-cyan-200/80 font-medium">
-                按住螢幕或 <kbd class="px-1.5 py-0.5 bg-black/50 border border-cyan-400/50 rounded text-cyan-300">空白鍵</kbd> / <kbd class="px-1.5 py-0.5 bg-black/50 border border-cyan-400/50 rounded text-cyan-300">↑</kbd> 可連續跳躍
+            <div class="mt-4 text-xs sm:text-sm text-white/95 font-bold drop-shadow-[0_1.5px_0_#000] text-center">
+                操作：點擊螢幕 / <kbd class="px-1.5 py-0.5 bg-black/60 border border-white/50 rounded text-yellow-300">空白鍵</kbd> / <kbd class="px-1.5 py-0.5 bg-black/60 border border-white/50 rounded text-yellow-300">↑</kbd> / <kbd class="px-1.5 py-0.5 bg-black/60 border border-white/50 rounded text-yellow-300">W</kbd>
+                （飛船模式按住上升；Level 3 空中再按一次可二段跳）
             </div>
         </div>
 
@@ -256,7 +328,7 @@
                 </div>
                 <div class="flex flex-col w-full gap-3">
                     <button id="btn-resume" class="gd-btn w-full py-3 rounded-xl text-xl font-black">繼續遊戲</button>
-                    <button id="btn-pause-restart" class="gd-btn-yellow w-full py-3 rounded-xl text-lg font-black border-3 border-black">重新挑戰</button>
+                    <button id="btn-pause-restart" class="gd-btn-yellow w-full py-3 rounded-xl text-lg font-black border-2 border-black">重新挑戰</button>
                     <button id="btn-pause-menu" class="gd-btn-cyan w-full py-2.5 rounded-xl text-base font-bold border-2 border-black">返回主選單</button>
                 </div>
             </div>
@@ -267,11 +339,11 @@
             <div class="glass-panel rounded-3xl p-7 sm:p-9 w-full max-w-md flex flex-col items-center gap-4 text-center">
                 <div class="text-yellow-300 text-5xl drop-shadow-[0_0_20px_rgba(255,220,0,0.8)]">★ ★ ★</div>
                 <h2 class="gd-title text-3xl sm:text-4xl font-black text-lime-300">關卡完成！</h2>
-                <p id="win-level-text" class="text-cyan-200 font-bold text-lg">LEVEL 1 • 青光衝刺</p>
-                <div class="w-full bg-black/50 border border-cyan-500/40 rounded-2xl p-4 flex justify-around text-white font-bold">
+                <p id="win-level-text" class="text-white font-bold text-lg">LEVEL 1 • 藍光狂想</p>
+                <div class="w-full bg-black/50 border border-white/30 rounded-2xl p-4 flex justify-around text-white font-bold">
                     <div>
-                        <div class="text-xs text-cyan-300">進度</div>
-                        <div class="text-2xl text-lime-300 font-black">100%</div>
+                        <div class="text-xs text-cyan-300">分數</div>
+                        <div id="win-score" class="text-2xl text-lime-300 font-black">1000</div>
                     </div>
                     <div>
                         <div class="text-xs text-cyan-300">嘗試次數</div>
@@ -288,7 +360,7 @@
 
     <script>
         // ============================================================
-        // 1. Web Audio API 合成電子音效與節奏引擎 (無須外部音檔)
+        // 1. Web Audio API 三首完全不同的合成配樂引擎
         // ============================================================
         class SoundEngine {
             constructor() {
@@ -297,7 +369,6 @@
                 this.musicTimer = null;
                 this.beatIndex = 0;
                 this.isPlayingMusic = false;
-                this.bpm = 132;
             }
 
             init() {
@@ -315,16 +386,15 @@
                 return this.isMuted;
             }
 
-            // 跳躍音效
-            playJump() {
+            playJump(isDouble = false) {
                 if (this.isMuted || !this.ctx) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(220, now);
-                osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
-                gain.gain.setValueAtTime(0.14, now);
+                osc.type = isDouble ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(isDouble ? 360 : 230, now);
+                osc.frequency.exponentialRampToValueAtTime(isDouble ? 780 : 540, now + 0.085);
+                gain.gain.setValueAtTime(isDouble ? 0.16 : 0.12, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
@@ -332,50 +402,61 @@
                 osc.stop(now + 0.12);
             }
 
-            // 死亡碎裂音效
+            playOrb() {
+                if (this.isMuted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(1040, now + 0.1);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.13);
+            }
+
             playDeath() {
                 if (this.isMuted || !this.ctx) return;
                 const now = this.ctx.currentTime;
-
-                // 白噪音爆炸
-                const bufferSize = this.ctx.sampleRate * 0.28;
+                const bufferSize = this.ctx.sampleRate * 0.25;
                 const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
                 const data = buffer.getChannelData(0);
                 for (let i = 0; i < bufferSize; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.4);
                 }
                 const noise = this.ctx.createBufferSource();
                 noise.buffer = buffer;
 
                 const filter = this.ctx.createBiquadFilter();
                 filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(1400, now);
-                filter.frequency.exponentialRampToValueAtTime(120, now + 0.26);
+                filter.frequency.setValueAtTime(1500, now);
+                filter.frequency.exponentialRampToValueAtTime(120, now + 0.24);
 
                 const gain = this.ctx.createGain();
                 gain.gain.setValueAtTime(0.28, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
 
                 noise.connect(filter);
                 filter.connect(gain);
                 gain.connect(this.ctx.destination);
                 noise.start(now);
 
-                // 低音下墜
                 const osc = this.ctx.createOscillator();
-                const oscGain = this.ctx.createGain();
+                const oGain = this.ctx.createGain();
                 osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(190, now);
-                osc.frequency.exponentialRampToValueAtTime(42, now + 0.25);
-                oscGain.gain.setValueAtTime(0.18, now);
-                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-                osc.connect(oscGain);
-                oscGain.connect(this.ctx.destination);
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(45, now + 0.22);
+                oGain.gain.setValueAtTime(0.16, now);
+                oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                osc.connect(oGain);
+                oGain.connect(this.ctx.destination);
                 osc.start(now);
-                osc.stop(now + 0.27);
+                osc.stop(now + 0.25);
             }
 
-            // 過關音效
             playWin() {
                 if (this.isMuted || !this.ctx) return;
                 const now = this.ctx.currentTime;
@@ -384,91 +465,121 @@
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     osc.type = 'square';
-                    const t = now + i * 0.1;
+                    const t = now + i * 0.095;
                     osc.frequency.setValueAtTime(freq, t);
-                    gain.gain.setValueAtTime(0.1, t);
-                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+                    gain.gain.setValueAtTime(0.09, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
                     osc.start(t);
-                    osc.stop(t + 0.36);
+                    osc.stop(t + 0.35);
                 });
             }
 
-            // 啟動電子節拍背景音樂
-            startMusic(bpm = 132) {
+            playTone(type, freq, duration, vol, filterFreq = null) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                if (filterFreq) {
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(filterFreq, now);
+                    osc.connect(filter);
+                    filter.connect(gain);
+                } else {
+                    osc.connect(gain);
+                }
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.01);
+            }
+
+            playKick(now, pitch = 145, vol = 0.17) {
+                const kick = this.ctx.createOscillator();
+                const kGain = this.ctx.createGain();
+                kick.frequency.setValueAtTime(pitch, now);
+                kick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+                kGain.gain.setValueAtTime(vol, now);
+                kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                kick.connect(kGain);
+                kGain.connect(this.ctx.destination);
+                kick.start(now);
+                kick.stop(now + 0.13);
+            }
+
+            playSnare(now, vol = 0.08) {
+                const bufferSize = this.ctx.sampleRate * 0.09;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.setValueAtTime(1100, now);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            startMusic(trackId = 0, bpm = 132) {
                 this.stopMusic();
-                this.bpm = bpm;
                 this.beatIndex = 0;
                 this.isPlayingMusic = true;
                 const stepMs = (60 / bpm) * 1000 / 2; // 八分音符
 
-                const bassLine = [110, 110, 130.81, 110, 146.83, 130.81, 98, 110];
-                const leadLine = [440, 0, 523.25, 0, 587.33, 523.25, 392, 440, 440, 0, 659.25, 587.33, 523.25, 0, 392, 329.63];
+                // Track 1: Eurodance / Chiptune (C major pentatonic, 132 BPM)
+                const t1Bass = [130.81, 130.81, 196.00, 130.81, 146.83, 146.83, 164.81, 196.00];
+                const t1Lead = [523.25, 659.25, 783.99, 659.25, 1046.5, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25, 0, 587.33, 523.25];
+
+                // Track 2: Synthwave / Electro (A minor, 142 BPM)
+                const t2Bass = [110.00, 110.00, 110.00, 130.81, 87.31, 87.31, 98.00, 98.00];
+                const t2Lead = [440.00, 0, 523.25, 659.25, 587.33, 0, 523.25, 440.00, 392.00, 0, 493.88, 587.33, 659.25, 587.33, 523.25, 493.88];
+
+                // Track 3: Fast Drum & Bass / Hardcore Techno (F# minor, 155 BPM)
+                const t3Bass = [92.50, 0, 92.50, 110.00, 92.50, 73.42, 82.41, 110.00];
+                const t3Lead = [739.99, 554.37, 659.25, 739.99, 880.00, 739.99, 659.25, 554.37, 587.33, 493.88, 554.37, 739.99, 880.00, 987.77, 880.00, 739.99];
 
                 this.musicTimer = setInterval(() => {
                     if (!this.isPlayingMusic || this.isMuted || !this.ctx || this.ctx.state !== 'running') return;
                     const now = this.ctx.currentTime;
                     const step = this.beatIndex % 16;
 
-                    // 大鼓 Kick (偶數拍)
-                    if (step % 2 === 0) {
-                        const kick = this.ctx.createOscillator();
-                        const kGain = this.ctx.createGain();
-                        kick.frequency.setValueAtTime(140, now);
-                        kick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
-                        kGain.gain.setValueAtTime(0.16, now);
-                        kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-                        kick.connect(kGain);
-                        kGain.connect(this.ctx.destination);
-                        kick.start(now);
-                        kick.stop(now + 0.13);
-                    }
-
-                    // Hi-hat (奇數拍)
-                    if (step % 2 === 1) {
-                        const hat = this.ctx.createOscillator();
-                        const hGain = this.ctx.createGain();
-                        hat.type = 'square';
-                        hat.frequency.setValueAtTime(3200 + Math.random() * 800, now);
-                        hGain.gain.setValueAtTime(0.018, now);
-                        hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-                        hat.connect(hGain);
-                        hGain.connect(this.ctx.destination);
-                        hat.start(now);
-                        hat.stop(now + 0.04);
-                    }
-
-                    // 貝斯 Synth Bass
-                    const bassFreq = bassLine[step % bassLine.length];
-                    const bass = this.ctx.createOscillator();
-                    const bGain = this.ctx.createGain();
-                    bass.type = 'sawtooth';
-                    const bFilter = this.ctx.createBiquadFilter();
-                    bFilter.type = 'lowpass';
-                    bFilter.frequency.setValueAtTime(380, now);
-                    bass.frequency.setValueAtTime(bassFreq, now);
-                    bGain.gain.setValueAtTime(0.055, now);
-                    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-                    bass.connect(bFilter);
-                    bFilter.connect(bGain);
-                    bGain.connect(this.ctx.destination);
-                    bass.start(now);
-                    bass.stop(now + 0.19);
-
-                    // 主旋律 Lead
-                    const leadFreq = leadLine[step];
-                    if (leadFreq > 0) {
-                        const lead = this.ctx.createOscillator();
-                        const lGain = this.ctx.createGain();
-                        lead.type = 'triangle';
-                        lead.frequency.setValueAtTime(leadFreq, now);
-                        lGain.gain.setValueAtTime(0.04, now);
-                        lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-                        lead.connect(lGain);
-                        lGain.connect(this.ctx.destination);
-                        lead.start(now);
-                        lead.stop(now + 0.15);
+                    if (trackId === 0) {
+                        // Track 1: Four-on-the-floor kick + bright arpeggios
+                        if (step % 2 === 0) this.playKick(now, 150, 0.16);
+                        if (step % 2 === 1) this.playTone('square', 3800, 0.03, 0.015);
+                        this.playTone('sawtooth', t1Bass[step % t1Bass.length], 0.17, 0.055, 520);
+                        const lf = t1Lead[step];
+                        if (lf > 0) this.playTone('triangle', lf, 0.14, 0.048);
+                    } else if (trackId === 1) {
+                        // Track 2: Driving Synthwave with snare on 4 & 12
+                        if (step % 4 === 0) this.playKick(now, 130, 0.19);
+                        if (step === 4 || step === 12) this.playSnare(now, 0.09);
+                        if (step % 2 === 1) this.playTone('square', 4600, 0.03, 0.014);
+                        this.playTone('sawtooth', t2Bass[step % t2Bass.length], 0.18, 0.065, 680);
+                        const lf = t2Lead[step];
+                        if (lf > 0) this.playTone('sawtooth', lf, 0.16, 0.032, 1600);
+                    } else {
+                        // Track 3: Intense Drum & Bass breakbeat + wobbling sub-bass
+                        if (step === 0 || step === 6 || step === 10) this.playKick(now, 165, 0.21);
+                        if (step === 4 || step === 12 || step === 15) this.playSnare(now, 0.1);
+                        const bf = t3Bass[step % t3Bass.length];
+                        if (bf > 0) this.playTone('sawtooth', bf, 0.16, 0.085, 360 + (step % 2) * 260);
+                        const lf = t3Lead[step];
+                        if (lf > 0) this.playTone('square', lf, 0.09, 0.028, 2200);
                     }
 
                     this.beatIndex++;
@@ -485,163 +596,175 @@
         }
 
         // ============================================================
-        // 2. 關卡資料設計 (x 以方塊單位計算，1 unit = GRID_SIZE)
-        // type: 'spike' | 'block' | 'doubleSpike'
+        // 2. 三大關卡設定 (完全不同主題、速度、配樂與特殊機制)
+        // type: 'spike' | 'block' | 'orb' | 'pillarDown' | 'shipStart' | 'shipEnd'
         // ============================================================
         const LEVELS = [
             {
-                name: 'LEVEL 1 • 青光衝刺',
-                speed: 370,
-                bpm: 128,
-                bgTop: '#03202e',
-                bgBottom: '#084158',
-                accent: '#00f0ff',
-                length: 112,
+                id: 0,
+                name: 'LEVEL 1 • 藍光狂想',
+                shortName: '藍光狂想',
+                speed: 460,
+                bpm: 132,
+                trackName: '配樂 1：Eurodance 132 BPM',
+                difficulty: '簡單 • 460 px/s',
+                feature: '經典單跳',
+                doubleJump: false,
+                cardBg: 'linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)',
+                bgTop: '#163db5',
+                bgBottom: '#0f287a',
+                groundTop: '#0b226b',
+                groundBottom: '#061240',
+                accent: '#60a5fa',
+                length: 120,
                 obstacles: [
-                    // 暖身單尖刺
+                    // 寬鬆好玩的單尖刺與小方塊節奏
                     { type: 'spike', x: 14, y: 0 },
                     { type: 'spike', x: 24, y: 0 },
-                    // 小平台
+                    { type: 'block', x: 32, y: 0 },
                     { type: 'block', x: 33, y: 0 },
-                    { type: 'block', x: 34, y: 0 },
-                    { type: 'spike', x: 38, y: 0 },
-                    // 連續跳躍平台
-                    { type: 'block', x: 45, y: 0 },
-                    { type: 'block', x: 49, y: 1 },
-                    { type: 'block', x: 53, y: 2 },
-                    { type: 'block', x: 54, y: 2 },
-                    { type: 'spike', x: 54, y: 0 },
-                    // 雙尖刺
-                    { type: 'spike', x: 63, y: 0 },
-                    { type: 'spike', x: 64, y: 0 },
-                    // 階梯方塊
-                    { type: 'block', x: 72, y: 0 },
-                    { type: 'block', x: 73, y: 0 },
-                    { type: 'spike', x: 77, y: 0 },
+                    { type: 'spike', x: 40, y: 0 },
+                    { type: 'spike', x: 49, y: 0 },
+                    { type: 'block', x: 56, y: 0 },
+                    { type: 'block', x: 60, y: 1 },
+                    { type: 'block', x: 61, y: 1 },
+                    { type: 'block', x: 65, y: 0 },
+                    { type: 'spike', x: 72, y: 0 },
+                    { type: 'spike', x: 73, y: 0 },
                     { type: 'block', x: 81, y: 0 },
-                    { type: 'block', x: 85, y: 1 },
-                    { type: 'block', x: 86, y: 1 },
-                    { type: 'block', x: 90, y: 0 },
-                    // 結尾衝刺
-                    { type: 'spike', x: 96, y: 0 },
-                    { type: 'spike', x: 97, y: 0 },
-                    { type: 'block', x: 103, y: 0 },
+                    { type: 'block', x: 82, y: 0 },
+                    { type: 'spike', x: 89, y: 0 },
+                    { type: 'block', x: 96, y: 0 },
+                    { type: 'block', x: 100, y: 1 },
+                    { type: 'spike', x: 107, y: 0 },
+                    { type: 'spike', x: 108, y: 0 },
                 ]
             },
             {
-                name: 'LEVEL 2 • 霓虹迷陣',
-                speed: 420,
-                bpm: 138,
-                bgTop: '#041a2b',
-                bgBottom: '#0c3554',
-                accent: '#22f5ff',
-                length: 128,
+                id: 1,
+                name: 'LEVEL 2 • 粉紅飛船',
+                shortName: '粉紅飛船',
+                speed: 510,
+                bpm: 142,
+                trackName: '配樂 2：Synthwave 142 BPM',
+                difficulty: '普通 • 510 px/s',
+                feature: '含飛船模式',
+                doubleJump: false,
+                cardBg: 'linear-gradient(135deg, #ec4899 0%, #9d174d 100%)',
+                bgTop: '#d62d77',
+                bgBottom: '#9e1953',
+                groundTop: '#7a1240',
+                groundBottom: '#4c0927',
+                accent: '#ff99cc',
+                length: 140,
                 obstacles: [
-                    { type: 'spike', x: 13, y: 0 },
+                    // 開頭方塊暖身
                     { type: 'spike', x: 14, y: 0 },
                     { type: 'block', x: 22, y: 0 },
-                    { type: 'block', x: 26, y: 1 },
-                    { type: 'spike', x: 27, y: 0 },
-                    { type: 'block', x: 31, y: 1 },
-                    { type: 'spike', x: 35, y: 0 },
-                    { type: 'spike', x: 36, y: 0 },
-                    // 高台路段
-                    { type: 'block', x: 43, y: 0 },
-                    { type: 'block', x: 47, y: 1 },
-                    { type: 'block', x: 48, y: 1 },
-                    { type: 'block', x: 49, y: 1 },
-                    { type: 'spike', x: 49, y: 2 },
-                    { type: 'block', x: 54, y: 0 },
-                    { type: 'spike', x: 59, y: 0 },
-                    { type: 'spike', x: 60, y: 0 },
-                    // 快速節奏
-                    { type: 'block', x: 67, y: 0 },
-                    { type: 'spike', x: 71, y: 0 },
-                    { type: 'block', x: 75, y: 0 },
-                    { type: 'block', x: 79, y: 1 },
-                    { type: 'block', x: 83, y: 2 },
-                    { type: 'block', x: 84, y: 2 },
-                    { type: 'block', x: 89, y: 1 },
-                    { type: 'spike', x: 89, y: 0 },
+                    { type: 'block', x: 23, y: 0 },
+                    { type: 'spike', x: 30, y: 0 },
+                    // 進入綠色火箭飛船模式！
+                    { type: 'shipStart', x: 36, y: 0 },
+                    // 垂降暗紅網格柱 + 下尖刺 / 地板尖刺 (通道寬敞好玩)
+                    { type: 'pillarDown', x: 48, h: 3.5 },
+                    { type: 'spike', x: 58, y: 0 },
+                    { type: 'pillarDown', x: 68, h: 4.0 },
+                    { type: 'spike', x: 78, y: 0 },
+                    { type: 'pillarDown', x: 88, h: 3.2 },
                     { type: 'spike', x: 96, y: 0 },
-                    { type: 'spike', x: 97, y: 0 },
-                    { type: 'block', x: 103, y: 0 },
-                    { type: 'block', x: 104, y: 0 },
-                    { type: 'spike', x: 108, y: 0 },
-                    { type: 'spike', x: 109, y: 0 },
-                    { type: 'block', x: 115, y: 0 },
+                    // 切回方塊模式衝刺
+                    { type: 'shipEnd', x: 104, y: 0 },
+                    { type: 'spike', x: 114, y: 0 },
+                    { type: 'block', x: 121, y: 0 },
+                    { type: 'block', x: 122, y: 0 },
+                    { type: 'spike', x: 129, y: 0 },
                 ]
             },
             {
-                name: 'LEVEL 3 • 極限節拍',
-                speed: 470,
-                bpm: 148,
-                bgTop: '#031522',
-                bgBottom: '#0a2d42',
-                accent: '#00ffd5',
-                length: 142,
+                id: 2,
+                name: 'LEVEL 3 • 翠綠極限',
+                shortName: '翠綠極限',
+                speed: 560,
+                bpm: 155,
+                trackName: '配樂 3：Drum & Bass 155 BPM',
+                difficulty: '困難 • 560 px/s',
+                feature: '二段跳 + 跳躍球',
+                doubleJump: true,
+                cardBg: 'linear-gradient(135deg, #16a34a 0%, #14532d 100%)',
+                bgTop: '#0b9b11',
+                bgBottom: '#076b0b',
+                groundTop: '#054f08',
+                groundBottom: '#033005',
+                accent: '#66ff66',
+                length: 145,
                 obstacles: [
-                    { type: 'spike', x: 13, y: 0 },
-                    { type: 'spike', x: 14, y: 0 },
-                    { type: 'block', x: 20, y: 0 },
+                    // 經典三尖刺與四尖刺（二段跳 + 跳躍球輕鬆帥氣飛越！）
+                    { type: 'spike', x: 15, y: 0 },
+                    { type: 'spike', x: 16, y: 0 },
+                    { type: 'orb', x: 25, y: 1.8 },
                     { type: 'spike', x: 24, y: 0 },
-                    { type: 'block', x: 28, y: 0 },
-                    { type: 'block', x: 32, y: 1 },
-                    { type: 'block', x: 36, y: 2 },
-                    { type: 'block', x: 37, y: 2 },
-                    { type: 'spike', x: 42, y: 0 },
-                    { type: 'spike', x: 43, y: 0 },
-                    { type: 'block', x: 49, y: 0 },
-                    { type: 'spike', x: 49, y: 1 },
-                    { type: 'block', x: 54, y: 0 },
-                    { type: 'block', x: 58, y: 1 },
-                    { type: 'block', x: 62, y: 1 },
-                    { type: 'spike', x: 62, y: 2 },
-                    { type: 'spike', x: 68, y: 0 },
-                    { type: 'spike', x: 69, y: 0 },
-                    { type: 'block', x: 75, y: 0 },
-                    { type: 'block', x: 76, y: 0 },
-                    { type: 'block', x: 81, y: 1 },
-                    { type: 'block', x: 82, y: 1 },
-                    { type: 'spike', x: 87, y: 0 },
-                    { type: 'spike', x: 88, y: 0 },
-                    { type: 'block', x: 94, y: 0 },
-                    { type: 'block', x: 98, y: 1 },
-                    { type: 'block', x: 102, y: 2 },
-                    { type: 'block', x: 107, y: 1 },
-                    { type: 'spike', x: 112, y: 0 },
-                    { type: 'spike', x: 113, y: 0 },
-                    { type: 'block', x: 119, y: 0 },
-                    { type: 'block', x: 123, y: 1 },
-                    { type: 'spike', x: 128, y: 0 },
-                    { type: 'spike', x: 129, y: 0 },
+                    { type: 'spike', x: 25, y: 0 },
+                    { type: 'spike', x: 26, y: 0 },
+                    { type: 'block', x: 35, y: 0 },
+                    { type: 'block', x: 36, y: 0 },
+                    { type: 'spike', x: 45, y: 0 },
+                    { type: 'spike', x: 46, y: 0 },
+                    { type: 'spike', x: 47, y: 0 },
+                    { type: 'spike', x: 48, y: 0 },
+                    { type: 'orb', x: 58, y: 2.0 },
+                    { type: 'spike', x: 57, y: 0 },
+                    { type: 'spike', x: 58, y: 0 },
+                    { type: 'spike', x: 59, y: 0 },
+                    { type: 'block', x: 67, y: 0 },
+                    { type: 'block', x: 71, y: 1 },
+                    { type: 'block', x: 72, y: 1 },
+                    { type: 'spike', x: 82, y: 0 },
+                    { type: 'spike', x: 83, y: 0 },
+                    { type: 'spike', x: 84, y: 0 },
+                    { type: 'orb', x: 94, y: 2.1 },
+                    { type: 'spike', x: 93, y: 0 },
+                    { type: 'spike', x: 94, y: 0 },
+                    { type: 'spike', x: 95, y: 0 },
+                    { type: 'spike', x: 96, y: 0 },
+                    { type: 'block', x: 106, y: 0 },
+                    { type: 'block', x: 110, y: 1 },
+                    { type: 'spike', x: 120, y: 0 },
+                    { type: 'spike', x: 121, y: 0 },
+                    { type: 'spike', x: 122, y: 0 },
+                    { type: 'orb', x: 131, y: 1.9 },
+                    { type: 'spike', x: 130, y: 0 },
+                    { type: 'spike', x: 131, y: 0 },
+                    { type: 'spike', x: 132, y: 0 },
                 ]
             }
         ];
 
         // ============================================================
-        // 3. 遊戲核心變數與初始化
+        // 3. 遊戲核心狀態與物理參數
         // ============================================================
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const sound = new SoundEngine();
 
-        const GRID = 48; // 每個方塊的邏輯尺寸
+        const GRID = 48;
         let width = window.innerWidth;
         let height = window.innerHeight;
-        let groundY = height * 0.76;
+        let groundY = Math.round(height * 0.78);
+        let ceilingY = Math.round(height * 0.16);
 
-        // 遊戲狀態: 'start' | 'playing' | 'paused' | 'dead' | 'win'
-        let gameState = 'start';
+        let gameState = 'start'; // 'start' | 'playing' | 'paused' | 'dead' | 'win'
         let currentLevelIndex = 0;
         let attempts = 1;
+        let score = 0;
+        let bestScores = JSON.parse(localStorage.getItem('gd_lite_best_v2') || '[0, 0, 0]');
+
         let cameraX = 0;
         let deathTimer = 0;
         let shakeTime = 0;
         let isHoldingJump = false;
         let lastTime = 0;
 
-        // 玩家方塊
+        // 玩家狀態
         const player = {
             x: 0,
             y: 0,
@@ -649,28 +772,43 @@
             size: GRID,
             rotation: 0,
             grounded: true,
-            dead: false
+            dead: false,
+            mode: 'cube', // 'cube' | 'ship'
+            doubleJumpReady: false,
+            coyoteTimer: 0,
+            jumpBufferTimer: 0
         };
 
-        // 物理參數 (還原 Geometry Dash 手感)
-        const GRAVITY = 2750;
-        const JUMP_VELOCITY = -820;
+        // 物理參數（清脆流暢 + 土狼時間 + 預輸入緩衝）
+        const GRAVITY = 2850;
+        const JUMP_VELOCITY = -840;
+        const DOUBLE_JUMP_VELOCITY = -790;
+        const ORB_JUMP_VELOCITY = -890;
+        const SHIP_THRUST = -1950;
+        const SHIP_GRAVITY = 1450;
+        const SHIP_MAX_VY = 560;
 
-        // 粒子陣列
         let particles = [];
+        let ringEffects = [];
         let trail = [];
+        let usedOrbs = new Set();
 
         // DOM 元素
         const hudEl = document.getElementById('hud');
         const startScreenEl = document.getElementById('start-screen');
         const pauseScreenEl = document.getElementById('pause-screen');
         const winScreenEl = document.getElementById('win-screen');
+        const hudScore = document.getElementById('hud-score');
+        const hudBest = document.getElementById('hud-best');
         const hudLevelName = document.getElementById('hud-level-name');
         const hudAttempts = document.getElementById('hud-attempts');
+        const hudModeBadge = document.getElementById('hud-mode-badge');
+        const hudDjBadge = document.getElementById('hud-dj-badge');
         const progressBar = document.getElementById('progress-bar');
         const progressText = document.getElementById('progress-text');
         const pauseStats = document.getElementById('pause-stats');
         const winLevelText = document.getElementById('win-level-text');
+        const winScore = document.getElementById('win-score');
         const winAttempts = document.getElementById('win-attempts');
 
         function resizeCanvas() {
@@ -680,7 +818,8 @@
             canvas.width = width * dpr;
             canvas.height = height * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            groundY = Math.round(height * 0.76);
+            groundY = Math.round(height * 0.78);
+            ceilingY = Math.round(height * 0.16);
             if (player.grounded && !player.dead) {
                 player.y = groundY - player.size;
             }
@@ -688,7 +827,60 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        // 重設關卡狀態
+        function saveBest(levelIdx, val) {
+            if (val > bestScores[levelIdx]) {
+                bestScores[levelIdx] = val;
+                localStorage.setItem('gd_lite_best_v2', JSON.stringify(bestScores));
+            }
+        }
+
+        // 更新關卡選擇器卡片
+        function updateLevelCard() {
+            const lvl = LEVELS[currentLevelIndex];
+            const card = document.getElementById('level-card');
+            card.style.background = lvl.cardBg;
+            document.getElementById('card-title').textContent = lvl.shortName;
+            document.getElementById('card-difficulty').textContent = lvl.difficulty;
+            document.getElementById('card-feature').textContent = lvl.feature;
+            document.getElementById('card-track').textContent = lvl.trackName;
+            document.getElementById('card-best').textContent = `Best: ${bestScores[currentLevelIndex]}`;
+
+            document.querySelectorAll('.level-dot').forEach((dot, idx) => {
+                dot.classList.toggle('bg-white', idx === currentLevelIndex);
+                dot.classList.toggle('bg-white/40', idx !== currentLevelIndex);
+            });
+
+            // 動態 SVG 圖示
+            const iconBox = document.getElementById('card-icon');
+            if (currentLevelIndex === 1) {
+                // 飛船模式圖示
+                iconBox.innerHTML = `
+                    <svg width="96" height="72" viewBox="0 0 120 90">
+                        <rect x="44" y="10" width="36" height="36" rx="5" fill="#ffe600" stroke="#000" stroke-width="5"/>
+                        <rect x="52" y="18" width="8" height="8" fill="#00f0ff" stroke="#000" stroke-width="2"/>
+                        <rect x="66" y="18" width="8" height="8" fill="#00f0ff" stroke="#000" stroke-width="2"/>
+                        <rect x="52" y="32" width="22" height="7" fill="#00f0ff" stroke="#000" stroke-width="2"/>
+                        <path d="M18 52 L88 46 Q112 52 108 66 Q94 78 24 72 Z" fill="#4ade80" stroke="#000" stroke-width="5"/>
+                        <rect x="8" y="54" width="16" height="14" rx="3" fill="#22c55e" stroke="#000" stroke-width="4"/>
+                    </svg>
+                `;
+            } else {
+                // 經典黃方塊圖示 (Level 3 加上黃色光圈)
+                const orbRing = currentLevelIndex === 2
+                    ? `<circle cx="48" cy="48" r="44" fill="none" stroke="#ffe600" stroke-width="4" stroke-dasharray="8 6"/>`
+                    : '';
+                iconBox.innerHTML = `
+                    <svg width="86" height="86" viewBox="0 0 96 96">
+                        ${orbRing}
+                        <rect x="12" y="12" width="72" height="72" rx="10" fill="#ffe600" stroke="#000" stroke-width="6"/>
+                        <polygon points="31,27 41,37 31,47 21,37" fill="#00f0ff" stroke="#000" stroke-width="4"/>
+                        <polygon points="65,27 75,37 65,47 55,37" fill="#00f0ff" stroke="#000" stroke-width="4"/>
+                        <rect x="24" y="58" width="48" height="13" rx="2" fill="#00f0ff" stroke="#000" stroke-width="4"/>
+                    </svg>
+                `;
+            }
+        }
+
         function resetLevel(incrementAttempt = false) {
             if (incrementAttempt) attempts++;
             const lvl = LEVELS[currentLevelIndex];
@@ -698,16 +890,45 @@
             player.rotation = 0;
             player.grounded = true;
             player.dead = false;
+            player.mode = 'cube';
+            player.doubleJumpReady = lvl.doubleJump;
+            player.coyoteTimer = 0;
+            player.jumpBufferTimer = 0;
             cameraX = -width * 0.22;
             particles = [];
+            ringEffects = [];
             trail = [];
+            usedOrbs.clear();
             deathTimer = 0;
             shakeTime = 0;
+            score = 0;
 
             hudLevelName.textContent = lvl.name;
-            hudAttempts.textContent = `嘗試次數：${attempts}`;
+            hudAttempts.textContent = `Attempt ${attempts}`;
+            hudScore.textContent = '0';
+            hudBest.textContent = bestScores[currentLevelIndex];
             progressBar.style.width = '0%';
             progressText.textContent = '0%';
+            updateBadges();
+        }
+
+        function updateBadges() {
+            const lvl = LEVELS[currentLevelIndex];
+            if (player.mode === 'ship') {
+                hudModeBadge.textContent = '🚀 飛船模式（按住飛行）';
+                hudModeBadge.className = 'px-2 py-0.5 rounded-md border-2 border-black bg-lime-400 text-black text-xs font-black tracking-wide shadow';
+            } else {
+                hudModeBadge.className = 'hidden';
+            }
+
+            if (lvl.doubleJump && player.mode === 'cube') {
+                hudDjBadge.textContent = player.doubleJumpReady ? '⚡ 二段跳：就緒' : '二段跳：已用';
+                hudDjBadge.className = player.doubleJumpReady
+                    ? 'px-2 py-0.5 rounded-md border-2 border-black bg-yellow-300 text-black text-xs font-black tracking-wide shadow'
+                    : 'px-2 py-0.5 rounded-md border-2 border-black bg-black/50 text-white/70 text-xs font-bold tracking-wide';
+            } else {
+                hudDjBadge.className = 'hidden';
+            }
         }
 
         function startGame(levelIdx = currentLevelIndex) {
@@ -722,7 +943,7 @@
             winScreenEl.classList.add('hidden');
             hudEl.classList.remove('hidden');
 
-            sound.startMusic(LEVELS[currentLevelIndex].bpm);
+            sound.startMusic(currentLevelIndex, LEVELS[currentLevelIndex].bpm);
         }
 
         function togglePause() {
@@ -730,12 +951,12 @@
                 gameState = 'paused';
                 sound.stopMusic();
                 const pct = Math.min(100, Math.floor((player.x / (LEVELS[currentLevelIndex].length * GRID)) * 100));
-                pauseStats.innerHTML = `目前進度：<span class="text-yellow-300">${pct}%</span> • 嘗試次數：<span class="text-cyan-300">${attempts}</span>`;
+                pauseStats.innerHTML = `目前進度：<span class="text-yellow-300">${pct}%</span> • 分數：<span class="text-lime-300">${score}</span>`;
                 pauseScreenEl.classList.remove('hidden');
             } else if (gameState === 'paused') {
                 gameState = 'playing';
                 pauseScreenEl.classList.add('hidden');
-                sound.startMusic(LEVELS[currentLevelIndex].bpm);
+                sound.startMusic(currentLevelIndex, LEVELS[currentLevelIndex].bpm);
                 lastTime = performance.now();
             }
         }
@@ -747,32 +968,50 @@
             pauseScreenEl.classList.add('hidden');
             winScreenEl.classList.add('hidden');
             startScreenEl.classList.remove('hidden');
+            updateLevelCard();
         }
 
         function triggerDeath() {
             if (player.dead) return;
             player.dead = true;
             gameState = 'dead';
-            deathTimer = 0.65; // 短暫碎裂後瞬間重生
-            shakeTime = 0.28;
+            deathTimer = 0.45; // 快速重生
+            shakeTime = 0.25;
             sound.playDeath();
+            saveBest(currentLevelIndex, score);
 
-            // 產生大量亮黃與青色碎片粒子
             const cx = player.x + player.size / 2;
             const cy = player.y + player.size / 2;
-            for (let i = 0; i < 34; i++) {
+            const isGreen = currentLevelIndex === 2;
+
+            // 爆發光圈 (還原 Scratch 綠色死亡爆炸圈)
+            ringEffects.push({
+                x: cx,
+                y: cy,
+                radius: 12,
+                maxRadius: 110,
+                color: isGreen ? '#4ade80' : (currentLevelIndex === 1 ? '#f472b6' : '#ffe600'),
+                fill: isGreen ? 'rgba(34, 197, 94, 0.45)' : null,
+                life: 0.35,
+                maxLife: 0.35
+            });
+
+            // 爆炸方塊碎片
+            for (let i = 0; i < 32; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 120 + Math.random() * 440;
-                const colors = ['#ffe600', '#ff9900', '#00f0ff', '#b8ffff', '#000000'];
+                const speed = 130 + Math.random() * 440;
+                const colors = isGreen
+                    ? ['#4ade80', '#22c55e', '#ffe600', '#bbf7d0']
+                    : ['#ffe600', '#ff9900', '#00f0ff', '#ffffff'];
                 particles.push({
                     x: cx,
                     y: cy,
                     vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 180,
+                    vy: Math.sin(angle) * speed - 160,
                     size: 5 + Math.random() * 10,
                     color: colors[Math.floor(Math.random() * colors.length)],
-                    life: 0.45 + Math.random() * 0.35,
-                    maxLife: 0.8,
+                    life: 0.4 + Math.random() * 0.25,
+                    maxLife: 0.65,
                     rot: Math.random() * Math.PI,
                     vrot: (Math.random() - 0.5) * 14
                 });
@@ -783,17 +1022,22 @@
             gameState = 'win';
             sound.stopMusic();
             sound.playWin();
+            score = 1000;
+            saveBest(currentLevelIndex, score);
+            hudScore.textContent = score;
+            hudBest.textContent = bestScores[currentLevelIndex];
+
             winLevelText.textContent = LEVELS[currentLevelIndex].name;
+            winScore.textContent = score;
             winAttempts.textContent = attempts;
             winScreenEl.classList.remove('hidden');
 
-            // 慶祝煙火粒子
             const cx = player.x + player.size / 2;
             const cy = player.y + player.size / 2;
             for (let i = 0; i < 55; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 150 + Math.random() * 520;
-                const colors = ['#7cff00', '#ffe600', '#00f0ff', '#ff9900', '#ffffff'];
+                const speed = 160 + Math.random() * 520;
+                const colors = ['#7cff00', '#ffe600', '#00f0ff', '#f472b6', '#ffffff'];
                 particles.push({
                     x: cx,
                     y: cy,
@@ -801,28 +1045,75 @@
                     vy: Math.sin(angle) * speed - 220,
                     size: 6 + Math.random() * 9,
                     color: colors[Math.floor(Math.random() * colors.length)],
-                    life: 0.9 + Math.random() * 0.6,
-                    maxLife: 1.5,
+                    life: 0.9 + Math.random() * 0.5,
+                    maxLife: 1.4,
                     rot: Math.random() * Math.PI,
                     vrot: (Math.random() - 0.5) * 10
                 });
             }
         }
 
-        function tryJump() {
+        // 跳躍觸發 (含 Jump Orb、Coyote Time、Double Jump)
+        function handleJumpPress() {
             if (gameState !== 'playing' || player.dead) return;
-            if (player.grounded) {
+            if (player.mode === 'ship') return;
+
+            // 1. 優先檢查是否靠近未使用的黃色跳躍球 (Jump Orb)
+            const lvl = LEVELS[currentLevelIndex];
+            const px = player.x + player.size / 2;
+            const py = player.y + player.size / 2;
+            for (let i = 0; i < lvl.obstacles.length; i++) {
+                const obs = lvl.obstacles[i];
+                if (obs.type !== 'orb' || usedOrbs.has(i)) continue;
+                const ox = obs.x * GRID + GRID / 2;
+                const oy = groundY - obs.y * GRID - GRID / 2;
+                const dist = Math.hypot(px - ox, py - oy);
+                if (dist < GRID * 1.45) {
+                    usedOrbs.add(i);
+                    player.vy = ORB_JUMP_VELOCITY;
+                    player.grounded = false;
+                    player.doubleJumpReady = lvl.doubleJump;
+                    sound.playOrb();
+                    ringEffects.push({ x: ox, y: oy, radius: 14, maxRadius: 58, color: '#ffe600', life: 0.25, maxLife: 0.25 });
+                    updateBadges();
+                    return;
+                }
+            }
+
+            // 2. 地面跳躍或土狼時間內跳躍
+            if (player.grounded || player.coyoteTimer > 0) {
                 player.vy = JUMP_VELOCITY;
                 player.grounded = false;
-                sound.playJump();
+                player.coyoteTimer = 0;
+                sound.playJump(false);
+                return;
             }
+
+            // 3. Level 3 空中二段跳
+            if (lvl.doubleJump && player.doubleJumpReady) {
+                player.vy = DOUBLE_JUMP_VELOCITY;
+                player.doubleJumpReady = false;
+                sound.playJump(true);
+                ringEffects.push({
+                    x: px,
+                    y: player.y + player.size,
+                    radius: 8,
+                    maxRadius: 44,
+                    color: '#ffe600',
+                    life: 0.24,
+                    maxLife: 0.24
+                });
+                updateBadges();
+                return;
+            }
+
+            // 4. 預輸入緩衝 (Jump Buffering)
+            player.jumpBufferTimer = 0.14;
         }
 
         // ============================================================
-        // 4. 繪圖函式：還原 image_54b3e0.png 經典視覺風格
+        // 4. 繪圖函式 (Classic Scratch Parallax Squares & Themes)
         // ============================================================
-
-        // 繪製背景視差磚塊網格
         function drawBackground(lvl) {
             const grad = ctx.createLinearGradient(0, 0, 0, height);
             grad.addColorStop(0, lvl.bgTop);
@@ -830,65 +1121,64 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, height);
 
-            // 遠景大方形磚塊視差
-            const tile = 110;
-            const parallaxX = -(cameraX * 0.18) % tile;
-            ctx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
-            ctx.lineWidth = 2;
-            ctx.fillStyle = 'rgba(0, 20, 35, 0.22)';
+            // Scratch 風格不規則大方形視差磚塊
+            const span = 520;
+            const px = -(cameraX * 0.22) % span;
+            const blocks = [
+                { x: 20, y: 30, w: 180, h: 180 },
+                { x: 220, y: 10, w: 110, h: 110 },
+                { x: 220, y: 135, w: 95, h: 95 },
+                { x: 350, y: 40, w: 150, h: 210 },
+                { x: 40, y: 240, w: 140, h: 130 },
+                { x: 200, y: 260, w: 130, h: 140 },
+            ];
 
-            for (let x = parallaxX - tile; x < width + tile; x += tile) {
-                for (let y = -20; y < groundY; y += tile) {
-                    ctx.fillRect(x + 6, y + 6, tile - 12, tile - 12);
-                    ctx.strokeRect(x + 6, y + 6, tile - 12, tile - 12);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 2;
+
+            for (let base = px - span; base < width + span; base += span) {
+                for (const b of blocks) {
+                    ctx.fillRect(base + b.x, b.y, b.w, b.h);
+                    ctx.strokeRect(base + b.x, b.y, b.w, b.h);
                 }
             }
 
-            // 中景細網格視差
-            const midTile = 55;
-            const midX = -(cameraX * 0.35) % midTile;
-            ctx.strokeStyle = 'rgba(0, 229, 255, 0.05)';
-            ctx.lineWidth = 1;
-            for (let x = midX - midTile; x < width + midTile; x += midTile) {
+            // 飛船模式顯示白色頂部邊界線
+            if (player.mode === 'ship') {
+                ctx.save();
+                ctx.shadowColor = '#ffffff';
+                ctx.shadowBlur = 12;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
                 ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, groundY);
+                ctx.moveTo(0, ceilingY);
+                ctx.lineTo(width, ceilingY);
                 ctx.stroke();
-            }
-            for (let y = 0; y < groundY; y += midTile) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(width, y);
-                ctx.stroke();
+                ctx.restore();
             }
         }
 
-        // 繪製深青藍網格地面與發光青色地線
         function drawGround(lvl) {
-            // 地面區塊本體
             const gGrad = ctx.createLinearGradient(0, groundY, 0, height);
-            gGrad.addColorStop(0, '#073c4f');
-            gGrad.addColorStop(0.5, '#042533');
-            gGrad.addColorStop(1, '#02151f');
+            gGrad.addColorStop(0, lvl.groundTop);
+            gGrad.addColorStop(1, lvl.groundBottom);
             ctx.fillStyle = gGrad;
             ctx.fillRect(0, groundY, width, height - groundY);
 
-            // 滾動方形地磚
-            const tile = GRID;
+            const tile = GRID * 1.8;
             const offset = -(cameraX) % tile;
-            ctx.strokeStyle = 'rgba(0, 229, 255, 0.2)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
             ctx.lineWidth = 2;
             for (let x = offset - tile; x < width + tile; x += tile) {
-                for (let y = groundY; y < height; y += tile) {
-                    ctx.strokeRect(x + 2, y + 2, tile - 4, tile - 4);
-                }
+                ctx.strokeRect(x + 3, groundY + 3, tile - 6, height - groundY);
             }
 
-            // 發光青色水平地面線
+            // 白色發光地面線
             ctx.save();
-            ctx.shadowColor = lvl.accent;
-            ctx.shadowBlur = 16;
-            ctx.strokeStyle = '#c8ffff';
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 14;
+            ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(0, groundY);
@@ -897,53 +1187,103 @@
             ctx.restore();
         }
 
-        // 繪製黑色三角形尖刺 (白青發光邊框)
-        function drawSpike(sx, sy, size, accent) {
+        function drawSpike(sx, sy, size, downward = false) {
             ctx.save();
             ctx.beginPath();
-            ctx.moveTo(sx + size * 0.5, sy + 2);
-            ctx.lineTo(sx + size - 2, sy + size);
-            ctx.lineTo(sx + 2, sy + size);
+            if (!downward) {
+                ctx.moveTo(sx + size * 0.5, sy + 2);
+                ctx.lineTo(sx + size - 2, sy + size);
+                ctx.lineTo(sx + 2, sy + size);
+            } else {
+                ctx.moveTo(sx + 2, sy);
+                ctx.lineTo(sx + size - 2, sy);
+                ctx.lineTo(sx + size * 0.5, sy + size - 2);
+            }
             ctx.closePath();
 
-            // 內部黑灰漸層
-            const sGrad = ctx.createLinearGradient(sx, sy, sx, sy + size);
-            sGrad.addColorStop(0, '#050505');
-            sGrad.addColorStop(1, '#1a1f24');
-            ctx.fillStyle = sGrad;
+            ctx.fillStyle = '#050505';
             ctx.fill();
 
-            // 發光白青邊框
-            ctx.shadowColor = accent;
-            ctx.shadowBlur = 14;
-            ctx.strokeStyle = '#e8ffff';
-            ctx.lineWidth = 2.8;
-            ctx.lineJoin = 'miter';
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 8;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.6;
             ctx.stroke();
             ctx.restore();
         }
 
-        // 繪製實心深青/黑方塊平台
-        function drawBlock(bx, by, size, accent) {
+        function drawBlock(bx, by, size) {
             ctx.save();
-            ctx.fillStyle = '#072430';
+            ctx.fillStyle = '#0b0f19';
             ctx.fillRect(bx, by, size, size);
-
-            // 內部十字裝飾紋路
-            ctx.strokeStyle = 'rgba(0, 229, 255, 0.28)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
             ctx.lineWidth = 2;
             ctx.strokeRect(bx + 7, by + 7, size - 14, size - 14);
-
-            // 亮邊外框
-            ctx.strokeStyle = '#d6ffff';
-            ctx.shadowColor = accent;
-            ctx.shadowBlur = 8;
+            ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2.5;
             ctx.strokeRect(bx + 1, by + 1, size - 2, size - 2);
             ctx.restore();
         }
 
-        // 繪製經典亮黃橘方塊玩家 (青色菱形雙眼 + 青色長方形嘴)
+        // Level 2 垂降暗紅網格柱 + 倒刺
+        function drawPillarDown(sx, hUnits) {
+            const ph = hUnits * GRID;
+            const pw = GRID;
+            ctx.save();
+            ctx.fillStyle = '#240511';
+            ctx.fillRect(sx, ceilingY, pw, ph);
+
+            // 粉紅網格線
+            ctx.strokeStyle = 'rgba(236, 72, 153, 0.5)';
+            ctx.lineWidth = 1.5;
+            for (let y = ceilingY + 24; y < ceilingY + ph; y += 24) {
+                ctx.beginPath();
+                ctx.moveTo(sx, y);
+                ctx.lineTo(sx + pw, y);
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.moveTo(sx + pw / 2, ceilingY);
+            ctx.lineTo(sx + pw / 2, ceilingY + ph);
+            ctx.stroke();
+
+            // 白色外框
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.8;
+            ctx.strokeRect(sx, ceilingY, pw, ph);
+            ctx.restore();
+
+            // 下方連接倒刺
+            drawSpike(sx, ceilingY + ph, GRID, true);
+        }
+
+        // Level 3 發光黃色跳躍球 (Jump Orb)
+        function drawOrb(ox, oy, used) {
+            const pulse = Math.sin(performance.now() * 0.008) * 3;
+            ctx.save();
+            ctx.globalAlpha = used ? 0.35 : 1;
+            ctx.shadowColor = '#ffe600';
+            ctx.shadowBlur = used ? 0 : 18;
+
+            ctx.strokeStyle = '#ffe600';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 20 + pulse, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffe600';
+            ctx.beginPath();
+            ctx.arc(ox, oy, 11, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fff9c4';
+            ctx.beginPath();
+            ctx.arc(ox - 3, oy - 3, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // 繪製玩家 (方塊模式 / 綠色火箭飛船模式)
         function drawPlayer() {
             if (player.dead) return;
             const s = player.size;
@@ -952,87 +1292,70 @@
 
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate(player.rotation);
+            if (player.mode === 'ship') {
+                const tilt = Math.max(-0.45, Math.min(0.45, player.vy / 800));
+                ctx.rotate(tilt);
 
-            // 外層微光
-            ctx.shadowColor = '#ffb700';
-            ctx.shadowBlur = 12;
+                // 小黃方塊坐在火箭上
+                const cs = s * 0.56;
+                ctx.fillStyle = '#ffe600';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 3;
+                ctx.fillRect(-cs / 2 + 2, -s * 0.48, cs, cs);
+                ctx.strokeRect(-cs / 2 + 2, -s * 0.48, cs, cs);
+                // 眼睛與嘴巴
+                ctx.fillStyle = '#00f0ff';
+                ctx.fillRect(-4, -s * 0.38, 6, 6);
+                ctx.fillRect(6, -s * 0.38, 6, 6);
+                ctx.fillRect(-4, -s * 0.2, 16, 4);
 
-            // 主體亮黃橘漸層
-            const grad = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);
-            grad.addColorStop(0, '#ffe600');
-            grad.addColorStop(0.6, '#ffae00');
-            grad.addColorStop(1, '#ff6f00');
+                // 綠色火箭本體
+                ctx.fillStyle = '#4ade80';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.roundRect(-s * 0.55, 0, s * 1.15, s * 0.42, [6, 18, 12, 6]);
+                ctx.fill();
+                ctx.stroke();
 
-            ctx.fillStyle = grad;
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 4.2;
-            ctx.beginPath();
-            ctx.roundRect(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4, 6);
-            ctx.fill();
-            ctx.stroke();
+                // 尾部噴射器
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(-s * 0.68, 4, 10, s * 0.3);
+                ctx.strokeRect(-s * 0.68, 4, 10, s * 0.3);
+            } else {
+                ctx.rotate(player.rotation);
+                const grad = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);
+                grad.addColorStop(0, '#ffe600');
+                grad.addColorStop(1, '#ffb000');
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 4;
+                ctx.fillRect(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4);
+                ctx.strokeRect(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4);
 
-            ctx.shadowBlur = 0;
+                // 經典青色方眼與長嘴
+                ctx.fillStyle = '#00f0ff';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2.6;
+                ctx.fillRect(-s * 0.27, -s * 0.22, s * 0.19, s * 0.19);
+                ctx.strokeRect(-s * 0.27, -s * 0.22, s * 0.19, s * 0.19);
+                ctx.fillRect(s * 0.08, -s * 0.22, s * 0.19, s * 0.19);
+                ctx.strokeRect(s * 0.08, -s * 0.22, s * 0.19, s * 0.19);
 
-            // 左菱形眼
-            drawDiamondEye(-s * 0.19, -s * 0.12, s * 0.15);
-            // 右菱形眼
-            drawDiamondEye(s * 0.19, -s * 0.12, s * 0.15);
-
-            // 發光青色長方形嘴巴
-            ctx.save();
-            ctx.shadowColor = '#00f0ff';
-            ctx.shadowBlur = 8;
-            const mGrad = ctx.createLinearGradient(0, s * 0.12, 0, s * 0.28);
-            mGrad.addColorStop(0, '#c2ffff');
-            mGrad.addColorStop(0.5, '#00f0ff');
-            mGrad.addColorStop(1, '#00a8d6');
-            ctx.fillStyle = mGrad;
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.roundRect(-s * 0.32, s * 0.11, s * 0.64, s * 0.18, 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-
-            ctx.restore();
-        }
-
-        function drawDiamondEye(ex, ey, r) {
-            ctx.save();
-            ctx.shadowColor = '#00f0ff';
-            ctx.shadowBlur = 8;
-            const eGrad = ctx.createRadialGradient(ex, ey, 1, ex, ey, r);
-            eGrad.addColorStop(0, '#d6ffff');
-            eGrad.addColorStop(0.6, '#00f0ff');
-            eGrad.addColorStop(1, '#009ec2');
-            ctx.fillStyle = eGrad;
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 2.8;
-            ctx.beginPath();
-            ctx.moveTo(ex, ey - r);
-            ctx.lineTo(ex + r, ey);
-            ctx.lineTo(ex, ey + r);
-            ctx.lineTo(ex - r, ey);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+                ctx.fillRect(-s * 0.3, s * 0.1, s * 0.6, s * 0.17);
+                ctx.strokeRect(-s * 0.3, s * 0.1, s * 0.6, s * 0.17);
+            }
             ctx.restore();
         }
 
         // ============================================================
-        // 5. 遊戲主更新與渲染迴圈
+        // 5. 主更新迴圈 (含公平碰撞箱與飛船/二段跳物理)
         // ============================================================
         function update(dt) {
             const lvl = LEVELS[currentLevelIndex];
 
-            // 更新震動
-            if (shakeTime > 0) {
-                shakeTime = Math.max(0, shakeTime - dt);
-            }
+            if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
-            // 更新粒子
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.x += p.vx * dt;
@@ -1041,6 +1364,14 @@
                 p.rot += p.vrot * dt;
                 p.life -= dt;
                 if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = ringEffects.length - 1; i >= 0; i--) {
+                const r = ringEffects[i];
+                r.life -= dt;
+                const t = 1 - r.life / r.maxLife;
+                r.radius = r.maxRadius * t;
+                if (r.life <= 0) ringEffects.splice(i, 1);
             }
 
             if (gameState === 'dead') {
@@ -1053,111 +1384,165 @@
             }
 
             if (gameState === 'start') {
-                // 主選單背景自動緩慢滾動
-                cameraX += 110 * dt;
+                cameraX += 150 * dt;
                 return;
             }
 
             if (gameState !== 'playing') return;
 
-            // 持續按住跳躍鍵可連續跳
-            if (isHoldingJump && player.grounded) {
-                tryJump();
-            }
-
-            // 玩家水平前進
+            // 前進
             player.x += lvl.speed * dt;
             cameraX = player.x - width * 0.22;
 
-            // 紀錄發光拖尾
+            // 拖尾
             trail.push({
-                x: player.x + 6,
-                y: player.y + player.size / 2,
-                life: 0.26
+                x: player.x + (player.mode === 'ship' ? -10 : 6),
+                y: player.y + player.size / 2 + (player.mode === 'ship' ? 6 : 0),
+                color: player.mode === 'ship' ? '#f472b6' : (currentLevelIndex === 2 ? '#4ade80' : '#38bdf8'),
+                life: 0.24
             });
             for (let i = trail.length - 1; i >= 0; i--) {
                 trail[i].life -= dt;
                 if (trail[i].life <= 0) trail.splice(i, 1);
             }
 
-            // 玩家垂直物理
+            // 更新土狼時間與預輸入緩衝
+            if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
+            if (player.jumpBufferTimer > 0) player.jumpBufferTimer -= dt;
+
             const prevBottom = player.y + player.size;
-            player.vy += GRAVITY * dt;
-            player.y += player.vy * dt;
 
-            let onSurface = false;
+            if (player.mode === 'ship') {
+                // 飛船物理：按住上升、放開下降
+                player.vy += (isHoldingJump ? SHIP_THRUST : SHIP_GRAVITY) * dt;
+                player.vy = Math.max(-SHIP_MAX_VY, Math.min(SHIP_MAX_VY, player.vy));
+                player.y += player.vy * dt;
 
-            // 地板碰撞
-            if (player.y + player.size >= groundY) {
-                player.y = groundY - player.size;
-                player.vy = 0;
-                onSurface = true;
+                if (player.y < ceilingY) {
+                    player.y = ceilingY;
+                    player.vy = 0;
+                }
+                if (player.y + player.size > groundY) {
+                    player.y = groundY - player.size;
+                    player.vy = 0;
+                }
+                player.grounded = false;
+            } else {
+                // 方塊物理
+                player.vy += GRAVITY * dt;
+                player.y += player.vy * dt;
+
+                let onSurface = false;
+                if (player.y + player.size >= groundY) {
+                    player.y = groundY - player.size;
+                    player.vy = 0;
+                    onSurface = true;
+                }
+
+                // 檢查是否剛落地，執行預輸入緩衝跳躍
+                if (onSurface) {
+                    player.grounded = true;
+                    player.coyoteTimer = 0.08;
+                    player.doubleJumpReady = lvl.doubleJump;
+                    if (player.jumpBufferTimer > 0 || isHoldingJump) {
+                        player.jumpBufferTimer = 0;
+                        player.vy = JUMP_VELOCITY;
+                        player.grounded = false;
+                        player.coyoteTimer = 0;
+                        sound.playJump(false);
+                    }
+                    updateBadges();
+                } else {
+                    player.grounded = false;
+                }
+
+                // 空中旋轉 / 落地貼齊 90 度
+                if (!player.grounded) {
+                    player.rotation += 6.6 * dt;
+                } else {
+                    const target = Math.round(player.rotation / (Math.PI / 2)) * (Math.PI / 2);
+                    player.rotation += (target - player.rotation) * Math.min(1, dt * 20);
+                }
             }
 
-            // 障礙物碰撞檢測
+            // 碰撞檢測 (公平寬容判定！)
             const px = player.x;
             const py = player.y;
             const ps = player.size;
 
             for (const obs of lvl.obstacles) {
                 const ox = obs.x * GRID;
-                const oy = groundY - (obs.y + 1) * GRID;
+                if (ox > px + ps + 80 || ox + GRID < px - 80) continue;
 
-                // 僅檢測視野附近的障礙物
-                if (ox > px + ps + 60 || ox + GRID < px - 60) continue;
+                if (obs.type === 'shipStart' && player.mode !== 'ship') {
+                    player.mode = 'ship';
+                    player.vy = 0;
+                    updateBadges();
+                    continue;
+                }
+                if (obs.type === 'shipEnd' && player.mode !== 'cube') {
+                    player.mode = 'cube';
+                    player.vy = 0;
+                    updateBadges();
+                    continue;
+                }
 
                 if (obs.type === 'spike') {
-                    // 寬容判定框，讓遊戲體驗更好
-                    const padX = 12;
-                    const padY = 12;
-                    if (
-                        px + ps - padX > ox + padX &&
-                        px + padX < ox + GRID - padX &&
-                        py + ps - 4 > oy + padY &&
-                        py + 6 < oy + GRID
-                    ) {
+                    const oy = groundY - (obs.y + 1) * GRID;
+                    // 尖刺判定框縮小為約 45% (寬容公平!)
+                    const hx = ox + GRID * 0.28;
+                    const hy = oy + GRID * 0.45;
+                    const hw = GRID * 0.44;
+                    const hh = GRID * 0.5;
+                    if (px + ps - 6 > hx && px + 6 < hx + hw && py + ps - 4 > hy && py + 6 < hy + hh) {
                         triggerDeath();
                         return;
                     }
                 } else if (obs.type === 'block') {
-                    const overlapX = px + ps - 4 > ox && px + 4 < ox + GRID;
-                    const overlapY = py + ps > oy && py < oy + GRID;
-
-                    if (overlapX && overlapY) {
-                        // 從上方降落在方塊頂部
-                        if (prevBottom <= oy + 14 && player.vy >= 0) {
+                    const oy = groundY - (obs.y + 1) * GRID;
+                    if (px + ps - 5 > ox && px + 5 < ox + GRID && py + ps > oy && py < oy + GRID) {
+                        if (prevBottom <= oy + 18 && player.vy >= 0) {
                             player.y = oy - ps;
                             player.vy = 0;
-                            onSurface = true;
+                            player.grounded = true;
+                            player.coyoteTimer = 0.08;
+                            player.doubleJumpReady = lvl.doubleJump;
                         } else {
-                            // 撞到方塊側面 -> 死亡
                             triggerDeath();
                             return;
                         }
                     }
+                } else if (obs.type === 'pillarDown') {
+                    const ph = obs.h * GRID;
+                    // 柱體碰撞
+                    if (px + ps - 6 > ox && px + 6 < ox + GRID && py + 6 < ceilingY + ph) {
+                        triggerDeath();
+                        return;
+                    }
+                    // 下方倒刺寬容判定
+                    const hx = ox + GRID * 0.28;
+                    const hy = ceilingY + ph;
+                    const hw = GRID * 0.44;
+                    const hh = GRID * 0.55;
+                    if (px + ps - 6 > hx && px + 6 < hx + hw && py + 6 < hy + hh) {
+                        triggerDeath();
+                        return;
+                    }
                 }
             }
 
-            player.grounded = onSurface;
-
-            // 空中平滑旋轉 / 著地對齊 90 度倍數
-            if (!player.grounded) {
-                player.rotation += 6.2 * dt;
-            } else {
-                const target = Math.round(player.rotation / (Math.PI / 2)) * (Math.PI / 2);
-                player.rotation += (target - player.rotation) * Math.min(1, dt * 18);
-            }
-
-            // 更新進度條
+            // 更新分數與進度條
             const progress = Math.min(1, Math.max(0, player.x / (lvl.length * GRID)));
+            score = Math.floor(progress * 1000);
             const pct = Math.floor(progress * 100);
+            hudScore.textContent = score;
+            if (score > bestScores[currentLevelIndex]) {
+                hudBest.textContent = score;
+            }
             progressBar.style.width = `${pct}%`;
             progressText.textContent = `${pct}%`;
 
-            // 到達終點
             if (progress >= 1) {
-                progressBar.style.width = '100%';
-                progressText.textContent = '100%';
                 triggerWin();
             }
         }
@@ -1166,52 +1551,72 @@
             const lvl = LEVELS[currentLevelIndex];
             ctx.save();
 
-            // 死亡螢幕震動
             if (shakeTime > 0) {
-                const mag = shakeTime * 28;
+                const mag = shakeTime * 26;
                 ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
             }
 
             drawBackground(lvl);
             drawGround(lvl);
 
-            // 繪製關卡障礙物
-            for (const obs of lvl.obstacles) {
+            // 繪製障礙物
+            for (let i = 0; i < lvl.obstacles.length; i++) {
+                const obs = lvl.obstacles[i];
                 const sx = obs.x * GRID - cameraX;
-                if (sx < -GRID * 2 || sx > width + GRID * 2) continue;
-                const sy = groundY - (obs.y + 1) * GRID;
+                if (sx < -GRID * 3 || sx > width + GRID * 3) continue;
+
                 if (obs.type === 'spike') {
-                    drawSpike(sx, sy, GRID, lvl.accent);
+                    drawSpike(sx, groundY - (obs.y + 1) * GRID, GRID, false);
                 } else if (obs.type === 'block') {
-                    drawBlock(sx, sy, GRID, lvl.accent);
+                    drawBlock(sx, groundY - (obs.y + 1) * GRID, GRID);
+                } else if (obs.type === 'pillarDown') {
+                    drawPillarDown(sx, obs.h);
+                } else if (obs.type === 'orb') {
+                    drawOrb(sx + GRID / 2, groundY - obs.y * GRID - GRID / 2, usedOrbs.has(i));
+                } else if (obs.type === 'shipStart' || obs.type === 'shipEnd') {
+                    // 傳送門光柱
+                    ctx.save();
+                    const pColor = obs.type === 'shipStart' ? 'rgba(74, 222, 128, 0.7)' : 'rgba(250, 204, 21, 0.7)';
+                    ctx.fillStyle = pColor;
+                    ctx.shadowColor = pColor;
+                    ctx.shadowBlur = 16;
+                    ctx.fillRect(sx, ceilingY, 16, groundY - ceilingY);
+                    ctx.restore();
                 }
             }
 
-            // 繪製終點光門
-            const goalX = lvl.length * GRID - cameraX;
-            if (goalX > -60 && goalX < width + 60) {
-                const gGrad = ctx.createLinearGradient(goalX, 0, goalX + 24, 0);
-                gGrad.addColorStop(0, 'rgba(124, 255, 0, 0)');
-                gGrad.addColorStop(0.5, 'rgba(0, 240, 255, 0.85)');
-                gGrad.addColorStop(1, 'rgba(124, 255, 0, 0)');
-                ctx.fillStyle = gGrad;
-                ctx.fillRect(goalX - 10, 0, 44, groundY);
-            }
-
-            // 繪製玩家發光拖尾
+            // 拖尾
             for (const t of trail) {
-                const alpha = (t.life / 0.26) * 0.55;
-                ctx.fillStyle = `rgba(0, 240, 255, ${alpha})`;
-                const s = 14 * (t.life / 0.26);
+                const alpha = (t.life / 0.24) * 0.55;
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = t.color;
+                const s = 13 * (t.life / 0.24);
                 ctx.fillRect(t.x - cameraX - s / 2, t.y - s / 2, s, s);
             }
+            ctx.globalAlpha = 1;
 
-            // 繪製玩家方塊
             if (gameState !== 'start') {
                 drawPlayer();
             }
 
-            // 繪製爆炸與慶祝粒子
+            // 爆炸圈與二段跳黃色波紋
+            for (const r of ringEffects) {
+                const alpha = Math.max(0, r.life / r.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.beginPath();
+                ctx.arc(r.x - cameraX, r.y, r.radius, 0, Math.PI * 2);
+                if (r.fill) {
+                    ctx.fillStyle = r.fill;
+                    ctx.fill();
+                }
+                ctx.strokeStyle = r.color;
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 粒子
             for (const p of particles) {
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -1229,31 +1634,31 @@
             if (!lastTime) lastTime = timestamp;
             const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
             lastTime = timestamp;
-
             update(dt);
             render();
             requestAnimationFrame(gameLoop);
         }
 
         // ============================================================
-        // 6. 事件綁定 (滑鼠、觸控、鍵盤、UI 按鈕)
+        // 6. 輸入與 UI 事件綁定
         // ============================================================
-        function handlePointerDown(e) {
+        function onPressDown(e) {
             if (e.target.closest('button')) return;
             isHoldingJump = true;
-            tryJump();
+            handleJumpPress();
         }
-        function handlePointerUp() {
+        function onPressUp() {
             isHoldingJump = false;
         }
 
-        window.addEventListener('mousedown', handlePointerDown);
-        window.addEventListener('mouseup', handlePointerUp);
-        window.addEventListener('touchstart', handlePointerDown, { passive: true });
-        window.addEventListener('touchend', handlePointerUp);
-        window.addEventListener('touchcancel', handlePointerUp);
+        window.addEventListener('mousedown', onPressDown);
+        window.addEventListener('mouseup', onPressUp);
+        window.addEventListener('touchstart', onPressDown, { passive: true });
+        window.addEventListener('touchend', onPressUp);
+        window.addEventListener('touchcancel', onPressUp);
 
         window.addEventListener('keydown', (e) => {
+            if (e.repeat && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW')) return;
             if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                 e.preventDefault();
                 if (gameState === 'start') {
@@ -1261,16 +1666,20 @@
                     return;
                 }
                 isHoldingJump = true;
-                tryJump();
+                handleJumpPress();
             } else if (e.code === 'KeyP' || e.code === 'Escape') {
-                if (gameState === 'playing' || gameState === 'paused') {
-                    togglePause();
-                }
+                if (gameState === 'playing' || gameState === 'paused') togglePause();
             } else if (e.code === 'KeyR') {
                 if (gameState === 'playing' || gameState === 'dead') {
                     resetLevel(true);
                     gameState = 'playing';
                 }
+            } else if (gameState === 'start' && e.code === 'ArrowLeft') {
+                currentLevelIndex = (currentLevelIndex + LEVELS.length - 1) % LEVELS.length;
+                updateLevelCard();
+            } else if (gameState === 'start' && e.code === 'ArrowRight') {
+                currentLevelIndex = (currentLevelIndex + 1) % LEVELS.length;
+                updateLevelCard();
             }
         });
 
@@ -1280,16 +1689,19 @@
             }
         });
 
-        // 關卡選擇按鈕
-        document.querySelectorAll('.level-select-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                currentLevelIndex = Number(btn.dataset.level);
-                document.querySelectorAll('.level-select-btn').forEach(b => {
-                    b.classList.remove('border-cyan-300', 'bg-cyan-500/30', 'shadow-[0_0_15px_rgba(0,229,255,0.45)]');
-                    b.classList.add('border-white/30', 'bg-black/40');
-                });
-                btn.classList.remove('border-white/30', 'bg-black/40');
-                btn.classList.add('border-cyan-300', 'bg-cyan-500/30', 'shadow-[0_0_15px_rgba(0,229,255,0.45)]');
+        // 關卡切換按鈕
+        document.getElementById('btn-prev-level').addEventListener('click', () => {
+            currentLevelIndex = (currentLevelIndex + LEVELS.length - 1) % LEVELS.length;
+            updateLevelCard();
+        });
+        document.getElementById('btn-next-card').addEventListener('click', () => {
+            currentLevelIndex = (currentLevelIndex + 1) % LEVELS.length;
+            updateLevelCard();
+        });
+        document.querySelectorAll('.level-dot').forEach(dot => {
+            dot.addEventListener('click', () => {
+                currentLevelIndex = Number(dot.dataset.level);
+                updateLevelCard();
             });
         });
 
@@ -1306,15 +1718,13 @@
             pauseScreenEl.classList.add('hidden');
             resetLevel(true);
             gameState = 'playing';
-            sound.startMusic(LEVELS[currentLevelIndex].bpm);
+            sound.startMusic(currentLevelIndex, LEVELS[currentLevelIndex].bpm);
         });
         document.getElementById('btn-pause-menu').addEventListener('click', backToMenu);
         document.getElementById('btn-win-menu').addEventListener('click', backToMenu);
         document.getElementById('btn-next-level').addEventListener('click', () => {
-            const next = (currentLevelIndex + 1) % LEVELS.length;
-            startGame(next);
+            startGame((currentLevelIndex + 1) % LEVELS.length);
         });
-
         document.getElementById('btn-mute').addEventListener('click', () => {
             sound.init();
             const muted = sound.toggleMute();
@@ -1322,8 +1732,8 @@
             document.getElementById('icon-sound-off').classList.toggle('hidden', !muted);
         });
 
-        // 啟動主迴圈
         window.onload = function () {
+            updateLevelCard();
             lastTime = performance.now();
             requestAnimationFrame(gameLoop);
         };
