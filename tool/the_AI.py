@@ -114,8 +114,7 @@ def main():
     data = load_data()
     p = data["current_persona"]
     print(f"✨ 歡迎來到 MyAI Studio (Python 版) — 目前夥伴：{p['avatar']} {p['name']}")
-    print("輸入 /help 查看多對話管理與人設切換指令，直接打字即可開始對話。
-")
+    print("輸入 /help 查看多對話管理與人設切換指令，直接打字即可開始對話。\n")
 
     while True:
         sid = data["current_session_id"]
@@ -132,8 +131,7 @@ def main():
         try:
             user_input = input(f"[{session['title']}] 你: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("
-已自動存檔，再見！")
+            print("\n已自動存檔，再見！")
             save_data(data)
             break
 
@@ -166,8 +164,7 @@ def main():
                 save_data(data)
                 print(f"✅ 已開啟新對話 (ID: {new_id})")
             elif cmd == "/list":
-                print("
---- 歷史對話清單 ---")
+                print("\n--- 歷史對話清單 ---")
                 for k, v in data["sessions"].items():
                     mark = "👉 " if k == sid else "   "
                     print(f"{mark}[{k}] {v['title']} ({len(v['messages'])} 則訊息, {v['created_at']})")
@@ -222,12 +219,10 @@ def main():
                 else:
                     print(f"目前 System Prompt：{data['current_persona']['system_prompt']}")
             elif cmd == "/history":
-                print(f"
---- {session['title']} ---")
+                print(f"\n--- {session['title']} ---")
                 for m in session["messages"]:
                     speaker = "你" if m["role"] == "user" else f"{data['current_persona']['avatar']} {data['current_persona']['name']}"
-                    print(f"{speaker}: {m['text']}
-")
+                    print(f"{speaker}: {m['text']}\n")
             else:
                 print("❓ 未知指令，請輸入 /help 查看說明。")
             continue
@@ -240,9 +235,12 @@ def main():
         reply = call_gemini(data["api_key"], p["system_prompt"], session["messages"])
         session["messages"].append({"role": "model", "text": reply})
         save_data(data)
-        print(f"
-{p['avatar']} {p['name']}: {reply}
-")
+        print(f"\n{p['avatar']} {p['name']}: {reply}\n")
 
 if __name__ == "__main__":
     main()
+```[cite: 1]
+
+### 執行方式
+```bash
+python myai_studio.py
