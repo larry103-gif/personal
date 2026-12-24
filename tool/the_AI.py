@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MyAI Studio — 專屬客製化 AI 助手 (Python 版本)
-完整保留：
-- 多對話紀錄管理（新增、切換、自動首句命名、重新命名、刪除）
-- 四大內建人設模板 + 自訂 AI 名稱、頭像、System Prompt
-- 本機自動存檔 (myai_studio_data.json，對應網頁版的 localStorage)
-- Gemini API 多輪對話記憶
+MyAI Studio — 專屬客製化 AI 助手 (Python 版)
+無需安裝任何第三方套件，直接複製即可執行。
 """
 
 import json
@@ -68,12 +64,12 @@ def save_data(data):
 
 def call_gemini(api_key, system_prompt, messages):
     if not api_key:
-        return "⚠️ 尚未設定 Gemini API Key，請先輸入 `/key 你的API_KEY` 進行設定。"
+        return "⚠️ 尚未設定 Gemini API Key，請先輸入：/key 你的API_KEY"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    contents = []
-    for m in messages:
-        role = "user" if m["role"] == "user" else "model"
-        contents.append({"role": role, "parts": [{"text": m["text"]}]})
+    contents = [
+        {"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["text"]}]}
+        for m in messages
+    ]
     payload = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": contents
@@ -101,7 +97,7 @@ def print_help():
   /switch <編號>       切換到指定對話
   /rename <新標題>     重新命名目前對話
   /delete <編號>       刪除指定對話
-  /persona             查看或切換內建人設 (assistant / roaster / socrates / tsundere)
+  /persona <名稱>      切換人設 (assistant / roaster / socrates / tsundere)
   /setprompt <提示詞>  自訂 System Prompt
   /key <API_KEY>       設定並儲存 Gemini API Key
   /history             顯示目前對話完整紀錄
@@ -114,7 +110,7 @@ def main():
     data = load_data()
     p = data["current_persona"]
     print(f"✨ 歡迎來到 MyAI Studio (Python 版) — 目前夥伴：{p['avatar']} {p['name']}")
-    print("輸入 /help 查看多對話管理與人設切換指令，直接打字即可開始對話。\n")
+    print("輸入 /help 查看指令，直接打字即可對話。\n")
 
     while True:
         sid = data["current_session_id"]
@@ -131,8 +127,8 @@ def main():
         try:
             user_input = input(f"[{session['title']}] 你: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\n已自動存檔，再見！")
             save_data(data)
+            print("\n已自動存檔，再見！")
             break
 
         if not user_input:
@@ -239,8 +235,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-```[cite: 1]
-
-### 執行方式
-```bash
-python myai_studio.py
