@@ -958,17 +958,18 @@
             ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 252, 252);
             const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
         },
-        floorGrid() {
+        floorGrid(baseColor = '#1b2029', accentColor = '#f59e0b') {
             const c = document.createElement('canvas'); c.width = 512; c.height = 512;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#1b2029'; ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = baseColor; ctx.fillRect(0, 0, 512, 512);
             for (let i = 0; i < 6000; i++) {
-                const v = 24 + Math.random() * 20;
-                ctx.fillStyle = `rgb(${v},${v+3},${v+8})`;
+                const alpha = 0.04 + Math.random() * 0.06;
+                ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha * 1.4})`;
                 ctx.fillRect(Math.random()*512, Math.random()*512, 3, 3);
             }
-            ctx.strokeStyle = 'rgba(10, 14, 22, 0.9)'; ctx.lineWidth = 6; ctx.strokeRect(0, 0, 512, 512);
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.16)'; ctx.lineWidth = 3; ctx.strokeRect(20, 20, 472, 472);
+            ctx.strokeStyle = 'rgba(10, 14, 22, 0.7)'; ctx.lineWidth = 6; ctx.strokeRect(0, 0, 512, 512);
+            ctx.strokeStyle = accentColor; ctx.globalAlpha = 0.25; ctx.lineWidth = 3; ctx.strokeRect(20, 20, 472, 472);
+            ctx.globalAlpha = 1;
             const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(18, 18); return t;
         },
         container(base, stripe) {
@@ -1374,8 +1375,7 @@
     function renderRoomPlayers() {
         const list = document.getElementById('room-player-list');
         list.innerHTML = '';
-        const modeNames = { assault: '突襲進攻', tdm: '團隊死鬥', dom: '據點爭奪' };
-        document.getElementById('room-mode-display').textContent = modeNames[Net.roomMode] || '突襲進攻';
+        document.getElementById('room-mode-display').textContent = (MODES_DB[Net.roomMode] && MODES_DB[Net.roomMode].name) || '突襲進攻';
         document.getElementById('my-team-label').textContent = Net.myTeam === 'attack' ? '進攻方' : '防守方';
 
         const displayPlayers = [
@@ -1478,14 +1478,14 @@
     }
 
     function spawnWave() {
-        const isBoss = (matchMode === 'solo' && wave % 3 === 0);
-        const total = matchMode === 'solo' ? (3 + Math.min(wave, 8)) : 6;
+        const isBoss = ((matchMode === 'solo' || matchMode === 'survival') && wave % 3 === 0);
+        const total = (matchMode === 'solo' || matchMode === 'survival') ? (3 + Math.min(wave, 8)) : 6;
         pendingSpawns = total;
         spawnTimer = 1.2;
-        const modeText = { assault: '突襲進攻', tdm: '團隊死鬥', dom: '據點爭奪' };
-        showWaveBanner(matchMode === 'solo'
+        const mName = (MODES_DB[matchMode] && MODES_DB[matchMode].name) || '戰術突襲';
+        showWaveBanner((matchMode === 'solo' || matchMode === 'survival')
             ? (isBoss ? `⚠ 第 ${wave} 波 BOSS 降臨!` : `第 ${wave} 波敵軍來襲 (${total} 體)`)
-            : `${modeText[matchMode]} // 交戰開始!`);
+            : `${mName} // 交戰開始!`);
 
         if (isBoss) spawnEnemy('boss');
         for (let i = 0; i < Math.min(2, pendingSpawns); i++) {
@@ -1750,6 +1750,37 @@
         const beam = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: isOD ? 0x22d3ee : 0xfef08a, transparent: true, opacity: 0.9 }));
         beam.position.copy(a).add(b).multiplyScalar(0.5); beam.lookAt(b);
         scene.add(beam); tracers.push({ mesh: beam, life: 0.075, maxLife: 0.075 });
+    }
+
+    function spawnShell() {
+        const shell = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.015, 0.015, 0.06, 6),
+            new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.25 })
+        );
+        const ejectPos = new THREE.Vector3(0.14, 0.02, -0.08).applyMatrix4(weaponContainer.matrixWorld);
+        shell.position.copy(ejectPos);
+        shell.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+        const vel = right.multiplyScalar(2.6 + Math.random() * 1.4).addScaledVector(up, 2.2 + Math.random() * 1.2);
+        scene.add(shell);
+        shells.push({ mesh: shell, vel, life: 1.8, clinked: false });
+    }
+
+    function spawnParticles(pos, color, count, speed = 8) {
+        const geo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+        const mat = new THREE.MeshBasicMaterial({ color });
+        for (let i = 0; i < count; i++) {
+            const p = new THREE.Mesh(geo, mat);
+            p.position.copy(pos);
+            const vel = new THREE.Vector3(
+                (Math.random() - 0.5) * speed,
+                Math.random() * speed * 0.7 + 1.2,
+                (Math.random() - 0.5) * speed
+            );
+            scene.add(p);
+            particles.push({ mesh: p, vel, life: 0.4 + Math.random() * 0.3 });
+        }
     }
 
     function spawnBulletHole(hit) {
