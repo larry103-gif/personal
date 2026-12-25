@@ -439,12 +439,41 @@
             <div id="lobby-create-join" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-700">
                     <h3 class="text-sm font-black text-amber-400 mb-3">建立新房間</h3>
-                    <div class="text-xs text-slate-400 mb-1.5">選擇作戰模式</div>
-                    <select id="select-room-mode" class="w-full bg-slate-950 border border-slate-600 rounded px-3 py-2 text-sm font-bold text-white mb-3 outline-none">
+                    <div class="text-xs text-slate-400 mb-1">選擇作戰模式 (10種)</div>
+                    <select id="select-room-mode" class="w-full bg-slate-950 border border-slate-600 rounded px-3 py-1.5 text-sm font-bold text-white mb-2.5 outline-none">
                         <option value="assault">突襲進攻 (進攻方 vs 防守方)</option>
-                        <option value="tdm">團隊死鬥 (殲滅敵對小隊)</option>
-                        <option value="dom">據點爭奪 (搶佔中央高台)</option>
+                        <option value="ffa">大亂鬥 (各自為戰 / 無限復活)</option>
+                        <option value="bomb">拆彈模式 (E鍵安裝/拆除 / 無復活)</option>
+                        <option value="elim">死鬥不復活 (回合制單命殲滅)</option>
+                        <option value="tdm">團隊死鬥 (團隊積分 / 無限復活)</option>
+                        <option value="dom">據點爭奪 (搶佔中央控制區)</option>
+                        <option value="gungame">軍備競賽 (每擊殺自動換槍)</option>
+                        <option value="sniper">狙擊對決 (限定狙擊 / 低重力)</option>
+                        <option value="infection">生化感染 (抵禦高速近戰感染者)</option>
+                        <option value="survival">極限生存 (無盡波次 + Boss)</option>
                     </select>
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <div>
+                            <div class="text-xs text-slate-400 mb-1">選擇地圖 (6張)</div>
+                            <select id="select-room-map" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1.5 text-xs font-bold text-white outline-none">
+                                <option value="factory">工業工廠</option>
+                                <option value="desert">荒漠小鎮</option>
+                                <option value="arctic">雪地基地</option>
+                                <option value="cyber">夜間霓虹</option>
+                                <option value="docks">貨櫃碼頭</option>
+                                <option value="reactor">核能核心</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-400 mb-1">選擇難度 (4階)</div>
+                            <select id="select-room-diff" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1.5 text-xs font-bold text-white outline-none">
+                                <option value="easy">簡單 (0.7x / 0.8x💰)</option>
+                                <option value="normal" selected>普通 (1.0x / 1.0x💰)</option>
+                                <option value="hard">困難 (1.45x / 1.4x💰)</option>
+                                <option value="hell">地獄 (2.0x / 2.2x💰)</option>
+                            </select>
+                        </div>
+                    </div>
                     <button id="btn-create-room" class="w-full py-2.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm tracking-widest cursor-pointer">
                         + 建立房間並產生房號
                     </button>
@@ -518,28 +547,28 @@
             </div>
 
             <!-- 快捷鍵裝備槽 1-4 -->
-            <div class="grid grid-cols-4 gap-2 mb-4">
+            <div class="grid grid-cols-4 gap-2 mb-3">
                 <div id="loadout-slot-0" class="bg-slate-900/90 border border-amber-400/60 rounded p-2 text-center text-xs font-bold"></div>
                 <div id="loadout-slot-1" class="bg-slate-900/90 border border-slate-600 rounded p-2 text-center text-xs font-bold"></div>
                 <div id="loadout-slot-2" class="bg-slate-900/90 border border-slate-600 rounded p-2 text-center text-xs font-bold"></div>
                 <div id="loadout-slot-3" class="bg-slate-900/90 border border-slate-600 rounded p-2 text-center text-xs font-bold"></div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 overflow-y-auto pr-1 flex-1">
-                <!-- 左側 8 把武器列表 -->
-                <div class="md:col-span-7 grid grid-cols-2 gap-2.5" id="armory-weapons-grid"></div>
+            <!-- 50 把武器分類篩選標籤 -->
+            <div id="armory-cat-tabs" class="flex gap-1.5 flex-wrap mb-3">
+                <button data-cat="ALL" class="px-3 py-1 rounded text-xs font-black bg-amber-500 text-slate-950 cursor-pointer">全部 (50)</button>
+                <button data-cat="AR" class="px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">步槍 (10)</button>
+                <button data-cat="SMG" class="px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">衝鋒槍 (8)</button>
+                <button data-cat="SG" class="px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">霰彈槍 (6)</button>
+                <button data-cat="SR" class="px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">狙擊槍 (7)</button>
+                <button data-cat="LMG" class="px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">機槍 (5)</button>
+                <button data-cat="HG" class="px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">手槍 (7)</button>
+                <button data-cat="SP" class="px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">特殊 (7)</button>
+            </div>
 
-                <!-- 右側 配件與戰術裝備 -->
-                <div class="md:col-span-5 flex flex-col gap-3">
-                    <div class="bg-slate-900/80 p-3.5 rounded-lg border border-slate-700">
-                        <div class="text-xs font-black text-cyan-400 mb-2">瞄具 OPTIC</div>
-                        <div id="att-optic-list" class="grid grid-cols-2 gap-1.5"></div>
-                    </div>
-                    <div class="bg-slate-900/80 p-3.5 rounded-lg border border-slate-700">
-                        <div class="text-xs font-black text-amber-400 mb-2">槍口 MUZZLE</div>
-                        <div id="att-muzzle-list" class="grid grid-cols-1 gap-1.5"></div>
-                    </div>
-                    <div class="bg-slate-900/80 p-3.5 rounded-lg border border-slate-700">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 overflow-y-auto pr-1 flex-1">
+                <!-- 左側 50 把武器列表 -->
+                <div class="md:col-span-7 grid grid-cols-2 gap-2.5 content-start" id="armory-weapons-grid"></div>
                         <div class="text-xs font-black text-emerald-400 mb-2">彈匣 MAGAZINE</div>
                         <div id="att-mag-list" class="grid grid-cols-1 gap-1.5"></div>
                     </div>
@@ -618,19 +647,98 @@
 
     <script>
     /* =========================================================================
-       1. 資料存檔與軍械庫配置 (8 把武器 + 4 類配件裝備)
+       1. 資料存檔與軍械庫配置 (50 把武器 + 6 地圖 + 10 模式 + 4 難度 + 4 類配件)
        ========================================================================= */
-    const SAVE_KEY = 'tactical_strike_v4_save';
+    const SAVE_KEY = 'tactical_strike_v5_save';
 
+    const MAPS_DB = {
+        factory: { id: 'factory', name: '工業工廠', bg: 0x0f1623, fog: 0x0f1623, fogD: 0.013, floorA: '#1b2029', floorB: '#f59e0b', wall: '#2d3542', c1: '#1e3a5f', c2: '#b45309', c3: '#274736', sun: 0xfffbeb, amb: 0x94a3b8, lamp: 0xfde68a },
+        desert:  { id: 'desert',  name: '荒漠小鎮', bg: 0xd9a066, fog: 0xc99159, fogD: 0.011, floorA: '#b8864b', floorB: '#fde68a', wall: '#a16e3a', c1: '#8c5a2b', c2: '#b45309', c3: '#c29b61', sun: 0xfff3c4, amb: 0xe5c39c, lamp: 0xf59e0b },
+        arctic:  { id: 'arctic',  name: '雪地基地', bg: 0xb8d4e8, fog: 0x9dc4e0, fogD: 0.014, floorA: '#dbeafe', floorB: '#38bdf8', wall: '#64748b', c1: '#334155', c2: '#0284c7', c3: '#94a3b8', sun: 0xf0f9ff, amb: 0xcbd5e1, lamp: 0x38bdf8 },
+        cyber:   { id: 'cyber',   name: '夜間霓虹', bg: 0x05030f, fog: 0x09051a, fogD: 0.017, floorA: '#0b0a1a', floorB: '#ec4899', wall: '#18132e', c1: '#0f172a', c2: '#4c1d95', c3: '#0e7490', sun: 0xc084fc, amb: 0x312e81, lamp: 0x22d3ee },
+        docks:   { id: 'docks',   name: '貨櫃碼頭', bg: 0x1e293b, fog: 0x1e293b, fogD: 0.012, floorA: '#27303f', floorB: '#94a3b8', wall: '#334155', c1: '#dc2626', c2: '#2563eb', c3: '#16a34a', sun: 0xe2e8f0, amb: 0x64748b, lamp: 0xfef08a },
+        reactor: { id: 'reactor', name: '核能核心', bg: 0x05140d, fog: 0x061f14, fogD: 0.015, floorA: '#0c1c15', floorB: '#10b981', wall: '#162c22', c1: '#064e3b', c2: '#1f2937', c3: '#065f46', sun: 0x6ee7b7, amb: 0x1f2937, lamp: 0x34d399 }
+    };
+
+    const MODES_DB = {
+        assault:   { name: '突襲進攻', respawn: true,  noBoss: true,  gravity: 24 },
+        ffa:       { name: '大亂鬥',   respawn: true,  noBoss: true,  gravity: 24 },
+        bomb:      { name: '拆彈模式', respawn: false, noBoss: true,  gravity: 24 },
+        elim:      { name: '死鬥不復活', respawn: false, noBoss: true, gravity: 24 },
+        tdm:       { name: '團隊死鬥', respawn: true,  noBoss: true,  gravity: 24 },
+        dom:       { name: '據點爭奪', respawn: true,  noBoss: true,  gravity: 24 },
+        gungame:   { name: '軍備競賽', respawn: true,  noBoss: true,  gravity: 24 },
+        sniper:    { name: '狙擊對決', respawn: true,  noBoss: true,  gravity: 13 },
+        infection: { name: '生化感染', respawn: false, noBoss: true,  gravity: 24 },
+        survival:  { name: '極限生存', respawn: false, noBoss: false, gravity: 24 }
+    };
+
+    const DIFF_DB = {
+        easy:   { name: '簡單', hpMult: 0.7,  dmgMult: 0.7,  creditMult: 0.8 },
+        normal: { name: '普通', hpMult: 1.0,  dmgMult: 1.0,  creditMult: 1.0 },
+        hard:   { name: '困難', hpMult: 1.45, dmgMult: 1.45, creditMult: 1.4 },
+        hell:   { name: '地獄', hpMult: 2.0,  dmgMult: 2.0,  creditMult: 2.2 }
+    };
+
+    // 50 把武器資料庫
     const WEAPON_DB = [
-        { id: 'ar47', name: 'AR-47 突擊步槍', type: 'AR', price: 0, dmg: 36, mag: 36, res: 180, rof: 0.095, pellets: 1, spread: 0.006, recoil: 0.011, kick: 0.075, reload: 0.95, auto: true, sfx: 'ar', color: 0x78350f },
-        { id: 'mp9',  name: 'MP9 衝鋒槍',     type: 'SMG', price: 0, dmg: 24, mag: 45, res: 225, rof: 0.058, pellets: 1, spread: 0.013, recoil: 0.007, kick: 0.045, reload: 0.72, auto: true, sfx: 'smg', color: 0x334155 },
-        { id: 'm870', name: 'M870 戰術霰彈槍', type: 'SG', price: 500, dmg: 26, mag: 10, res: 50, rof: 0.62, pellets: 8, spread: 0.058, recoil: 0.045, kick: 0.15, reload: 1.15, auto: false, sfx: 'sg', color: 0x78350f },
-        { id: 'm4a1', name: 'M4A1 精準步槍',  type: 'AR', price: 800, dmg: 38, mag: 32, res: 160, rof: 0.082, pellets: 1, spread: 0.0035, recoil: 0.008, kick: 0.06, reload: 0.85, auto: true, sfx: 'ar', color: 0x475569 },
-        { id: 'p90',  name: 'P90 高容衝鋒槍', type: 'SMG', price: 1000, dmg: 22, mag: 60, res: 240, rof: 0.052, pellets: 1, spread: 0.011, recoil: 0.006, kick: 0.04, reload: 1.05, auto: true, sfx: 'smg', color: 0x1e293b },
-        { id: 'de50', name: 'DE-50 沙漠之鷹', type: 'HG', price: 1200, dmg: 92, mag: 7, res: 49, rof: 0.34, pellets: 1, spread: 0.004, recoil: 0.036, kick: 0.13, reload: 0.85, auto: false, sfx: 'sniper', color: 0xcbd5e1 },
-        { id: 'awpx', name: 'AWP-X 戰術狙擊', type: 'SR', price: 1500, dmg: 185, mag: 8, res: 40, rof: 0.85, pellets: 1, spread: 0.001, recoil: 0.055, kick: 0.17, reload: 1.3, auto: false, sfx: 'sniper', color: 0x14532d },
-        { id: 'm249', name: 'M249 輕機槍',    type: 'LMG', price: 2200, dmg: 34, mag: 100, res: 300, rof: 0.072, pellets: 1, spread: 0.012, recoil: 0.009, kick: 0.055, reload: 1.75, auto: true, sfx: 'ar', color: 0x3f6212 }
+        // 步槍 AR (10)
+        { id: 'ar47',   name: 'AR-47 突擊步槍', type: 'AR',  price: 0,    dmg: 36, mag: 36, res: 180, rof: 0.095, pellets: 1, spread: 0.006,  recoil: 0.011, kick: 0.075, reload: 0.95, auto: true,  sfx: 'ar',     color: 0x78350f },
+        { id: 'm4a1',   name: 'M4A1 精準步槍',  type: 'AR',  price: 600,  dmg: 38, mag: 32, res: 160, rof: 0.082, pellets: 1, spread: 0.0035, recoil: 0.008, kick: 0.06,  reload: 0.85, auto: true,  sfx: 'ar',     color: 0x475569 },
+        { id: 'scarh',  name: 'SCAR-H 重型步槍',type: 'AR',  price: 900,  dmg: 48, mag: 24, res: 144, rof: 0.115, pellets: 1, spread: 0.004,  recoil: 0.014, kick: 0.09,  reload: 1.05, auto: true,  sfx: 'ar',     color: 0xd97706 },
+        { id: 'auga3',  name: 'AUG-A3 無托步槍',type: 'AR',  price: 850,  dmg: 35, mag: 35, res: 175, rof: 0.085, pellets: 1, spread: 0.004,  recoil: 0.007, kick: 0.055, reload: 0.9,  auto: true,  sfx: 'ar',     color: 0x3f6212 },
+        { id: 'famas',  name: 'FAMAS 高速步槍', type: 'AR',  price: 750,  dmg: 31, mag: 30, res: 150, rof: 0.065, pellets: 1, spread: 0.007,  recoil: 0.009, kick: 0.055, reload: 0.95, auto: true,  sfx: 'ar',     color: 0x334155 },
+        { id: 'hk416',  name: 'HK416 戰術步槍', type: 'AR',  price: 1100, dmg: 40, mag: 32, res: 160, rof: 0.08,  pellets: 1, spread: 0.003,  recoil: 0.007, kick: 0.055, reload: 0.82, auto: true,  sfx: 'ar',     color: 0x1e293b },
+        { id: 'qbz95',  name: 'QBZ-95 突擊步槍',type: 'AR',  price: 700,  dmg: 34, mag: 35, res: 175, rof: 0.088, pellets: 1, spread: 0.005,  recoil: 0.008, kick: 0.06,  reload: 0.88, auto: true,  sfx: 'ar',     color: 0x365314 },
+        { id: 'galil',  name: 'GALIL 突擊步槍', type: 'AR',  price: 650,  dmg: 37, mag: 35, res: 175, rof: 0.095, pellets: 1, spread: 0.0065, recoil: 0.01,  kick: 0.07,  reload: 1.0,  auto: true,  sfx: 'ar',     color: 0x713f12 },
+        { id: 'ak12',   name: 'AK-12 現代步槍', type: 'AR',  price: 1200, dmg: 44, mag: 30, res: 180, rof: 0.09,  pellets: 1, spread: 0.004,  recoil: 0.009, kick: 0.068, reload: 0.88, auto: true,  sfx: 'ar',     color: 0x18181b },
+        { id: 'tar21',  name: 'TAR-21 突擊步槍',type: 'AR',  price: 1050, dmg: 36, mag: 34, res: 170, rof: 0.078, pellets: 1, spread: 0.005,  recoil: 0.008, kick: 0.058, reload: 0.86, auto: true,  sfx: 'ar',     color: 0x92400e },
+        // 衝鋒槍 SMG (8)
+        { id: 'mp9',    name: 'MP9 衝鋒槍',     type: 'SMG', price: 0,    dmg: 24, mag: 45, res: 225, rof: 0.058, pellets: 1, spread: 0.013,  recoil: 0.007, kick: 0.045, reload: 0.72, auto: true,  sfx: 'smg',    color: 0x334155 },
+        { id: 'p90',    name: 'P90 高容衝鋒槍', type: 'SMG', price: 800,  dmg: 22, mag: 60, res: 240, rof: 0.052, pellets: 1, spread: 0.011,  recoil: 0.006, kick: 0.04,  reload: 1.05, auto: true,  sfx: 'smg',    color: 0x1e293b },
+        { id: 'mp5',    name: 'MP5 經典衝鋒槍', type: 'SMG', price: 450,  dmg: 27, mag: 32, res: 192, rof: 0.068, pellets: 1, spread: 0.008,  recoil: 0.006, kick: 0.042, reload: 0.75, auto: true,  sfx: 'smg',    color: 0x475569 },
+        { id: 'ump45',  name: 'UMP45 重型衝鋒', type: 'SMG', price: 550,  dmg: 33, mag: 28, res: 168, rof: 0.088, pellets: 1, spread: 0.008,  recoil: 0.009, kick: 0.055, reload: 0.8,  auto: true,  sfx: 'smg',    color: 0x27272a },
+        { id: 'vector', name: 'VECTOR 疾速衝鋒',type: 'SMG', price: 1100, dmg: 23, mag: 38, res: 228, rof: 0.044, pellets: 1, spread: 0.012,  recoil: 0.005, kick: 0.036, reload: 0.74, auto: true,  sfx: 'smg',    color: 0x0f172a },
+        { id: 'pp19',   name: 'PP-19 野牛衝鋒', type: 'SMG', price: 750,  dmg: 24, mag: 64, res: 256, rof: 0.072, pellets: 1, spread: 0.012,  recoil: 0.006, kick: 0.04,  reload: 0.95, auto: true,  sfx: 'smg',    color: 0x52525b },
+        { id: 'mac10',  name: 'MAC-10 微型衝鋒',type: 'SMG', price: 400,  dmg: 20, mag: 40, res: 200, rof: 0.048, pellets: 1, spread: 0.018,  recoil: 0.008, kick: 0.04,  reload: 0.68, auto: true,  sfx: 'smg',    color: 0x3f3f46 },
+        { id: 'thompson',name:'湯姆遜衝鋒槍',  type: 'SMG', price: 950,  dmg: 30, mag: 50, res: 200, rof: 0.076, pellets: 1, spread: 0.011,  recoil: 0.009, kick: 0.05,  reload: 1.05, auto: true,  sfx: 'smg',    color: 0x78350f },
+        // 霰彈槍 SG (6)
+        { id: 'm870',   name: 'M870 戰術霰彈',  type: 'SG',  price: 500,  dmg: 26, mag: 10, res: 50,  rof: 0.62,  pellets: 8, spread: 0.058,  recoil: 0.045, kick: 0.15,  reload: 1.15, auto: false, sfx: 'sg',     color: 0x78350f },
+        { id: 'spas12', name: 'SPAS-12 戰鬥霰彈',type:'SG',  price: 900,  dmg: 28, mag: 8,  res: 48,  rof: 0.48,  pellets: 8, spread: 0.052,  recoil: 0.04,  kick: 0.14,  reload: 1.1,  auto: false, sfx: 'sg',     color: 0x1e293b },
+        { id: 'aa12',   name: 'AA-12 全自動霰彈',type:'SG',  price: 1600, dmg: 22, mag: 20, res: 80,  rof: 0.24,  pellets: 6, spread: 0.068,  recoil: 0.025, kick: 0.09,  reload: 1.35, auto: true,  sfx: 'sg',     color: 0x334155 },
+        { id: 'saiga12',name: 'SAIGA-12 連發霰彈',type:'SG', price: 1200, dmg: 24, mag: 12, res: 60,  rof: 0.3,   pellets: 7, spread: 0.06,   recoil: 0.032, kick: 0.11,  reload: 1.1,  auto: true,  sfx: 'sg',     color: 0x451a03 },
+        { id: 'mossberg',name:'MOSSBERG 泵動',  type: 'SG',  price: 650,  dmg: 28, mag: 8,  res: 48,  rof: 0.58,  pellets: 9, spread: 0.062,  recoil: 0.046, kick: 0.15,  reload: 1.12, auto: false, sfx: 'sg',     color: 0x3f3f46 },
+        { id: 'ks23',   name: 'KS-23 重型霰彈', type: 'SG',  price: 1400, dmg: 38, mag: 5,  res: 35,  rof: 0.72,  pellets: 10,spread: 0.055,  recoil: 0.06,  kick: 0.18,  reload: 1.25, auto: false, sfx: 'sg',     color: 0x7f1d1d },
+        // 狙擊槍 SR (7)
+        { id: 'awpx',   name: 'AWP-X 戰術狙擊', type: 'SR',  price: 1200, dmg: 185,mag: 8,  res: 40,  rof: 0.85,  pellets: 1, spread: 0.001,  recoil: 0.055, kick: 0.17,  reload: 1.3,  auto: false, sfx: 'sniper', color: 0x14532d },
+        { id: 'barrett',name: 'BARRETT-50 反器材',type:'SR', price: 2400, dmg: 280,mag: 5,  res: 30,  rof: 1.05,  pellets: 1, spread: 0.0008, recoil: 0.08,  kick: 0.22,  reload: 1.6,  auto: false, sfx: 'sniper', color: 0x1e293b },
+        { id: 'm24',    name: 'M24 警用狙擊',   type: 'SR',  price: 900,  dmg: 145,mag: 6,  res: 42,  rof: 0.78,  pellets: 1, spread: 0.0012, recoil: 0.048, kick: 0.15,  reload: 1.2,  auto: false, sfx: 'sniper', color: 0x365314 },
+        { id: 'svd',    name: 'DRAGUNOV 連狙',  type: 'SR',  price: 1500, dmg: 115,mag: 10, res: 60,  rof: 0.34,  pellets: 1, spread: 0.0022, recoil: 0.036, kick: 0.11,  reload: 1.15, auto: false, sfx: 'sniper', color: 0x78350f },
+        { id: 'ssg08',  name: 'SSG-08 輕型狙擊',type: 'SR',  price: 750,  dmg: 120,mag: 10, res: 60,  rof: 0.65,  pellets: 1, spread: 0.0015, recoil: 0.038, kick: 0.12,  reload: 1.05, auto: false, sfx: 'sniper', color: 0x475569 },
+        { id: 'cheytac',name: 'CHEYTAC M200',   type: 'SR',  price: 2100, dmg: 230,mag: 7,  res: 35,  rof: 0.92,  pellets: 1, spread: 0.0006, recoil: 0.065, kick: 0.19,  reload: 1.45, auto: false, sfx: 'sniper', color: 0x0f172a },
+        { id: 'kar98k', name: 'KAR98K 經典狙擊',type: 'SR',  price: 850,  dmg: 150,mag: 5,  res: 40,  rof: 0.76,  pellets: 1, spread: 0.0014, recoil: 0.05,  kick: 0.15,  reload: 1.18, auto: false, sfx: 'sniper', color: 0x92400e },
+        // 機槍 LMG (5)
+        { id: 'm249',   name: 'M249 輕機槍',    type: 'LMG', price: 1800, dmg: 34, mag: 100,res: 300, rof: 0.072, pellets: 1, spread: 0.012,  recoil: 0.009, kick: 0.055, reload: 1.75, auto: true,  sfx: 'ar',     color: 0x3f6212 },
+        { id: 'pkm',    name: 'PKM 通用機槍',   type: 'LMG', price: 1600, dmg: 42, mag: 80, res: 240, rof: 0.088, pellets: 1, spread: 0.013,  recoil: 0.012, kick: 0.065, reload: 1.8,  auto: true,  sfx: 'ar',     color: 0x451a03 },
+        { id: 'negev',  name: 'NEGEV 壓制機槍', type: 'LMG', price: 2200, dmg: 30, mag: 150,res: 450, rof: 0.056, pellets: 1, spread: 0.014,  recoil: 0.007, kick: 0.045, reload: 2.0,  auto: true,  sfx: 'ar',     color: 0x334155 },
+        { id: 'rpd',    name: 'RPD 突擊機槍',   type: 'LMG', price: 1400, dmg: 36, mag: 75, res: 225, rof: 0.082, pellets: 1, spread: 0.011,  recoil: 0.01,  kick: 0.06,  reload: 1.65, auto: true,  sfx: 'ar',     color: 0x78350f },
+        { id: 'mg42',   name: 'MG42 電鋸機槍',  type: 'LMG', price: 2600, dmg: 32, mag: 120,res: 360, rof: 0.046, pellets: 1, spread: 0.016,  recoil: 0.009, kick: 0.05,  reload: 2.1,  auto: true,  sfx: 'ar',     color: 0x18181b },
+        // 手槍 HG (7)
+        { id: 'de50',   name: 'DE-50 沙漠之鷹', type: 'HG',  price: 1000, dmg: 92, mag: 7,  res: 49,  rof: 0.34,  pellets: 1, spread: 0.004,  recoil: 0.036, kick: 0.13,  reload: 0.85, auto: false, sfx: 'sniper', color: 0xcbd5e1 },
+        { id: 'glock18',name: 'GLOCK-18 連發',  type: 'HG',  price: 350,  dmg: 22, mag: 24, res: 144, rof: 0.062, pellets: 1, spread: 0.015,  recoil: 0.007, kick: 0.04,  reload: 0.65, auto: true,  sfx: 'smg',    color: 0x1e293b },
+        { id: 'usps',   name: 'USP-S 消音手槍', type: 'HG',  price: 450,  dmg: 38, mag: 12, res: 72,  rof: 0.18,  pellets: 1, spread: 0.003,  recoil: 0.012, kick: 0.05,  reload: 0.72, auto: false, sfx: 'smg',    color: 0x334155 },
+        { id: 'p250',   name: 'P250 副武器',    type: 'HG',  price: 300,  dmg: 34, mag: 14, res: 84,  rof: 0.19,  pellets: 1, spread: 0.006,  recoil: 0.011, kick: 0.05,  reload: 0.7,  auto: false, sfx: 'smg',    color: 0x475569 },
+        { id: 'magnum', name: 'MAGNUM-44 左輪', type: 'HG',  price: 1150, dmg: 110,mag: 6,  res: 42,  rof: 0.42,  pellets: 1, spread: 0.003,  recoil: 0.045, kick: 0.15,  reload: 1.0,  auto: false, sfx: 'sniper', color: 0x94a3b8 },
+        { id: 'five7',  name: 'FIVE-SEVEN',     type: 'HG',  price: 550,  dmg: 32, mag: 20, res: 120, rof: 0.14,  pellets: 1, spread: 0.005,  recoil: 0.009, kick: 0.045, reload: 0.72, auto: false, sfx: 'smg',    color: 0x27272a },
+        { id: 'tec9',   name: 'TEC-9 衝鋒手槍', type: 'HG',  price: 600,  dmg: 26, mag: 32, res: 160, rof: 0.095, pellets: 1, spread: 0.014,  recoil: 0.01,  kick: 0.045, reload: 0.78, auto: true,  sfx: 'smg',    color: 0x0f172a },
+        // 特殊科幻武器 SP (7)
+        { id: 'railgun',name: 'RAILGUN-X 電磁砲',type:'SP',  price: 3500, dmg: 320,mag: 5,  res: 25,  rof: 0.9,   pellets: 1, spread: 0.0005, recoil: 0.05,  kick: 0.16,  reload: 1.4,  auto: false, sfx: 'sniper', color: 0x06b6d4 },
+        { id: 'plasma', name: 'PLASMA-AR 電漿槍',type:'SP',  price: 2800, dmg: 54, mag: 40, res: 200, rof: 0.088, pellets: 1, spread: 0.003,  recoil: 0.005, kick: 0.045, reload: 0.9,  auto: true,  sfx: 'ar',     color: 0x22d3ee },
+        { id: 'pulse',  name: 'PULSE-SMG 脈衝', type: 'SP',  price: 2500, dmg: 34, mag: 55, res: 275, rof: 0.048, pellets: 1, spread: 0.008,  recoil: 0.004, kick: 0.032, reload: 0.75, auto: true,  sfx: 'smg',    color: 0xa855f7 },
+        { id: 'laser',  name: 'LASER-SNIPER 雷射',type:'SP', price: 3200, dmg: 240,mag: 10, res: 50,  rof: 0.65,  pellets: 1, spread: 0.0004, recoil: 0.02,  kick: 0.08,  reload: 1.15, auto: false, sfx: 'sniper', color: 0xf43f5e },
+        { id: 'void',   name: 'VOID-SHOT 虛空霰彈',type:'SP',price: 3000, dmg: 36, mag: 12, res: 60,  rof: 0.38,  pellets: 10,spread: 0.048,  recoil: 0.03,  kick: 0.11,  reload: 1.05, auto: true,  sfx: 'sg',     color: 0x7c3aed },
+        { id: 'ion',    name: 'ION-CANNON 離子砲',type:'SP', price: 3800, dmg: 145,mag: 12, res: 60,  rof: 0.42,  pellets: 1, spread: 0.002,  recoil: 0.03,  kick: 0.12,  reload: 1.2,  auto: true,  sfx: 'sg',     color: 0x10b981 },
+        { id: 'hyper',  name: 'HYPER-BEAM 超光束',type:'SP', price: 4500, dmg: 78, mag: 80, res: 320, rof: 0.06,  pellets: 1, spread: 0.002,  recoil: 0.004, kick: 0.03,  reload: 1.2,  auto: true,  sfx: 'ar',     color: 0xfacc15 }
     ];
 
     const ATT_DB = {
@@ -890,7 +998,11 @@
        ========================================================================= */
     let scene, camera, renderer, clock;
     let gameState = 'MENU';
-    let matchMode = 'solo'; // solo | assault | tdm | dom
+    let matchMode = 'assault';
+    let selectedMap = 'factory';
+    let selectedDiff = 'normal';
+    let mapGroup = null;
+    let bombPlanted = false, bombTimer = 0, bombSiteMesh = null;
     let kills = 0, headshots = 0, wave = 1, earnedCredits = 0;
     let shotsFired = 0, shotsHit = 0;
     let comboCount = 0, comboTimer = 0;
@@ -1005,66 +1117,88 @@
         sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
         scene.add(sun);
 
-        buildArena();
+        buildArena(selectedMap);
         buildDust();
         buildWeaponContainer();
         bindEvents();
         updateMenuCredits();
-        document.getElementById('input-callsign').value = saveData.callsign;
-        if (saveData.firebaseConfig) {
-            document.getElementById('firebase-config-input').value = saveData.firebaseConfig;
-        }
-
-        window.onload = function () { animate(); };
+        animate();
     }
 
-    function addSolidBox(x, y, z, w, h, d, mat) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
-        scene.add(mesh); colliders.push(new THREE.Box3().setFromObject(mesh)); return mesh;
+    function updateMenuCredits() {
+        const mc = document.getElementById('menu-credits');
+        const ac = document.getElementById('armory-credits');
+        if (mc) mc.textContent = saveData.credits;
+        if (ac) ac.textContent = saveData.credits;
     }
 
-    function buildArena() {
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(88, 88), new THREE.MeshStandardMaterial({ map: Textures.floorGrid(), roughness: 0.82 }));
-        floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    function buildArena(mapId = 'factory') {
+        const m = MAPS_DB[mapId] || MAPS_DB.factory;
+        if (mapGroup) scene.remove(mapGroup);
+        mapGroup = new THREE.Group();
+        scene.add(mapGroup);
+        colliders = [];
 
-        const wallTex = Textures.concrete(); wallTex.repeat.set(7, 1);
-        const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.85 });
+        scene.background = new THREE.Color(m.bg);
+        scene.fog = new THREE.FogExp2(m.fog, m.fogD);
+
+        const floor = new THREE.Mesh(
+            new THREE.PlaneGeometry(88, 88),
+            new THREE.MeshStandardMaterial({ map: Textures.floorGrid(m.floorA, m.floorB), roughness: 0.82 })
+        );
+        floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; mapGroup.add(floor);
+
+        const wallMat = new THREE.MeshStandardMaterial({ color: m.wall, roughness: 0.85 });
         const crateMat = new THREE.MeshStandardMaterial({ map: Textures.metalCrate(), roughness: 0.55 });
-        const contOrange = new THREE.MeshStandardMaterial({ map: Textures.container('#b45309', '#f59e0b'), roughness: 0.5 });
-        const contBlue = new THREE.MeshStandardMaterial({ map: Textures.container('#1e3a5f', '#38bdf8'), roughness: 0.5 });
-        const contGreen = new THREE.MeshStandardMaterial({ map: Textures.container('#274736', '#facc15'), roughness: 0.5 });
+        const cont1 = new THREE.MeshStandardMaterial({ map: Textures.container(m.c1, m.floorB), roughness: 0.5 });
+        const cont2 = new THREE.MeshStandardMaterial({ map: Textures.container(m.c2, m.floorB), roughness: 0.5 });
+        const cont3 = new THREE.MeshStandardMaterial({ map: Textures.container(m.c3, m.floorB), roughness: 0.5 });
         const rampMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
 
-        addSolidBox(0, 5, -44, 88, 10, 2, wallMat);
-        addSolidBox(0, 5, 44, 88, 10, 2, wallMat);
-        addSolidBox(-44, 5, 0, 2, 10, 88, wallMat);
-        addSolidBox(44, 5, 0, 2, 10, 88, wallMat);
+        const box = (x, y, z, w, h, d, mat) => {
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+            mapGroup.add(mesh); colliders.push(new THREE.Box3().setFromObject(mesh)); return mesh;
+        };
+
+        box(0, 5, -44, 88, 10, 2, wallMat);
+        box(0, 5, 44, 88, 10, 2, wallMat);
+        box(-44, 5, 0, 2, 10, 88, wallMat);
+        box(44, 5, 0, 2, 10, 88, wallMat);
 
         // 中央雙斜坡高台
-        addSolidBox(0, 1.5, 0, 12, 3, 7, contBlue);
+        box(0, 1.5, 0, 12, 3, 7, cont1);
         const rampL = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.35, 5.5), rampMat);
-        rampL.position.set(-10, 1.4, 0); rampL.rotation.z = Math.atan2(3, 8);
-        rampL.receiveShadow = true; rampL.castShadow = true; scene.add(rampL);
+        rampL.position.set(-10, 1.4, 0); rampL.rotation.z = Math.atan2(3, 8); mapGroup.add(rampL);
         const rampR = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.35, 5.5), rampMat);
-        rampR.position.set(10, 1.4, 0); rampR.rotation.z = -Math.atan2(3, 8);
-        rampR.receiveShadow = true; rampR.castShadow = true; scene.add(rampR);
+        rampR.position.set(10, 1.4, 0); rampR.rotation.z = -Math.atan2(3, 8); mapGroup.add(rampR);
 
-        addSolidBox(-20, 1.5, -18, 10, 3, 3.8, contGreen);
-        addSolidBox(20, 1.5, -18, 10, 3, 3.8, contOrange);
-        addSolidBox(-20, 1.5, 18, 10, 3, 3.8, contOrange);
-        addSolidBox(20, 1.5, 18, 10, 3, 3.8, contGreen);
+        // 核能核心中央發光柱
+        if (mapId === 'reactor') {
+            const core = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 12, 16), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.8 }));
+            core.position.set(0, 6, 0); mapGroup.add(core);
+        }
+        // 拆彈模式 A 區提示環
+        bombSiteMesh = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.1, 28), new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
+        bombSiteMesh.rotation.x = -Math.PI / 2; bombSiteMesh.position.set(0, 3.06, 0);
+        bombSiteMesh.visible = (matchMode === 'bomb');
+        mapGroup.add(bombSiteMesh);
+
+        box(-20, 1.5, -18, 10, 3, 3.8, cont3);
+        box(20, 1.5, -18, 10, 3, 3.8, cont2);
+        box(-20, 1.5, 18, 10, 3, 3.8, cont2);
+        box(20, 1.5, 18, 10, 3, 3.8, cont3);
 
         [[-10,1,-13],[10,1,-13],[-10,1,13],[10,1,13],[0,1,-18],[0,1,18],[-28,1,0],[28,1,0]]
-            .forEach(([x,y,z]) => addSolidBox(x, y, z, 2.6, 2, 2.6, crateMat));
+            .forEach(([x,y,z]) => box(x, y, z, 2.6, 2, 2.6, crateMat));
 
-        const lampMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+        const lampMat = new THREE.MeshBasicMaterial({ color: m.lamp });
         [[-22,-22],[22,-22],[-22,22],[22,22]].forEach(([lx,lz]) => {
-            addSolidBox(lx, 4.5, lz, 0.5, 9, 0.5, new THREE.MeshStandardMaterial({ color: 0x334155 }));
+            box(lx, 4.5, lz, 0.5, 9, 0.5, new THREE.MeshStandardMaterial({ color: 0x334155 }));
             const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 1.4), lampMat);
-            lamp.position.set(lx, 9.1, lz); scene.add(lamp);
-            const pt = new THREE.PointLight(0xf59e0b, 1.1, 30);
-            pt.position.set(lx, 8.5, lz); scene.add(pt);
+            lamp.position.set(lx, 9.1, lz); mapGroup.add(lamp);
+            const pt = new THREE.PointLight(m.lamp, 1.15, 32);
+            pt.position.set(lx, 8.5, lz); mapGroup.add(pt);
         });
     }
 
@@ -1126,14 +1260,7 @@
         m.position.set(x,y,z); m.rotation.x = rotX; return m;
     }
 
-    /* =========================================================================
-       7. 軍械庫 UI 邏輯
-       ========================================================================= */
-    function updateMenuCredits() {
-        document.getElementById('menu-credits').textContent = saveData.credits;
-        document.getElementById('armory-credits').textContent = saveData.credits;
-    }
-
+    let armoryCatFilter = 'ALL';
     function renderArmory() {
         updateMenuCredits();
         // 渲染裝備槽 1-4
@@ -1143,28 +1270,35 @@
             const el = document.getElementById(`loadout-slot-${i}`);
             el.innerHTML = `<div class="text-[10px] text-slate-400">按鍵 [${i+1}]</div><div class="text-amber-300 truncate">${def ? def.name : '空槽位'}</div>`;
         }
-        // 渲染 8 把武器
+        // 依分類篩選渲染武器
         const grid = document.getElementById('armory-weapons-grid');
         grid.innerHTML = '';
-        WEAPON_DB.forEach(w => {
+        const list = armoryCatFilter === 'ALL' ? WEAPON_DB : WEAPON_DB.filter(w => w.type === armoryCatFilter);
+        list.forEach(w => {
             const unlocked = saveData.unlockedWeapons.includes(w.id);
             const slotIdx = saveData.loadout.indexOf(w.id);
+            const dmgPct = Math.min(100, Math.round((w.dmg * w.pellets / 320) * 100));
+            const rofPct = Math.min(100, Math.round(((1 / w.rof) / 22) * 100));
             const card = document.createElement('div');
             card.className = `p-3 rounded-lg border ${unlocked ? 'bg-slate-900/90 border-slate-600' : 'bg-slate-950/90 border-slate-800'} flex flex-col justify-between`;
             card.innerHTML = `
                 <div>
                     <div class="flex justify-between items-start">
-                        <span class="font-black text-sm text-white">${w.name}</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-400">${w.type}</span>
+                        <span class="font-black text-xs text-white truncate">${w.name}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-400">${w.type}</span>
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-1.5">傷害 ${w.dmg}${w.pellets>1?'x'+w.pellets:''} · 彈匣 ${w.mag} · 射速 ${Math.round(1/w.rof)}/s</div>
+                    <div class="mt-1.5 space-y-1 text-[10px] text-slate-400">
+                        <div class="flex items-center gap-1.5"><span class="w-6">傷</span><div class="flex-1 h-1.5 bg-slate-800 rounded overflow-hidden"><div class="h-full bg-rose-500" style="width:${dmgPct}%"></div></div></div>
+                        <div class="flex items-center gap-1.5"><span class="w-6">速</span><div class="flex-1 h-1.5 bg-slate-800 rounded overflow-hidden"><div class="h-full bg-sky-400" style="width:${rofPct}%"></div></div></div>
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-1">彈匣 ${w.mag} · 傷害 ${w.dmg}${w.pellets>1?'x'+w.pellets:''}</div>
                 </div>
-                <div class="mt-2.5 flex gap-1.5">
+                <div class="mt-2 flex gap-1.5">
                     ${!unlocked
                         ? `<button data-buy-w="${w.id}" class="w-full py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">💰 ${w.price} 解鎖</button>`
                         : (slotIdx !== -1
-                            ? `<span class="w-full py-1.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-center font-bold text-xs">已裝備 [槽 ${slotIdx+1}]</span>`
-                            : `<button data-eq-w="${w.id}" class="w-full py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer">裝備至熱鍵欄</button>`)
+                            ? `<span class="w-full py-1.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-center font-bold text-xs">已裝備 [${slotIdx+1}]</span>`
+                            : `<button data-eq-w="${w.id}" class="w-full py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer">裝備</button>`)
                     }
                 </div>
             `;
@@ -1696,7 +1830,12 @@
        ========================================================================= */
     function startGame(mode) {
         Sound.init();
-        matchMode = mode || 'solo';
+        matchMode = mode || 'assault';
+        selectedMap = document.getElementById('select-room-map')?.value || selectedMap;
+        selectedDiff = document.getElementById('select-room-diff')?.value || selectedDiff;
+        buildArena(selectedMap);
+        bombPlanted = false; bombTimer = 0;
+
         enemies.forEach(e => scene.remove(e.group)); enemies = [];
         allies.forEach(a => scene.remove(a.group)); allies = [];
         projectiles.forEach(p => scene.remove(p.mesh)); projectiles = [];
@@ -1766,6 +1905,17 @@
         });
         document.getElementById('btn-armory-back').addEventListener('click', () => {
             ui.armory.classList.add('hidden'); ui.start.classList.remove('hidden'); updateMenuCredits();
+        });
+        document.querySelectorAll('#armory-cat-tabs button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                armoryCatFilter = btn.dataset.cat;
+                document.querySelectorAll('#armory-cat-tabs button').forEach(b => {
+                    b.className = b === btn
+                        ? 'px-3 py-1 rounded text-xs font-black bg-amber-500 text-slate-950 cursor-pointer'
+                        : 'px-3 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+                });
+                renderArmory();
+            });
         });
         document.getElementById('btn-open-lobby').addEventListener('click', () => {
             ui.start.classList.add('hidden'); ui.lobby.classList.remove('hidden');
