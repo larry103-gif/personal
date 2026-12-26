@@ -403,7 +403,7 @@
                 <button id="btn-open-armory" class="p-4 rounded-lg bg-gradient-to-b from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 border border-amber-400/50 text-amber-300 font-black tracking-wider shadow-lg transition transform active:scale-95 cursor-pointer text-left">
                     <div class="text-xs text-slate-400">LOADOUT &amp; UNLOCKS</div>
                     <div class="text-xl mt-0.5 text-white">軍械庫 / 改裝</div>
-                    <div class="text-[11px] font-bold mt-1 text-amber-400">8 把武器 · 瞄具 / 槍口 / 裝備</div>
+                    <div class="text-[11px] font-bold mt-1 text-amber-400">50 把武器 · 瞄具 / 槍口 / 裝備</div>
                 </button>
             </div>
 
@@ -454,14 +454,20 @@
                     </select>
                     <div class="grid grid-cols-2 gap-2 mb-3">
                         <div>
-                            <div class="text-xs text-slate-400 mb-1">選擇地圖 (6張)</div>
+                            <div class="text-xs text-slate-400 mb-1">選擇地圖 (12張)</div>
                             <select id="select-room-map" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1.5 text-xs font-bold text-white outline-none">
-                                <option value="factory">工業工廠</option>
-                                <option value="desert">荒漠小鎮</option>
-                                <option value="arctic">雪地基地</option>
-                                <option value="cyber">夜間霓虹</option>
-                                <option value="docks">貨櫃碼頭</option>
-                                <option value="reactor">核能核心</option>
+                                <option value="factory">1. 工業工廠</option>
+                                <option value="desert">2. 荒漠小鎮</option>
+                                <option value="arctic">3. 雪地基地</option>
+                                <option value="cyber">4. 夜間霓虹</option>
+                                <option value="docks">5. 貨櫃碼頭</option>
+                                <option value="reactor">6. 核能核心</option>
+                                <option value="jungle">7. 熱帶叢林</option>
+                                <option value="volcano">8. 熔岩堡壘</option>
+                                <option value="lunar">9. 月球基地</option>
+                                <option value="subway">10. 廢棄地鐵</option>
+                                <option value="rooftop">11. 摩天頂樓</option>
+                                <option value="ruins">12. 古老遺跡</option>
                             </select>
                         </div>
                         <div>
@@ -668,7 +674,13 @@
         arctic:  { id: 'arctic',  name: '雪地基地', bg: 0xb8d4e8, fog: 0x9dc4e0, fogD: 0.014, floorA: '#dbeafe', floorB: '#38bdf8', wall: '#64748b', c1: '#334155', c2: '#0284c7', c3: '#94a3b8', sun: 0xf0f9ff, amb: 0xcbd5e1, lamp: 0x38bdf8 },
         cyber:   { id: 'cyber',   name: '夜間霓虹', bg: 0x05030f, fog: 0x09051a, fogD: 0.017, floorA: '#0b0a1a', floorB: '#ec4899', wall: '#18132e', c1: '#0f172a', c2: '#4c1d95', c3: '#0e7490', sun: 0xc084fc, amb: 0x312e81, lamp: 0x22d3ee },
         docks:   { id: 'docks',   name: '貨櫃碼頭', bg: 0x1e293b, fog: 0x1e293b, fogD: 0.012, floorA: '#27303f', floorB: '#94a3b8', wall: '#334155', c1: '#dc2626', c2: '#2563eb', c3: '#16a34a', sun: 0xe2e8f0, amb: 0x64748b, lamp: 0xfef08a },
-        reactor: { id: 'reactor', name: '核能核心', bg: 0x05140d, fog: 0x061f14, fogD: 0.015, floorA: '#0c1c15', floorB: '#10b981', wall: '#162c22', c1: '#064e3b', c2: '#1f2937', c3: '#065f46', sun: 0x6ee7b7, amb: 0x1f2937, lamp: 0x34d399 }
+        reactor: { id: 'reactor', name: '核能核心', bg: 0x05140d, fog: 0x061f14, fogD: 0.015, floorA: '#0c1c15', floorB: '#10b981', wall: '#162c22', c1: '#064e3b', c2: '#1f2937', c3: '#065f46', sun: 0x6ee7b7, amb: 0x1f2937, lamp: 0x34d399 },
+        jungle:  { id: 'jungle',  name: '熱帶叢林', bg: 0x112a1c, fog: 0x163826, fogD: 0.016, floorA: '#1d3a24', floorB: '#4ade80', wall: '#284a32', c1: '#14532d', c2: '#713f12', c3: '#3f6212', sun: 0xd9f99d, amb: 0x365314, lamp: 0x86efac },
+        volcano: { id: 'volcano', name: '熔岩堡壘', bg: 0x1f0a06, fog: 0x2e0f09, fogD: 0.015, floorA: '#1c1917', floorB: '#f97316', wall: '#292524', c1: '#7c2d12', c2: '#991b1b', c3: '#44403c', sun: 0xfdba74, amb: 0x451a03, lamp: 0xf97316 },
+        lunar:   { id: 'lunar',   name: '月球基地', bg: 0x020617, fog: 0x0f172a, fogD: 0.008, floorA: '#475569', floorB: '#e2e8f0', wall: '#334155', c1: '#64748b', c2: '#cbd5e1', c3: '#1e293b', sun: 0xffffff, amb: 0x475569, lamp: 0x38bdf8 },
+        subway:  { id: 'subway',  name: '廢棄地鐵', bg: 0x0a0a0a, fog: 0x171717, fogD: 0.022, floorA: '#262626', floorB: '#eab308', wall: '#404040', c1: '#525252', c2: '#713f12', c3: '#1e3a5f', sun: 0xfef08a, amb: 0x262626, lamp: 0xfacc15 },
+        rooftop: { id: 'rooftop', name: '摩天頂樓', bg: 0x3b82f6, fog: 0x93c5fd, fogD: 0.009, floorA: '#334155', floorB: '#38bdf8', wall: '#1e293b', c1: '#475569', c2: '#0284c7', c3: '#64748b', sun: 0xffffff, amb: 0xbae6fd, lamp: 0x7dd3fc },
+        ruins:   { id: 'ruins',   name: '古老遺跡', bg: 0x3d3528, fog: 0x4a4031, fogD: 0.013, floorA: '#57534e', floorB: '#d6d3d1', wall: '#44403c', c1: '#78716c', c2: '#a8a29e', c3: '#57534e', sun: 0xfef3c7, amb: 0x78716c, lamp: 0xfde047 }
     };
 
     const MODES_DB = {
@@ -1190,6 +1202,18 @@
         if (mapId === 'reactor') {
             const core = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 12, 16), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.8 }));
             core.position.set(0, 6, 0); mapGroup.add(core);
+        } else if (mapId === 'volcano') {
+            // 熔岩堡壘中央岩漿柱
+            const lava = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.2, 14, 12), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85 }));
+            lava.position.set(0, 7, 0); mapGroup.add(lava);
+        } else if (mapId === 'lunar') {
+            // 月球基地雷達天線
+            const dish = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6 }));
+            dish.position.set(0, 5.5, 0); dish.rotation.x = Math.PI; mapGroup.add(dish);
+        } else if (mapId === 'jungle') {
+            // 熱帶叢林中央巨樹幹
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.5, 14, 10), new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.9 }));
+            trunk.position.set(0, 7, 0); mapGroup.add(trunk);
         }
         // 拆彈模式 A 區提示環
         bombSiteMesh = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.1, 28), new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
