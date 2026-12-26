@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超級多功能全能計算機 (All-in-One Ultimate Calculator)</title>
+    <!-- 載入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 載入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 載入 Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 按鈕微互動 */
+        .calc-btn {
+            transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .calc-btn:active { transform: scale(0.95); }
+        /* 分數橫線 */
+        .fraction-line { height: 2px; width: 100%; min-width: 24px; }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">超級多功能全能計算機</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">All-in-One Ultimate Calculator・8 大專業模組</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- 手機版歷史紀錄按鈕 -->
+                <button id="mobileHistoryBtn" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="歷史紀錄">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                </button>
+                <!-- 主題切換按鈕 -->
+                <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="切換深色/淺色模式">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:py-6 flex flex-col lg:flex-row gap-5">
+
+        <!-- 左側：功能模組主體 -->
+        <div class="flex-1 flex flex-col gap-4 min-w-0">
+
+            <!-- 8 大模組導覽分頁 (手機可橫向滑動) -->
+            <nav class="bg-white/90 dark:bg-slate-900/90 backdrop-blur p-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex gap-1 overflow-x-auto no-scrollbar">
+                <button data-tab="standard" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+                    <i data-lucide="sigma" class="w-4 h-4"></i> 科學計算
+                </button>
+                <button data-tab="fraction" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="divide" class="w-4 h-4"></i> 分數與數論
+                </button>
+                <button data-tab="algebra" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="variable" class="w-4 h-4"></i> 代數方程
+                </button>
+                <button data-tab="graph" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="line-chart" class="w-4 h-4"></i> 函數繪圖
+                </button>
+                <button data-tab="stats" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> 統計機率
+                </button>
+                <button data-tab="programmer" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="binary" class="w-4 h-4"></i> 進制位元
+                </button>
+                <button data-tab="unit" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i> 單位換算
+                </button>
+                <button data-tab="finance" class="tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> 財務生活
+                </button>
+            </nav>
+
+            <!-- ========================================== -->
+            <!-- 模組 1: 科學計算機                          -->
+            <!-- ========================================== -->
+            <section id="panel-standard" class="tab-panel bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col gap-3">
+                <!-- 螢幕顯示區 -->
+                <div class="bg-slate-100 dark:bg-slate-950 rounded-2xl p-4 flex flex-col justify-between min-h-[128px] border border-slate-200 dark:border-slate-800/80">
+                    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+                        <div class="flex items-center gap-2">
+                            <button id="angleModeBtn" class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors text-slate-700 dark:text-slate-300">
+                                DEG
+                            </button>
+                            <span id="stdMemBadge" class="hidden px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-mono font-semibold">M: 0</span>
+                        </div>
+                        <span id="stdPrevExpr" class="font-mono truncate max-w-[65%] text-right"></span>
+                    </div>
+                    <div id="stdDisplay" class="font-mono text-3xl sm:text-4xl font-semibold text-right break-all text-slate-900 dark:text-white tracking-tight">0</div>
+                    <div id="stdLivePreview" class="font-mono text-xs text-right text-slate-400 dark:text-slate-500 h-4 mt-1"></div>
+                </div>
+
+                <!-- 記憶按鈕列 -->
+                <div class="grid grid-cols-5 gap-2">
+                    <button data-action="mc" class="calc-btn py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">MC</button>
+                    <button data-action="mr" class="calc-btn py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">MR</button>
+                    <button data-action="mplus" class="calc-btn py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">M+</button>
+                    <button data-action="mminus" class="calc-btn py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">M-</button>
+                    <button data-val="|" class="calc-btn py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-indigo-600 dark:text-indigo-400" data-action="abs">|x|</button>
+                </div>
+
+                <!-- 主鍵盤 -->
+                <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+                    <!-- 三角函數與反三角函數 -->
+                    <button data-val="sin(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">sin</button>
+                    <button data-val="cos(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">cos</button>
+                    <button data-val="tan(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">tan</button>
+                    <button data-val="π" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">π</button>
+                    <button data-val="e" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">e</button>
+
+                    <button data-val="asin(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">asin</button>
+                    <button data-val="acos(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">acos</button>
+                    <button data-val="atan(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">atan</button>
+                    <button data-val="(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium py-2.5 rounded-xl text-xs sm:text-sm">(</button>
+                    <button data-val=")" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium py-2.5 rounded-xl text-xs sm:text-sm">)</button>
+
+                    <button data-val="log(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">log</button>
+                    <button data-val="ln(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">ln</button>
+                    <button data-val="log2(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">log₂</button>
+                    <button data-val="√(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">√</button>
+                    <button data-val="∛(" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">³√</button>
+
+                    <button data-val="^" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">xʸ</button>
+                    <button data-action="clear" class="calc-btn bg-rose-100 dark:bg-rose-500/20 hover:bg-rose-200 dark:hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 font-semibold py-2.5 rounded-xl">AC</button>
+                    <button data-action="backspace" class="calc-btn bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-semibold py-2.5 rounded-xl flex items-center justify-center"><i data-lucide="delete" class="w-4 h-4"></i></button>
+                    <button data-val="%" class="calc-btn bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-semibold py-2.5 rounded-xl">%</button>
+                    <button data-val="÷" class="calc-btn bg-indigo-100 dark:bg-indigo-500/20 hover:bg-indigo-200 dark:hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-lg py-2.5 rounded-xl">÷</button>
+
+                    <button data-val="^2" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">x²</button>
+                    <button data-val="7" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">7</button>
+                    <button data-val="8" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">8</button>
+                    <button data-val="9" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">9</button>
+                    <button data-val="×" class="calc-btn bg-indigo-100 dark:bg-indigo-500/20 hover:bg-indigo-200 dark:hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-lg py-2.5 rounded-xl">×</button>
+
+                    <button data-val="^3" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">x³</button>
+                    <button data-val="4" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">4</button>
+                    <button data-val="5" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">5</button>
+                    <button data-val="6" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">6</button>
+                    <button data-val="-" class="calc-btn bg-indigo-100 dark:bg-indigo-500/20 hover:bg-indigo-200 dark:hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-lg py-2.5 rounded-xl">−</button>
+
+                    <button data-val="!" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">n!</button>
+                    <button data-val="1" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">1</button>
+                    <button data-val="2" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">2</button>
+                    <button data-val="3" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">3</button>
+                    <button data-val="+" class="calc-btn bg-indigo-100 dark:bg-indigo-500/20 hover:bg-indigo-200 dark:hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-lg py-2.5 rounded-xl">+</button>
+
+                    <button data-action="inv" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 font-medium py-2.5 rounded-xl text-xs sm:text-sm">1/x</button>
+                    <button data-action="ans" class="calc-btn bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium py-2.5 rounded-xl text-xs sm:text-sm">Ans</button>
+                    <button data-val="0" class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">0</button>
+                    <button data-val="." class="calc-btn bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/50 font-semibold text-lg py-2.5 rounded-xl">.</button>
+                    <button data-action="equals" class="calc-btn bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xl py-2.5 rounded-xl shadow-md shadow-indigo-500/20">=</button>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 模組 2: 分數與數論                          -->
+            <!-- ========================================== -->
+            <section id="panel-fraction" class="tab-panel hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-6">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2 mb-4">
+                        <span class="w-2 h-6 bg-indigo-500 rounded-full"></span>
+                        分數四則運算（支援帶分數 / 假分數）
+                    </h2>
+                    <div class="bg-slate-50 dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <!-- 分數 A -->
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="f1Whole" placeholder="整數" class="w-16 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500" title="整數部分 (選填)">
+                            <div class="flex flex-col items-center gap-1 w-20">
+                                <input type="number" id="f1Num" value="1" placeholder="分子" class="w-full text-center py-1.5 font-mono font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="fraction-line bg-slate-800 dark:bg-slate-200 rounded-full"></div>
+                                <input type="number" id="f1Den" value="2" placeholder="分母" class="w-full text-center py-1.5 font-mono font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <select id="fracOp" class="py-2 px-3.5 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-xl outline-none cursor-pointer">
+                            <option value="+">+</option>
+                            <option value="-">−</option>
+                            <option value="*">×</option>
+                            <option value="/">÷</option>
+                        </select>
+
+                        <!-- 分數 B -->
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="f2Whole" placeholder="整數" class="w-16 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500" title="整數部分 (選填)">
+                            <div class="flex flex-col items-center gap-1 w-20">
+                                <input type="number" id="f2Num" value="1" placeholder="分子" class="w-full text-center py-1.5 font-mono font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="fraction-line bg-slate-800 dark:bg-slate-200 rounded-full"></div>
+                                <input type="number" id="f2Den" value="3" placeholder="分母" class="w-full text-center py-1.5 font-mono font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <button id="calcFractionBtn" class="calc-btn px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-md w-full sm:w-auto">計算</button>
+                    </div>
+                    <div id="fracResultBox" class="mt-4 bg-slate-100 dark:bg-slate-950 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-around gap-6 min-h-[100px]">
+                        <span class="text-sm text-slate-400">結果將顯示最簡分數、帶分數、小數與百分比</span>
+                    </div>
+                </div>
+
+                <!-- 數論工具箱 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-200 dark:border-slate-800 pt-5">
+                    <!-- 小數轉分數 -->
+                    <div class="bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">小數轉最簡分數</h3>
+                        <input type="number" step="any" id="decToFracInput" placeholder="如 0.75 或 1.25" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none">
+                        <button id="decToFracBtn" class="calc-btn py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-sm font-medium">轉換</button>
+                        <div id="decToFracOutput" class="text-sm font-mono font-semibold text-indigo-600 dark:text-indigo-400 min-h-[20px]"></div>
+                    </div>
+
+                    <!-- GCD 與 LCM -->
+                    <div class="bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">最大公因數 GCD / 最小公倍數 LCM</h3>
+                        <div class="flex gap-2">
+                            <input type="number" id="gcdA" value="24" placeholder="A" class="w-1/2 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none">
+                            <input type="number" id="gcdB" value="36" placeholder="B" class="w-1/2 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none">
+                        </div>
+                        <button id="calcGcdBtn" class="calc-btn py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-sm font-medium">計算</button>
+                        <div id="gcdOutput" class="text-sm font-mono font-semibold text-indigo-600 dark:text-indigo-400 min-h-[20px]"></div>
+                    </div>
+
+                    <!-- 質因數分解 -->
+                    <div class="bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">質因數分解</h3>
+                        <input type="number" id="primeInput" value="360" placeholder="輸入正整數" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none">
+                        <button id="calcPrimeBtn" class="calc-btn py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-sm font-medium">分解</button>
+                        <div id="primeOutput" class="text-sm font-mono font-semibold text-indigo-600 dark:text-indigo-400 break-all min-h-[20px]"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 模組 3: 代數與未知數求解                    -->
+            <!-- ========================================== -->
+            <section id="panel-algebra" class="tab-panel hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-5">
+                <h2 class="text-lg font-bold flex items-center gap-2">
+                    <span class="w-2 h-6 bg-purple-500 rounded-full"></span>
+                    代數方程式與函數求值
+                </h2>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <button data-alg="linear" class="alg-sub-btn py-2 px-2 rounded-xl text-xs font-medium border border-indigo-500 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">一元一次</button>
+                    <button data-alg="quadratic" class="alg-sub-btn py-2 px-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">一元二次</button>
+                    <button data-alg="system2" class="alg-sub-btn py-2 px-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">二元聯立</button>
+                    <button data-alg="system3" class="alg-sub-btn py-2 px-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">三元聯立</button>
+                    <button data-alg="polyval" class="alg-sub-btn py-2 px-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">f(x) 求值</button>
+                </div>
+
+                <!-- 一元一次 -->
+                <div id="alg-linear" class="alg-form bg-slate-50 dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-4 items-center">
+                    <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-lg">
+                        <input type="number" step="any" id="linA" value="2" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none">
+                        <span>x +</span>
+                        <input type="number" step="any" id="linB" value="5" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none">
+                        <span>=</span>
+                        <input type="number" step="any" id="linC" value="13" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none">
+                    </div>
+                    <button id="solveLinearBtn" class="calc-btn px-8 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold">求解 x</button>
+                </div>
+
+                <!-- 一元二次 -->
+                <div id="alg-quadratic" class="alg-form hidden bg-slate-50 dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-4 items-center">
+                    <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-lg">
+                        <input type="number" step="any" id="quadA" value="1" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none">
+                        <span>x² +</span>
+                        <input type="number" step="any" id="quadB" value="-5" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none">
+                        <span>x +</span>
+                        <input type="number" step="any" id="quadC" value="6" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none">
+                        <span>= 0</span>
+                    </div>
+                    <button id="solveQuadBtn" class="calc-btn px-8 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold">求解判別式與根</button>
+                </div>
+
+                <!-- 二元一次聯立 -->
+                <div id="alg-system2" class="alg-form hidden bg-slate-50 dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-3 items-center font-mono">
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <span class="text-slate-400 text-sm">①</span>
+                        <input type="number" step="any" id="sysA1" value="2" class="w-16 text-center py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>x +</span>
+                        <input type="number" step="any" id="sysB1" value="1" class="w-16 text-center py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>y =</span>
+                        <input type="number" step="any" id="sysC1" value="7" class="w-16 text-center py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <span class="text-slate-400 text-sm">②</span>
+                        <input type="number" step="any" id="sysA2" value="1" class="w-16 text-center py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>x +</span>
+                        <input type="number" step="any" id="sysB2" value="-1" class="w-16 text-center py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>y =</span>
+                        <input type="number" step="any" id="sysC2" value="2" class="w-16 text-center py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                    </div>
+                    <button id="solveSys2Btn" class="calc-btn mt-2 px-8 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold">求解 (x, y)</button>
+                </div>
+
+                <!-- 三元一次聯立 -->
+                <div id="alg-system3" class="alg-form hidden bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5 items-center font-mono text-sm">
+                    <div class="flex flex-wrap items-center justify-center gap-1.5">
+                        <span class="text-slate-400">①</span>
+                        <input type="number" step="any" id="s3a1" value="1" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>x+</span>
+                        <input type="number" step="any" id="s3b1" value="1" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>y+</span>
+                        <input type="number" step="any" id="s3c1" value="1" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>z=</span>
+                        <input type="number" step="any" id="s3d1" value="6" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-1.5">
+                        <span class="text-slate-400">②</span>
+                        <input type="number" step="any" id="s3a2" value="2" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>x+</span>
+                        <input type="number" step="any" id="s3b2" value="-1" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>y+</span>
+                        <input type="number" step="any" id="s3c2" value="1" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>z=</span>
+                        <input type="number" step="any" id="s3d2" value="3" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-1.5">
+                        <span class="text-slate-400">③</span>
+                        <input type="number" step="any" id="s3a3" value="1" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>x+</span>
+                        <input type="number" step="any" id="s3b3" value="2" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>y+</span>
+                        <input type="number" step="any" id="s3c3" value="-1" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><span>z=</span>
+                        <input type="number" step="any" id="s3d3" value="2" class="w-14 text-center py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                    </div>
+                    <button id="solveSys3Btn" class="calc-btn mt-2 px-8 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold">克拉瑪求解 (x, y, z)</button>
+                </div>
+
+                <!-- 函數求值 f(x) -->
+                <div id="alg-polyval" class="alg-form hidden bg-slate-50 dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-3">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1">
+                            <label class="text-xs text-slate-400 mb-1 block">輸入函數 f(x)，支援 sin, cos, tan, sqrt, log, exp, ^</label>
+                            <input type="text" id="polyExpr" value="2*x^2 + 3*x - 5" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none">
+                        </div>
+                        <div class="w-full sm:w-32">
+                            <label class="text-xs text-slate-400 mb-1 block">指定 x 值</label>
+                            <input type="number" step="any" id="polyX" value="3" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none">
+                        </div>
+                    </div>
+                    <button id="solvePolyBtn" class="calc-btn self-center px-8 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold">計算 f(x)</button>
+                </div>
+
+                <!-- 解題輸出區 -->
+                <div id="algResultBox" class="bg-slate-100 dark:bg-slate-950 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 min-h-[130px]">
+                    <p class="text-sm text-slate-400 text-center py-6">請輸入係數或表達式並點擊求解，此處將顯示詳細解題步驟。</p>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 模組 4: 互動式函數繪圖                      -->
+            <!-- ========================================== -->
+            <section id="panel-graph" class="tab-panel hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        互動式函數繪圖器
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <button id="graphZoomIn" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="放大"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+                        <button id="graphZoomOut" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="縮小"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+                        <button id="graphReset" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium">重置視角</button>
+                    </div>
+                </div>
+
+                <!-- 函數輸入列 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="w-3 h-3 rounded-full bg-indigo-500 shrink-0"></span>
+                        <span class="text-xs font-mono text-slate-400">y₁=</span>
+                        <input type="text" id="graphFn1" value="sin(x)" class="w-full bg-transparent font-mono text-sm outline-none">
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
+                        <span class="text-xs font-mono text-slate-400">y₂=</span>
+                        <input type="text" id="graphFn2" value="0.2*x^2 - 2" class="w-full bg-transparent font-mono text-sm outline-none">
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span class="text-xs font-mono text-slate-400">y₃=</span>
+                        <input type="text" id="graphFn3" value="" placeholder="例如 1/x 或 cos(x)" class="w-full bg-transparent font-mono text-sm outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span>提示：可用滑鼠或觸控拖曳平移畫布，滾輪縮放。</span>
+                    <span id="graphCoord" class="font-mono font-semibold text-indigo-600 dark:text-indigo-400">游標: (0, 0)</span>
+                </div>
+
+                <!-- 畫布 -->
+                <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                    <canvas id="graphCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 模組 5: 統計與機率                          -->
+            <!-- ========================================== -->
+            <section id="panel-stats" class="tab-panel hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-6">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2 mb-3">
+                        <span class="w-2 h-6 bg-amber-500 rounded-full"></span>
+                        敘述統計分析
+                    </h2>
+                    <textarea id="statsInput" rows="3" placeholder="請輸入一組數字，以逗號或空白分隔，例如：12, 15, 18, 22, 22, 25, 30, 35" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm outline-none focus:ring-2 focus:ring-amber-500">12, 15, 18, 22, 22, 25, 30, 35</textarea>
+                    <button id="calcStatsBtn" class="calc-btn mt-3 px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-semibold">分析統計數據</button>
+                    <div id="statsResultGrid" class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+                </div>
+
+                <!-- 排列組合 -->
+                <div class="border-t border-slate-200 dark:border-slate-800 pt-5">
+                    <h3 class="text-base font-bold mb-3">排列組合計算器 P(n, r) / C(n, r)</h3>
+                    <div class="flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-sm">n =</span>
+                            <input type="number" id="combN" value="10" min="0" class="w-20 py-1.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-sm">r =</span>
+                            <input type="number" id="combR" value="3" min="0" class="w-20 py-1.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                        <button id="calcCombBtn" class="calc-btn px-5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-sm font-medium">計算</button>
+                        <div id="combOutput" class="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400 ml-auto"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 模組 6: 進制轉換與位元運算                  -->
+            <!-- ========================================== -->
+            <section id="panel-programmer" class="tab-panel hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-6">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2 mb-4">
+                        <span class="w-2 h-6 bg-cyan-500 rounded-full"></span>
+                        即時進制同步轉換
+                    </h2>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <span class="w-16 text-xs font-bold text-cyan-600 dark:text-cyan-400">DEC (10)</span>
+                            <input type="text" id="progDec" value="255" class="flex-1 bg-transparent font-mono text-lg font-semibold outline-none">
+                        </div>
+                        <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <span class="w-16 text-xs font-bold text-indigo-600 dark:text-indigo-400">HEX (16)</span>
+                            <input type="text" id="progHex" value="FF" class="flex-1 bg-transparent font-mono text-lg font-semibold outline-none uppercase">
+                        </div>
+                        <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <span class="w-16 text-xs font-bold text-emerald-600 dark:text-emerald-400">BIN (2)</span>
+                            <input type="text" id="progBin" value="11111111" class="flex-1 bg-transparent font-mono text-base sm:text-lg font-semibold outline-none">
+                        </div>
+                        <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <span class="w-16 text-xs font-bold text-amber-600 dark:text-amber-400">OCT (8)</span>
+                            <input type="text" id="progOct" value="377" class="flex-1 bg-transparent font-mono text-lg font-semibold outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 位元運算器 -->
+                <div class="border-t border-slate-200 dark:border-slate-800 pt-5">
+                    <h3 class="text-base font-bold mb-3">位元邏輯運算 (十進制整數)</h3>
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <input type="number" id="bitA" value="12" class="w-24 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        <select id="bitOp" class="py-2 px-3 rounded-xl bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-mono font-bold text-sm">
+                            <option value="AND">AND (&)</option>
+                            <option value="OR">OR (|)</option>
+                            <option value="XOR">XOR (^)</option>
+                            <option value="NOT">NOT (~A)</option>
+                            <option value="SHL">左移 (&lt;&lt;)</option>
+                            <option value="SHR">右移 (&gt;&gt;)</option>
+                        </select>
+                        <input type="number" id="bitB" value="10" class="w-24 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        <button id="calcBitBtn" class="calc-btn px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold">運算</button>
+                    </div>
+                    <div id="bitOutput" class="mt-3 p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 font-mono text-sm"></div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 模組 7: 單位換算                            -->
+            <!-- ========================================== -->
+            <section id="panel-unit" class="tab-panel hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <span class="w-2 h-6 bg-sky-500 rounded-full"></span>
+                        全能單位雙向換算
+                    </h2>
+                    <select id="unitCategory" class="py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 font-medium text-sm outline-none">
+                        <option value="length">長度 (Length)</option>
+                        <option value="weight">重量 (Weight)</option>
+                        <option value="temp">溫度 (Temperature)</option>
+                        <option value="area">面積 (Area・含坪/甲/分)</option>
+                        <option value="data">資料容量 (Data)</option>
+                        <option value="speed">速度 (Speed)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-slate-50 dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="flex flex-col gap-2">
+                        <select id="unitFromSel" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm outline-none"></select>
+                        <input type="number" step="any" id="unitFromVal" value="1" class="py-3 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-2xl font-bold outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <select id="unitToSel" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm outline-none"></select>
+                        <input type="number" step="any" id="unitToVal" class="py-3 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-2xl font-bold outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+                <button id="unitSaveHistBtn" class="calc-btn self-end px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">加入歷史紀錄</button>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 模組 8: 財務與生活試算                      -->
+            <!-- ========================================== -->
+            <section id="panel-finance" class="tab-panel hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-5">
+                <div class="flex flex-wrap gap-2">
+                    <button data-fin="loan" class="fin-sub-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white">房貸 / 信貸試算</button>
+                    <button data-fin="compound" class="fin-sub-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">複利投資試算</button>
+                    <button data-fin="health" class="fin-sub-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">BMI & BMR 代謝率</button>
+                </div>
+
+                <!-- 房貸試算 -->
+                <div id="fin-loan" class="fin-form flex flex-col gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">貸款總金額 (元)</label>
+                            <input type="number" id="loanAmt" value="10000000" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">年利率 (%)</label>
+                            <input type="number" step="0.01" id="loanRate" value="2.185" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">貸款年限 (年)</label>
+                            <input type="number" id="loanYears" value="30" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono">
+                        </div>
+                    </div>
+                    <button id="calcLoanBtn" class="calc-btn self-start px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">試算每月還款</button>
+                    <div id="loanOutput" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- 複利試算 -->
+                <div id="fin-compound" class="fin-form hidden flex flex-col gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">初始本金</label>
+                            <input type="number" id="compPrincipal" value="100000" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">每月定期定額</label>
+                            <input type="number" id="compMonthly" value="10000" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">年化報酬率 (%)</label>
+                            <input type="number" step="0.1" id="compRate" value="7" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">投資年數</label>
+                            <input type="number" id="compYears" value="20" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                    </div>
+                    <button id="calcCompBtn" class="calc-btn self-start px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">試算複利成長</button>
+                    <div id="compOutput" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    <div class="w-full h-56 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 overflow-hidden p-2">
+                        <canvas id="compCanvas" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- BMI & BMR -->
+                <div id="fin-health" class="fin-form hidden flex flex-col gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">性別</label>
+                            <select id="hlthGender" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm">
+                                <option value="M">男性</option>
+                                <option value="F">女性</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">年齡</label>
+                            <input type="number" id="hlthAge" value="28" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">身高 (cm)</label>
+                            <input type="number" id="hlthHeight" value="172" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">體重 (kg)</label>
+                            <input type="number" id="hlthWeight" value="68" class="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                        </div>
+                    </div>
+                    <button id="calcHealthBtn" class="calc-btn self-start px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold">計算 BMI / BMR</button>
+                    <div id="healthOutput" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 右側：歷史紀錄面板 -->
+        <aside id="historySidebar" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[calc(100vh-7rem)] sticky top-20">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="font-bold flex items-center gap-2 text-sm">
+                    <i data-lucide="history" class="w-4 h-4 text-indigo-500"></i>
+                    計算歷史紀錄
+                </h2>
+                <button id="clearHistoryBtn" class="text-xs text-rose-500 hover:text-rose-600 font-medium px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10">清除全部</button>
+            </div>
+            <div id="historyList" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+                <div class="text-center text-xs text-slate-400 py-10">尚無歷史紀錄</div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- 手機版歷史紀錄彈窗 -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden">
+        <div id="historyModalBackdrop" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+        <div class="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 max-h-[75vh] flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="font-bold">計算歷史紀錄</h2>
+                <div class="flex items-center gap-2">
+                    <button id="mobileClearHistoryBtn" class="text-xs text-rose-500 font-medium px-2 py-1">清除</button>
+                    <button id="closeHistoryModal" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+            <div id="mobileHistoryList" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化 Lucide 圖示
+        lucide.createIcons();
+
+        // ==========================================
+        // 全域狀態與共用工具
+        // ==========================================
+        const state = {
+            currentTab: 'standard',
+            stdExpr: '',
+            lastAns: '0',
+            memory: 0,
+            angleMode: 'DEG',
+            history: JSON.parse(localStorage.getItem('ultimate_calc_history') || '[]')
+        };
+
+        const gcd = (a, b) => {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) { const t = b; b = a % b; a = t; }
+            return a || 1;
+        };
+
+        const lcm = (a, b) => Math.abs(Math.round(a) * Math.round(b)) / gcd(a, b);
+
+        const formatNum = (num) => {
+            if (typeof num !== 'number' || isNaN(num)) return '錯誤';
+            if (!isFinite(num)) return num > 0 ? '∞' : '-∞';
+            return parseFloat(num.toPrecision(12)).toString();
+        };
+
+        const factorial = (n) => {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            if (n > 170) return Infinity;
+            let res = 1;
+            for (let i = 2; i <= Math.floor(n); i++) res *= i;
+            return res;
+        };
+
+        function addHistory(type, expr, result, rawVal = null) {
+            state.history.unshift({
+                id: Date.now(),
+                type,
+                expr,
+                result,
+                rawVal: rawVal !== null ? rawVal : result,
+                time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+            });
+            if (state.history.length > 60) state.history.pop();
+            localStorage.setItem('ultimate_calc_history', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const html = state.history.length === 0
+                ? '<div class="text-center text-xs text-slate-400 py-10">尚無歷史紀錄</div>'
+                : state.history.map(item => `
+                    <button onclick="useHistoryItem('${String(item.rawVal).replace(/'/g, "\\'")}')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 border border-slate-200/70 dark:border-slate-800 transition-colors">
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-0.5">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">${item.type}</span>
+                            <span>${item.time}</span>
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">${item.expr}</div>
+                        <div class="text-sm font-bold font-mono text-indigo-600 dark:text-indigo-400 truncate">= ${item.result}</div>
+                    </button>
+                `).join('');
+            document.getElementById('historyList').innerHTML = html;
+            document.getElementById('mobileHistoryList').innerHTML = html;
+        }
+
+        window.useHistoryItem = (val) => {
+            if (val && !isNaN(parseFloat(val))) {
+                switchTab('standard');
+                state.stdExpr += val;
+                updateStdDisplay();
+            }
+            document.getElementById('historyModal').classList.add('hidden');
+        };
+
+        // 主題與分頁切換
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            if (state.currentTab === 'graph') drawGraph();
+            if (!document.getElementById('fin-compound').classList.contains('hidden')) drawCompChart();
+        });
+
+        function switchTab(tabName) {
+            state.currentTab = tabName;
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'tab-btn shrink-0 py-2 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+                }
+            });
+            if (tabName === 'graph') setTimeout(drawGraph, 50);
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        document.getElementById('mobileHistoryBtn').addEventListener('click', () => document.getElementById('historyModal').classList.remove('hidden'));
+        document.getElementById('closeHistoryModal').addEventListener('click', () => document.getElementById('historyModal').classList.add('hidden'));
+        document.getElementById('historyModalBackdrop').addEventListener('click', () => document.getElementById('historyModal').classList.add('hidden'));
+        const clearAllHistory = () => { state.history = []; localStorage.removeItem('ultimate_calc_history'); renderHistory(); };
+        document.getElementById('clearHistoryBtn').addEventListener('click', clearAllHistory);
+        document.getElementById('mobileClearHistoryBtn').addEventListener('click', clearAllHistory);
+
+        // ==========================================
+        // 1. 科學計算機邏輯
+        // ==========================================
+        const stdDisplay = document.getElementById('stdDisplay');
+        const stdPrevExpr = document.getElementById('stdPrevExpr');
+        const stdLivePreview = document.getElementById('stdLivePreview');
+        const stdMemBadge = document.getElementById('stdMemBadge');
+
+        document.getElementById('angleModeBtn').addEventListener('click', (e) => {
+            state.angleMode = state.angleMode === 'DEG' ? 'RAD' : 'DEG';
+            e.target.textContent = state.angleMode;
+            updateStdDisplay();
+        });
+
+        function parseStdExpr(rawExpr) {
+            let expr = rawExpr
+                .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+                .replace(/π/g, 'Math.PI').replace(/\be\b/g, 'Math.E')
+                .replace(/√\(/g, 'Math.sqrt(').replace(/∛\(/g, 'Math.cbrt(')
+                .replace(/log2\(/g, 'Math.log2(').replace(/log\(/g, 'Math.log10(').replace(/ln\(/g, 'Math.log(')
+                .replace(/\^/g, '**').replace(/%/g, '/100');
+
+            const toRad = state.angleMode === 'DEG' ? '*(Math.PI/180)' : '';
+            const fromRad = state.angleMode === 'DEG' ? '*(180/Math.PI)' : '';
+
+            expr = expr
+                .replace(/asin\(([^)]+)\)/g, `(Math.asin($1)${fromRad})`)
+                .replace(/acos\(([^)]+)\)/g, `(Math.acos($1)${fromRad})`)
+                .replace(/atan\(([^)]+)\)/g, `(Math.atan($1)${fromRad})`)
+                .replace(/sin\(([^)]+)\)/g, `Math.sin(($1)${toRad})`)
+                .replace(/cos\(([^)]+)\)/g, `Math.cos(($1)${toRad})`)
+                .replace(/tan\(([^)]+)\)/g, `Math.tan(($1)${toRad})`)
+                .replace(/(\d+(?:\.\d+)?)!/g, (_, n) => `factorial(${n})`);
+
+            const openP = (expr.match(/\(/g) || []).length;
+            const closeP = (expr.match(/\)/g) || []).length;
+            if (openP > closeP) expr += ')'.repeat(openP - closeP);
+
+            const fn = new Function('factorial', `"use strict"; return (${expr});`);
+            return fn(factorial);
+        }
+
+        function updateStdDisplay() {
+            stdDisplay.textContent = state.stdExpr || '0';
+            if (state.stdExpr) {
+                try {
+                    const v = parseStdExpr(state.stdExpr);
+                    stdLivePreview.textContent = (typeof v === 'number' && !isNaN(v) && isFinite(v)) ? `= ${formatNum(v)}` : '';
+                } catch { stdLivePreview.textContent = ''; }
+            } else { stdLivePreview.textContent = ''; }
+        }
+
+        function updateMemBadge() {
+            if (state.memory !== 0) {
+                stdMemBadge.classList.remove('hidden');
+                stdMemBadge.textContent = `M: ${formatNum(state.memory)}`;
+            } else {
+                stdMemBadge.classList.add('hidden');
+            }
+        }
+
+        function evaluateStandard() {
+            if (!state.stdExpr) return;
+            try {
+                const res = parseStdExpr(state.stdExpr);
+                if (typeof res !== 'number' || isNaN(res)) throw new Error();
+                const formatted = formatNum(res);
+                stdPrevExpr.textContent = state.stdExpr + ' =';
+                addHistory('科學', state.stdExpr, formatted, formatted);
+                state.stdExpr = formatted;
+                state.lastAns = formatted;
+                updateStdDisplay();
+                stdLivePreview.textContent = '';
+            } catch {
+                stdDisplay.textContent = '算式錯誤';
+                setTimeout(updateStdDisplay, 1000);
+            }
+        }
+
+        document.querySelectorAll('#panel-standard .calc-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.dataset.val;
+                const action = btn.dataset.action;
+                if (action === 'clear') { state.stdExpr = ''; stdPrevExpr.textContent = ''; updateStdDisplay(); }
+                else if (action === 'backspace') { state.stdExpr = state.stdExpr.slice(0, -1); updateStdDisplay(); }
+                else if (action === 'equals') evaluateStandard();
+                else if (action === 'ans') { state.stdExpr += state.lastAns; updateStdDisplay(); }
+                else if (action === 'inv' && state.stdExpr) { state.stdExpr = `1÷(${state.stdExpr})`; evaluateStandard(); }
+                else if (action === 'abs' && state.stdExpr) {
+                    try { state.stdExpr = formatNum(Math.abs(parseStdExpr(state.stdExpr))); updateStdDisplay(); } catch {}
+                }
+                else if (action === 'mc') { state.memory = 0; updateMemBadge(); }
+                else if (action === 'mr') { state.stdExpr += formatNum(state.memory); updateStdDisplay(); }
+                else if (action === 'mplus') { try { state.memory += parseStdExpr(state.stdExpr || '0'); updateMemBadge(); } catch {} }
+                else if (action === 'mminus') { try { state.memory -= parseStdExpr(state.stdExpr || '0'); updateMemBadge(); } catch {} }
+                else if (val !== undefined) {
+                    state.stdExpr = (state.stdExpr === '0' && !isNaN(val)) ? val : state.stdExpr + val;
+                    updateStdDisplay();
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (state.currentTab !== 'standard' || ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+            const k = e.key;
+            if (/^[0-9.()^%!]$/.test(k)) { state.stdExpr += k; updateStdDisplay(); }
+            else if (k === '+') { state.stdExpr += '+'; updateStdDisplay(); }
+            else if (k === '-') { state.stdExpr += '-'; updateStdDisplay(); }
+            else if (k === '*') { state.stdExpr += '×'; updateStdDisplay(); }
+            else if (k === '/') { e.preventDefault(); state.stdExpr += '÷'; updateStdDisplay(); }
+            else if (k === 'Enter' || k === '=') { e.preventDefault(); evaluateStandard(); }
+            else if (k === 'Backspace') { state.stdExpr = state.stdExpr.slice(0, -1); updateStdDisplay(); }
+            else if (k === 'Escape') { state.stdExpr = ''; stdPrevExpr.textContent = ''; updateStdDisplay(); }
+        });
+
+        // ==========================================
+        // 2. 分數與數論邏輯
+        // ==========================================
+        document.getElementById('calcFractionBtn').addEventListener('click', () => {
+            const w1 = parseInt(document.getElementById('f1Whole').value) || 0;
+            const n1Raw = parseInt(document.getElementById('f1Num').value) || 0;
+            const d1 = parseInt(document.getElementById('f1Den').value);
+            const w2 = parseInt(document.getElementById('f2Whole').value) || 0;
+            const n2Raw = parseInt(document.getElementById('f2Num').value) || 0;
+            const d2 = parseInt(document.getElementById('f2Den').value);
+            const op = document.getElementById('fracOp').value;
+            const box = document.getElementById('fracResultBox');
+
+            if (!d1 || !d2) { box.innerHTML = `<span class="text-rose-500 font-medium">分母不能為 0！</span>`; return; }
+            const n1 = w1 < 0 ? w1 * d1 - Math.abs(n1Raw) : w1 * d1 + n1Raw;
+            const n2 = w2 < 0 ? w2 * d2 - Math.abs(n2Raw) : w2 * d2 + n2Raw;
+
+            let rN = 0, rD = 1;
+            if (op === '+') { rN = n1 * d2 + n2 * d1; rD = d1 * d2; }
+            else if (op === '-') { rN = n1 * d2 - n2 * d1; rD = d1 * d2; }
+            else if (op === '*') { rN = n1 * n2; rD = d1 * d2; }
+            else if (op === '/') {
+                if (n2 === 0) { box.innerHTML = `<span class="text-rose-500 font-medium">除數不能為 0！</span>`; return; }
+                rN = n1 * d2; rD = d1 * n2;
+            }
+            if (rD < 0) { rN = -rN; rD = -rD; }
+            const g = gcd(rN, rD);
+            const sN = rN / g, sD = rD / g;
+            const dec = formatNum(sN / sD);
+            const pct = formatNum((sN / sD) * 100) + '%';
+            const absN = Math.abs(sN), sign = sN < 0 ? '-' : '';
+            const whole = Math.floor(absN / sD), rem = absN % sD;
+
+            box.innerHTML = `
+                <div class="flex flex-col items-center"><span class="text-[11px] text-slate-400">最簡分數</span><span class="font-mono text-2xl font-bold text-indigo-600 dark:text-indigo-400">${sN}/${sD}</span></div>
+                <div class="flex flex-col items-center"><span class="text-[11px] text-slate-400">帶分數</span><span class="font-mono text-2xl font-bold text-purple-600 dark:text-purple-400">${whole > 0 && rem > 0 ? `${sign}${whole} 又 ${rem}/${sD}` : (rem === 0 ? sN/sD : `${sN}/${sD}`)}</span></div>
+                <div class="flex flex-col items-center"><span class="text-[11px] text-slate-400">小數值</span><span class="font-mono text-2xl font-bold">${dec}</span></div>
+                <div class="flex flex-col items-center"><span class="text-[11px] text-slate-400">百分比</span><span class="font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400">${pct}</span></div>
+            `;
+            addHistory('分數', `${n1}/${d1} ${op} ${n2}/${d2}`, `${sN}/${sD} (${dec})`, dec);
+        });
+
+        document.getElementById('decToFracBtn').addEventListener('click', () => {
+            const val = parseFloat(document.getElementById('decToFracInput').value);
+            if (isNaN(val)) return;
+            const sign = val < 0 ? -1 : 1;
+            const s = Math.abs(val).toString();
+            const dLen = s.includes('.') ? s.split('.')[1].length : 0;
+            const den = Math.pow(10, dLen), num = Math.round(Math.abs(val) * den);
+            const g = gcd(num, den);
+            document.getElementById('decToFracOutput').textContent = `結果：${(sign * num) / g} / ${den / g}`;
+        });
+
+        document.getElementById('calcGcdBtn').addEventListener('click', () => {
+            const a = parseInt(document.getElementById('gcdA').value);
+            const b = parseInt(document.getElementById('gcdB').value);
+            if (isNaN(a) || isNaN(b) || a === 0 || b === 0) return;
+            document.getElementById('gcdOutput').textContent = `GCD=${gcd(a, b)}, LCM=${lcm(a, b)}`;
+        });
+
+        document.getElementById('calcPrimeBtn').addEventListener('click', () => {
+            let n = Math.floor(Math.abs(parseInt(document.getElementById('primeInput').value)));
+            if (!n || n < 2) { document.getElementById('primeOutput').textContent = '請輸入 ≥ 2 的整數'; return; }
+            const factors = [];
+            for (let i = 2; i * i <= n; i++) {
+                while (n % i === 0) { factors.push(i); n /= i; }
+            }
+            if (n > 1) factors.push(n);
+            const counts = {};
+            factors.forEach(f => counts[f] = (counts[f] || 0) + 1);
+            const str = Object.entries(counts).map(([p, e]) => e > 1 ? `${p}^${e}` : p).join(' × ');
+            document.getElementById('primeOutput').textContent = str;
+        });
+
+        // ==========================================
+        // 3. 代數方程求解
+        // ==========================================
+        document.querySelectorAll('.alg-sub-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.alg-form').forEach(f => f.classList.add('hidden'));
+                document.getElementById(`alg-${btn.dataset.alg}`).classList.remove('hidden');
+                document.querySelectorAll('.alg-sub-btn').forEach(b => {
+                    b.className = b === btn
+                        ? 'alg-sub-btn py-2 px-2 rounded-xl text-xs font-medium border border-indigo-500 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300'
+                        : 'alg-sub-btn py-2 px-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800';
+                });
+            });
+        });
+
+        document.getElementById('solveLinearBtn').addEventListener('click', () => {
+            const a = parseFloat(linA.value), b = parseFloat(linB.value), c = parseFloat(linC.value);
+            if (a === 0) { algResultBox.innerHTML = `<div class="text-amber-500 font-bold">${b === c ? '無限多組解' : '無解'}</div>`; return; }
+            const x = formatNum((c - b) / a);
+            algResultBox.innerHTML = `<div class="font-bold text-purple-600 dark:text-purple-400 mb-2">解：x = ${x}</div><div class="font-mono text-sm">步驟：${a}x = ${c} - (${b}) = ${formatNum(c - b)} ⇒ x = ${x}</div>`;
+            addHistory('一元一次', `${a}x+${b}=${c}`, `x = ${x}`, x);
+        });
+
+        document.getElementById('solveQuadBtn').addEventListener('click', () => {
+            const a = parseFloat(quadA.value), b = parseFloat(quadB.value), c = parseFloat(quadC.value);
+            if (!a) { algResultBox.innerHTML = `<div class="text-rose-500">二次項係數 a 不能為 0</div>`; return; }
+            const D = b * b - 4 * a * c;
+            let res = '';
+            if (D > 0) res = `x₁ = ${formatNum((-b + Math.sqrt(D)) / (2 * a))}, x₂ = ${formatNum((-b - Math.sqrt(D)) / (2 * a))}`;
+            else if (D === 0) res = `x = ${formatNum(-b / (2 * a))} (重根)`;
+            else res = `x = ${formatNum(-b / (2 * a))} ± ${formatNum(Math.sqrt(-D) / Math.abs(2 * a))}i`;
+            algResultBox.innerHTML = `<div class="font-bold text-purple-600 dark:text-purple-400 mb-2">解：${res}</div><div class="font-mono text-sm">判別式 D = b² - 4ac = ${formatNum(D)}</div>`;
+            addHistory('一元二次', `${a}x²+${b}x+${c}=0`, res, '');
+        });
+
+        document.getElementById('solveSys2Btn').addEventListener('click', () => {
+            const a1 = +sysA1.value, b1 = +sysB1.value, c1 = +sysC1.value;
+            const a2 = +sysA2.value, b2 = +sysB2.value, c2 = +sysC2.value;
+            const det = a1 * b2 - a2 * b1;
+            if (det === 0) { algResultBox.innerHTML = `<div class="text-amber-500 font-bold">無唯一解 (Δ = 0)</div>`; return; }
+            const x = formatNum((c1 * b2 - c2 * b1) / det);
+            const y = formatNum((a1 * c2 - a2 * c1) / det);
+            algResultBox.innerHTML = `<div class="font-bold text-purple-600 dark:text-purple-400 mb-1">解：x = ${x}, y = ${y}</div><div class="font-mono text-xs text-slate-500">行列式 Δ = ${formatNum(det)}</div>`;
+            addHistory('二元聯立', `${a1}x+${b1}y=${c1}; ${a2}x+${b2}y=${c2}`, `x=${x}, y=${y}`, '');
+        });
+
+        const det3 = (m) => m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1]) - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0]) + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+        document.getElementById('solveSys3Btn').addEventListener('click', () => {
+            const A = [[+s3a1.value,+s3b1.value,+s3c1.value],[+s3a2.value,+s3b2.value,+s3c2.value],[+s3a3.value,+s3b3.value,+s3c3.value]];
+            const D = [+s3d1.value,+s3d2.value,+s3d3.value];
+            const dMain = det3(A);
+            if (dMain === 0) { algResultBox.innerHTML = `<div class="text-amber-500 font-bold">無唯一解 (Δ = 0)</div>`; return; }
+            const dx = det3([[D[0],A[0][1],A[0][2]],[D[1],A[1][1],A[1][2]],[D[2],A[2][1],A[2][2]]]);
+            const dy = det3([[A[0][0],D[0],A[0][2]],[A[1][0],D[1],A[1][2]],[A[2][0],D[2],A[2][2]]]);
+            const dz = det3([[A[0][0],A[0][1],D[0]],[A[1][0],A[1][1],D[1]],[A[2][0],A[2][1],D[2]]]);
+            const x = formatNum(dx/dMain), y = formatNum(dy/dMain), z = formatNum(dz/dMain);
+            algResultBox.innerHTML = `<div class="font-bold text-purple-600 dark:text-purple-400 mb-1">解：x = ${x}, y = ${y}, z = ${z}</div><div class="font-mono text-xs text-slate-500">Δ=${formatNum(dMain)}, Δx=${formatNum(dx)}, Δy=${formatNum(dy)}, Δz=${formatNum(dz)}</div>`;
+            addHistory('三元聯立', `3×3 方程組`, `(${x}, ${y}, ${z})`, '');
+        });
+
+        function compileMathFn(expr) {
+            const safe = expr.toLowerCase()
+                .replace(/\^/g, '**')
+                .replace(/\b(sin|cos|tan|asin|acos|atan|sqrt|abs|log|exp|pow|floor|ceil)\b/g, 'Math.$1')
+                .replace(/\bpi\b/g, 'Math.PI').replace(/\be\b/g, 'Math.E');
+            return new Function('x', `try { return (${safe}); } catch { return NaN; }`);
+        }
+
+        document.getElementById('solvePolyBtn').addEventListener('click', () => {
+            const expr = document.getElementById('polyExpr').value;
+            const xVal = parseFloat(document.getElementById('polyX').value);
+            const fn = compileMathFn(expr);
+            const y = fn(xVal);
+            algResultBox.innerHTML = `<div class="font-bold text-purple-600 dark:text-purple-400 text-lg">f(${xVal}) = ${formatNum(y)}</div><div class="font-mono text-xs text-slate-500 mt-1">函數：${expr}</div>`;
+            addHistory('函數求值', `f(x)=${expr}, x=${xVal}`, formatNum(y), formatNum(y));
+        });
+
+        // ==========================================
+        // 4. 互動式函數繪圖 (Canvas)
+        // ==========================================
+        const graphCanvas = document.getElementById('graphCanvas');
+        const gCtx = graphCanvas.getContext('2d');
+        const gState = { scale: 40, offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0 };
+
+        function drawGraph() {
+            const rect = graphCanvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+            graphCanvas.width = rect.width;
+            graphCanvas.height = rect.height;
+            const w = graphCanvas.width, h = graphCanvas.height;
+            const isDark = document.documentElement.classList.contains('dark');
+            const ox = w / 2 + gState.offsetX, oy = h / 2 + gState.offsetY;
+
+            gCtx.clearRect(0, 0, w, h);
+            gCtx.strokeStyle = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
+            gCtx.lineWidth = 1;
+
+            const step = gState.scale;
+            for (let x = ox % step; x < w; x += step) { gCtx.beginPath(); gCtx.moveTo(x, 0); gCtx.lineTo(x, h); gCtx.stroke(); }
+            for (let y = oy % step; y < h; y += step) { gCtx.beginPath(); gCtx.moveTo(0, y); gCtx.lineTo(w, y); gCtx.stroke(); }
+
+            // 座標軸
+            gCtx.strokeStyle = isDark ? 'rgba(226,232,240,0.5)' : 'rgba(30,41,59,0.5)';
+            gCtx.lineWidth = 1.5;
+            gCtx.beginPath(); gCtx.moveTo(0, oy); gCtx.lineTo(w, oy); gCtx.stroke();
+            gCtx.beginPath(); gCtx.moveTo(ox, 0); gCtx.lineTo(ox, h); gCtx.stroke();
+
+            // 繪製三條函數
+            const fns = [
+                { id: 'graphFn1', color: '#6366f1' },
+                { id: 'graphFn2', color: '#f43f5e' },
+                { id: 'graphFn3', color: '#10b981' }
+            ];
+            fns.forEach(({ id, color }) => {
+                const expr = document.getElementById(id).value.trim();
+                if (!expr) return;
+                const fn = compileMathFn(expr);
+                gCtx.strokeStyle = color;
+                gCtx.lineWidth = 2.2;
+                gCtx.beginPath();
+                let first = true;
+                for (let px = 0; px < w; px += 1.5) {
+                    const mathX = (px - ox) / gState.scale;
+                    const mathY = fn(mathX);
+                    if (typeof mathY !== 'number' || !isFinite(mathY)) { first = true; continue; }
+                    const py = oy - mathY * gState.scale;
+                    if (py < -h || py > h * 2) { first = true; continue; }
+                    if (first) { gCtx.moveTo(px, py); first = false; } else gCtx.lineTo(px, py);
+                }
+                gCtx.stroke();
+            });
+        }
+
+        ['graphFn1', 'graphFn2', 'graphFn3'].forEach(id => document.getElementById(id).addEventListener('input', drawGraph));
+        document.getElementById('graphZoomIn').addEventListener('click', () => { gState.scale *= 1.25; drawGraph(); });
+        document.getElementById('graphZoomOut').addEventListener('click', () => { gState.scale /= 1.25; drawGraph(); });
+        document.getElementById('graphReset').addEventListener('click', () => { gState.scale = 40; gState.offsetX = 0; gState.offsetY = 0; drawGraph(); });
+
+        graphCanvas.addEventListener('mousedown', (e) => { gState.dragging = true; gState.lastX = e.clientX; gState.lastY = e.clientY; });
+        window.addEventListener('mouseup', () => gState.dragging = false);
+        graphCanvas.addEventListener('mousemove', (e) => {
+            const rect = graphCanvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left - (graphCanvas.width / 2 + gState.offsetX)) / gState.scale;
+            const my = ((graphCanvas.height / 2 + gState.offsetY) - (e.clientY - rect.top)) / gState.scale;
+            document.getElementById('graphCoord').textContent = `游標: (${mx.toFixed(2)}, ${my.toFixed(2)})`;
+            if (gState.dragging) {
+                gState.offsetX += e.clientX - gState.lastX;
+                gState.offsetY += e.clientY - gState.lastY;
+                gState.lastX = e.clientX; gState.lastY = e.clientY;
+                drawGraph();
+            }
+        });
+        graphCanvas.addEventListener('wheel', (e) => { e.preventDefault(); gState.scale *= e.deltaY < 0 ? 1.1 : 0.9; drawGraph(); });
+        window.addEventListener('resize', () => { if (state.currentTab === 'graph') drawGraph(); });
+
+        // ==========================================
+        // 5. 統計與機率
+        // ==========================================
+        document.getElementById('calcStatsBtn').addEventListener('click', () => {
+            const nums = document.getElementById('statsInput').value.split(/[,\s]+/).map(Number).filter(n => !isNaN(n));
+            if (nums.length === 0) return;
+            nums.sort((a, b) => a - b);
+            const n = nums.length;
+            const sum = nums.reduce((a, b) => a + b, 0);
+            const mean = sum / n;
+            const mid = Math.floor(n / 2);
+            const median = n % 2 === 0 ? (nums[mid - 1] + nums[mid]) / 2 : nums[mid];
+            const counts = {};
+            let maxF = 0;
+            nums.forEach(x => { counts[x] = (counts[x] || 0) + 1; maxF = Math.max(maxF, counts[x]); });
+            const modes = maxF > 1 ? Object.keys(counts).filter(k => counts[k] === maxF).join(', ') : '無';
+            const popVar = nums.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+            const sampVar = n > 1 ? nums.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1) : 0;
+            const q1 = nums[Math.floor((n - 1) * 0.25)];
+            const q3 = nums[Math.floor((n - 1) * 0.75)];
+
+            const items = [
+                ['資料筆數 (n)', n], ['總和 (Σx)', formatNum(sum)], ['平均數 (μ)', formatNum(mean)], ['中位數', formatNum(median)],
+                ['眾數', modes], ['全距 (Range)', formatNum(nums[n - 1] - nums[0])],
+                ['母體標準差 (σ)', formatNum(Math.sqrt(popVar))], ['樣本標準差 (s)', formatNum(Math.sqrt(sampVar))],
+                ['母體變異數', formatNum(popVar)], ['樣本變異數', formatNum(sampVar)],
+                ['Q1 / Q3', `${formatNum(q1)} / ${formatNum(q3)}`], ['四分位距 IQR', formatNum(q3 - q1)]
+            ];
+            document.getElementById('statsResultGrid').innerHTML = items.map(([k, v]) => `
+                <div class="bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <div class="text-[11px] text-slate-400">${k}</div>
+                    <div class="font-mono font-bold text-base text-amber-600 dark:text-amber-400 truncate">${v}</div>
+                </div>
+            `).join('');
+            addHistory('統計', `n=${n} 筆數據`, `平均=${formatNum(mean)}, σ=${formatNum(Math.sqrt(popVar))}`, formatNum(mean));
+        });
+
+        document.getElementById('calcCombBtn').addEventListener('click', () => {
+            const n = parseInt(document.getElementById('combN').value);
+            const r = parseInt(document.getElementById('combR').value);
+            if (isNaN(n) || isNaN(r) || r < 0 || r > n) { document.getElementById('combOutput').textContent = '請確保 0 ≤ r ≤ n'; return; }
+            const p = factorial(n) / factorial(n - r);
+            const c = p / factorial(r);
+            document.getElementById('combOutput').textContent = `P(${n},${r}) = ${formatNum(p)} ｜ C(${n},${r}) = ${formatNum(c)}`;
+        });
+
+        // ==========================================
+        // 6. 進制轉換與位元運算
+        // ==========================================
+        const pDec = document.getElementById('progDec'), pHex = document.getElementById('progHex'), pBin = document.getElementById('progBin'), pOct = document.getElementById('progOct');
+        function syncBase(val, base) {
+            const num = parseInt(val, base);
+            if (isNaN(num)) return;
+            if (base !== 10) pDec.value = num.toString(10);
+            if (base !== 16) pHex.value = num.toString(16).toUpperCase();
+            if (base !== 2) pBin.value = num.toString(2);
+            if (base !== 8) pOct.value = num.toString(8);
+        }
+        pDec.addEventListener('input', () => syncBase(pDec.value, 10));
+        pHex.addEventListener('input', () => syncBase(pHex.value, 16));
+        pBin.addEventListener('input', () => syncBase(pBin.value, 2));
+        pOct.addEventListener('input', () => syncBase(pOct.value, 8));
+
+        document.getElementById('calcBitBtn').addEventListener('click', () => {
+            const a = parseInt(document.getElementById('bitA').value) || 0;
+            const b = parseInt(document.getElementById('bitB').value) || 0;
+            const op = document.getElementById('bitOp').value;
+            let res = 0;
+            if (op === 'AND') res = a & b;
+            else if (op === 'OR') res = a | b;
+            else if (op === 'XOR') res = a ^ b;
+            else if (op === 'NOT') res = ~a;
+            else if (op === 'SHL') res = a << b;
+            else if (op === 'SHR') res = a >> b;
+            document.getElementById('bitOutput').innerHTML = `DEC: <strong class="text-cyan-500">${res}</strong> ｜ HEX: <strong>${(res>>>0).toString(16).toUpperCase()}</strong> ｜ BIN: <strong>${(res>>>0).toString(2)}</strong>`;
+            addHistory('位元', `${a} ${op} ${op==='NOT'?'':b}`, res, res);
+        });
+
+        // ==========================================
+        // 7. 單位換算
+        // ==========================================
+        const unitDefs = {
+            length: { '公尺 (m)': 1, '公分 (cm)': 0.01, '公釐 (mm)': 0.001, '公里 (km)': 1000, '英吋 (in)': 0.0254, '英呎 (ft)': 0.3048, '英哩 (mi)': 1609.344 },
+            weight: { '公斤 (kg)': 1, '公克 (g)': 0.001, '毫克 (mg)': 0.000001, '公噸 (t)': 1000, '盎司 (oz)': 0.0283495, '磅 (lb)': 0.453592 },
+            area: { '平方公尺 (m²)': 1, '坪 (台灣)': 3.305785, '分 (台灣)': 969.917, '甲 (台灣)': 9699.17, '公頃 (ha)': 10000, '平方公里 (km²)': 1000000 },
+            data: { 'Byte (B)': 1, 'KB': 1024, 'MB': 1048576, 'GB': 1073741824, 'TB': 1099511627776 },
+            speed: { '公尺/秒 (m/s)': 1, '公里/時 (km/h)': 0.277778, '英哩/時 (mph)': 0.44704, '節 (knot)': 0.514444 },
+            temp: { '攝氏 (°C)': 'C', '華氏 (°F)': 'F', '克氏 (K)': 'K' }
+        };
+
+        const uCat = document.getElementById('unitCategory'), uFrom = document.getElementById('unitFromSel'), uTo = document.getElementById('unitToSel'), uFromV = document.getElementById('unitFromVal'), uToV = document.getElementById('unitToVal');
+        function populateUnits() {
+            const keys = Object.keys(unitDefs[uCat.value]);
+            uFrom.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+            uTo.innerHTML = keys.map((k, i) => `<option value="${k}" ${i===1?'selected':''}>${k}</option>`).join('');
+            convertUnit(true);
+        }
+        function convertUnit(fromLeft) {
+            const cat = uCat.value;
+            const val = parseFloat(fromLeft ? uFromV.value : uToV.value);
+            if (isNaN(val)) return;
+            const fKey = fromLeft ? uFrom.value : uTo.value;
+            const tKey = fromLeft ? uTo.value : uFrom.value;
+            let res = 0;
+            if (cat === 'temp') {
+                let c = val;
+                if (unitDefs.temp[fKey] === 'F') c = (val - 32) * 5 / 9;
+                else if (unitDefs.temp[fKey] === 'K') c = val - 273.15;
+                if (unitDefs.temp[tKey] === 'C') res = c;
+                else if (unitDefs.temp[tKey] === 'F') res = c * 9 / 5 + 32;
+                else res = c + 273.15;
+            } else {
+                res = val * unitDefs[cat][fKey] / unitDefs[cat][tKey];
+            }
+            if (fromLeft) uToV.value = formatNum(res); else uFromV.value = formatNum(res);
+        }
+        uCat.addEventListener('change', populateUnits);
+        uFrom.addEventListener('change', () => convertUnit(true));
+        uTo.addEventListener('change', () => convertUnit(true));
+        uFromV.addEventListener('input', () => convertUnit(true));
+        uToV.addEventListener('input', () => convertUnit(false));
+        document.getElementById('unitSaveHistBtn').addEventListener('click', () => {
+            addHistory('換算', `${uFromV.value} ${uFrom.value}`, `${uToV.value} ${uTo.value}`, uToV.value);
+        });
+        populateUnits();
+
+        // ==========================================
+        // 8. 財務與生活試算
+        // ==========================================
+        document.querySelectorAll('.fin-sub-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.fin-form').forEach(f => f.classList.add('hidden'));
+                document.getElementById(`fin-${btn.dataset.fin}`).classList.remove('hidden');
+                document.querySelectorAll('.fin-sub-btn').forEach(b => {
+                    b.className = b === btn ? 'fin-sub-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white' : 'fin-sub-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                });
+                if (btn.dataset.fin === 'compound') setTimeout(drawCompChart, 50);
+            });
+        });
+
+        document.getElementById('calcLoanBtn').addEventListener('click', () => {
+            const P = parseFloat(loanAmt.value), r = parseFloat(loanRate.value) / 100 / 12, n = parseInt(loanYears.value) * 12;
+            const monthly = r === 0 ? P / n : P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            const total = monthly * n, interest = total - P;
+            document.getElementById('loanOutput').innerHTML = `
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">每月應繳 (本息均攤)</div><div class="font-mono text-xl font-bold text-indigo-600 dark:text-indigo-400">${Math.round(monthly).toLocaleString()} 元</div></div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">總利息支出</div><div class="font-mono text-xl font-bold text-rose-500">${Math.round(interest).toLocaleString()} 元</div></div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">總還款金額</div><div class="font-mono text-xl font-bold">${Math.round(total).toLocaleString()} 元</div></div>
+            `;
+            addHistory('房貸', `${(P/10000).toFixed(0)}萬/${loanYears.value}年`, `${Math.round(monthly).toLocaleString()} 元/月`, Math.round(monthly));
+        });
+
+        let compSeries = [];
+        function drawCompChart() {
+            const canvas = document.getElementById('compCanvas');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || compSeries.length === 0) return;
+            canvas.width = rect.width; canvas.height = rect.height;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height, pad = 28;
+            const maxVal = Math.max(...compSeries.map(d => d.total)) || 1;
+            ctx.clearRect(0, 0, w, h);
+
+            const barW = Math.max(4, (w - pad * 2) / compSeries.length - 4);
+            compSeries.forEach((d, i) => {
+                const x = pad + i * ((w - pad * 2) / compSeries.length);
+                const totalH = (d.total / maxVal) * (h - pad * 2);
+                const prinH = (d.principal / maxVal) * (h - pad * 2);
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(x, h - pad - totalH, barW, totalH);
+                ctx.fillStyle = '#6366f1';
+                ctx.fillRect(x, h - pad - prinH, barW, prinH);
+            });
+            ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#94a3b8' : '#475569';
+            ctx.font = '11px JetBrains Mono';
+            ctx.fillText('藍：投入本金  綠：複利總資產', pad, 16);
+        }
+
+        document.getElementById('calcCompBtn').addEventListener('click', () => {
+            let bal = parseFloat(compPrincipal.value) || 0;
+            const m = parseFloat(compMonthly.value) || 0;
+            const r = (parseFloat(compRate.value) || 0) / 100 / 12;
+            const yrs = parseInt(compYears.value) || 1;
+            let totalPrin = bal;
+            compSeries = [];
+            for (let y = 1; y <= yrs; y++) {
+                for (let mo = 0; mo < 12; mo++) { bal = (bal + m) * (1 + r); totalPrin += m; }
+                compSeries.push({ year: y, principal: totalPrin, total: bal });
+            }
+            const profit = bal - totalPrin;
+            document.getElementById('compOutput').innerHTML = `
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">總投入本金</div><div class="font-mono text-xl font-bold text-indigo-500">${Math.round(totalPrin).toLocaleString()}</div></div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">複利總報酬</div><div class="font-mono text-xl font-bold text-emerald-500">+${Math.round(profit).toLocaleString()}</div></div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">最終總資產</div><div class="font-mono text-xl font-bold">${Math.round(bal).toLocaleString()}</div></div>
+            `;
+            drawCompChart();
+            addHistory('複利', `${yrs}年 / ${compRate.value}%`, `${Math.round(bal).toLocaleString()}`, Math.round(bal));
+        });
+
+        document.getElementById('calcHealthBtn').addEventListener('click', () => {
+            const g = hlthGender.value, age = +hlthAge.value, h = +hlthHeight.value, w = +hlthWeight.value;
+            const bmi = w / ((h / 100) ** 2);
+            const status = bmi < 18.5 ? '過輕' : bmi < 24 ? '正常' : bmi < 27 ? '過重' : '肥胖';
+            const bmr = g === 'M' ? (10 * w + 6.25 * h - 5 * age + 5) : (10 * w + 6.25 * h - 5 * age - 161);
+            document.getElementById('healthOutput').innerHTML = `
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">BMI 指數</div><div class="font-mono text-2xl font-bold text-rose-500">${bmi.toFixed(1)} <span class="text-sm font-sans">(${status})</span></div></div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-400">基礎代謝率 (BMR)</div><div class="font-mono text-2xl font-bold text-amber-500">${Math.round(bmr)} <span class="text-sm font-sans">kcal/天</span></div></div>
+            `;
+            addHistory('健康', `${h}cm / ${w}kg`, `BMI ${bmi.toFixed(1)}`, bmi.toFixed(1));
+        });
+
+        // 啟動歷史紀錄
+        renderHistory();
+    </script>
+</body>
+</html>
