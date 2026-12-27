@@ -5,7 +5,7 @@ from pynput.mouse import Button, Controller
 
 # 設定點擊間隔（秒），例如 0.1 代表每秒點 10 下
 # 警告：設太小（如 0.001）可能會讓電腦當機或程式卡住
-CLICK_INTERVAL = 0.01
+CLICK_INTERVAL = 0.1
 
 mouse = Controller()
 clicking = False
