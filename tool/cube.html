@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 魔術方塊還原工具 | Rubik's Cube Studio</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Three.js 與 OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            overflow: hidden; /* 防止全螢幕捲動 */
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+        /* 顏色按鈕選中特效 */
+        .color-btn-active {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 3px #0b0f19, 0 0 0 5px #38bdf8, 0 0 15px rgba(56, 189, 248, 0.6);
+        }
+        /* 玻璃擬態卡片 */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col lg:flex-row relative select-none">
+
+    <!-- 左側/上方：3D 畫布區域 -->
+    <div id="canvas-container" class="relative w-full h-[55vh] lg:h-full lg:flex-1 cursor-grab active:cursor-grabbing">
+        <!-- 頂部浮動標題與狀態列 -->
+        <div class="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none z-10">
+            <div class="glass-panel px-4 py-2.5 rounded-xl pointer-events-auto shadow-lg">
+                <h1 class="text-lg lg:text-xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent flex items-center gap-2">
+                    <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                    3D 魔術方塊工作室
+                </h1>
+                <p class="text-xs text-slate-400 mt-0.5">拖曳旋轉視角 • 滾輪縮放</p>
+            </div>
+
+            <!-- 狀態提示標籤 -->
+            <div id="status-badge" class="glass-panel px-3 py-1.5 rounded-full text-xs font-medium text-emerald-400 border border-emerald-500/30 flex items-center gap-2 shadow-lg transition-all">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>就緒</span>
+            </div>
+        </div>
+
+        <!-- 底部浮動提示（填色模式開啟時顯示） -->
+        <div id="paint-hint" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 glass-panel px-4 py-2 rounded-full text-sm text-cyan-300 border border-cyan-500/40 pointer-events-none shadow-lg z-10">
+            🎨 填色模式已開啟：點擊魔方上的小色塊即可上色
+        </div>
+    </div>
+
+    <!-- 右側/下方：控制面板 -->
+    <aside class="w-full h-[45vh] lg:h-full lg:w-[400px] xl:w-[440px] glass-panel border-t lg:border-t-0 lg:border-l border-slate-800/80 flex flex-col z-20 overflow-y-auto p-5 space-y-5 shadow-2xl">
+        
+        <!-- 區塊 1：公式輸入與執行 -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-cyan-400 rounded-full"></span>
+                    公式執行器
+                </h2>
+                <span class="text-[11px] text-slate-400 font-mono-code">支援: R L U D F B ' 2</span>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="formula-input" 
+                    placeholder="例如: R U R' U' F2" 
+                    class="flex-1 bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-2.5 text-sm font-mono-code text-cyan-300 placeholder-slate-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all uppercase">
+                <button id="btn-run" 
+                    class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold px-4 py-2.5 rounded-lg text-sm shadow-lg shadow-cyan-500/20 active:scale-95 transition-all whitespace-nowrap">
+                    執行公式
+                </button>
+            </div>
+
+            <!-- 當前執行步驟顯示 -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-3 min-h-[48px] flex items-center justify-between">
+                <span class="text-xs text-slate-400">正在執行：</span>
+                <div id="current-step-display" class="font-mono-code text-sm font-bold text-amber-400 tracking-widest">
+                    -
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 2：快捷功能按鈕 -->
+        <section class="space-y-3">
+            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-purple-400 rounded-full"></span>
+                快捷操作與還原
+            </h2>
+            
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-solve" 
+                    class="col-span-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-2.5 px-4 rounded-lg text-sm shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+                    </svg>
+                    自動還原（逆向轉回）
+                </button>
+
+                <button id="btn-scramble" 
+                    class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium py-2 px-3 rounded-lg text-sm active:scale-95 transition-all">
+                    🎲 隨機打亂
+                </button>
+                <button id="btn-reset" 
+                    class="bg-slate-800 hover:bg-rose-900/50 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-200 font-medium py-2 px-3 rounded-lg text-sm active:scale-95 transition-all">
+                    🔄 重置魔方
+                </button>
+            </div>
+
+            <!-- 常用公式標籤 -->
+            <div class="pt-1">
+                <p class="text-[11px] text-slate-400 mb-2">常見練習公式：</p>
+                <div class="flex flex-wrap gap-2">
+                    <button class="preset-btn text-xs font-mono-code bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-cyan-300 px-2.5 py-1.5 rounded-md transition-all" data-formula="R U R' U'">
+                        R U R' U' (上左下右)
+                    </button>
+                    <button class="preset-btn text-xs font-mono-code bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-cyan-300 px-2.5 py-1.5 rounded-md transition-all" data-formula="F R U R' U' F'">
+                        F R U R' U' F' (頂面十字)
+                    </button>
+                    <button class="preset-btn text-xs font-mono-code bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-cyan-300 px-2.5 py-1.5 rounded-md transition-all" data-formula="R U R' U R U2 R'">
+                        Sune (小魚公式)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 3：單步旋轉鍵盤 -->
+        <section class="space-y-2.5">
+            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-amber-400 rounded-full"></span>
+                手動單步轉動
+            </h2>
+            <div class="grid grid-cols-6 gap-1.5 font-mono-code text-xs">
+                <!-- 順時針 -->
+                <button class="move-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded text-white font-semibold" data-move="U">U</button>
+                <button class="move-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded text-white font-semibold" data-move="D">D</button>
+                <button class="move-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded text-white font-semibold" data-move="L">L</button>
+                <button class="move-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded text-white font-semibold" data-move="R">R</button>
+                <button class="move-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded text-white font-semibold" data-move="F">F</button>
+                <button class="move-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded text-white font-semibold" data-move="B">B</button>
+                <!-- 逆時針 -->
+                <button class="move-btn bg-slate-900 hover:bg-slate-700 border border-slate-700/80 py-2 rounded text-slate-300" data-move="U'">U'</button>
+                <button class="move-btn bg-slate-900 hover:bg-slate-700 border border-slate-700/80 py-2 rounded text-slate-300" data-move="D'">D'</button>
+                <button class="move-btn bg-slate-900 hover:bg-slate-700 border border-slate-700/80 py-2 rounded text-slate-300" data-move="L'">L'</button>
+                <button class="move-btn bg-slate-900 hover:bg-slate-700 border border-slate-700/80 py-2 rounded text-slate-300" data-move="R'">R'</button>
+                <button class="move-btn bg-slate-900 hover:bg-slate-700 border border-slate-700/80 py-2 rounded text-slate-300" data-move="F'">F'</button>
+                <button class="move-btn bg-slate-900 hover:bg-slate-700 border border-slate-700/80 py-2 rounded text-slate-300" data-move="B'">B'</button>
+            </div>
+        </section>
+
+        <!-- 區塊 4：填色模式 (Coloring Mode) -->
+        <section class="space-y-3 bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-pink-400 rounded-full"></span>
+                    填色模式
+                </h2>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="toggle-paint" class="sr-only peer">
+                    <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+                    <span class="ml-2 text-xs text-slate-300" id="paint-status-text">關閉</span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-6 gap-2 pt-1">
+                <button class="color-swatch w-full aspect-square rounded-lg border border-white/20 transition-all color-btn-active" style="background-color: #ffffff;" data-color="0xffffff" title="白色 (U)"></button>
+                <button class="color-swatch w-full aspect-square rounded-lg border border-white/20 transition-all" style="background-color: #ffd500;" data-color="0xffd500" title="黃色 (D)"></button>
+                <button class="color-swatch w-full aspect-square rounded-lg border border-white/20 transition-all" style="background-color: #009b48;" data-color="0x009b48" title="綠色 (F)"></button>
+                <button class="color-swatch w-full aspect-square rounded-lg border border-white/20 transition-all" style="background-color: #0046ad;" data-color="0x0046ad" title="藍色 (B)"></button>
+                <button class="color-swatch w-full aspect-square rounded-lg border border-white/20 transition-all" style="background-color: #b71234;" data-color="0xb71234" title="紅色 (R)"></button>
+                <button class="color-swatch w-full aspect-square rounded-lg border border-white/20 transition-all" style="background-color: #ff5800;" data-color="0xff5800" title="橘色 (L)"></button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+                開啟填色模式後，選擇上方顏色並直接點擊 3D 魔方上的色塊，即可自訂手邊魔方的配色。
+            </p>
+        </section>
+
+        <!-- 區塊 5：歷史紀錄 -->
+        <section class="space-y-2 flex-1 flex flex-col min-h-[90px]">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">操作歷史紀錄</h2>
+                <span id="history-count" class="text-[11px] text-slate-500">0 步</span>
+            </div>
+            <div id="history-log" class="flex-1 bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5 font-mono-code text-xs text-slate-400 overflow-y-auto break-words leading-relaxed">
+                尚無操作紀錄
+            </div>
+        </section>
+
+    </aside>
+
+    <!-- 訊息提示框 (取代 alert) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-lg shadow-2xl text-sm font-medium z-50 opacity-0 pointer-events-none transition-all duration-300 translate-y-[-10px]">
+    </div>
+
+    <script>
+        /**
+         * 全域變數與狀態管理
+         */
+        let scene, camera, renderer, controls;
+        let cubeGroup;
+        let cubies = []; // 存放 27 個小方塊 (Mesh)
+        const CUBIE_SIZE = 1;
+        const GAP = 0.06;
+        
+        // 顏色定義 (標準魔方配色)
+        const COLORS = {
+            U: 0xffffff, // 上: 白
+            D: 0xffd500, // 下: 黃
+            F: 0x009b48, // 前: 綠
+            B: 0x0046ad, // 後: 藍
+            R: 0xb71234, // 右: 紅
+            L: 0xff5800, // 左: 橘
+            CORE: 0x111827 // 內部黑底
+        };
+
+        // 動畫與操作佇列狀態
+        let moveQueue = [];
+        let isAnimating = false;
+        let moveHistory = []; // 記錄執行過的公式以便逆向還原
+        let isPaintMode = false;
+        let selectedPaintColor = 0xffffff;
+
+        // 射線檢測 (點擊填色用)
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        /**
+         * 初始化 Three.js 場景
+         */
+        function init() {
+            const container = document.getElementById('canvas-container');
+
+            // 1. 建立場景
+            scene = new THREE.Scene();
+
+            // 2. 建立相機
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(5.5, 4.5, 6.5);
+
+            // 3. 建立渲染器
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // 4. 燈光設置 (環境光 + 多角度平行光，呈現立體科技感)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.7);
+            dirLight1.position.set(10, 15, 10);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.35);
+            dirLight2.position.set(-10, -5, -10);
+            scene.add(dirLight2);
+
+            // 5. 軌道控制器 (滑鼠拖曳旋轉視角)
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.enablePan = false;
+            controls.minDistance = 4;
+            controls.maxDistance = 14;
+
+            // 6. 建立魔方群組
+            cubeGroup = new THREE.Group();
+            scene.add(cubeGroup);
+            buildRubiksCube();
+
+            // 7. 綁定事件監聽
+            window.addEventListener('resize', onWindowResize);
+            container.addEventListener('pointerdown', onPointerDown);
+            bindUIEvents();
+
+            // 開始渲染迴圈
+            animate();
+        }
+
+        /**
+         * 建立 3x3x3 的 27 個小方塊
+         */
+        function buildRubiksCube() {
+            // 清除舊的方塊
+            while (cubeGroup.children.length > 0) {
+                cubeGroup.remove(cubeGroup.children[0]);
+            }
+            cubies = [];
+
+            const geometry = new THREE.BoxGeometry(CUBIE_SIZE, CUBIE_SIZE, CUBIE_SIZE);
+            const step = CUBIE_SIZE + GAP;
+
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -1; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        // BoxGeometry 材質順序: +x (右), -x (左), +y (上), -y (下), +z (前), -z (後)
+                        const materials = [
+                            new THREE.MeshStandardMaterial({ color: x === 1 ? COLORS.R : COLORS.CORE, roughness: 0.25, metalness: 0.1 }),
+                            new THREE.MeshStandardMaterial({ color: x === -1 ? COLORS.L : COLORS.CORE, roughness: 0.25, metalness: 0.1 }),
+                            new THREE.MeshStandardMaterial({ color: y === 1 ? COLORS.U : COLORS.CORE, roughness: 0.25, metalness: 0.1 }),
+                            new THREE.MeshStandardMaterial({ color: y === -1 ? COLORS.D : COLORS.CORE, roughness: 0.25, metalness: 0.1 }),
+                            new THREE.MeshStandardMaterial({ color: z === 1 ? COLORS.F : COLORS.CORE, roughness: 0.25, metalness: 0.1 }),
+                            new THREE.MeshStandardMaterial({ color: z === -1 ? COLORS.B : COLORS.CORE, roughness: 0.25, metalness: 0.1 })
+                        ];
+
+                        const cubie = new THREE.Mesh(geometry, materials);
+                        cubie.position.set(x * step, y * step, z * step);
+                        
+                        // 加入黑色邊框增強立體感
+                        const edges = new THREE.EdgesGeometry(geometry);
+                        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x050810, linewidth: 2 }));
+                        cubie.add(line);
+
+                        cubeGroup.add(cubie);
+                        cubies.push(cubie);
+                    }
+                }
+            }
+        }
+
+        /**
+         * 視窗大小調整處理
+         */
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        /**
+         * 點擊事件：用於填色模式
+         */
+        function onPointerDown(event) {
+            if (!isPaintMode || isAnimating) return;
+
+            const container = document.getElementById('canvas-container');
+            const rect = container.getBoundingClientRect();
+            
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(cubies);
+
+            if (intersects.length > 0) {
+                const hit = intersects[0];
+                const materialIndex = hit.face.materialIndex;
+                const mesh = hit.object;
+                
+                // 避免將魔方內部的黑色底面塗色
+                if (mesh.material[materialIndex].color.getHex() !== COLORS.CORE) {
+                    mesh.material[materialIndex].color.setHex(selectedPaintColor);
+                }
+            }
+        }
+
+        /**
+         * 取得單步轉動對應的軸、目標層座標與角度
+         */
+        function getMoveParams(moveStr) {
+            const base = moveStr[0].toUpperCase();
+            const isPrime = moveStr.includes("'");
+            const isDouble = moveStr.includes("2");
+
+            let axis, layer, baseAngle;
+            const step = CUBIE_SIZE + GAP;
+
+            switch (base) {
+                case 'R': axis = 'x'; layer = 1 * step; baseAngle = -Math.PI / 2; break;
+                case 'L': axis = 'x'; layer = -1 * step; baseAngle = Math.PI / 2; break;
+                case 'U': axis = 'y'; layer = 1 * step; baseAngle = -Math.PI / 2; break;
+                case 'D': axis = 'y'; layer = -1 * step; baseAngle = Math.PI / 2; break;
+                case 'F': axis = 'z'; layer = 1 * step; baseAngle = -Math.PI / 2; break;
+                case 'B': axis = 'z'; layer = -1 * step; baseAngle = Math.PI / 2; break;
+                default: return null;
+            }
+
+            let angle = baseAngle;
+            if (isPrime) angle = -baseAngle;
+            if (isDouble) angle = baseAngle * 2;
+
+            return { axis, layer, angle, label: moveStr };
+        }
+
+        /**
+         * 執行單步旋轉動畫
+         */
+        function executeMove(moveObj, recordHistory = true) {
+            return new Promise((resolve) => {
+                isAnimating = true;
+                updateStatus('轉動中...', 'amber');
+                document.getElementById('current-step-display').innerText = moveObj.label;
+
+                const params = getMoveParams(moveObj.label);
+                if (!params) {
+                    isAnimating = false;
+                    resolve();
+                    return;
+                }
+
+                // 篩選出位於目標層的小方塊 (容許浮點數誤差)
+                const epsilon = 0.2;
+                const activeCubies = cubies.filter(c => {
+                    return Math.abs(c.position[params.axis] - params.layer) < epsilon;
+                });
+
+                // 建立臨時群組來同步旋轉
+                const pivot = new THREE.Object3D();
+                cubeGroup.add(pivot);
+                activeCubies.forEach(c => pivot.attach(c));
+
+                const duration = moveObj.fast ? 110 : 240; // 毫秒
+                const startTime = performance.now();
+                const targetAngle = params.angle;
+
+                function animateStep(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    // 使用 easeInOutCubic 平滑緩動
+                    const ease = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+                    
+                    pivot.rotation[params.axis] = targetAngle * ease;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animateStep);
+                    } else {
+                        // 動畫結束，確保精確角度並將方塊放回主群組
+                        pivot.rotation[params.axis] = targetAngle;
+                        pivot.updateMatrixWorld();
+                        
+                        activeCubies.forEach(c => {
+                            cubeGroup.attach(c);
+                            // 四捨五入修正座標誤差
+                            const step = CUBIE_SIZE + GAP;
+                            c.position.x = Math.round(c.position.x / step) * step;
+                            c.position.y = Math.round(c.position.y / step) * step;
+                            c.position.z = Math.round(c.position.z / step) * step;
+                        });
+                        
+                        cubeGroup.remove(pivot);
+
+                        if (recordHistory) {
+                            moveHistory.push(moveObj.label);
+                            updateHistoryUI();
+                        }
+
+                        isAnimating = false;
+                        resolve();
+                    }
+                }
+
+                requestAnimationFrame(animateStep);
+            });
+        }
+
+        /**
+         * 處理公式佇列
+         */
+        async function processQueue() {
+            if (isAnimating || moveQueue.length === 0) return;
+
+            while (moveQueue.length > 0) {
+                const next = moveQueue.shift();
+                await executeMove(next, next.record !== false);
+            }
+
+            document.getElementById('current-step-display').innerText = '-';
+            updateStatus('就緒', 'emerald');
+        }
+
+        /**
+         * 解析公式字串並加入佇列
+         */
+        function enqueueFormula(formulaStr, record = true, fast = false) {
+            const tokens = formulaStr.trim().match(/[RLUDFBrludfb][2']?/g);
+            if (!tokens || tokens.length === 0) {
+                showToast('⚠️ 請輸入有效的魔方公式（例如：R U R\' U\' F2）');
+                return;
+            }
+
+            tokens.forEach(t => {
+                const normalized = t[0].toUpperCase() + t.slice(1);
+                moveQueue.push({ label: normalized, record, fast });
+            });
+
+            processQueue();
+        }
+
+        /**
+         * 計算逆向公式 (用於自動還原)
+         */
+        function getInverseMove(move) {
+            if (move.includes('2')) return move;
+            if (move.includes("'")) return move[0];
+            return move + "'";
+        }
+
+        /**
+         * 更新 UI 狀態標籤
+         */
+        function updateStatus(text, color) {
+            const badge = document.getElementById('status-badge');
+            const colors = {
+                emerald: 'text-emerald-400 border-emerald-500/30',
+                amber: 'text-amber-400 border-amber-500/30',
+                cyan: 'text-cyan-400 border-cyan-500/30'
+            };
+            const dotColors = {
+                emerald: 'bg-emerald-400',
+                amber: 'bg-amber-400',
+                cyan: 'bg-cyan-400'
+            };
+            badge.className = `glass-panel px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-2 shadow-lg transition-all ${colors[color]}`;
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[color]} animate-pulse"></span><span>${text}</span>`;
+        }
+
+        /**
+         * 更新操作歷史紀錄畫面
+         */
+        function updateHistoryUI() {
+            const log = document.getElementById('history-log');
+            const count = document.getElementById('history-count');
+            count.innerText = `${moveHistory.length} 步`;
+            if (moveHistory.length === 0) {
+                log.innerText = '尚無操作紀錄';
+            } else {
+                log.innerText = moveHistory.join(' ');
+                log.scrollTop = log.scrollHeight;
+            }
+        }
+
+        /**
+         * 顯示浮動提示訊息 (取代 alert)
+         */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+            }, 2500);
+        }
+
+        /**
+         * 綁定所有 UI 按鈕事件
+         */
+        function bindUIEvents() {
+            // 執行公式按鈕
+            document.getElementById('btn-run').addEventListener('click', () => {
+                const input = document.getElementById('formula-input').value;
+                enqueueFormula(input);
+            });
+
+            // 輸入框按下 Enter
+            document.getElementById('formula-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    enqueueFormula(e.target.value);
+                }
+            });
+
+            // 常見公式預設按鈕
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const formula = btn.dataset.formula;
+                    document.getElementById('formula-input').value = formula;
+                    enqueueFormula(formula);
+                });
+            });
+
+            // 單步轉動鍵盤
+            document.querySelectorAll('.move-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    enqueueFormula(btn.dataset.move);
+                });
+            });
+
+            // 隨機打亂 (Scramble)
+            document.getElementById('btn-scramble').addEventListener('click', () => {
+                if (isAnimating) return;
+                const moves = ['R', 'L', 'U', 'D', 'F', 'B', "R'", "L'", "U'", "D'", "F'", "B'", 'R2', 'U2', 'F2'];
+                let scramble = [];
+                let lastBase = '';
+                for (let i = 0; i < 16; i++) {
+                    let m;
+                    do {
+                        m = moves[Math.floor(Math.random() * moves.length)];
+                    } while (m[0] === lastBase);
+                    lastBase = m[0];
+                    scramble.push(m);
+                }
+                const str = scramble.join(' ');
+                showToast('🎲 正在打亂魔方...');
+                enqueueFormula(str, true, true);
+            });
+
+            // 自動還原 (逆向轉回)
+            document.getElementById('btn-solve').addEventListener('click', () => {
+                if (isAnimating) return;
+                if (moveHistory.length === 0) {
+                    showToast('✨ 魔方目前已經是初始狀態囉！');
+                    return;
+                }
+                const inverseMoves = [...moveHistory].reverse().map(getInverseMove);
+                moveHistory = []; // 清空歷史紀錄
+                updateHistoryUI();
+                showToast(`🔄 開始逆向還原（共 ${inverseMoves.length} 步）`);
+                inverseMoves.forEach(m => moveQueue.push({ label: m, record: false, fast: true }));
+                processQueue();
+            });
+
+            // 重置魔方
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                if (isAnimating) return;
+                moveQueue = [];
+                moveHistory = [];
+                updateHistoryUI();
+                buildRubiksCube();
+                document.getElementById('current-step-display').innerText = '-';
+                showToast('🔄 魔方已重置為初始還原狀態');
+            });
+
+            // 填色模式開關
+            const togglePaint = document.getElementById('toggle-paint');
+            togglePaint.addEventListener('change', (e) => {
+                isPaintMode = e.target.checked;
+                document.getElementById('paint-status-text').innerText = isPaintMode ? '開啟' : '關閉';
+                const hint = document.getElementById('paint-hint');
+                if (isPaintMode) {
+                    hint.classList.remove('hidden');
+                    updateStatus('填色模式', 'cyan');
+                } else {
+                    hint.classList.add('hidden');
+                    updateStatus('就緒', 'emerald');
+                }
+            });
+
+            // 顏色選擇器
+            document.querySelectorAll('.color-swatch').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('color-btn-active'));
+                    btn.classList.add('color-btn-active');
+                    selectedPaintColor = parseInt(btn.dataset.color, 16);
+                    // 若點擊顏色時尚未開啟填色模式，貼心自動開啟
+                    if (!isPaintMode) {
+                        togglePaint.checked = true;
+                        togglePaint.dispatchEvent(new Event('change'));
+                    }
+                });
+            });
+        }
+
+        /**
+         * 主渲染迴圈
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // 啟動應用程式
+        window.onload = init;
+    </script>
+</body>
+</html>
