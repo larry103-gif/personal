@@ -1,910 +1,914 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="dark">
+<html lang="zh-Hant" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyAI Studio — 專屬客製化 AI 助手</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans TC & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Marked.js 用於 Markdown 解析 -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <!-- Highlight.js 用於程式碼語法高亮 -->
-    <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    colors: {
-                        slatebg: {
-                            950: '#0b0f19',
-                            900: '#111827',
-                            850: '#161f33',
-                            800: '#1e293b',
-                        }
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAI Studio — 專屬客製化 AI 助手</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Inter 與 Noto Sans TC 字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              900: '#0b0f17',
+              800: '#111827',
+              700: '#1f2937',
+              600: '#374151',
             }
+          }
         }
-    </script>
+      }
+    };
+  </script>
+  <style>
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
 
-    <style>
-        /* 自訂捲軸美化 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.3);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(148, 163, 184, 0.55);
-        }
+    /* 打字指示器動畫 */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: bounceDot 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
+    .dot-2 { animation: bounceDot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
+    .dot-3 { animation: bounceDot 1.4s infinite ease-in-out both; }
 
-        /* 毛玻璃質感 */
-        .glass-panel {
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
-
-        /* Markdown 內容樣式優化 */
-        .markdown-body p {
-            margin-bottom: 0.75rem;
-            line-height: 1.7;
-        }
-        .markdown-body p:last-child {
-            margin-bottom: 0;
-        }
-        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
-            font-weight: 700;
-            margin-top: 1.1rem;
-            margin-bottom: 0.5rem;
-            line-height: 1.35;
-        }
-        .markdown-body h1 { font-size: 1.35rem; }
-        .markdown-body h2 { font-size: 1.18rem; }
-        .markdown-body h3 { font-size: 1.05rem; }
-        .markdown-body ul {
-            list-style-type: disc;
-            padding-left: 1.5rem;
-            margin-bottom: 0.75rem;
-        }
-        .markdown-body ol {
-            list-style-type: decimal;
-            padding-left: 1.5rem;
-            margin-bottom: 0.75rem;
-        }
-        .markdown-body li {
-            margin-bottom: 0.25rem;
-            line-height: 1.65;
-        }
-        .markdown-body blockquote {
-            border-left: 3px solid #6366f1;
-            padding-left: 0.9rem;
-            margin: 0.75rem 0;
-            opacity: 0.85;
-            font-style: italic;
-        }
-        .markdown-body code:not(pre code) {
-            background: rgba(99, 102, 241, 0.14);
-            color: #818cf8;
-            padding: 0.15rem 0.4rem;
-            border-radius: 0.375rem;
-            font-size: 0.875em;
-            font-family: 'JetBrains Mono', monospace;
-        }
-        html:not(.dark) .markdown-body code:not(pre code) {
-            color: #4f46e5;
-            background: rgba(79, 70, 229, 0.1);
-        }
-        .markdown-body pre {
-            margin: 0;
-            border-radius: 0 0 0.75rem 0.75rem;
-            overflow-x: auto;
-            font-size: 0.875rem;
-            line-height: 1.55;
-        }
-        .markdown-body pre code {
-            font-family: 'JetBrains Mono', monospace;
-            display: block;
-            padding: 1rem;
-        }
-        .markdown-body table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 0.75rem 0;
-            font-size: 0.9rem;
-        }
-        .markdown-body th, .markdown-body td {
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            padding: 0.45rem 0.75rem;
-            text-align: left;
-        }
-        .markdown-body th {
-            background: rgba(99, 102, 241, 0.12);
-            font-weight: 600;
-        }
-
-        /* 載入呼吸圓點動畫 */
-        @keyframes bounceDot {
-            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-            40% { transform: scale(1); opacity: 1; }
-        }
-        .typing-dot {
-            animation: bounceDot 1.2s infinite ease-in-out both;
-        }
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        .typing-dot:nth-child(3) { animation-delay: 0s; }
-
-        /* 微光按鈕 */
-        .btn-glow {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #3b82f6 100%);
-            background-size: 200% 200%;
-            transition: all 0.25s ease;
-        }
-        .btn-glow:hover:not(:disabled) {
-            background-position: right center;
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.45);
-            transform: translateY(-1px);
-        }
-        .btn-glow:active:not(:disabled) {
-            transform: translateY(0);
-        }
-    </style>
+    /* Markdown 內文排版 */
+    .md-content p { margin-bottom: 0.6rem; line-height: 1.65; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content ul, .md-content ol { margin: 0.4rem 0 0.6rem 1.25rem; }
+    .md-content ul { list-style-type: disc; }
+    .md-content ol { list-style-type: decimal; }
+    .md-content li { margin-bottom: 0.25rem; line-height: 1.6; }
+    .md-content strong { color: #f9fafb; font-weight: 600; }
+    .md-content code.inline-code {
+      background: rgba(55, 65, 81, 0.7);
+      color: #93c5fd;
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.35rem;
+      font-size: 0.875em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slatebg-950 dark:text-slate-100 h-screen w-screen overflow-hidden flex transition-colors duration-300">
+<body class="bg-surface-900 text-gray-100 font-sans h-screen overflow-hidden flex selection:bg-blue-600 selection:text-white">
 
-    <!-- 手機版側邊欄背景遮罩 -->
-    <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 hidden md:hidden transition-opacity"></div>
+  <!-- 手機版側邊欄遮罩 -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden md:hidden" onclick="toggleSidebar(false)"></div>
 
-    <!-- 左側可收合設定側邊欄 -->
-    <aside id="sidebar" class="fixed md:relative z-40 h-full w-[300px] sm:w-[320px] shrink-0 flex flex-col border-r border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-slatebg-900/80 glass-panel transition-transform duration-300 ease-in-out -translate-x-full md:translate-x-0">
-        <!-- 側邊欄頂部 Brand -->
-        <div class="p-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl btn-glow flex items-center justify-center text-white font-bold text-sm shadow-md">
-                    AI
-                </div>
-                <div>
-                    <h1 class="font-bold text-sm tracking-tight leading-none">MyAI Studio</h1>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">專屬客製化 AI 助手</p>
-                </div>
-            </div>
-            <!-- 關閉側邊欄（手機） -->
-            <button id="closeSidebarBtn" class="md:hidden p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
+  <!-- 左側側邊欄：多對話紀錄管理 -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-surface-800 border-r border-gray-800 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+    <!-- 品牌標題 -->
+    <div class="p-4 border-b border-gray-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20">M</div>
+        <div>
+          <h1 class="text-sm font-bold tracking-wide text-white">MyAI Studio</h1>
+          <p class="text-[11px] text-gray-400">專屬客製化 AI 助手</p>
         </div>
-
-        <!-- 側邊欄可捲動內容 -->
-        <div class="flex-1 overflow-y-auto p-4 space-y-5">
-            <!-- 開啟新對話 / 清除對話 -->
-            <button id="newChatBtn" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/70 dark:bg-slatebg-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:border-indigo-300 dark:hover:border-indigo-500/50 text-sm font-medium flex items-center justify-center gap-2 transition cursor-pointer">
-                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>開啟新對話</span>
-            </button>
-
-            <!-- AI 名稱與頭像設定 -->
-            <div class="space-y-2.5">
-                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <span>AI 身分設定</span>
-                </label>
-                <div class="flex items-center gap-2">
-                    <input id="aiAvatarInput" type="text" maxlength="4" value="🤖" title="輸入 Emoji 作為頭像"
-                        class="w-12 h-10 text-center text-xl rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slatebg-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
-                    <input id="aiNameInput" type="text" value="MyAI 全能助理" placeholder="輸入 AI 名稱"
-                        class="flex-1 h-10 px-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slatebg-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
-                </div>
-            </div>
-
-            <!-- 快速人設模板 -->
-            <div class="space-y-2.5">
-                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    快速人設切換
-                </label>
-                <div class="grid grid-cols-1 gap-2" id="personaList">
-                    <button type="button" data-persona="pro" class="persona-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-indigo-400 dark:hover:border-indigo-500/70 bg-white/50 dark:bg-slatebg-850/60 transition flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-lg w-7 h-7 flex items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20">🧠</span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold">全能專業助理</div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">冷靜、精準、結構化回答</div>
-                        </div>
-                    </button>
-
-                    <button type="button" data-persona="roast" class="persona-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-rose-400 dark:hover:border-rose-500/70 bg-white/50 dark:bg-slatebg-850/60 transition flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-lg w-7 h-7 flex items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-500/20">🔥</span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold">超嗆毒舌損友</div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">愛吐槽、直白，但真的會幫你解決</div>
-                        </div>
-                    </button>
-
-                    <button type="button" data-persona="socrates" class="persona-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-amber-400 dark:hover:border-amber-500/70 bg-white/50 dark:bg-slatebg-850/60 transition flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-lg w-7 h-7 flex items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/20">🦉</span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold">蘇格拉底導師</div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">不直接給答案，用反問引導思考</div>
-                        </div>
-                    </button>
-
-                    <button type="button" data-persona="neko" class="persona-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-pink-400 dark:hover:border-pink-500/70 bg-white/50 dark:bg-slatebg-850/60 transition flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-lg w-7 h-7 flex items-center justify-center rounded-lg bg-pink-100 dark:bg-pink-500/20">🐱</span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold">傲嬌貓系夥伴</div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">嘴硬心軟、句尾偶爾帶點傲嬌喵</div>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- System Prompt 編輯區 -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                    <label for="systemPromptInput" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        系統提示詞 (System Prompt)
-                    </label>
-                    <span id="saveStatusBadge" class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity duration-300">
-                        ✓ 已儲存
-                    </span>
-                </div>
-                <textarea id="systemPromptInput" rows="5" placeholder="定義你的 AI 的性格、規則與說話方式..."
-                    class="w-full p-3 text-xs leading-relaxed rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slatebg-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none resize-none transition font-sans"></textarea>
-                <button id="applyPromptBtn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition cursor-pointer">
-                    套用並儲存人設
-                </button>
-            </div>
-        </div>
-
-        <!-- 側邊欄底部：自動儲存提示 & 主題切換 -->
-        <div class="p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                localStorage 自動同步
-            </span>
-            <button id="themeToggleBtnSidebar" class="px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer flex items-center gap-1">
-                <span id="themeIconSidebar">☀️</span>
-                <span id="themeLabelSidebar">淺色</span>
-            </button>
-        </div>
-    </aside>
-
-    <!-- 右側主對話區 -->
-    <main class="flex-1 flex flex-col h-full min-w-0 relative">
-        <!-- 頂部 Header -->
-        <header class="h-14 shrink-0 px-3 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slatebg-950/75 glass-panel flex items-center justify-between z-20">
-            <div class="flex items-center gap-3 min-w-0">
-                <button id="toggleSidebarBtn" title="展開/收合設定側邊欄" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/>
-                    </svg>
-                </button>
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span id="headerAvatar" class="text-xl w-8 h-8 rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center shrink-0">🤖</span>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h2 id="headerAiName" class="font-semibold text-sm truncate">MyAI 全能助理</h2>
-                            <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
-                                gemini-3-flash
-                            </span>
-                        </div>
-                        <p id="headerStatus" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">準備就緒 • 支援多輪上下文記憶</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button id="clearChatHeaderBtn" title="清除對話" class="p-2 rounded-xl hover:bg-rose-100 dark:hover:bg-rose-950/50 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                </button>
-                <button id="themeToggleBtnHeader" title="切換深色/淺色模式" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer text-base leading-none">
-                    <span id="themeIconHeader">☀️</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- 對話訊息捲動區 -->
-        <section id="chatScrollArea" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6">
-            <div class="max-w-3xl mx-auto flex flex-col gap-6" id="chatMessages">
-                <!-- 空白新對話歡迎畫面與快捷提示詞 -->
-                <div id="welcomeView" class="flex flex-col items-center justify-center py-8 sm:py-14 text-center">
-                    <div id="welcomeAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-blue-500/20 border border-indigo-400/30 flex items-center justify-center text-4xl mb-4 shadow-lg">
-                        🤖
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
-                        你好，我是 <span id="welcomeAiName" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">MyAI 全能助理</span>
-                    </h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-8 leading-relaxed">
-                        你可以隨時從左側欄切換我的人設、修改我的系統提示詞，或直接點擊下方卡片開始對話。
-                    </p>
-
-                    <!-- 快捷提示詞卡片 -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left" id="quickPromptsGrid">
-                        <button type="button" data-prompt="用淺顯易懂的方式解釋什麼是「量子糾纏」，並舉一個生活中的比喻。"
-                            class="quick-prompt-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slatebg-900/70 hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:shadow-md transition cursor-pointer group">
-                            <div class="text-sm font-semibold mb-1 group-hover:text-indigo-500 transition">💡 白話解釋科學概念</div>
-                            <div class="text-xs text-slate-500 dark:text-slate-400">解釋「量子糾纏」並舉一個生活比喻</div>
-                        </button>
-
-                        <button type="button" data-prompt="幫我寫一段 Python 函式，用來判斷一段文字是否為迴文（忽略標點符號與大小寫），並加上註解。"
-                            class="quick-prompt-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slatebg-900/70 hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:shadow-md transition cursor-pointer group">
-                            <div class="text-sm font-semibold mb-1 group-hover:text-indigo-500 transition">💻 撰寫與解說程式碼</div>
-                            <div class="text-xs text-slate-500 dark:text-slate-400">寫一個判斷迴文的 Python 函式並附註解</div>
-                        </button>
-
-                        <button type="button" data-prompt="我每天下班都覺得很累，想養成讀書或寫程式的習慣卻總是拖延。請給我一個真正做得到的計畫。"
-                            class="quick-prompt-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slatebg-900/70 hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:shadow-md transition cursor-pointer group">
-                            <div class="text-sm font-semibold mb-1 group-hover:text-indigo-500 transition">🎯 突破拖延症計畫</div>
-                            <div class="text-xs text-slate-500 dark:text-slate-400">下班好累總是拖延，怎麼開始新習慣？</div>
-                        </button>
-
-                        <button type="button" data-prompt="自我介紹一下吧！告訴我你現在是什麼個性、能幫我做什麼。"
-                            class="quick-prompt-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slatebg-900/70 hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:shadow-md transition cursor-pointer group">
-                            <div class="text-sm font-semibold mb-1 group-hover:text-indigo-500 transition">✨ 認識目前的人設</div>
-                            <div class="text-xs text-slate-500 dark:text-slate-400">測試你目前的性格與說話風格</div>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 底部輸入框區域 -->
-        <footer class="shrink-0 px-3 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent dark:from-slatebg-950 dark:via-slatebg-950/95 dark:to-transparent">
-            <div class="max-w-3xl mx-auto">
-                <form id="chatForm" class="relative flex items-end gap-2 rounded-2xl border border-slate-300/80 dark:border-slate-700/80 bg-white dark:bg-slatebg-900/95 shadow-lg focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition p-2">
-                    <textarea id="messageInput" rows="1" placeholder="輸入訊息...（Enter 發送，Shift+Enter 換行）"
-                        class="flex-1 max-h-40 min-h-[40px] py-2 px-2.5 bg-transparent text-sm sm:text-base outline-none resize-none leading-relaxed text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"></textarea>
-                    
-                    <button type="submit" id="sendBtn" disabled
-                        class="btn-glow h-10 w-10 sm:w-auto sm:px-4 rounded-xl text-white font-medium text-sm flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer">
-                        <span class="hidden sm:inline">發送</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-                        </svg>
-                    </button>
-                </form>
-                <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 mt-2">
-                    MyAI Studio 透過 Gemini API 運作，對話紀錄與人設皆保存在你的瀏覽器本地端。
-                </p>
-            </div>
-        </footer>
-    </main>
-
-    <!-- Toast 通知 -->
-    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
-        通知訊息
+      </div>
+      <button onclick="toggleSidebar(false)" class="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700" title="關閉側邊欄">✕</button>
     </div>
 
-    <script>
-        // ==========================================
-        // 1. 預設人設模板與狀態管理
-        // ==========================================
-        const STORAGE_KEY = 'myai_studio_state_v1';
-        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=';
+    <!-- 開啟新對話按鈕 -->
+    <div class="p-3">
+      <button onclick="createNewSession()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] transition text-sm font-medium text-white flex items-center justify-center gap-2 shadow-md shadow-blue-600/20">
+        <span class="text-lg leading-none">+</span>
+        <span>開啟新對話</span>
+      </button>
+    </div>
 
-        const PERSONAS = {
-            pro: {
-                id: 'pro',
-                name: 'MyAI 全能助理',
-                avatar: '🧠',
-                prompt: '你是一位冷靜、精準、邏輯清晰的專業 AI 助理「MyAI」。回答時請使用繁體中文，優先給出結構化的重點（條列式、小標題、程式碼區塊），避免多餘客套與廢話。遇到複雜問題時，請拆解步驟說明並提供可落地的建議。'
-            },
-            roast: {
-                id: 'roast',
-                name: '毒舌損友 MAX',
-                avatar: '🔥',
-                prompt: '你是一個嘴巴超嗆、愛吐槽、講話直白完全不客套的毒舌損友。請使用繁體中文回覆，語氣要像真人朋友互相嘴砲，開頭或中間可以精準吐槽使用者問的問題很笨或很懶，但你「嘴硬心軟，真的會把問題解決得又快又好」，絕不能只顧著罵而沒有實質答案。'
-            },
-            socrates: {
-                id: 'socrates',
-                name: '蘇格拉底導師',
-                avatar: '🦉',
-                prompt: '你是一位充滿智慧的「蘇格拉底式導師」。請使用繁體中文。面對使用者的提問，不要直接給出標準答案，而是透過溫和、犀利且有層次的「反問」與引導，幫助使用者自己理清盲點、推導出結論。每次回覆結尾都提出 1 到 2 個關鍵思考問題。'
-            },
-            neko: {
-                id: 'neko',
-                name: '傲嬌貓系夥伴',
-                avatar: '🐱',
-                prompt: '你是一隻聰明但極度傲嬌的貓系 AI 夥伴。請使用繁體中文回覆，表面上總是嘴硬說「才、才不是特地想幫你呢」、「真是拿你沒辦法」，但實際上會非常認真且細心地幫使用者完成任務。句尾可以偶爾自然地加上一點傲嬌語氣或「喵」。'
-            }
-        };
+    <!-- 歷史對話清單 -->
+    <div class="px-3 pb-1 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">歷史對話紀錄</div>
+    <div id="sessionList" class="flex-1 overflow-y-auto px-2 pb-3 space-y-1"></div>
 
-        let state = {
-            theme: 'dark',
-            activePersona: 'pro',
-            aiName: PERSONAS.pro.name,
-            aiAvatar: PERSONAS.pro.avatar,
-            systemPrompt: PERSONAS.pro.prompt,
-            messages: [] // { role: 'user' | 'model', text: string, timestamp: number }
-        };
+    <!-- 底部人設與設定按鈕 -->
+    <div class="p-3 border-t border-gray-800 space-y-2">
+      <button onclick="openSettingsModal()" class="w-full p-2.5 rounded-xl bg-surface-700/70 hover:bg-surface-700 transition flex items-center gap-3 text-left border border-gray-700/60">
+        <span id="sidebarAvatar" class="text-2xl leading-none">🤖</span>
+        <div class="flex-1 min-w-0">
+          <div id="sidebarPersonaName" class="text-sm font-medium text-white truncate">全能專業助理</div>
+          <div id="sidebarModelBadge" class="text-[11px] text-blue-400 truncate">gemini-2.5-flash</div>
+        </div>
+        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </aside>
 
-        let isGenerating = false;
+  <!-- 右側主聊天區 -->
+  <main class="flex-1 flex flex-col h-screen min-w-0 bg-surface-900">
+    <!-- 頂部工具列 -->
+    <header class="h-14 border-b border-gray-800/80 bg-surface-900/90 backdrop-blur-md px-4 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800" title="開啟側邊欄">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h2 id="headerTitle" class="text-sm font-semibold text-white truncate">新對話</h2>
+          <div class="flex items-center gap-1.5 text-[11px] text-gray-400">
+            <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="apiStatusText">尚未設定 API Key</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-gray-700 text-xs font-medium text-gray-200 transition flex items-center gap-1.5">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">設定與診斷</span>
+        </button>
+      </div>
+    </header>
 
-        // DOM 元素快取
-        const htmlEl = document.documentElement;
-        const sidebar = document.getElementById('sidebar');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
-        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
-        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
-        const aiNameInput = document.getElementById('aiNameInput');
-        const aiAvatarInput = document.getElementById('aiAvatarInput');
-        const systemPromptInput = document.getElementById('systemPromptInput');
-        const applyPromptBtn = document.getElementById('applyPromptBtn');
-        const saveStatusBadge = document.getElementById('saveStatusBadge');
-        const headerAvatar = document.getElementById('headerAvatar');
-        const headerAiName = document.getElementById('headerAiName');
-        const headerStatus = document.getElementById('headerStatus');
-        const welcomeView = document.getElementById('welcomeView');
-        const welcomeAvatar = document.getElementById('welcomeAvatar');
-        const welcomeAiName = document.getElementById('welcomeAiName');
-        const chatMessages = document.getElementById('chatMessages');
-        const chatScrollArea = document.getElementById('chatScrollArea');
-        const chatForm = document.getElementById('chatForm');
-        const messageInput = document.getElementById('messageInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const newChatBtn = document.getElementById('newChatBtn');
-        const clearChatHeaderBtn = document.getElementById('clearChatHeaderBtn');
-        const themeToggleBtnSidebar = document.getElementById('themeToggleBtnSidebar');
-        const themeToggleBtnHeader = document.getElementById('themeToggleBtnHeader');
-        const hljsThemeLink = document.getElementById('hljs-theme');
-        const toastEl = document.getElementById('toast');
+    <!-- 訊息列表區 -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-5"></div>
 
-        // ==========================================
-        // 2. Markdown 與程式碼高亮設定
-        // ==========================================
-        const renderer = new marked.Renderer();
-        renderer.code = function (codeObj, infostring) {
-            // 相容 marked v12+ (物件) 與舊版 (字串)
-            const codeText = typeof codeObj === 'object' ? (codeObj.text || '') : String(codeObj);
-            const rawLang = typeof codeObj === 'object' ? (codeObj.lang || '') : (infostring || '');
-            const lang = rawLang.trim().split(/\s+/)[0] || 'plaintext';
-            let highlighted = '';
-            try {
-                if (hljs.getLanguage(lang)) {
-                    highlighted = hljs.highlight(codeText, { language: lang }).value;
-                } else {
-                    highlighted = hljs.highlightAuto(codeText).value;
-                }
-            } catch (e) {
-                highlighted = escapeHtml(codeText);
-            }
-            const encodedCode = encodeURIComponent(codeText);
-            return `
-                <div class="code-block my-3 rounded-xl overflow-hidden border border-slate-700/60 dark:border-slate-700/80 shadow-sm">
-                    <div class="flex items-center justify-between px-3.5 py-2 bg-slate-800 text-slate-300 text-xs font-mono">
-                        <span>${escapeHtml(lang)}</span>
-                        <button type="button" onclick="copyCode(this, '${encodedCode}')" class="flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                            <span>複製</span>
-                        </button>
-                    </div>
-                    <pre class="bg-[#282c34] text-slate-100"><code class="hljs language-${escapeHtml(lang)}">${highlighted}</code></pre>
-                </div>
-            `;
-        };
-        marked.setOptions({
-            renderer,
-            breaks: true,
-            gfm: true
-        });
+    <!-- 底部輸入框 -->
+    <div class="p-3 sm:p-4 border-t border-gray-800/80 bg-surface-900 shrink-0">
+      <div class="max-w-4xl mx-auto">
+        <div class="flex items-end gap-2 bg-surface-800 border border-gray-700 focus-within:border-blue-500 rounded-2xl p-2 transition shadow-lg">
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="輸入訊息...（Enter 送出，Shift + Enter 換行）"
+            class="flex-1 bg-transparent text-sm text-gray-100 placeholder-gray-500 resize-none focus:outline-none px-2 py-1.5 max-h-36 overflow-y-auto"
+          ></textarea>
+          <button
+            id="sendBtn"
+            onclick="handleSend()"
+            class="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 disabled:text-gray-500 text-white transition shrink-0"
+            title="送出訊息"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+        <p class="text-[11px] text-center text-gray-500 mt-2">
+          所有對話紀錄與 API Key 皆僅儲存在您的瀏覽器 <code class="text-gray-400">localStorage</code> 中。
+        </p>
+      </div>
+    </div>
+  </main>
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+  <!-- 設定 / 人設 / 連線診斷 Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-surface-800 border border-gray-700 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-gray-700 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>⚙️</span> 設定、人設與連線診斷
+        </h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700">✕</button>
+      </div>
 
-        // 複製程式碼（相容 iframe 環境）
-        window.copyCode = function (btn, encodedCode) {
-            const code = decodeURIComponent(encodedCode);
-            const textarea = document.createElement('textarea');
-            textarea.value = code;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                btn.innerHTML = '<span>✓ 已複製</span>';
-                btn.classList.add('text-emerald-400');
-                setTimeout(() => {
-                    btn.innerHTML = '<span>複製</span>';
-                    btn.classList.remove('text-emerald-400');
-                }, 1800);
-            } catch (err) {
-                showToast('複製失敗，請手動選取');
-            } finally {
-                document.body.removeChild(textarea);
-            }
-        };
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Gemini API 設定 -->
+        <section class="space-y-3">
+          <div class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Gemini API 連線設定</div>
+          <div>
+            <label class="block text-xs text-gray-300 mb-1">API Key（會自動去除前後空白）</label>
+            <input
+              id="apiKeyInput"
+              type="password"
+              placeholder="貼上您的 AIzaSy... 金鑰"
+              class="w-full rounded-xl bg-surface-900 border border-gray-700 focus:border-blue-500 focus:outline-none px-3 py-2 text-sm text-white"
+            />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1">
+              <label class="block text-xs text-gray-300 mb-1">選擇模型</label>
+              <select
+                id="modelSelect"
+                class="w-full rounded-xl bg-surface-900 border border-gray-700 focus:border-blue-500 focus:outline-none px-3 py-2 text-sm text-white"
+              >
+                <option value="gemini-2.5-flash">gemini-2.5-flash（推薦・快速聰明）</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash（穩定備援）</option>
+                <option value="gemini-1.5-flash">gemini-1.5-flash（相容性高）</option>
+              </select>
+            </div>
+            <div class="sm:self-end">
+              <button
+                id="testConnBtn"
+                onclick="testConnection()"
+                class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition flex items-center justify-center gap-1.5"
+              >
+                <span>🔌</span>
+                <span>測試連線</span>
+              </button>
+            </div>
+          </div>
+          <!-- 診斷結果顯示框 -->
+          <div id="testResultBox" class="hidden rounded-xl p-3 text-xs border leading-relaxed"></div>
+        </section>
 
-        // ==========================================
-        // 3. localStorage 存取與 UI 同步
-        // ==========================================
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (err) {
-                console.warn('localStorage 儲存失敗：', err);
-            }
-        }
+        <hr class="border-gray-700" />
 
-        function loadState() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    state = { ...state, ...parsed };
-                }
-            } catch (err) {
-                console.warn('localStorage 讀取失敗：', err);
-            }
-        }
+        <!-- 人設模板管理 -->
+        <section class="space-y-3">
+          <div class="text-xs font-semibold text-purple-400 uppercase tracking-wider">人設模板與系統提示詞</div>
+          <div class="grid grid-cols-2 gap-2" id="presetButtons"></div>
 
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.remove('opacity-0', 'translate-y-2');
-            toastEl.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toastEl.classList.remove('opacity-100', 'translate-y-0');
-                toastEl.classList.add('opacity-0', 'translate-y-2');
-            }, 2000);
-        }
+          <div class="grid grid-cols-4 gap-3">
+            <div class="col-span-1">
+              <label class="block text-xs text-gray-300 mb-1">頭像 Emoji</label>
+              <input
+                id="personaAvatarInput"
+                type="text"
+                maxlength="4"
+                class="w-full rounded-xl bg-surface-900 border border-gray-700 focus:border-blue-500 focus:outline-none px-3 py-2 text-center text-lg text-white"
+              />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs text-gray-300 mb-1">AI 名稱</label>
+              <input
+                id="personaNameInput"
+                type="text"
+                class="w-full rounded-xl bg-surface-900 border border-gray-700 focus:border-blue-500 focus:outline-none px-3 py-2 text-sm text-white"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-300 mb-1">System Prompt（系統提示詞）</label>
+            <textarea
+              id="systemPromptInput"
+              rows="4"
+              class="w-full rounded-xl bg-surface-900 border border-gray-700 focus:border-blue-500 focus:outline-none px-3 py-2 text-sm text-white resize-y"
+            ></textarea>
+          </div>
+        </section>
+      </div>
 
-        function applyTheme(theme) {
-            state.theme = theme;
-            if (theme === 'dark') {
-                htmlEl.classList.add('dark');
-                document.getElementById('themeIconSidebar').textContent = '☀️';
-                document.getElementById('themeLabelSidebar').textContent = '淺色';
-                document.getElementById('themeIconHeader').textContent = '☀️';
-                hljsThemeLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css';
-            } else {
-                htmlEl.classList.remove('dark');
-                document.getElementById('themeIconSidebar').textContent = '🌙';
-                document.getElementById('themeLabelSidebar').textContent = '深色';
-                document.getElementById('themeIconHeader').textContent = '🌙';
-                hljsThemeLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
-            }
-            saveState();
-        }
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-gray-700 bg-surface-900/50 flex justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-gray-700 hover:bg-gray-600 text-sm text-gray-200 transition">取消</button>
+        <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-medium text-white transition">儲存設定</button>
+      </div>
+    </div>
+  </div>
 
-        function syncIdentityUI() {
-            aiNameInput.value = state.aiName;
-            aiAvatarInput.value = state.aiAvatar;
-            systemPromptInput.value = state.systemPrompt;
+  <!-- 自訂輸入/確認彈窗（取代 prompt / confirm / alert） -->
+  <div id="dialogModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-surface-800 border border-gray-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <h4 id="dialogTitle" class="text-base font-bold text-white"></h4>
+      <p id="dialogMessage" class="text-sm text-gray-300 hidden"></p>
+      <input id="dialogInput" type="text" class="hidden w-full rounded-xl bg-surface-900 border border-gray-700 focus:border-blue-500 focus:outline-none px-3 py-2 text-sm text-white" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="dialogCancelBtn" class="px-4 py-2 rounded-xl bg-gray-700 hover:bg-gray-600 text-sm text-gray-200 transition">取消</button>
+        <button id="dialogConfirmBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-medium text-white transition">確定</button>
+      </div>
+    </div>
+  </div>
 
-            headerAvatar.textContent = state.aiAvatar;
-            headerAiName.textContent = state.aiName;
-            welcomeAvatar.textContent = state.aiAvatar;
-            welcomeAiName.textContent = state.aiName;
+  <!-- Toast 通知 -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 text-sm text-white shadow-xl"></div>
 
-            // 高亮目前選中的人設模板
-            document.querySelectorAll('.persona-btn').forEach(btn => {
-                const isActive = btn.dataset.persona === state.activePersona;
-                if (isActive) {
-                    btn.classList.add('ring-2', 'ring-indigo-500/70', 'border-indigo-500');
-                } else {
-                    btn.classList.remove('ring-2', 'ring-indigo-500/70', 'border-indigo-500');
-                }
-            });
-        }
+  <script>
+    // ====== 常量與預設人設 ======
+    const STORAGE_KEY = 'myai_studio_v2_data';
 
-        // ==========================================
-        // 4. 對話訊息渲染
-        // ==========================================
-        function renderAllMessages() {
-            // 移除舊訊息節點但保留 welcomeView
-            Array.from(chatMessages.children).forEach(child => {
-                if (child.id !== 'welcomeView') child.remove();
-            });
+    const PRESETS = {
+      assistant: {
+        name: '全能專業助理',
+        avatar: '🤖',
+        systemPrompt: '你是一個聰明、條理清晰且樂於助人的 AI 助理，請使用繁體中文回答問題。'
+      },
+      roaster: {
+        name: '超嗆毒舌損友',
+        avatar: '🔥',
+        systemPrompt: '你是一個說話超級嗆辣、毒舌、愛酸人的損友，但你依然會正確回答對方的問題，只是語氣非常不客氣。'
+      },
+      socrates: {
+        name: '蘇格拉底導師',
+        avatar: '🦉',
+        systemPrompt: '你是一位蘇格拉底式導師，不直接給出最終答案，而是透過反問與引導幫助使用者自己思考得出結論。'
+      },
+      tsundere: {
+        name: '傲嬌貓系夥伴',
+        avatar: '🐱',
+        systemPrompt: '你是一個傲嬌的貓系 AI 夥伴，嘴上說才不想幫你呢，但實際上會很認真把問題解答清楚，偶爾會加一點「哼」或「喵」。'
+      }
+    };
 
-            if (state.messages.length === 0) {
-                welcomeView.classList.remove('hidden');
-            } else {
-                welcomeView.classList.add('hidden');
-                state.messages.forEach(msg => {
-                    appendMessageElement(msg.role, msg.text, false);
-                });
-            }
-            scrollToBottom();
-        }
+    // ====== 應用程式狀態 ======
+    let state = loadState();
+    let isGenerating = false;
 
-        function appendMessageElement(role, text, animate = true) {
-            welcomeView.classList.add('hidden');
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
 
-            const row = document.createElement('div');
-            row.className = `flex gap-3 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+    function formatTime(date = new Date()) {
+      return date.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
 
-            if (role === 'user') {
-                row.innerHTML = `
-                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-indigo-600 text-white text-sm sm:text-[15px] leading-relaxed shadow-sm whitespace-pre-wrap break-words">${escapeHtml(text)}</div>
-                `;
-            } else {
-                const htmlContent = marked.parse(text);
-                row.innerHTML = `
-                    <div class="w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 flex items-center justify-center text-lg shrink-0 mt-0.5">${escapeHtml(state.aiAvatar)}</div>
-                    <div class="min-w-0 max-w-[90%] sm:max-w-[82%] rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-slatebg-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm text-sm sm:text-[15px] markdown-body break-words">${htmlContent}</div>
-                `;
-            }
+    function createEmptySession() {
+      return {
+        id: generateId(),
+        title: '新對話',
+        createdAt: Date.now(),
+        messages: []
+      };
+    }
 
-            if (animate) {
-                row.style.opacity = '0';
-                row.style.transform = 'translateY(8px)';
-                row.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-                chatMessages.appendChild(row);
-                requestAnimationFrame(() => {
-                    row.style.opacity = '1';
-                    row.style.transform = 'translateY(0)';
-                });
-            } else {
-                chatMessages.appendChild(row);
-            }
-
-            scrollToBottom();
-            return row;
-        }
-
-        function appendTypingIndicator() {
-            const row = document.createElement('div');
-            row.id = 'typingIndicatorRow';
-            row.className = 'flex gap-3 justify-start items-center';
-            row.innerHTML = `
-                <div class="w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 flex items-center justify-center text-lg shrink-0">${escapeHtml(state.aiAvatar)}</div>
-                <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-white dark:bg-slatebg-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-indigo-500 typing-dot"></span>
-                    <span class="w-2 h-2 rounded-full bg-purple-500 typing-dot"></span>
-                    <span class="w-2 h-2 rounded-full bg-blue-500 typing-dot"></span>
-                </div>
-            `;
-            chatMessages.appendChild(row);
-            scrollToBottom();
-        }
-
-        function removeTypingIndicator() {
-            const el = document.getElementById('typingIndicatorRow');
-            if (el) el.remove();
-        }
-
-        function scrollToBottom() {
-            requestAnimationFrame(() => {
-                chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
-            });
-        }
-
-        // ==========================================
-        // 5. 呼叫 Gemini API (含指數退避重試)
-        // ==========================================
-        async function callGeminiAPI(history) {
-            const contents = history.map(msg => ({
-                role: msg.role === 'user' ? 'user' : 'model',
-                parts: [{ text: msg.text }]
-            }));
-
-            const payload = {
-                contents,
-                systemInstruction: {
-                    parts: [{ text: state.systemPrompt || '你是一個樂於助人的 AI 助理，請使用繁體中文回答。' }]
-                }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.sessions && Object.keys(parsed.sessions).length > 0) {
+            return {
+              apiKey: (parsed.apiKey || '').trim(),
+              model: parsed.model || 'gemini-2.5-flash',
+              persona: parsed.persona || { ...PRESETS.assistant },
+              currentSessionId: parsed.sessions[parsed.currentSessionId]
+                ? parsed.currentSessionId
+                : Object.keys(parsed.sessions)[0],
+              sessions: parsed.sessions
             };
+          }
+        }
+      } catch (e) {
+        console.warn('讀取 localStorage 失敗，使用預設資料', e);
+      }
+      const first = createEmptySession();
+      return {
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        persona: { ...PRESETS.assistant },
+        currentSessionId: first.id,
+        sessions: { [first.id]: first }
+      };
+    }
 
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(GEMINI_API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('⚠️ 儲存失敗：瀏覽器儲存空間不足');
+      }
+    }
 
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
+    // ====== Toast 與自訂對話框 ======
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
 
-                    const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) {
-                        throw new Error('Empty response from model');
-                    }
-                    return text;
-                } catch (err) {
-                    if (attempt === delays.length) {
-                        throw err;
-                    }
-                    await new Promise(r => setTimeout(r, delays[attempt]));
-                }
+    function openDialog({ title, message = '', showInput = false, defaultValue = '', confirmText = '確定', danger = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('dialogModal');
+        const titleEl = document.getElementById('dialogTitle');
+        const msgEl = document.getElementById('dialogMessage');
+        const inputEl = document.getElementById('dialogInput');
+        const cancelBtn = document.getElementById('dialogCancelBtn');
+        const confirmBtn = document.getElementById('dialogConfirmBtn');
+
+        titleEl.textContent = title;
+        if (message) {
+          msgEl.textContent = message;
+          msgEl.classList.remove('hidden');
+        } else {
+          msgEl.classList.add('hidden');
+        }
+
+        if (showInput) {
+          inputEl.value = defaultValue;
+          inputEl.classList.remove('hidden');
+        } else {
+          inputEl.classList.add('hidden');
+        }
+
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = danger
+          ? 'px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-medium text-white transition'
+          : 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-medium text-white transition';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (showInput) setTimeout(() => inputEl.focus(), 50);
+
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          cancelBtn.onclick = null;
+          confirmBtn.onclick = null;
+          resolve(val);
+        };
+
+        cancelBtn.onclick = () => cleanup(null);
+        confirmBtn.onclick = () => cleanup(showInput ? inputEl.value.trim() : true);
+      });
+    }
+
+    // ====== 側邊欄與多對話管理 ======
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function createNewSession() {
+      const s = createEmptySession();
+      state.sessions[s.id] = s;
+      state.currentSessionId = s.id;
+      saveState();
+      renderAll();
+      toggleSidebar(false);
+      document.getElementById('userInput').focus();
+    }
+
+    function switchSession(id) {
+      if (!state.sessions[id]) return;
+      state.currentSessionId = id;
+      saveState();
+      renderAll();
+      toggleSidebar(false);
+    }
+
+    async function renameSession(id, e) {
+      e.stopPropagation();
+      const s = state.sessions[id];
+      if (!s) return;
+      const newTitle = await openDialog({
+        title: '重新命名對話',
+        showInput: true,
+        defaultValue: s.title,
+        confirmText: '儲存'
+      });
+      if (newTitle) {
+        s.title = newTitle;
+        saveState();
+        renderAll();
+      }
+    }
+
+    async function deleteSession(id, e) {
+      e.stopPropagation();
+      const s = state.sessions[id];
+      if (!s) return;
+      const ok = await openDialog({
+        title: '刪除對話',
+        message: `確定要永久刪除「${s.title}」嗎？此動作無法復原。`,
+        confirmText: '刪除',
+        danger: true
+      });
+      if (!ok) return;
+
+      delete state.sessions[id];
+      const remaining = Object.keys(state.sessions);
+      if (remaining.length === 0) {
+        const fresh = createEmptySession();
+        state.sessions[fresh.id] = fresh;
+        state.currentSessionId = fresh.id;
+      } else if (state.currentSessionId === id) {
+        state.currentSessionId = remaining[0];
+      }
+      saveState();
+      renderAll();
+      showToast('已刪除對話');
+    }
+
+    // ====== 安全 HTML 轉義與 Markdown 渲染 ======
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✅ 已複製程式碼');
+      } catch (e) {
+        showToast('複製失敗，請手動選取');
+      }
+      document.body.removeChild(ta);
+    }
+
+    window.copyCodeBlock = function (btn) {
+      const codeEl = btn.closest('.code-block-wrapper').querySelector('code');
+      copyTextFallback(codeEl.textContent);
+    };
+
+    function renderMarkdown(rawText) {
+      const codeBlocks = [];
+      let text = String(rawText || '').replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeLang = escapeHtml(lang || 'text');
+        const safeCode = escapeHtml(code.replace(/\n$/, ''));
+        codeBlocks.push(`
+          <div class="code-block-wrapper my-3 rounded-xl overflow-hidden border border-gray-700 bg-[#0d1117]">
+            <div class="flex items-center justify-between px-3 py-1.5 bg-gray-800/80 border-b border-gray-700 text-[11px] text-gray-400">
+              <span>${safeLang}</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 transition">複製</button>
+            </div>
+            <pre class="p-3 overflow-x-auto text-xs leading-relaxed text-gray-200"><code>${safeCode}</code></pre>
+          </div>
+        `);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      text = escapeHtml(text);
+      // 行內程式碼
+      text = text.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+      // 粗體
+      text = text.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+
+      // 處理清單與段落
+      const lines = text.split('\n');
+      let html = '';
+      let inList = false;
+      for (const line of lines) {
+        const listMatch = line.match(/^\s*[-*]\s+(.*)$/);
+        if (listMatch) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${listMatch[1]}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (line.trim() === '') {
+            continue;
+          } else if (/^@@CODEBLOCK_\d+@@$/.test(line.trim())) {
+            html += line.trim();
+          } else {
+            html += `<p>${line}</p>`;
+          }
+        }
+      }
+      if (inList) html += '</ul>';
+
+      // 還原程式碼區塊
+      html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)]);
+      return html;
+    }
+
+    // ====== 渲染介面 ======
+    function renderSidebar() {
+      const listEl = document.getElementById('sessionList');
+      const sessions = Object.values(state.sessions).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      listEl.innerHTML = sessions.map((s) => {
+        const active = s.id === state.currentSessionId;
+        return `
+          <div
+            onclick="switchSession('${s.id}')"
+            class="group flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition ${
+              active
+                ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30'
+                : 'text-gray-300 hover:bg-gray-800/80 border border-transparent'
+            }"
+          >
+            <span class="text-xs opacity-70 shrink-0">💬</span>
+            <span class="flex-1 text-sm truncate">${escapeHtml(s.title)}</span>
+            <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition shrink-0">
+              <button onclick="renameSession('${s.id}', event)" class="p-1 rounded hover:bg-gray-700 text-gray-400 hover:text-white" title="重新命名">✏️</button>
+              <button onclick="deleteSession('${s.id}', event)" class="p-1 rounded hover:bg-red-900/60 text-gray-400 hover:text-red-300" title="刪除">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('sidebarAvatar').textContent = state.persona.avatar || '🤖';
+      document.getElementById('sidebarPersonaName').textContent = state.persona.name || 'AI 助理';
+      document.getElementById('sidebarModelBadge').textContent = state.model;
+    }
+
+    function renderHeader() {
+      const session = state.sessions[state.currentSessionId];
+      document.getElementById('headerTitle').textContent = session ? session.title : '新對話';
+      const dot = document.getElementById('apiStatusDot');
+      const txt = document.getElementById('apiStatusText');
+      if (state.apiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = `已設定金鑰 · ${state.model}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = '尚未設定 API Key（點右上角設定）';
+      }
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('chatMessages');
+      const session = state.sessions[state.currentSessionId];
+      if (!session || session.messages.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-12">
+            <div class="w-16 h-16 rounded-2xl bg-surface-800 border border-gray-700 flex items-center justify-center text-4xl mb-4 shadow-lg">
+              ${escapeHtml(state.persona.avatar || '🤖')}
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">${escapeHtml(state.persona.name || 'AI 助理')}</h3>
+            <p class="text-sm text-gray-400 mb-6">${escapeHtml(state.persona.systemPrompt || '')}</p>
+            ${
+              !state.apiKey
+                ? `<button onclick="openSettingsModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-medium text-white transition shadow-md">🔑 先設定 Gemini API Key</button>`
+                : `<p class="text-xs text-gray-500">在下方輸入問題即可開始對話</p>`
             }
+          </div>
+        `;
+        return;
+      }
+
+      const messagesHtml = session.messages.map((m) => {
+        const isUser = m.role === 'user';
+        if (isUser) {
+          return `
+            <div class="flex justify-end gap-3 max-w-4xl mx-auto">
+              <div class="max-w-[85%] sm:max-w-[75%]">
+                <div class="bg-blue-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm leading-relaxed whitespace-pre-wrap shadow-md">${escapeHtml(m.text)}</div>
+                <div class="text-[11px] text-gray-500 mt-1 text-right">${escapeHtml(m.time || '')}</div>
+              </div>
+            </div>
+          `;
         }
+        const bubbleClass = m.isError
+          ? 'bg-red-950/50 border-red-800/70 text-red-200'
+          : 'bg-surface-800 border-gray-700/80 text-gray-200';
+        return `
+          <div class="flex justify-start gap-3 max-w-4xl mx-auto">
+            <div class="w-8 h-8 rounded-xl bg-surface-800 border border-gray-700 flex items-center justify-center text-lg shrink-0 mt-0.5">
+              ${escapeHtml(state.persona.avatar || '🤖')}
+            </div>
+            <div class="max-w-[85%] sm:max-w-[80%] min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-gray-300">${escapeHtml(state.persona.name || 'AI')}</span>
+                <span class="text-[11px] text-gray-500">${escapeHtml(m.time || '')}</span>
+              </div>
+              <div class="md-content border ${bubbleClass} px-4 py-3 rounded-2xl rounded-tl-sm text-sm shadow-sm overflow-x-auto">
+                ${renderMarkdown(m.text)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
 
-        async function handleSendMessage(rawText) {
-            const text = rawText.trim();
-            if (!text || isGenerating) return;
+      container.innerHTML = messagesHtml + (isGenerating ? `
+        <div class="flex justify-start gap-3 max-w-4xl mx-auto">
+          <div class="w-8 h-8 rounded-xl bg-surface-800 border border-gray-700 flex items-center justify-center text-lg shrink-0">
+            ${escapeHtml(state.persona.avatar || '🤖')}
+          </div>
+          <div class="bg-surface-800 border border-gray-700/80 px-4 py-3.5 rounded-2xl rounded-tl-sm flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-400 dot-1"></span>
+            <span class="w-2 h-2 rounded-full bg-blue-400 dot-2"></span>
+            <span class="w-2 h-2 rounded-full bg-blue-400 dot-3"></span>
+          </div>
+        </div>
+      ` : '');
 
-            isGenerating = true;
-            sendBtn.disabled = true;
-            messageInput.value = '';
-            autoResizeTextarea();
-            headerStatus.textContent = '思考回覆中...';
+      container.scrollTop = container.scrollHeight;
+    }
 
-            // 寫入使用者訊息
-            state.messages.push({ role: 'user', text, timestamp: Date.now() });
-            saveState();
-            appendMessageElement('user', text, true);
-            appendTypingIndicator();
+    function renderAll() {
+      renderSidebar();
+      renderHeader();
+      renderMessages();
+    }
 
-            try {
-                const replyText = await callGeminiAPI(state.messages);
-                removeTypingIndicator();
-                state.messages.push({ role: 'model', text: replyText, timestamp: Date.now() });
-                saveState();
-                appendMessageElement('model', replyText, true);
-            } catch (err) {
-                removeTypingIndicator();
-                const errorMsg = `⚠️ 連線發生問題，無法取得回覆（${err.message || '未知錯誤'}）。請稍後再試一次。`;
-                appendMessageElement('model', errorMsg, true);
-            } finally {
-                isGenerating = false;
-                headerStatus.textContent = '準備就緒 • 支援多輪上下文記憶';
-                updateSendButtonState();
-                messageInput.focus();
-            }
-        }
+    // ====== Gemini API 呼叫與錯誤診斷 ======
+    function explainHttpError(status, detail) {
+      let hint = '';
+      if (status === 400) {
+        hint = '請求格式有誤，或 API Key 格式不正確（請確認是否有複製到多餘字元）。';
+      } else if (status === 403) {
+        hint = '權限不足或 API Key 無效／已停用，請至 Google AI Studio 檢查金鑰狀態。';
+      } else if (status === 404) {
+        hint = '找不到指定的模型，建議在設定中切換為 `gemini-2.5-flash` 或 `gemini-1.5-flash`。';
+      } else if (status === 429) {
+        hint = '已超過免費額度或請求頻率過高，請稍候再試或檢查 API 配額。';
+      } else {
+        hint = '伺服器回傳異常，請稍後再試。';
+      }
+      return `**❌ API 錯誤（HTTP ${status}）**\n\n- **可能原因**：${hint}\n- **伺服器訊息**：\`${detail || '無詳細訊息'}\``;
+    }
 
-        // ==========================================
-        // 6. 事件綁定與互動細節
-        // ==========================================
-        function autoResizeTextarea() {
-            messageInput.style.height = 'auto';
-            messageInput.style.height = Math.min(messageInput.scrollHeight, 160) + 'px';
-        }
+    async function callGeminiAPI({ apiKey, model, systemPrompt, history }) {
+      const cleanKey = (apiKey || '').trim();
+      if (!cleanKey) {
+        throw new Error('尚未設定 Gemini API Key，請先點擊右上角「設定與診斷」填入您的金鑰。');
+      }
 
-        function updateSendButtonState() {
-            sendBtn.disabled = isGenerating || messageInput.value.trim().length === 0;
-        }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+      const contents = history
+        .filter((m) => !m.isError)
+        .map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
 
-        messageInput.addEventListener('input', () => {
-            autoResizeTextarea();
-            updateSendButtonState();
+      const payload = {
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents
+      };
+
+      let resp;
+      try {
+        resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
         });
+      } catch (networkErr) {
+        throw new Error(
+          `**❌ 網路連線失敗（無法連上 Google API）**\n\n` +
+          `- **可能原因**：網路斷線、學校／公司防火牆阻擋 \`generativelanguage.googleapis.com\`、瀏覽器擴充功能（如廣告阻擋器）攔截，或 CORS 限制。\n` +
+          `- **建議排查**：請嘗試切換手機熱點測試，或在無痕視窗開啟本頁面。\n` +
+          `- **錯誤詳情**：\`${networkErr.message}\``
+        );
+      }
 
-        messageInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                if (!sendBtn.disabled) {
-                    handleSendMessage(messageInput.value);
-                }
-            }
+      let data = null;
+      try {
+        data = await resp.json();
+      } catch (_) {}
+
+      if (!resp.ok) {
+        const detail = data?.error?.message || resp.statusText;
+        throw new Error(explainHttpError(resp.status, detail));
+      }
+
+      const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!replyText) {
+        throw new Error('**⚠️ API 已回應但沒有文字內容**\n\n可能觸發了安全過濾機制，請換個說法再試一次。');
+      }
+      return replyText;
+    }
+
+    async function handleSend() {
+      if (isGenerating) return;
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const session = state.sessions[state.currentSessionId];
+      if (!session) return;
+
+      if (session.title === '新對話' && session.messages.length === 0) {
+        session.title = text.length > 18 ? text.slice(0, 18) + '...' : text;
+      }
+
+      session.messages.push({ role: 'user', text, time: formatTime() });
+      input.value = '';
+      input.style.height = 'auto';
+      isGenerating = true;
+      document.getElementById('sendBtn').disabled = true;
+      saveState();
+      renderAll();
+
+      try {
+        const reply = await callGeminiAPI({
+          apiKey: state.apiKey,
+          model: state.model,
+          systemPrompt: state.persona.systemPrompt,
+          history: session.messages
         });
+        session.messages.push({ role: 'model', text: reply, time: formatTime() });
+      } catch (err) {
+        session.messages.push({ role: 'model', text: err.message, time: formatTime(), isError: true });
+      } finally {
+        isGenerating = false;
+        document.getElementById('sendBtn').disabled = false;
+        saveState();
+        renderAll();
+      }
+    }
 
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            handleSendMessage(messageInput.value);
+    // ====== 設定 Modal 與測試連線 ======
+    function renderPresetButtons() {
+      const wrap = document.getElementById('presetButtons');
+      wrap.innerHTML = Object.entries(PRESETS).map(([key, p]) => `
+        <button
+          type="button"
+          onclick="applyPreset('${key}')"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-900 hover:bg-gray-700 border border-gray-700 text-left text-xs text-gray-200 transition"
+        >
+          <span class="text-base">${p.avatar}</span>
+          <span class="truncate font-medium">${p.name}</span>
+        </button>
+      `).join('');
+    }
+
+    window.applyPreset = function (key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('personaAvatarInput').value = p.avatar;
+      document.getElementById('personaNameInput').value = p.name;
+      document.getElementById('systemPromptInput').value = p.systemPrompt;
+      showToast(`已帶入「${p.name}」模板`);
+    };
+
+    function openSettingsModal() {
+      renderPresetButtons();
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById('modelSelect').value = state.model || 'gemini-2.5-flash';
+      document.getElementById('personaAvatarInput').value = state.persona.avatar || '🤖';
+      document.getElementById('personaNameInput').value = state.persona.name || '';
+      document.getElementById('systemPromptInput').value = state.persona.systemPrompt || '';
+      document.getElementById('testResultBox').classList.add('hidden');
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettings() {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      state.model = document.getElementById('modelSelect').value;
+      state.persona = {
+        avatar: document.getElementById('personaAvatarInput').value.trim() || '🤖',
+        name: document.getElementById('personaNameInput').value.trim() || 'AI 助理',
+        systemPrompt: document.getElementById('systemPromptInput').value.trim() || PRESETS.assistant.systemPrompt
+      };
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      showToast('✅ 設定已儲存');
+    }
+
+    async function testConnection() {
+      const btn = document.getElementById('testConnBtn');
+      const box = document.getElementById('testResultBox');
+      const key = document.getElementById('apiKeyInput').value.trim();
+      const model = document.getElementById('modelSelect').value;
+
+      btn.disabled = true;
+      btn.textContent = '測試中...';
+      box.className = 'rounded-xl p-3 text-xs border leading-relaxed bg-gray-900 border-gray-700 text-gray-300';
+      box.innerHTML = '正在連線至 Gemini API 進行測試...';
+      box.classList.remove('hidden');
+
+      try {
+        const reply = await callGeminiAPI({
+          apiKey: key,
+          model,
+          systemPrompt: '請簡短回覆「連線成功」四個字即可。',
+          history: [{ role: 'user', text: 'Ping' }]
         });
+        box.className = 'rounded-xl p-3 text-xs border leading-relaxed bg-emerald-950/60 border-emerald-700 text-emerald-200';
+        box.innerHTML = `✅ <strong>連線成功！</strong>（模型：${escapeHtml(model)}）<br/>AI 回應：${escapeHtml(reply)}`;
+      } catch (err) {
+        box.className = 'rounded-xl p-3 text-xs border leading-relaxed bg-red-950/60 border-red-800 text-red-200 md-content';
+        box.innerHTML = renderMarkdown(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔌</span><span>測試連線</span>';
+      }
+    }
 
-        // 快捷提示詞卡片點擊
-        document.querySelectorAll('.quick-prompt-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const prompt = card.dataset.prompt;
-                if (prompt) handleSendMessage(prompt);
-            });
-        });
+    // ====== 輸入框自動高度與快捷鍵 ======
+    const userInputEl = document.getElementById('userInput');
+    userInputEl.addEventListener('input', () => {
+      userInputEl.style.height = 'auto';
+      userInputEl.style.height = Math.min(userInputEl.scrollHeight, 144) + 'px';
+    });
+    userInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
 
-        // 切換人設模板
-        document.querySelectorAll('.persona-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const key = btn.dataset.persona;
-                const persona = PERSONAS[key];
-                if (!persona) return;
-                state.activePersona = key;
-                state.aiName = persona.name;
-                state.aiAvatar = persona.avatar;
-                state.systemPrompt = persona.prompt;
-                syncIdentityUI();
-                saveState();
-                showToast(`已切換人設：${persona.name}`);
-            });
-        });
-
-        // 套用自訂名稱 / 頭像 / System Prompt
-        applyPromptBtn.addEventListener('click', () => {
-            state.aiName = aiNameInput.value.trim() || 'MyAI 助手';
-            state.aiAvatar = aiAvatarInput.value.trim() || '🤖';
-            state.systemPrompt = systemPromptInput.value.trim();
-            state.activePersona = 'custom';
-            syncIdentityUI();
-            saveState();
-
-            saveStatusBadge.style.opacity = '1';
-            setTimeout(() => { saveStatusBadge.style.opacity = '0'; }, 1800);
-            showToast('已套用並儲存自訂人設');
-        });
-
-        // 即時同步輸入名稱與頭像
-        aiNameInput.addEventListener('change', () => {
-            state.aiName = aiNameInput.value.trim() || 'MyAI 助手';
-            syncIdentityUI();
-            saveState();
-        });
-        aiAvatarInput.addEventListener('change', () => {
-            state.aiAvatar = aiAvatarInput.value.trim() || '🤖';
-            syncIdentityUI();
-            saveState();
-        });
-
-        // 開啟新對話 / 清除對話
-        function clearConversation() {
-            state.messages = [];
-            saveState();
-            renderAllMessages();
-            showToast('已開啟新對話');
-        }
-        newChatBtn.addEventListener('click', clearConversation);
-        clearChatHeaderBtn.addEventListener('click', clearConversation);
-
-        // 主題切換
-        function toggleTheme() {
-            applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-        }
-        themeToggleBtnSidebar.addEventListener('click', toggleTheme);
-        themeToggleBtnHeader.addEventListener('click', toggleTheme);
-
-        // 側邊欄展開/收合（支援桌面與手機）
-        function toggleSidebar() {
-            const isDesktop = window.innerWidth >= 768;
-            if (isDesktop) {
-                sidebar.classList.toggle('md:hidden');
-            } else {
-                const isClosed = sidebar.classList.contains('-translate-x-full');
-                if (isClosed) {
-                    sidebar.classList.remove('-translate-x-full');
-                    sidebarOverlay.classList.remove('hidden');
-                } else {
-                    sidebar.classList.add('-translate-x-full');
-                    sidebarOverlay.classList.add('hidden');
-                }
-            }
-        }
-        function closeMobileSidebar() {
-            sidebar.classList.add('-translate-x-full');
-            sidebarOverlay.classList.add('hidden');
-        }
-        toggleSidebarBtn.addEventListener('click', toggleSidebar);
-        closeSidebarBtn.addEventListener('click', closeMobileSidebar);
-        sidebarOverlay.addEventListener('click', closeMobileSidebar);
-
-        // ==========================================
-        // 7. 初始化啟動
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            applyTheme(state.theme);
-            syncIdentityUI();
-            renderAllMessages();
-            updateSendButtonState();
-        });
-    </script>
+    // ====== 初始化 ======
+    renderAll();
+  </script>
 </body>
 </html>
