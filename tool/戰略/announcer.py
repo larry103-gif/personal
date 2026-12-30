@@ -67,8 +67,8 @@ class RegionSelector:
 class BattleAnnouncerApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("戰況語音播報器 v2.0 (自動掃描版)")
-        self.root.geometry("380x500")
+        self.root.title("戰況語音播報器 v2.1 (雙欄位辨識版)")
+        self.root.geometry("400x560")
         self.root.resizable(False, False)
         self.root.attributes("-topmost", True)
 
@@ -77,22 +77,40 @@ class BattleAnnouncerApp:
         self.clip_monitoring = False
         self.last_clipboard = ""
         self.scan_region = None
-        self.last_hit_time = {}  # 避免同一個關鍵字連續狂叫
-        self.ocr_engine = None   # 延遲載入，開啟介面比較快
+        self.last_hit_time = {}
+        self.ocr_engine = None
+        self.speak_lock = threading.Lock()  # 防止語音引擎撞車
+
+        # 辨識「是否為真人發言」的聊天室特徵（軍階/時間）
+        self.human_markers = [
+            "Corporal", "Captain", "Lieutenant", "Sergeant", "Private", "Major", "General",
+            "下午", "上午", "PM", "AM", ":"
+        ]
 
         tk.Label(
-            root, text="戰況語音 / 警報播報器 v2.0", font=("Microsoft JhengHei", 13, "bold")
+            root, text="戰況語音 / 警報播報器 v2.1", font=("Microsoft JhengHei", 13, "bold")
         ).pack(pady=8)
 
-        # 1. 關鍵字設定（共用）
-        frame_kw = tk.LabelFrame(root, text="監聽關鍵字（用半形逗號隔開）", padx=10, pady=6)
+        # 1. 雙關鍵字設定
+        frame_kw = tk.LabelFrame(root, text="關鍵字設定（用半形逗號隔開）", padx=10, pady=6)
         frame_kw.pack(fill="x", padx=15, pady=4)
-        self.keyword_entry = tk.Entry(frame_kw, font=("Microsoft JhengHei", 10))
-        self.keyword_entry.insert(0, "要守,受保護,保護,修整,狂熱,獎賞,禮物,守,佔領,台灣,臺灣")
-        self.keyword_entry.pack(fill="x", pady=2)
+
+        tk.Label(
+            frame_kw, text="【看到就注意】（系統/通用）：", font=("Microsoft JhengHei", 9, "bold"), fg="#1565C0"
+        ).pack(anchor="w")
+        self.any_kw_entry = tk.Entry(frame_kw, font=("Microsoft JhengHei", 10))
+        self.any_kw_entry.insert(0, "受保護,保護,修整,狂熱,獎賞,禮物,佔領")
+        self.any_kw_entry.pack(fill="x", pady=(1, 6))
+
+        tk.Label(
+            frame_kw, text="【人打的才叫】（需有軍階或時間）：", font=("Microsoft JhengHei", 9, "bold"), fg="#C62828"
+        ).pack(anchor="w")
+        self.human_kw_entry = tk.Entry(frame_kw, font=("Microsoft JhengHei", 10))
+        self.human_kw_entry.insert(0, "要守,要打")
+        self.human_kw_entry.pack(fill="x", pady=1)
 
         # 2. 自動掃描聊天室（OCR）
-        frame_ocr = tk.LabelFrame(root, text="自動掃描聊天室（不用複製）", padx=10, pady=8)
+        frame_ocr = tk.LabelFrame(root, text="自動掃描畫面（不用複製）", padx=10, pady=8)
         frame_ocr.pack(fill="x", padx=15, pady=6)
 
         self.region_label = tk.Label(
@@ -103,7 +121,7 @@ class BattleAnnouncerApp:
         ocr_btn_row = tk.Frame(frame_ocr)
         ocr_btn_row.pack(fill="x", pady=4)
         tk.Button(
-            ocr_btn_row, text="1. 框選聊天室", bg="#607D8B", fg="white", command=self.select_region
+            ocr_btn_row, text="1. 框選區域", bg="#607D8B", fg="white", command=self.select_region
         ).pack(side=tk.LEFT, expand=True, fill="x", padx=2)
         self.ocr_toggle_btn = tk.Button(
             ocr_btn_row, text="2. 開始自動掃描", bg="#4CAF50", fg="white", command=self.toggle_ocr
@@ -111,11 +129,11 @@ class BattleAnnouncerApp:
         self.ocr_toggle_btn.pack(side=tk.LEFT, expand=True, fill="x", padx=2)
 
         self.ocr_status_label = tk.Label(
-            frame_ocr, text="狀態：已關閉（冷卻時間 15 秒，避免狂叫）", fg="gray", font=("Microsoft JhengHei", 8)
+            frame_ocr, text="狀態：已關閉（冷卻 15 秒，避免狂叫）", fg="gray", font=("Microsoft JhengHei", 8)
         )
         self.ocr_status_label.pack()
 
-        # 3. 剪貼簿偵測（保留原本功能）
+        # 3. 剪貼簿偵測
         frame_clip = tk.LabelFrame(root, text="剪貼簿偵測（按 Ctrl+C 時觸發）", padx=10, pady=6)
         frame_clip.pack(fill="x", padx=15, pady=4)
         self.clip_toggle_btn = tk.Button(
@@ -127,7 +145,7 @@ class BattleAnnouncerApp:
         frame_say = tk.LabelFrame(root, text="即時測試 / 手動播報", padx=10, pady=6)
         frame_say.pack(fill="x", padx=15, pady=4)
         self.msg_entry = tk.Entry(frame_say, font=("Microsoft JhengHei", 10))
-        self.msg_entry.insert(0, "警告，目標國家遭到攻擊，請立即支援")
+        self.msg_entry.insert(0, "警告，遭到攻擊，請立即支援")
         self.msg_entry.pack(fill="x", pady=2)
         tk.Button(
             frame_say, text="播放警報＋語音測試", bg="#f44336", fg="white", command=self.manual_announce
@@ -146,13 +164,12 @@ class BattleAnnouncerApp:
             t_row, text="啟動倒數", command=self.start_timer, bg="#FF9800", fg="white"
         ).pack(side=tk.RIGHT)
 
-        # 啟動背景執行緒
         threading.Thread(target=self.ocr_loop, daemon=True).start()
         threading.Thread(target=self.clipboard_loop, daemon=True).start()
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
-    def get_keywords(self):
-        return [k.strip() for k in self.keyword_entry.get().split(",") if k.strip()]
+    def parse_keywords(self, text):
+        return [k.strip() for k in text.split(",") if k.strip()]
 
     def select_region(self):
         self.root.withdraw()
@@ -168,7 +185,7 @@ class BattleAnnouncerApp:
     def toggle_ocr(self):
         if not self.ocr_monitoring:
             if not self.scan_region:
-                messagebox.showwarning("尚未框選", "請先點「1. 框選聊天室」，用滑鼠圈出右邊的聊天室範圍！")
+                messagebox.showwarning("尚未框選", "請先點「1. 框選區域」，圈出要監看的範圍！")
                 return
             if self.ocr_engine is None:
                 self.ocr_status_label.config(text="狀態：正在初始化辨識引擎...", fg="orange")
@@ -196,17 +213,18 @@ class BattleAnnouncerApp:
         winsound.Beep(1500, 220)
 
     def speak_worker(self, text, with_alarm=False):
-        if with_alarm:
-            self.play_alert_sound()
-        try:
-            engine = pyttsx3.init()
-            engine.setProperty("rate", 175)
-            engine.setProperty("volume", 1.0)
-            engine.say(text)
-            engine.runAndWait()
-            engine.stop()
-        except Exception as e:
-            print("語音播放失敗：", e)
+        with self.speak_lock:
+            if with_alarm:
+                self.play_alert_sound()
+            try:
+                engine = pyttsx3.init()
+                engine.setProperty("rate", 180)
+                engine.setProperty("volume", 1.0)
+                engine.say(text)
+                engine.runAndWait()
+                engine.stop()
+            except Exception as e:
+                print("語音播放失敗：", e)
 
     def speak_async(self, text, with_alarm=False):
         if not text.strip():
@@ -223,19 +241,31 @@ class BattleAnnouncerApp:
             while self.running:
                 if self.ocr_monitoring and self.scan_region and self.ocr_engine:
                     try:
-                        img = np.array(sct.grab(self.scan_region))[:, :, :3]  # 去除 alpha 通道
+                        img = np.array(sct.grab(self.scan_region))[:, :, :3]
                         result, _ = self.ocr_engine(img)
                         if result:
                             full_text = " ".join([item[1] for item in result])
                             now = time.time()
-                            for kw in self.get_keywords():
-                                if kw in full_text:
-                                    # 同一關鍵字 15 秒內不重複叫
-                                    if now - self.last_hit_time.get(kw, 0) > 15:
+                            is_human_chat = any(m in full_text for m in self.human_markers)
+
+                            # 1. 先檢查「人打的關鍵字」（需要聊天室有軍階或時間標記）
+                            human_kws = self.parse_keywords(self.human_kw_entry.get())
+                            triggered = False
+                            if is_human_chat:
+                                for kw in human_kws:
+                                    if kw in full_text and now - self.last_hit_time.get(kw, 0) > 15:
                                         self.last_hit_time[kw] = now
-                                        self.speak_async(
-                                            f"聊天室偵測到關鍵字：{kw}", with_alarm=True
-                                        )
+                                        self.speak_async(f"有人喊：{kw}", with_alarm=True)
+                                        triggered = True
+                                        break
+
+                            # 2. 再檢查「只要看到就注意」的關鍵字
+                            if not triggered:
+                                any_kws = self.parse_keywords(self.any_kw_entry.get())
+                                for kw in any_kws:
+                                    if kw in full_text and now - self.last_hit_time.get(kw, 0) > 15:
+                                        self.last_hit_time[kw] = now
+                                        self.speak_async(f"注意：{kw}", with_alarm=True)
                                         break
                     except Exception as e:
                         print("OCR 錯誤：", e)
@@ -248,8 +278,11 @@ class BattleAnnouncerApp:
                     current = pyperclip.paste().strip()
                     if current and current != self.last_clipboard:
                         self.last_clipboard = current
-                        if any(k in current for k in self.get_keywords()):
-                            self.speak_async(f"收到戰報：{current[:60]}", with_alarm=True)
+                        all_kws = self.parse_keywords(
+                            self.any_kw_entry.get() + "," + self.human_kw_entry.get()
+                        )
+                        if any(k in current for k in all_kws):
+                            self.speak_async(current[:60], with_alarm=True)
                 except Exception:
                     pass
             time.sleep(0.5)
@@ -267,7 +300,7 @@ class BattleAnnouncerApp:
             time.sleep(mins * 60)
             if self.running:
                 self.speak_async(
-                    f"時間到，你設定的 {mins:g} 分鐘倒數已經結束，請注意戰況", with_alarm=True
+                    f"時間到，{mins:g} 分鐘倒數結束", with_alarm=True
                 )
 
         threading.Thread(target=timer_task, daemon=True).start()
