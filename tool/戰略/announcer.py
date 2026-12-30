@@ -88,7 +88,7 @@ class BattleAnnouncerApp:
         frame_kw = tk.LabelFrame(root, text="監聽關鍵字（用半形逗號隔開）", padx=10, pady=6)
         frame_kw.pack(fill="x", padx=15, pady=4)
         self.keyword_entry = tk.Entry(frame_kw, font=("Microsoft JhengHei", 10))
-        self.keyword_entry.insert(0, "要守,告急,偷襲,集結,開打,支援")
+        self.keyword_entry.insert(0, "要守,受保護,保護,修整,狂熱,獎賞,禮物,守,佔領,台灣,臺灣")
         self.keyword_entry.pack(fill="x", pady=2)
 
         # 2. 自動掃描聊天室（OCR）
