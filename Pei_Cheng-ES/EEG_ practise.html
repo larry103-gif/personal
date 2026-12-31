@@ -66,7 +66,7 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-sky-100 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="showView('home')">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -98,7 +98,7 @@
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-5xl mx-auto px-4 py-6 pb-20">
+  <main class="max-w-5xl mx-auto px-4 py-3 pb-6">
 
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-white flex items-center gap-2 transition-all"></div>
@@ -290,7 +290,7 @@
     </section>
 
     <!-- ==================== VIEW: QUIZ ==================== -->
-    <section id="view-quiz" class="hidden max-w-2xl mx-auto space-y-5 animate-pop">
+    <section id="view-quiz" class="hidden max-w-2xl mx-auto space-y-3 animate-pop">
       <!-- Top Bar -->
       <div class="flex items-center justify-between gap-2">
         <button onclick="showView('home')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 flex items-center gap-1 shadow-sm transition">
@@ -319,7 +319,7 @@
       </div>
 
       <!-- Question Card -->
-      <div id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-100 space-y-6">
+      <div id="quiz-card" class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border border-slate-100 space-y-4">
         <!-- Dynamic Content injected by JS -->
         <div id="quiz-content"></div>
       </div>
@@ -952,35 +952,41 @@
       scrambleTiles = shuffled.map(ch => ({ char: ch, used: false }));
 
       container.innerHTML = `
-        <div class="text-center space-y-3">
-          <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#${word.id}</span>
+        <div class="text-center space-y-2">
+          <div class="flex items-center justify-center gap-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#${word.id}</span>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-extrabold">不分大小寫</span>
+          </div>
           <h2 class="text-3xl sm:text-4xl font-black text-slate-900">${word.zh}</h2>
           ${difficulty === 'easy' ? `
           <div class="flex justify-center gap-2">
-            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs flex items-center gap-1.5 transition">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs flex items-center gap-1.5 transition">
               <i data-lucide="volume-2" class="w-4 h-4"></i> 聽發音提示
             </button>
-            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
               0.7x 慢速
             </button>
           </div>
           ` : `
-          <div class="text-xs font-bold text-amber-600">困難模式：答題完成後將自動念出發音</div>
+          <div class="text-xs font-bold text-amber-600">困難模式：答題完成後將自動念出發音（不分大小寫）</div>
           `}
         </div>
 
         <!-- Slots -->
-        <div id="scramble-slots" class="flex flex-wrap justify-center gap-2 min-h-[56px] p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200"></div>
+        <div id="scramble-slots" class="flex flex-wrap justify-center gap-2 min-h-[52px] p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200"></div>
 
         <!-- Letter Bank -->
-        <div id="scramble-bank" class="flex flex-wrap justify-center gap-2 pt-2"></div>
+        <div id="scramble-bank" class="flex flex-wrap justify-center gap-2 pt-1"></div>
 
         <!-- Controls -->
-        <div class="flex justify-center gap-3 pt-2">
-          <button onclick="clearScramble()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-1.5 transition">
+        <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+          <button onclick="backspaceScramble()" class="px-4 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-sm flex items-center gap-1.5 transition">
+            <i data-lucide="delete" class="w-4 h-4"></i> 回退
+          </button>
+          <button onclick="clearScramble()" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-1.5 transition">
             <i data-lucide="eraser" class="w-4 h-4"></i> 清除重排
           </button>
-          <button onclick="checkScrambleAnswer()" class="px-6 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md flex items-center gap-1.5 transition">
+          <button onclick="checkScrambleAnswer()" class="px-5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md flex items-center gap-1.5 transition">
             <i data-lucide="check" class="w-4 h-4"></i> 檢查答案
           </button>
         </div>
@@ -1041,6 +1047,20 @@
       updateScrambleUI();
     }
 
+    function backspaceScramble() {
+      if (answered) return;
+      for (let i = scrambleSlots.length - 1; i >= 0; i--) {
+        const slot = scrambleSlots[i];
+        if (!slot.isFixed && slot.char !== null) {
+          scrambleTiles[slot.tileIndex].used = false;
+          slot.char = null;
+          slot.tileIndex = null;
+          updateScrambleUI();
+          return;
+        }
+      }
+    }
+
     function clearScramble() {
       if (answered) return;
       scrambleSlots.forEach(s => {
@@ -1075,9 +1095,10 @@
       }).join(' ');
 
       container.innerHTML = `
-        <div class="text-center space-y-3">
+        <div class="text-center space-y-2">
           <div class="flex items-center justify-center gap-2">
             <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#${word.id}</span>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">不分大小寫</span>
             ${isListening ? `
               <label class="inline-flex items-center gap-1 text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full cursor-pointer">
                 <input type="checkbox" id="toggle-zh-hint" ${listeningShowZh ? 'checked' : ''} onchange="toggleListeningZh(this.checked)" class="accent-purple-600">
@@ -1086,29 +1107,29 @@
             ` : ''}
           </div>
           <h2 id="typing-zh" class="text-3xl sm:text-4xl font-black text-slate-900 ${isListening && !listeningShowZh ? 'hidden' : ''}">${word.zh}</h2>
-          <div id="typing-blank" class="text-xl sm:text-2xl font-mono font-black tracking-widest text-slate-400 pt-1">${blankHint}</div>
-          <div class="flex justify-center gap-2 pt-1">
+          <div id="typing-blank" class="text-xl sm:text-2xl font-mono font-black tracking-widest text-slate-400 pt-0.5">${blankHint}</div>
+          <div class="flex justify-center gap-2 pt-0.5">
             ${(isListening || difficulty === 'easy') ? `
-            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-4 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-xs flex items-center gap-1.5 transition">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-4 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-xs flex items-center gap-1.5 transition">
               <i data-lucide="volume-2" class="w-4 h-4"></i> ${isListening ? '再聽一次' : '聽發音提示'}
             </button>
-            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
               0.7x 慢速
             </button>
             ` : `
-            <span class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 font-bold text-xs">困難模式：答完再念</span>
+            <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 font-bold text-xs">困難模式：答完再念（不分大小寫）</span>
             `}
-            <button onclick="giveTypingHint()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs flex items-center gap-1 transition">
+            <button onclick="giveTypingHint()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs flex items-center gap-1 transition">
               <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> 提示字母
             </button>
           </div>
         </div>
 
-        <form onsubmit="event.preventDefault(); checkTypingAnswer();" class="space-y-3 pt-2">
+        <form onsubmit="event.preventDefault(); checkTypingAnswer();" class="space-y-2.5 pt-1">
           <input id="typing-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-            placeholder="請輸入英文單字，按 Enter 送出"
-            class="w-full px-5 py-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-center text-2xl font-extrabold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none transition">
-          <button type="submit" id="typing-submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md transition">
+            placeholder="請輸入英文單字（不分大小寫），按 Enter 送出"
+            class="w-full px-5 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-center text-2xl font-extrabold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none transition">
+          <button type="submit" id="typing-submit" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md transition">
             送出答案
           </button>
         </form>
