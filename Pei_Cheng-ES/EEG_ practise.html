@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北成國小 115學年度 EEG 單字王 400單 互動練習</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #f0fdf4 100%);
+      min-height: 100vh;
+    }
+    /* Flashcard 3D Flip */
+    .perspective { perspective: 1200px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.flipped { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes celebrate {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop { animation: popIn 0.28s ease-out forwards; }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    .animate-celebrate { animation: celebrate 0.4s ease-out; }
+
+    /* Custom scrollbar for wordlist */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="showView('home')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+            EEG 單字王 400單
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">北成國小 115學年度互動練習</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="showView('home')" id="nav-home" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-sky-100 text-sky-700 transition hover:bg-sky-200">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">練習首頁</span>
+        </button>
+        <button onclick="showView('wordlist')" id="nav-wordlist" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">單字總覽</span>
+        </button>
+        <button onclick="startWrongWordsPractice()" id="nav-wrong" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+          <i data-lucide="bookmark-x" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">錯題本</span>
+          <span id="header-wrong-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-20">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-white flex items-center gap-2 transition-all"></div>
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="space-y-6 animate-pop">
+      <!-- Hero & Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-600 rounded-3xl p-6 text-white shadow-lg flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-40 h-40 bg-white/10 rounded-full"></div>
+          <div class="absolute -right-2 -bottom-10 w-32 h-32 bg-yellow-300/20 rounded-full"></div>
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-3">
+              <i data-lucide="trophy" class="w-3.5 h-3.5 text-yellow-300"></i> 北成國小 115學年度 English Easy Go
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black mb-2">每天 10 分鐘，輕鬆制霸 400 單！</h2>
+      <!-- Settings: Range, Count & Difficulty -->
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-100 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-2 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-sky-500"></i> 1. 選擇練習範圍
+            </label>
+            <select id="select-range" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-800 focus:border-sky-500 focus:outline-none transition">
+              <option value="all">全部單字 (1 - 400)</option>
+              <option value="1-50">第 1 組 (1 - 50)</option>
+              <option value="51-100">第 2 組 (51 - 100)</option>
+              <option value="101-150">第 3 組 (101 - 150)</option>
+              <option value="151-200">第 4 組 (151 - 200)</option>
+              <option value="201-250">第 5 組 (201 - 250)</option>
+              <option value="251-300">第 6 組 (251 - 300)</option>
+              <option value="301-350">第 7 組 (301 - 350)</option>
+              <option value="351-400">第 8 組 (351 - 400)</option>
+              <option value="wrong">只練錯題本</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-2 flex items-center gap-1.5">
+              <i data-lucide="hash" class="w-4 h-4 text-indigo-500"></i> 2. 選擇題數
+            </label>
+            <div class="grid grid-cols-4 gap-2" id="count-buttons">
+              <button type="button" data-count="10" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-sky-500 bg-sky-500 text-white shadow-sm transition">10題</button>
+              <button type="button" data-count="20" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 transition">20題</button>
+              <button type="button" data-count="50" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 transition">50題</button>
+              <button type="button" data-count="all" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 transition">全部</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-2 flex items-center gap-1.5">
+              <i data-lucide="volume-2" class="w-4 h-4 text-emerald-500"></i> 3. 選擇難度
+            </label>
+            <div class="grid grid-cols-2 gap-2" id="difficulty-buttons">
+              <button type="button" data-diff="easy" onclick="setDifficulty('easy')" class="diff-btn py-3 px-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-emerald-500 bg-emerald-500 text-white shadow-sm transition">簡單 (有發音)</button>
+              <button type="button" data-diff="hard" onclick="setDifficulty('hard')" class="diff-btn py-3 px-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-300 transition">困難 (答完再念)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Practice Modes Grid -->
+      <div>
+        <h3 class="text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
+          <i data-lucide="gamepad-2" class="w-5 h-5 text-emerald-500"></i> 4. 選擇練習模式（共 6 種）
+        </h3>
+            <button onclick="openResetConfirm()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 transition">重設</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-emerald-50 rounded-2xl p-3 text-center">
+              <div id="stat-mastered" class="text-2xl font-black text-emerald-600">0</div>
+              <div class="text-[11px] font-bold text-emerald-700/80">已熟記 / 400</div>
+            </div>
+            <div class="bg-rose-50 rounded-2xl p-3 text-center">
+              <div id="stat-wrong" class="text-2xl font-black text-rose-600">0</div>
+              <div class="text-[11px] font-bold text-rose-700/80">錯題本待複習</div>
+            </div>
+            <div class="bg-amber-50 rounded-2xl p-3 text-center">
+              <div id="stat-streak" class="text-2xl font-black text-amber-600">0</div>
+              <div class="text-[11px] font-bold text-amber-700/80">最高連勝</div>
+            </div>
+            <div class="bg-sky-50 rounded-2xl p-3 text-center">
+              <div id="stat-accuracy" class="text-2xl font-black text-sky-600">0%</div>
+              <div class="text-[11px] font-bold text-sky-700/80">累計答對率</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings: Range & Count -->
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-100 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-2 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-sky-500"></i> 1. 選擇練習範圍
+            </label>
+            <select id="select-range" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-800 focus:border-sky-500 focus:outline-none transition">
+              <option value="all">全部單字 (1 - 400)</option>
+              <option value="1-50">第 1 組 (1 - 50)</option>
+              <option value="51-100">第 2 組 (51 - 100)</option>
+              <option value="101-150">第 3 組 (101 - 150)</option>
+              <option value="151-200">第 4 組 (151 - 200)</option>
+              <option value="201-250">第 5 組 (201 - 250)</option>
+              <option value="251-300">第 6 組 (251 - 300)</option>
+              <option value="301-350">第 7 組 (301 - 350)</option>
+              <option value="351-400">第 8 組 (351 - 400)</option>
+              <option value="wrong">只練錯題本</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-2 flex items-center gap-1.5">
+              <i data-lucide="hash" class="w-4 h-4 text-indigo-500"></i> 2. 選擇題數
+            </label>
+            <div class="grid grid-cols-4 gap-2" id="count-buttons">
+              <button type="button" data-count="10" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-sky-500 bg-sky-500 text-white shadow-sm transition">10題</button>
+              <button type="button" data-count="20" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 transition">20題</button>
+              <button type="button" data-count="30" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 transition">30題</button>
+              <button type="button" data-count="all" class="count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 transition">全部</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Practice Modes Grid -->
+      <div>
+        <h3 class="text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
+          <i data-lucide="gamepad-2" class="w-5 h-5 text-emerald-500"></i> 3. 選擇練習模式（共 6 種）
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Mode 1 -->
+          <button onclick="startQuiz('c2e')" class="group text-left bg-white rounded-3xl p-5 shadow-md border-2 border-transparent hover:border-sky-400 hover:shadow-lg transition active:scale-[0.98]">
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+              <i data-lucide="languages" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900 mb-1">中翻英 4選題</h4>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">看中文解釋與發音提示，從 4 個英文單字中選出正確答案。</p>
+          </button>
+
+          <!-- Mode 2 -->
+          <button onclick="startQuiz('e2c')" class="group text-left bg-white rounded-3xl p-5 shadow-md border-2 border-transparent hover:border-indigo-400 hover:shadow-lg transition active:scale-[0.98]">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+              <i data-lucide="list-checks" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900 mb-1">英翻中 4選題</h4>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">看英文單字並聽發音，從 4 個中文解釋中選出正確答案。</p>
+          </button>
+
+          <!-- Mode 3 -->
+          <button onclick="startQuiz('scramble')" class="group text-left bg-white rounded-3xl p-5 shadow-md border-2 border-transparent hover:border-amber-400 hover:shadow-lg transition active:scale-[0.98]">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+              <i data-lucide="puzzle" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900 mb-1">中翻英 重組字母</h4>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">將打亂的字母按鈕依序點選，拼出正確單字，支援復原與重來。</p>
+          </button>
+
+          <!-- Mode 4 -->
+          <button onclick="startQuiz('typing')" class="group text-left bg-white rounded-3xl p-5 shadow-md border-2 border-transparent hover:border-emerald-400 hover:shadow-lg transition active:scale-[0.98]">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+              <i data-lucide="keyboard" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900 mb-1">中翻英 打字</h4>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">依中文與字數提示直接輸入拼字，支援 Enter 送出與字母提示。</p>
+          </button>
+
+          <!-- Mode 5 -->
+          <button onclick="startQuiz('listening')" class="group text-left bg-white rounded-3xl p-5 shadow-md border-2 border-transparent hover:border-purple-400 hover:shadow-lg transition active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center group-hover:scale-110 transition">
+                <i data-lucide="headphones" class="w-6 h-6"></i>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-purple-100 text-purple-700">NEW</span>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900 mb-1">聽音拼字</h4>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">自動播放美式發音，訓練聽力並拼出單字，可自由開關中文提示。</p>
+          </button>
+
+          <!-- Mode 6 -->
+          <button onclick="startQuiz('flashcard')" class="group text-left bg-white rounded-3xl p-5 shadow-md border-2 border-transparent hover:border-rose-400 hover:shadow-lg transition active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center group-hover:scale-110 transition">
+                <i data-lucide="flip-horizontal-2" class="w-6 h-6"></i>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-100 text-rose-700">NEW</span>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900 mb-1">單字閃卡</h4>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">翻轉記憶卡背單字，支援自動發音、標記「已熟記」或加入錯題本。</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: QUIZ ==================== -->
+    <section id="view-quiz" class="hidden max-w-2xl mx-auto space-y-5 animate-pop">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="showView('home')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 flex items-center gap-1 shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回
+        </button>
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+          <button id="quiz-diff-toggle" onclick="toggleDifficultyInQuiz()" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-extrabold hover:opacity-85 transition" title="點擊切換簡單/困難模式">
+            簡單 (有發音)
+          </button>
+          <span id="quiz-mode-badge" class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-700 text-xs font-extrabold">模式</span>
+          <span id="quiz-streak-badge" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold flex items-center gap-1">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i> <span id="quiz-streak-num">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
+        <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-1.5">
+          <span>進度：<span id="quiz-progress-text" class="text-sky-600">1 / 10</span></span>
+          <span>答對：<span id="quiz-correct-text" class="text-emerald-600">0</span> 題</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-100 space-y-6">
+        <!-- Dynamic Content injected by JS -->
+        <div id="quiz-content"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: FLASHCARD ==================== -->
+    <section id="view-flashcard" class="hidden max-w-xl mx-auto space-y-5 animate-pop">
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="showView('home')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 flex items-center gap-1 shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回
+        </button>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="fc-auto-speak" checked class="accent-sky-500"> 自動發音
+          </label>
+          <span id="fc-progress" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">1 / 10</span>
+        </div>
+      </div>
+
+      <!-- 3D Card -->
+      <div class="perspective h-72 sm:h-80 cursor-pointer select-none" onclick="toggleFlashcardFlip()">
+        <div id="fc-inner" class="flip-card-inner">
+          <!-- Front (English) -->
+          <div class="flip-card-front bg-white rounded-3xl shadow-xl border-2 border-sky-100 p-8 flex flex-col items-center justify-center text-center">
+            <span id="fc-id" class="absolute top-5 left-5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#1</span>
+            <span id="fc-status-badge" class="absolute top-5 right-5 hidden px-2.5 py-1 rounded-full text-xs font-extrabold"></span>
+            <div id="fc-en" class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight mb-4">afraid</div>
+            <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+              <button onclick="speakCurrentFlashcard(1)" class="px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold text-sm flex items-center gap-1.5 transition">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> 發音
+              </button>
+              <button onclick="speakCurrentFlashcard(0.7)" class="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition">
+                0.7x 慢速
+              </button>
+            </div>
+            <p class="mt-6 text-xs font-bold text-slate-400">點擊卡片翻轉看中文</p>
+          </div>
+
+          <!-- Back (Chinese) -->
+          <div class="flip-card-back bg-gradient-to-br from-sky-500 to-indigo-600 text-white rounded-3xl shadow-xl p-8 flex flex-col items-center justify-center text-center">
+            <div id="fc-zh" class="text-3xl sm:text-4xl font-black mb-3">害怕的</div>
+            <div id="fc-en-back" class="text-lg font-bold text-sky-100 mb-6">afraid</div>
+            <p class="text-xs font-bold text-white/70">點擊卡片翻回英文</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="toggleFlashcardMastered()" id="fc-btn-master" class="py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-emerald-700 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i> 標記已熟記
+        </button>
+        <button onclick="toggleFlashcardWrong()" id="fc-btn-wrong" class="py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+          <i data-lucide="bookmark-plus" class="w-5 h-5"></i> 加入錯題本
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="prevFlashcard()" class="flex-1 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i> 上一個
+        </button>
+        <button onclick="nextFlashcard()" class="flex-1 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-md flex items-center justify-center gap-1.5 transition">
+          下一個 <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RESULT ==================== -->
+    <section id="view-result" class="hidden max-w-xl mx-auto animate-pop">
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 text-center space-y-6">
+        <div id="result-stars" class="flex justify-center gap-2 text-yellow-400"></div>
+        <div>
+          <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-900">太棒了！練習完成</h2>
+          <p id="result-subtitle" class="text-slate-500 font-medium mt-1">繼續保持，你離單字王越來越近了！</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-sky-50 rounded-2xl p-4">
+            <div id="res-score" class="text-2xl font-black text-sky-600">0/0</div>
+            <div class="text-xs font-bold text-sky-700/80">答對題數</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-4">
+            <div id="res-rate" class="text-2xl font-black text-emerald-600">0%</div>
+            <div class="text-xs font-bold text-emerald-700/80">正確率</div>
+          </div>
+          <div class="bg-amber-50 rounded-2xl p-4">
+            <div id="res-streak" class="text-2xl font-black text-amber-600">0</div>
+            <div class="text-xs font-bold text-amber-700/80">本局最高連勝</div>
+          </div>
+        </div>
+
+        <div id="result-wrong-box" class="hidden text-left bg-rose-50 rounded-2xl p-4 border border-rose-100">
+          <div class="text-sm font-extrabold text-rose-700 mb-2 flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i> 本局答錯單字（已自動收入錯題本）
+          </div>
+          <div id="result-wrong-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button id="btn-retry-wrong" onclick="retrySessionWrong()" class="hidden flex-1 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold shadow-md transition flex items-center justify-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> 重練本局錯題
+          </button>
+          <button onclick="restartLastQuiz()" class="flex-1 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-md transition flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> 再來一次
+          </button>
+          <button onclick="showView('home')" class="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold transition">
+            回首頁
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: WORDLIST ==================== -->
+    <section id="view-wordlist" class="hidden space-y-5 animate-pop">
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="wl-search" oninput="renderWordlist()" placeholder="搜尋編號、英文或中文..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 font-bold text-slate-800 focus:border-sky-500 focus:outline-none transition">
+        </div>
+        <select id="wl-filter" onchange="renderWordlist()" class="px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 font-bold text-slate-700 focus:border-sky-500 focus:outline-none">
+          <option value="all">全部 (400)</option>
+          <option value="wrong">只看錯題本</option>
+          <option value="mastered">只看已熟記</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
+        <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center text-xs font-extrabold text-slate-500">
+          <span>顯示 <span id="wl-count" class="text-sky-600">400</span> 筆單字</span>
+          <span>點擊喇叭可朗讀發音</span>
+        </div>
+        <div id="wl-list" class="divide-y divide-slate-100 max-h-[65vh] overflow-y-auto"></div>
+  <!-- Footer -->
+  <footer class="max-w-5xl mx-auto px-4 pb-8 text-center text-xs font-bold text-slate-400">
+    北成國小 115學年度 English Easy Go 單字王 400單 互動練習
+  </footer>
+
+  <!-- Custom Confirm Modal (No alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 animate-pop">
+      <h3 class="text-lg font-black text-slate-900">確定要重設學習紀錄？</h3>
+      <p class="text-sm text-slate-500 font-medium">這將清除所有的錯題本、已熟記單字、最高連勝與累計答對率，且無法復原。</p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">取消</button>
+        <button onclick="confirmResetStats()" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 完整 400 單字資料 ====================
+    const WORDS = [
+      {id:1,en:"afraid",zh:"害怕的"},{id:2,en:"afternoon",zh:"下午"},{id:3,en:"agree",zh:"同意"},{id:4,en:"airplane",zh:"飛機"},{id:5,en:"all",zh:"全部"},
+      {id:6,en:"almost",zh:"幾乎"},{id:7,en:"always",zh:"總是"},{id:8,en:"angry",zh:"生氣的"},{id:9,en:"animal",zh:"動物"},{id:10,en:"answer",zh:"答案、回答"},
+      {id:11,en:"ant",zh:"螞蟻"},{id:12,en:"arm",zh:"手臂"},{id:13,en:"ask",zh:"問"},{id:14,en:"baby",zh:"嬰兒"},{id:15,en:"bag",zh:"袋子"},
+      {id:16,en:"bakery",zh:"麵包店"},{id:17,en:"banana",zh:"香蕉"},{id:18,en:"bank",zh:"銀行"},{id:19,en:"baseball",zh:"棒球"},{id:20,en:"basketball",zh:"籃球"},
+      {id:21,en:"bathroom",zh:"浴室"},{id:22,en:"beach",zh:"海灘"},{id:23,en:"bear",zh:"熊"},{id:24,en:"beautiful",zh:"美麗的"},{id:25,en:"bedroom",zh:"臥室"},
+      {id:26,en:"beef",zh:"牛肉"},{id:27,en:"believe",zh:"相信"},{id:28,en:"belt",zh:"腰帶、帶子"},{id:29,en:"birthday",zh:"生日"},{id:30,en:"bite",zh:"咬、啃"},
+      {id:31,en:"black",zh:"黑色"},{id:32,en:"blackboard",zh:"黑板"},{id:33,en:"blind",zh:"瞎的、盲的"},{id:34,en:"blue",zh:"藍色"},{id:35,en:"boat",zh:"小船"},
+      {id:36,en:"bookstore",zh:"書店"},{id:37,en:"boss",zh:"老闆"},{id:38,en:"bottle",zh:"瓶子"},{id:39,en:"bowl",zh:"碗"},{id:40,en:"breakfast",zh:"早餐"},
+      {id:41,en:"bridge",zh:"橋樑"},{id:42,en:"brother",zh:"兄弟"},{id:43,en:"brown",zh:"棕色、咖啡色"},{id:44,en:"brush",zh:"刷、刷子"},{id:45,en:"bus",zh:"公車"},
+      {id:46,en:"businessman",zh:"商人"},{id:47,en:"busy",zh:"忙、忙碌"},{id:48,en:"butter",zh:"奶油"},{id:49,en:"buy",zh:"買"},{id:50,en:"cake",zh:"蛋糕"},
+      {id:51,en:"camera",zh:"相機"},{id:52,en:"candy",zh:"糖果"},{id:53,en:"card",zh:"卡片"},{id:54,en:"careful",zh:"小心的、仔細的"},{id:55,en:"cat",zh:"貓"},
+      {id:56,en:"cell phone",zh:"手機"},{id:57,en:"chair",zh:"椅子"},{id:58,en:"chalk",zh:"粉筆"},{id:59,en:"cheap",zh:"便宜的"},{id:60,en:"cheat",zh:"欺騙、作弊"},
+      {id:61,en:"cheese",zh:"乳酪、起士"},{id:62,en:"chicken",zh:"雞、雞肉"},{id:63,en:"chocolate",zh:"巧克力"},{id:64,en:"chopstick",zh:"筷子"},{id:65,en:"Christmas",zh:"聖誕節"},
+      {id:66,en:"church",zh:"教堂"},{id:67,en:"circle",zh:"圓形、圈起來"},{id:68,en:"city",zh:"城市"},{id:69,en:"classmate",zh:"同學"},{id:70,en:"classroom",zh:"教室"},
+      {id:71,en:"clean",zh:"清潔、乾淨的"},{id:72,en:"climb",zh:"爬、攀爬"},{id:73,en:"clothes",zh:"衣服"},{id:74,en:"cloudy",zh:"多雲的、陰天的"},{id:75,en:"coat",zh:"大衣"},
+      {id:76,en:"coffee",zh:"咖啡"},{id:77,en:"cold",zh:"冷的"},{id:78,en:"collect",zh:"收集"},{id:79,en:"color",zh:"顏色、著色"},{id:80,en:"come",zh:"來"},
+      {id:81,en:"computer",zh:"電腦"},{id:82,en:"convenient",zh:"便利的"},{id:83,en:"cook",zh:"煮、烹調、廚師"},{id:84,en:"cookie",zh:"餅乾"},{id:85,en:"cool",zh:"涼爽的、酷的"},
+      {id:86,en:"copy",zh:"影印、拷貝"},{id:87,en:"couch",zh:"長沙發、睡椅"},{id:88,en:"count",zh:"數數、計算"},{id:89,en:"country",zh:"鄉村、國家"},{id:90,en:"crazy",zh:"瘋狂的"},
+      {id:91,en:"cry",zh:"哭泣"},{id:92,en:"cup",zh:"杯子"},{id:93,en:"cute",zh:"可愛的"},{id:94,en:"dance",zh:"跳舞"},{id:95,en:"dangerous",zh:"危險的"},
+      {id:96,en:"dark",zh:"黑暗的"},{id:97,en:"date",zh:"日期"},{id:98,en:"daughter",zh:"女兒"},{id:99,en:"decide",zh:"決定"},{id:100,en:"delicious",zh:"美味的"},
+      {id:101,en:"department store",zh:"百貨公司"},{id:102,en:"desk",zh:"書桌"},{id:103,en:"dictionary",zh:"字典"},{id:104,en:"different",zh:"不同的"},{id:105,en:"dinner",zh:"晚餐"},
+      {id:106,en:"dirty",zh:"骯髒的"},{id:107,en:"dishes",zh:"碗盤"},{id:108,en:"doctor",zh:"醫生"},{id:109,en:"dodgeball",zh:"躲避球"},{id:110,en:"doll",zh:"娃娃、玩偶"},
+      {id:111,en:"dollar",zh:"(美)元"},{id:112,en:"door",zh:"門"},{id:113,en:"Double Tenth Day",zh:"雙十節"},{id:114,en:"dozen",zh:"一打"},{id:115,en:"dream",zh:"夢想、作夢"},
+      {id:116,en:"dress",zh:"洋裝"},{id:117,en:"drink",zh:"喝"},{id:118,en:"driver",zh:"司機"},{id:119,en:"dry",zh:"乾燥的、乾的"},{id:120,en:"ear",zh:"耳朵"},
+      {id:121,en:"eat",zh:"吃"},{id:122,en:"elephant",zh:"大象"},{id:123,en:"eleven",zh:"十一"},{id:124,en:"elf",zh:"小精靈"},{id:125,en:"e-mail",zh:"電子郵件"},
+      {id:126,en:"English",zh:"英文、英語"},{id:127,en:"eraser",zh:"橡皮擦、擦子"},{id:128,en:"evening",zh:"傍晚、晚上"},{id:129,en:"excellent",zh:"傑出的、優秀的"},{id:130,en:"excited",zh:"刺激的、興奮的"},
+      {id:131,en:"expensive",zh:"昂貴的"},{id:132,en:"eye",zh:"眼睛"},{id:133,en:"face",zh:"臉"},{id:134,en:"factory",zh:"工廠"},{id:135,en:"family",zh:"家庭、家人"},
+      {id:136,en:"fan",zh:"電風扇、扇子"},{id:137,en:"farmer",zh:"農夫"},{id:138,en:"fast",zh:"快的"},{id:139,en:"Father's Day",zh:"父親節"},{id:140,en:"favorite",zh:"最愛的"},
+      {id:141,en:"fall",zh:"秋天"},{id:142,en:"feel",zh:"感覺"},{id:143,en:"finally",zh:"最後、終於"},{id:144,en:"finger",zh:"手指"},{id:145,en:"fish",zh:"魚"},
+      {id:146,en:"fisherman",zh:"漁夫"},{id:147,en:"five",zh:"五"},{id:148,en:"flower",zh:"花"},{id:149,en:"food",zh:"食物"},{id:150,en:"foreigner",zh:"外國人"},
+      {id:151,en:"fork",zh:"叉子"},{id:152,en:"four",zh:"四"},{id:153,en:"Friday",zh:"星期五"},{id:154,en:"friend",zh:"朋友"},{id:155,en:"fruit",zh:"水果"},
+      {id:156,en:"giraffe",zh:"長頸鹿"},{id:157,en:"go",zh:"去"},{id:158,en:"goodbye",zh:"再見"},{id:159,en:"grandma",zh:"祖母"},{id:160,en:"grandpa",zh:"祖父"},
+      {id:161,en:"great",zh:"美好的、偉大的"},{id:162,en:"green",zh:"綠色"},{id:163,en:"guess",zh:"猜"},{id:164,en:"garbage",zh:"垃圾"},{id:165,en:"garden",zh:"花園"},
+      {id:166,en:"gift",zh:"禮物"},{id:167,en:"glasses",zh:"眼鏡"},{id:168,en:"glove",zh:"手套"},{id:169,en:"goat",zh:"山羊"},{id:170,en:"grass",zh:"草"},
+      {id:171,en:"gray",zh:"灰色"},{id:172,en:"ground",zh:"地面"},{id:173,en:"hamburger",zh:"漢堡"},{id:174,en:"hand",zh:"手"},{id:175,en:"head",zh:"頭"},
+      {id:176,en:"help",zh:"幫助"},{id:177,en:"hair",zh:"頭髮"},{id:178,en:"habit",zh:"習慣"},{id:179,en:"Halloween",zh:"萬聖節"},{id:180,en:"healthy",zh:"健康的"},
+      {id:181,en:"history",zh:"歷史"},{id:182,en:"holiday",zh:"假日、假期"},{id:183,en:"honest",zh:"誠實的、正直的"},{id:184,en:"horse",zh:"馬"},{id:185,en:"hospital",zh:"醫院"},
+      {id:186,en:"hot dog",zh:"熱狗"},{id:187,en:"hotel",zh:"旅館"},{id:188,en:"hundred",zh:"百"},{id:189,en:"hurt",zh:"受傷、危害"},{id:190,en:"hour",zh:"小時"},
+      {id:191,en:"homework",zh:"家庭作業"},{id:192,en:"hot",zh:"熱的"},{id:193,en:"hungry",zh:"飢餓的"},{id:194,en:"ice cream",zh:"冰淇淋"},{id:195,en:"important",zh:"重要的"},
+      {id:196,en:"Internet",zh:"網際網路"},{id:197,en:"island",zh:"島嶼"},{id:198,en:"jacket",zh:"夾克"},{id:199,en:"jeans",zh:"牛仔褲"},{id:200,en:"jog",zh:"慢跑"},
+      {id:201,en:"jump",zh:"跳躍"},{id:202,en:"juice",zh:"果汁"},{id:203,en:"kick",zh:"踢"},{id:204,en:"knee",zh:"膝蓋"},{id:205,en:"knife",zh:"刀子"},
+      {id:206,en:"kitchen",zh:"廚房"},{id:207,en:"kite",zh:"風箏"},{id:208,en:"lake",zh:"湖泊"},{id:209,en:"late",zh:"遲到的"},{id:210,en:"leg",zh:"腿"},
+      {id:211,en:"like",zh:"喜歡、像"},{id:212,en:"lion",zh:"獅子"},{id:213,en:"living room",zh:"客廳(起居室)"},{id:214,en:"lunch",zh:"午餐"},{id:215,en:"laugh",zh:"笑"},
+      {id:216,en:"lazy",zh:"懶惰的"},{id:217,en:"left",zh:"左邊、剩下的"},{id:218,en:"library",zh:"圖書館"},{id:219,en:"listen",zh:"聽"},{id:220,en:"lonely",zh:"孤獨的、單獨的"},
+      {id:221,en:"lucky",zh:"幸運的"},{id:222,en:"many",zh:"很多"},{id:223,en:"marker",zh:"麥克筆、白板筆、彩色筆"},{id:224,en:"math",zh:"數學"},{id:225,en:"milk",zh:"牛奶"},
+      {id:226,en:"Monday",zh:"星期一"},{id:227,en:"monkey",zh:"猴子"},{id:228,en:"morning",zh:"早上"},{id:229,en:"mouse",zh:"老鼠、滑鼠"},{id:230,en:"mouth",zh:"嘴巴"},
+      {id:231,en:"music",zh:"音樂"},{id:232,en:"machine",zh:"機器"},{id:233,en:"medicine",zh:"藥"},{id:234,en:"menu",zh:"菜單"},{id:235,en:"minute",zh:"分鐘"},
+      {id:236,en:"mistake",zh:"錯誤"},{id:237,en:"Moon Festival",zh:"中秋節"},{id:238,en:"Mother's Day",zh:"母親節"},{id:239,en:"money",zh:"錢、金錢"},{id:240,en:"mountain",zh:"山、山脈"},
+      {id:241,en:"movie",zh:"電影"},{id:242,en:"museum",zh:"博物館"},{id:243,en:"neck",zh:"頸部、脖子"},{id:244,en:"New Year's Day",zh:"新年(元旦)"},{id:245,en:"noodle",zh:"麵條"},
+      {id:246,en:"north",zh:"北方、北方的、北部的"},{id:247,en:"name",zh:"名字"},{id:248,en:"new",zh:"新的"},{id:249,en:"night",zh:"夜晚"},{id:250,en:"notebook",zh:"筆記本、筆電"},
+      {id:251,en:"nose",zh:"鼻子"},{id:252,en:"number",zh:"號碼"},{id:253,en:"nurse",zh:"護士"},{id:254,en:"office",zh:"辦公室"},{id:255,en:"old",zh:"老的、舊的"},
+      {id:256,en:"open",zh:"打開"},{id:257,en:"orange",zh:"柳橙、橘色的"},{id:258,en:"page",zh:"頁、頁數"},{id:259,en:"pants",zh:"褲子"},{id:260,en:"parents",zh:"雙親"},
+      {id:261,en:"pet",zh:"寵物"},{id:262,en:"picnic",zh:"郊遊、野餐"},{id:263,en:"picture",zh:"圖畫、照片"},{id:264,en:"playground",zh:"操場、遊樂場"},{id:265,en:"police station",zh:"警察局"},
+      {id:266,en:"popcorn",zh:"爆玉米花"},{id:267,en:"popular",zh:"受歡迎的"},{id:268,en:"pork",zh:"豬肉"},{id:269,en:"post office",zh:"郵局"},{id:270,en:"problem",zh:"問題、困難"},
+      {id:271,en:"pull",zh:"拉"},{id:272,en:"push",zh:"推"},{id:273,en:"park",zh:"公園"},{id:274,en:"pencil case",zh:"鉛筆盒"},{id:275,en:"piano",zh:"鋼琴"},
+      {id:276,en:"pink",zh:"粉紅色"},{id:277,en:"pizza",zh:"比薩"},{id:278,en:"play",zh:"玩、播放"},{id:279,en:"please",zh:"請、拜託"},{id:280,en:"police officer",zh:"警察"},
+      {id:281,en:"purple",zh:"紫色"},{id:282,en:"question",zh:"問題"},{id:283,en:"queen",zh:"皇后"},{id:284,en:"quiet",zh:"安靜的、安靜"},{id:285,en:"quiz",zh:"小考、測驗"},
+      {id:286,en:"radio",zh:"廣播"},{id:287,en:"rainbow",zh:"彩虹"},{id:288,en:"restaurant",zh:"餐廳"},{id:289,en:"right",zh:"右邊、正確的"},{id:290,en:"river",zh:"河流"},
+      {id:291,en:"road",zh:"路"},{id:292,en:"run",zh:"跑"},{id:293,en:"rabbit",zh:"兔子"},{id:294,en:"read",zh:"讀"},{id:295,en:"red",zh:"紅色"},
+      {id:296,en:"restroom",zh:"廁所"},{id:297,en:"rice",zh:"飯、米"},{id:298,en:"robot",zh:"機器人"},{id:299,en:"sad",zh:"悲傷的"},{id:300,en:"sandwich",zh:"三明治"},
+      {id:301,en:"Saturday",zh:"星期六"},{id:302,en:"school",zh:"學校"},{id:303,en:"sea",zh:"海、海洋"},{id:304,en:"see",zh:"看"},{id:305,en:"short",zh:"矮的、短的"},
+      {id:306,en:"sick",zh:"生病的"},{id:307,en:"sing",zh:"唱"},{id:308,en:"skirt",zh:"裙子"},{id:309,en:"sleep",zh:"睡覺"},{id:310,en:"smell",zh:"聞、氣味"},
+      {id:311,en:"snack",zh:"點心"},{id:312,en:"some",zh:"一些"},{id:313,en:"sorry",zh:"難過的、抱歉的"},{id:314,en:"Sunday",zh:"星期日"},{id:315,en:"scooter",zh:"輕型摩托車"},
+      {id:316,en:"safe",zh:"安全的"},{id:317,en:"salad",zh:"沙拉"},{id:318,en:"salty",zh:"鹹的"},{id:319,en:"same",zh:"相同的、一樣的"},{id:320,en:"student",zh:"學生"},
+      {id:321,en:"season",zh:"季節"},{id:322,en:"shape",zh:"形狀"},{id:323,en:"share",zh:"分享"},{id:324,en:"sheep",zh:"綿羊"},{id:325,en:"ship",zh:"大船"},
+      {id:326,en:"shirt",zh:"襯衫"},{id:327,en:"shoe",zh:"鞋子"},{id:328,en:"shop",zh:"商店"},{id:329,en:"shopkeeper",zh:"店主"},{id:330,en:"shoulder",zh:"肩膀"},
+      {id:331,en:"shy",zh:"害羞的"},{id:332,en:"slow",zh:"慢的"},{id:333,en:"smile",zh:"微笑"},{id:334,en:"smoke",zh:"吸煙、煙"},{id:335,en:"snake",zh:"蛇"},
+      {id:336,en:"snowy",zh:"下雪的"},{id:337,en:"sock",zh:"短襪"},{id:338,en:"song",zh:"歌曲"},{id:339,en:"sound",zh:"聲響、聽起來"},{id:340,en:"south",zh:"南方、南方的、南部的"},
+      {id:341,en:"speak",zh:"說話"},{id:342,en:"spoon",zh:"湯匙"},{id:343,en:"spring",zh:"春天、泉水"},{id:344,en:"story",zh:"故事"},{id:345,en:"stranger",zh:"陌生人"},
+      {id:346,en:"street",zh:"街道"},{id:347,en:"successful",zh:"成功的"},{id:348,en:"sugar",zh:"糖"},{id:349,en:"summer",zh:"夏天"},{id:350,en:"supermarket",zh:"超級市場"},
+      {id:351,en:"surprised",zh:"驚訝的"},{id:352,en:"sweater",zh:"毛衣"},{id:353,en:"swim",zh:"游泳"},{id:354,en:"Taiwan",zh:"台灣"},{id:355,en:"taxi",zh:"計程車"},
+      {id:356,en:"Teacher's Day",zh:"教師節"},{id:357,en:"telephone",zh:"電話"},{id:358,en:"television",zh:"電視"},{id:359,en:"Thanksgiving",zh:"感恩節"},{id:360,en:"thirsty",zh:"口渴的"},
+      {id:361,en:"thousand",zh:"千"},{id:362,en:"tomorrow",zh:"明天"},{id:363,en:"traffic",zh:"交通"},{id:364,en:"train station",zh:"火車站"},{id:365,en:"truck",zh:"卡車、貨車"},
+      {id:366,en:"typhoon",zh:"颱風"},{id:367,en:"ten",zh:"十"},{id:368,en:"three",zh:"三"},{id:369,en:"Thursday",zh:"星期四"},{id:370,en:"tiger",zh:"老虎"},
+      {id:371,en:"tired",zh:"疲倦的"},{id:372,en:"today",zh:"今天"},{id:373,en:"train",zh:"火車"},{id:374,en:"tree",zh:"樹"},{id:375,en:"Tuesday",zh:"星期二"},
+      {id:376,en:"twelve",zh:"十二"},{id:377,en:"two",zh:"二"},{id:378,en:"umbrella",zh:"雨傘"},{id:379,en:"uniform",zh:"制服"},{id:380,en:"vacation",zh:"假期"},
+      {id:381,en:"vegetable",zh:"蔬菜"},{id:382,en:"walk",zh:"走路"},{id:383,en:"want",zh:"想要、需要"},{id:384,en:"wash",zh:"清洗"},{id:385,en:"watch",zh:"看、手錶"},
+      {id:386,en:"water",zh:"水"},{id:387,en:"weather",zh:"天氣"},{id:388,en:"Wednesday",zh:"星期三"},{id:389,en:"week",zh:"星期、週"},{id:390,en:"weekend",zh:"週末"},
+      {id:391,en:"what",zh:"什麼"},{id:392,en:"white",zh:"白色"},{id:393,en:"window",zh:"窗戶"},{id:394,en:"windy",zh:"多風的、有風的、風大的"},{id:395,en:"winter",zh:"冬天"},
+      {id:396,en:"write",zh:"寫"},{id:397,en:"yellow",zh:"黃色"},{id:398,en:"yesterday",zh:"昨天"},{id:399,en:"young",zh:"年輕"},{id:400,en:"zebra",zh:"斑馬"}
+    ];
+
+    // ==================== 狀態與 LocalStorage ====================
+    const STORAGE_KEY = 'eeg_400_stats_v1';
+    const DIFF_KEY = 'eeg_400_difficulty_v1';
+    let difficulty = 'easy'; // 'easy' (有發音) | 'hard' (答題完再念)
+    let stats = {
+      wrongIds: [],
+      masteredIds: [],
+      bestStreak: 0,
+      totalAnswered: 0,
+      totalCorrect: 0
+    };
+
+    // ==================== 測驗狀態變數 ====================
+    let selectedCount = 10;
+    let currentMode = 'c2e';
+    let quizQueue = [];
+    let quizIndex = 0;
+    let sessionCorrect = 0;
+    let sessionStreak = 0;
+    let sessionBestStreak = 0;
+    let sessionWrong = [];
+    let answered = false;
+    let hintCount = 0;
+    let listeningShowZh = false;
+    let scrambleSlots = [];
+    let scrambleTiles = [];
+
+    // ==================== 基礎工具函式 ====================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg, bgClass = 'bg-slate-800') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-white flex items-center gap-2 transition-all animate-pop ${bgClass}`;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    function speakWord(text, rate = 1) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = rate;
+        window.speechSynthesis.speak(utter);
+      } catch (e) { console.warn('Speech synthesis error', e); }
+    }
+
+    function playTone(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(160, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.28);
+        }
+      } catch (e) {}
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch (e) { console.warn('Failed to save stats', e); }
+      updateHomeStatsUI();
+    }
+
+    function updateHomeStatsUI() {
+      const elMastered = document.getElementById('stat-mastered');
+      const elWrong = document.getElementById('stat-wrong');
+      const elHeaderWrong = document.getElementById('header-wrong-count');
+      const elStreak = document.getElementById('stat-streak');
+      const elAccuracy = document.getElementById('stat-accuracy');
+
+      if (elMastered) elMastered.textContent = stats.masteredIds.length;
+      if (elWrong) elWrong.textContent = stats.wrongIds.length;
+      if (elHeaderWrong) elHeaderWrong.textContent = stats.wrongIds.length;
+      if (elStreak) elStreak.textContent = stats.bestStreak;
+      if (elAccuracy) {
+        const acc = stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
+        elAccuracy.textContent = `${acc}%`;
+      }
+    }
+
+    function showView(viewName) {
+      const views = ['home', 'quiz', 'flashcard', 'result', 'wordlist'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+      if (viewName === 'home') updateHomeStatsUI();
+      if (viewName === 'wordlist') renderWordlist();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function getFilteredPool() {
+      const range = document.getElementById('select-range')?.value || 'all';
+      if (range === 'wrong') {
+        return WORDS.filter(w => stats.wrongIds.includes(w.id));
+      }
+      if (range === 'all') return [...WORDS];
+      const [start, end] = range.split('-').map(Number);
+      return WORDS.filter(w => w.id >= start && w.id <= end);
+    }
+
+    function startQuiz(mode, customPool = null) {
+      currentMode = mode;
+      let pool = customPool ? [...customPool] : getFilteredPool();
+
+      if (pool.length === 0) {
+        showToast('此範圍目前沒有單字（錯題本為空）！', 'bg-rose-500');
+        return;
+      }
+
+      pool = shuffle(pool);
+      if (!customPool && selectedCount !== 'all') {
+        pool = pool.slice(0, Number(selectedCount));
+      }
+
+      quizQueue = pool;
+      quizIndex = 0;
+      sessionCorrect = 0;
+      sessionStreak = 0;
+      sessionBestStreak = 0;
+      sessionWrong = [];
+
+      const modeNames = {
+        c2e: '中翻英 4選題',
+        e2c: '英翻中 4選題',
+        scramble: '中翻英 重組字母',
+        typing: '中翻英 打字',
+        listening: '聽音拼字',
+        flashcard: '單字閃卡'
+      };
+      const badge = document.getElementById('quiz-mode-badge');
+      if (badge) badge.textContent = modeNames[mode] || mode;
+
+      if (mode === 'flashcard') {
+        fcIndex = 0;
+        showView('flashcard');
+        renderFlashcard();
+      } else {
+        showView('quiz');
+        updateDifficultyUI();
+        renderQuestion();
+      }
+    }
+
+    function startWrongWordsPractice() {
+      const wrongPool = WORDS.filter(w => stats.wrongIds.includes(w.id));
+      if (wrongPool.length === 0) {
+        showToast('目前錯題本是空的，太棒了！', 'bg-emerald-500');
+        return;
+      }
+      startQuiz('c2e', wrongPool);
+    }
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          stats = { ...stats, ...parsed };
+        }
+        const savedDiff = localStorage.getItem(DIFF_KEY);
+        if (savedDiff === 'easy' || savedDiff === 'hard') {
+          difficulty = savedDiff;
+        }
+      } catch (e) { console.warn('Failed to load stats', e); }
+      updateHomeStatsUI();
+      updateDifficultyUI();
+    }
+
+    function setDifficulty(level) {
+      difficulty = level;
+      try {
+        localStorage.setItem(DIFF_KEY, level);
+      } catch (e) {}
+      updateDifficultyUI();
+    }
+
+    function toggleDifficultyInQuiz() {
+      const next = difficulty === 'easy' ? 'hard' : 'easy';
+      setDifficulty(next);
+      showToast(
+        next === 'easy' ? '已切換為：簡單（有發音提示）' : '已切換為：困難（答題完再念）',
+        next === 'easy' ? 'bg-emerald-500' : 'bg-amber-500'
+      );
+      if (!answered && currentMode !== 'flashcard') {
+        renderQuestion();
+      }
+    }
+
+    function updateDifficultyUI() {
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const isActive = btn.dataset.diff === difficulty;
+        if (isActive && difficulty === 'easy') {
+          btn.className = 'diff-btn py-3 px-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-emerald-500 bg-emerald-500 text-white shadow-sm transition';
+        } else if (isActive && difficulty === 'hard') {
+          btn.className = 'diff-btn py-3 px-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-amber-500 bg-amber-500 text-white shadow-sm transition';
+        } else {
+          btn.className = 'diff-btn py-3 px-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 transition';
+        }
+      });
+
+      const badge = document.getElementById('quiz-diff-toggle');
+      if (badge) {
+        if (difficulty === 'easy') {
+          badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-extrabold hover:opacity-85 transition';
+          badge.textContent = '簡單 (有發音)';
+        } else {
+          badge.className = 'px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold hover:opacity-85 transition';
+          badge.textContent = '困難 (答完再念)';
+        }
+      }
+    }
+
+    function restartLastQuiz() {
+      startQuiz(currentMode);
+    }
+
+    function retrySessionWrong() {
+      if (sessionWrong.length === 0) return;
+      startQuiz(currentMode, sessionWrong);
+    }
+
+    // ==================== 渲染題目 ====================
+    function renderQuestion() {
+      answered = false;
+      hintCount = 0;
+      const word = quizQueue[quizIndex];
+      const total = quizQueue.length;
+
+      document.getElementById('quiz-progress-text').textContent = `${quizIndex + 1} / ${total}`;
+      document.getElementById('quiz-correct-text').textContent = sessionCorrect;
+      document.getElementById('quiz-streak-num').textContent = sessionStreak;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.round(((quizIndex + 1) / total) * 100)}%`;
+
+      const container = document.getElementById('quiz-content');
+      const card = document.getElementById('quiz-card');
+      card.classList.remove('animate-shake', 'animate-celebrate');
+
+      if (currentMode === 'c2e') renderChoiceC2E(word, container);
+      else if (currentMode === 'e2c') renderChoiceE2C(word, container);
+      else if (currentMode === 'scramble') renderScramble(word, container);
+      else if (currentMode === 'typing' || currentMode === 'listening') renderTyping(word, container);
+
+      lucide.createIcons();
+    }
+
+    // 模式 1: 中翻英 4選題
+    function renderChoiceC2E(word, container) {
+      const distractors = shuffle(WORDS.filter(w => w.id !== word.id)).slice(0, 3);
+      const options = shuffle([word, ...distractors]);
+      const isEasy = difficulty === 'easy';
+
+      container.innerHTML = `
+        <div class="text-center space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#${word.id}</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900">${word.zh}</h2>
+          ${isEasy ? `
+          <div class="flex justify-center gap-2 pt-1">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> 聽發音提示
+            </button>
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+              0.7x 慢速
+            </button>
+          </div>
+          ` : `
+          <div class="text-xs font-bold text-amber-600 pt-1">困難模式：答題完成後將自動念出發音</div>
+          `}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          ${options.map(opt => `
+            <button onclick="checkChoiceAnswer(this, ${opt.id === word.id}, ${word.id})"
+              class="choice-btn py-4 px-5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-sky-400 hover:bg-sky-50 text-lg font-extrabold text-slate-800 transition text-center shadow-sm">
+              ${opt.en}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quiz-feedback" class="hidden"></div>
+      `;
+    }
+
+    // 模式 2: 英翻中 4選題
+    function renderChoiceE2C(word, container) {
+      const distractors = shuffle(WORDS.filter(w => w.id !== word.id)).slice(0, 3);
+      const options = shuffle([word, ...distractors]);
+      const isEasy = difficulty === 'easy';
+      if (isEasy) {
+        setTimeout(() => speakWord(word.en, 1), 150);
+      }
+
+      container.innerHTML = `
+        <div class="text-center space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#${word.id}</span>
+          <h2 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">${word.en}</h2>
+          ${isEasy ? `
+          <div class="flex justify-center gap-2 pt-1">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> 朗讀發音
+            </button>
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+              0.7x 慢速
+            </button>
+          </div>
+          ` : `
+          <div class="text-xs font-bold text-amber-600 pt-1">困難模式：答題完成後將自動念出發音</div>
+          `}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          ${options.map(opt => `
+            <button onclick="checkChoiceAnswer(this, ${opt.id === word.id}, ${word.id})"
+              class="choice-btn py-4 px-5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50 text-base sm:text-lg font-extrabold text-slate-800 transition text-center shadow-sm">
+              ${opt.zh}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quiz-feedback" class="hidden"></div>
+      `;
+    }
+
+    function checkChoiceAnswer(btn, isCorrect, wordId) {
+      if (answered) return;
+      answered = true;
+      const word = WORDS.find(w => w.id === wordId);
+      const allBtns = document.querySelectorAll('.choice-btn');
+
+      allBtns.forEach(b => {
+        b.disabled = true;
+        const text = b.textContent.trim();
+        if ((currentMode === 'c2e' && text === word.en) || (currentMode === 'e2c' && text === word.zh)) {
+          b.className = 'choice-btn py-4 px-5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-800 text-lg font-extrabold text-center shadow-sm';
+        }
+      });
+
+      if (!isCorrect) {
+        btn.className = 'choice-btn py-4 px-5 rounded-2xl border-2 border-rose-500 bg-rose-100 text-rose-800 text-lg font-extrabold text-center shadow-sm';
+      }
+
+      handleResult(isCorrect, word);
+    }
+
+    // 模式 3: 中翻英重組字母
+    function renderScramble(word, container) {
+      const target = word.en;
+      scrambleSlots = [];
+      const lettersToShuffle = [];
+
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i];
+        if (ch === ' ' || ch === '-' || ch === "'") {
+          scrambleSlots.push({ char: ch, isFixed: true, tileIndex: null });
+        } else {
+          scrambleSlots.push({ char: null, isFixed: false, tileIndex: null });
+          lettersToShuffle.push(ch);
+        }
+      }
+
+      // Shuffle ensuring not identical when length > 2
+      let shuffled = shuffle(lettersToShuffle);
+      if (lettersToShuffle.length > 2 && shuffled.join('') === lettersToShuffle.join('')) {
+        shuffled = shuffle(lettersToShuffle);
+      }
+      scrambleTiles = shuffled.map(ch => ({ char: ch, used: false }));
+
+      container.innerHTML = `
+        <div class="text-center space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#${word.id}</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900">${word.zh}</h2>
+          ${difficulty === 'easy' ? `
+          <div class="flex justify-center gap-2">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> 聽發音提示
+            </button>
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+              0.7x 慢速
+            </button>
+          </div>
+          ` : `
+          <div class="text-xs font-bold text-amber-600">困難模式：答題完成後將自動念出發音</div>
+          `}
+        </div>
+
+        <!-- Slots -->
+        <div id="scramble-slots" class="flex flex-wrap justify-center gap-2 min-h-[56px] p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200"></div>
+
+        <!-- Letter Bank -->
+        <div id="scramble-bank" class="flex flex-wrap justify-center gap-2 pt-2"></div>
+
+        <!-- Controls -->
+        <div class="flex justify-center gap-3 pt-2">
+          <button onclick="clearScramble()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-1.5 transition">
+            <i data-lucide="eraser" class="w-4 h-4"></i> 清除重排
+          </button>
+          <button onclick="checkScrambleAnswer()" class="px-6 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md flex items-center gap-1.5 transition">
+            <i data-lucide="check" class="w-4 h-4"></i> 檢查答案
+          </button>
+        </div>
+
+        <div id="quiz-feedback" class="hidden"></div>
+      `;
+
+      updateScrambleUI();
+    }
+
+    function updateScrambleUI() {
+      const slotsEl = document.getElementById('scramble-slots');
+      const bankEl = document.getElementById('scramble-bank');
+      if (!slotsEl || !bankEl) return;
+
+      slotsEl.innerHTML = scrambleSlots.map((s, idx) => {
+        if (s.isFixed) {
+          return `<span class="w-8 h-12 flex items-center justify-center text-2xl font-black text-slate-400">${s.char === ' ' ? '&nbsp;' : s.char}</span>`;
+        }
+        if (s.char !== null) {
+          return `<button onclick="removeScrambleSlot(${idx})" class="w-11 h-12 rounded-xl bg-sky-500 text-white text-xl font-black shadow-md hover:bg-sky-600 transition animate-pop">${s.char}</button>`;
+        }
+        return `<span class="w-11 h-12 rounded-xl border-2 border-slate-300 bg-white flex items-center justify-center text-slate-300 font-black">_</span>`;
+      }).join('');
+
+      bankEl.innerHTML = scrambleTiles.map((t, idx) => `
+        <button onclick="pickScrambleTile(${idx})" ${t.used ? 'disabled' : ''}
+          class="w-11 h-12 rounded-xl font-black text-xl border-2 transition ${t.used ? 'opacity-25 border-slate-200 bg-slate-100 cursor-not-allowed' : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-sm active:scale-95'}">
+          ${t.char}
+        </button>
+      `).join('');
+    }
+
+    function pickScrambleTile(tileIdx) {
+      if (answered) return;
+      const tile = scrambleTiles[tileIdx];
+      if (tile.used) return;
+      const emptySlot = scrambleSlots.find(s => !s.isFixed && s.char === null);
+      if (!emptySlot) return;
+      emptySlot.char = tile.char;
+      emptySlot.tileIndex = tileIdx;
+      tile.used = true;
+      updateScrambleUI();
+
+      // Auto-check if all filled
+      if (scrambleSlots.every(s => s.isFixed || s.char !== null)) {
+        checkScrambleAnswer();
+      }
+    }
+
+    function removeScrambleSlot(slotIdx) {
+      if (answered) return;
+      const slot = scrambleSlots[slotIdx];
+      if (slot.isFixed || slot.char === null) return;
+      scrambleTiles[slot.tileIndex].used = false;
+      slot.char = null;
+      slot.tileIndex = null;
+      updateScrambleUI();
+    }
+
+    function clearScramble() {
+      if (answered) return;
+      scrambleSlots.forEach(s => {
+        if (!s.isFixed) { s.char = null; s.tileIndex = null; }
+      });
+      scrambleTiles.forEach(t => t.used = false);
+      updateScrambleUI();
+    }
+
+    function checkScrambleAnswer() {
+      if (answered) return;
+      const word = quizQueue[quizIndex];
+      const attempt = scrambleSlots.map(s => s.char ?? '').join('');
+      if (attempt.length < word.en.length) {
+        showToast('還有空格還沒填完喔！', 'bg-amber-500');
+        return;
+      }
+      answered = true;
+      const isCorrect = attempt.toLowerCase() === word.en.toLowerCase();
+      handleResult(isCorrect, word);
+    }
+
+    // 模式 4 & 5: 中翻英打字 / 聽音拼字
+    function renderTyping(word, container) {
+      const isListening = currentMode === 'listening';
+      if (isListening) setTimeout(() => speakWord(word.en, 1), 150);
+
+      const blankHint = word.en.split('').map(ch => {
+        if (ch === ' ') return '&nbsp;&nbsp;';
+        if (ch === '-' || ch === "'") return ch;
+        return '_';
+      }).join(' ');
+
+      container.innerHTML = `
+        <div class="text-center space-y-3">
+          <div class="flex items-center justify-center gap-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold">#${word.id}</span>
+            ${isListening ? `
+              <label class="inline-flex items-center gap-1 text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full cursor-pointer">
+                <input type="checkbox" id="toggle-zh-hint" ${listeningShowZh ? 'checked' : ''} onchange="toggleListeningZh(this.checked)" class="accent-purple-600">
+                顯示中文
+              </label>
+            ` : ''}
+          </div>
+          <h2 id="typing-zh" class="text-3xl sm:text-4xl font-black text-slate-900 ${isListening && !listeningShowZh ? 'hidden' : ''}">${word.zh}</h2>
+          <div id="typing-blank" class="text-xl sm:text-2xl font-mono font-black tracking-widest text-slate-400 pt-1">${blankHint}</div>
+          <div class="flex justify-center gap-2 pt-1">
+            ${(isListening || difficulty === 'easy') ? `
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-4 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> ${isListening ? '再聽一次' : '聽發音提示'}
+            </button>
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.7)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+              0.7x 慢速
+            </button>
+            ` : `
+            <span class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 font-bold text-xs">困難模式：答完再念</span>
+            `}
+            <button onclick="giveTypingHint()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs flex items-center gap-1 transition">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> 提示字母
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); checkTypingAnswer();" class="space-y-3 pt-2">
+          <input id="typing-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="請輸入英文單字，按 Enter 送出"
+            class="w-full px-5 py-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-center text-2xl font-extrabold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none transition">
+          <button type="submit" id="typing-submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md transition">
+            送出答案
+          </button>
+        </form>
+
+        <div id="quiz-feedback" class="hidden"></div>
+      `;
+
+      setTimeout(() => {
+        const input = document.getElementById('typing-input');
+        if (input) input.focus();
+      }, 80);
+    }
+
+    function toggleListeningZh(checked) {
+      listeningShowZh = checked;
+      const el = document.getElementById('typing-zh');
+      if (el) el.classList.toggle('hidden', !checked);
+    }
+
+    function giveTypingHint() {
+      if (answered) return;
+      const word = quizQueue[quizIndex];
+      hintCount = Math.min(hintCount + 1, word.en.length);
+      const revealed = word.en.split('').map((ch, idx) => {
+        if (ch === ' ') return '&nbsp;&nbsp;';
+        if (ch === '-' || ch === "'" || idx < hintCount) return ch;
+        return '_';
+      }).join(' ');
+      document.getElementById('typing-blank').innerHTML = revealed;
+      document.getElementById('typing-input').focus();
+    }
+
+    function checkTypingAnswer() {
+      if (answered) return;
+      const input = document.getElementById('typing-input');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請先輸入英文單字喔！', 'bg-amber-500');
+        return;
+      }
+      answered = true;
+      input.disabled = true;
+      document.getElementById('typing-submit').disabled = true;
+      const word = quizQueue[quizIndex];
+      const isCorrect = val.toLowerCase() === word.en.toLowerCase();
+      handleResult(isCorrect, word);
+    }
+
+    // ==================== 處理答對/答錯 ====================
+    function handleResult(isCorrect, word) {
+      const card = document.getElementById('quiz-card');
+      const fb = document.getElementById('quiz-feedback');
+      stats.totalAnswered++;
+
+      if (isCorrect) {
+        playTone('correct');
+        stats.totalCorrect++;
+        sessionCorrect++;
+        sessionStreak++;
+        if (sessionStreak > sessionBestStreak) sessionBestStreak = sessionStreak;
+        if (sessionStreak > stats.bestStreak) stats.bestStreak = sessionStreak;
+        card.classList.add('animate-celebrate');
+
+        fb.className = 'p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 flex items-center justify-between gap-3 animate-pop';
+        fb.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="font-black text-emerald-700 text-base">答對了！${sessionStreak >= 3 ? `🔥 連勝 ${sessionStreak} 題！` : ''}</div>
+              <div class="text-xs font-bold text-emerald-600">${word.en} — ${word.zh}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 1)" class="px-3 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-700 font-bold text-xs">
+              重播發音
+            </button>
+            <button onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">下一題</button>
+          </div>
+        `;
+        speakWord(word.en, 1);
+
+        // Auto advance on typing/listening/choice after short delay
+        setTimeout(() => {
+          if (answered && quizQueue[quizIndex]?.id === word.id) nextQuestion();
+        }, 1250);
+      } else {
+        playTone('wrong');
+        sessionStreak = 0;
+        if (!sessionWrong.some(w => w.id === word.id)) sessionWrong.push(word);
+        if (!stats.wrongIds.includes(word.id)) stats.wrongIds.push(word.id);
+        card.classList.add('animate-shake');
+
+        fb.className = 'p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop';
+        fb.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="font-black text-rose-700 text-base">答錯囉！已加入錯題本</div>
+              <div class="text-sm font-extrabold text-rose-800">正確答案：<span class="underline">${word.en}</span>（${word.zh}）</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.8)" class="px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 font-bold text-xs">
+              聽發音
+            </button>
+            <button onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">
+              下一題
+            </button>
+          </div>
+        `;
+        speakWord(word.en, 0.85);
+      }
+
+      document.getElementById('quiz-correct-text').textContent = sessionCorrect;
+      document.getElementById('quiz-streak-num').textContent = sessionStreak;
+      fb.classList.remove('hidden');
+      lucide.createIcons();
+      saveStats();
+    }
+
+    function nextQuestion() {
+      if (quizIndex + 1 < quizQueue.length) {
+        quizIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // ==================== 結算頁面 ====================
+    function showResult() {
+      showView('result');
+      const total = quizQueue.length;
+      const rate = total > 0 ? Math.round((sessionCorrect / total) * 100) : 0;
+
+      document.getElementById('res-score').textContent = `${sessionCorrect}/${total}`;
+      document.getElementById('res-rate').textContent = `${rate}%`;
+      document.getElementById('res-streak').textContent = sessionBestStreak;
+
+      const starCount = rate >= 90 ? 3 : rate >= 70 ? 2 : rate >= 40 ? 1 : 0;
+      const starsEl = document.getElementById('result-stars');
+      starsEl.innerHTML = [1, 2, 3].map(i =>
+        `<i data-lucide="star" class="w-12 h-12 ${i <= starCount ? 'fill-yellow-400 text-yellow-400' : 'text-slate-200'}"></i>`
+      ).join('');
+
+      document.getElementById('result-title').textContent =
+        rate === 100 ? '滿分神人！太厲害了 🎉' :
+        rate >= 80 ? '表現超棒！繼續保持！' :
+        rate >= 60 ? '不錯喔，再接再厲！' : '加油！把錯題再複習一次吧！';
+
+      const wrongBox = document.getElementById('result-wrong-box');
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (sessionWrong.length > 0) {
+        wrongBox.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        document.getElementById('result-wrong-list').innerHTML = sessionWrong.map(w => `
+          <button onclick="speakWord('${w.en.replace(/'/g, "\\'")}', 1)" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition">
+            ${w.en} · ${w.zh}
+          </button>
+        `).join('');
+      } else {
+        wrongBox.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== 單字閃卡模式 ====================
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function renderFlashcard() {
+      const word = quizQueue[fcIndex];
+      fcFlipped = false;
+      document.getElementById('fc-inner').classList.remove('flipped');
+      document.getElementById('fc-progress').textContent = `${fcIndex + 1} / ${quizQueue.length}`;
+      document.getElementById('fc-id').textContent = `#${word.id}`;
+      document.getElementById('fc-en').textContent = word.en;
+      document.getElementById('fc-en-back').textContent = word.en;
+      document.getElementById('fc-zh').textContent = word.zh;
+
+      const isMastered = stats.masteredIds.includes(word.id);
+      const isWrong = stats.wrongIds.includes(word.id);
+      const badge = document.getElementById('fc-status-badge');
+
+      if (isMastered) {
+        badge.className = 'absolute top-5 right-5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700';
+        badge.textContent = '已熟記';
+        badge.classList.remove('hidden');
+      } else if (isWrong) {
+        badge.className = 'absolute top-5 right-5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700';
+        badge.textContent = '錯題本';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('fc-btn-master').innerHTML = isMastered
+        ? '<i data-lucide="check-circle-2" class="w-5 h-5"></i> 取消已熟記'
+        : '<i data-lucide="check-circle-2" class="w-5 h-5"></i> 標記已熟記';
+      document.getElementById('fc-btn-wrong').innerHTML = isWrong
+        ? '<i data-lucide="bookmark-minus" class="w-5 h-5"></i> 移出錯題本'
+        : '<i data-lucide="bookmark-plus" class="w-5 h-5"></i> 加入錯題本';
+
+      lucide.createIcons();
+      if (document.getElementById('fc-auto-speak').checked) {
+        setTimeout(() => speakWord(word.en, 1), 150);
+      }
+    }
+
+    function toggleFlashcardFlip() {
+      fcFlipped = !fcFlipped;
+      document.getElementById('fc-inner').classList.toggle('flipped', fcFlipped);
+    }
+
+    function speakCurrentFlashcard(rate) {
+      speakWord(quizQueue[fcIndex].en, rate);
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + quizQueue.length) % quizQueue.length;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % quizQueue.length;
+      renderFlashcard();
+    }
+
+    function toggleFlashcardMastered() {
+      const id = quizQueue[fcIndex].id;
+      const idx = stats.masteredIds.indexOf(id);
+      if (idx >= 0) {
+        stats.masteredIds.splice(idx, 1);
+        showToast('已取消熟記標記');
+      } else {
+        stats.masteredIds.push(id);
+        showToast('已標記為熟記！🎉', 'bg-emerald-500');
+      }
+      saveStats();
+      renderFlashcard();
+    }
+
+    function toggleFlashcardWrong() {
+      const id = quizQueue[fcIndex].id;
+      const idx = stats.wrongIds.indexOf(id);
+      if (idx >= 0) {
+        stats.wrongIds.splice(idx, 1);
+        showToast('已移出錯題本');
+      } else {
+        stats.wrongIds.push(id);
+        showToast('已加入錯題本', 'bg-rose-500');
+      }
+      saveStats();
+      renderFlashcard();
+    }
+
+    // ==================== 單字總覽 ====================
+    function renderWordlist() {
+      const q = document.getElementById('wl-search').value.trim().toLowerCase();
+      const filter = document.getElementById('wl-filter').value;
+
+      const list = WORDS.filter(w => {
+        if (filter === 'wrong' && !stats.wrongIds.includes(w.id)) return false;
+        if (filter === 'mastered' && !stats.masteredIds.includes(w.id)) return false;
+        if (!q) return true;
+        return String(w.id) === q || w.en.toLowerCase().includes(q) || w.zh.includes(q);
+      });
+
+      document.getElementById('wl-count').textContent = list.length;
+      const container = document.getElementById('wl-list');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-10 text-center text-slate-400 font-bold">找不到符合條件的單字</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(w => {
+        const isWrong = stats.wrongIds.includes(w.id);
+        const isMastered = stats.masteredIds.includes(w.id);
+        return `
+          <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-sky-50/50 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 text-xs font-extrabold text-slate-400 shrink-0">#${w.id}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-black text-slate-900 text-base sm:text-lg">${w.en}</span>
+                  ${isMastered ? '<span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-100 text-emerald-700">熟記</span>' : ''}
+                  ${isWrong ? '<span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-100 text-rose-700">錯題</span>' : ''}
+                </div>
+                <div class="text-sm font-medium text-slate-600 truncate">${w.zh}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="speakWord('${w.en.replace(/'/g, "\\'")}', 1)" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 transition" title="朗讀發音">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+              <button onclick="toggleWordWrongFromList(${w.id})" class="p-2.5 rounded-xl ${isWrong ? 'bg-rose-100 text-rose-600' : 'bg-slate-100 text-slate-400 hover:text-rose-500'} transition" title="切換錯題本">
+                <i data-lucide="bookmark" class="w-4 h-4 ${isWrong ? 'fill-current' : ''}"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleWordWrongFromList(id) {
+      const idx = stats.wrongIds.indexOf(id);
+      if (idx >= 0) stats.wrongIds.splice(idx, 1);
+      else stats.wrongIds.push(id);
+      saveStats();
+      renderWordlist();
+    }
+
+    // ==================== 重設確認 Modal ====================
+    function openResetConfirm() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+    function confirmResetStats() {
+      stats = { wrongIds: [], masteredIds: [], bestStreak: 0, totalAnswered: 0, totalCorrect: 0 };
+      saveStats();
+      closeConfirmModal();
+      showToast('已重設所有學習紀錄', 'bg-slate-800');
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStats();
+      // 綁定題數選擇按鈕
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCount = btn.dataset.count === 'all' ? 'all' : Number(btn.dataset.count);
+          document.querySelectorAll('.count-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-sky-500 bg-sky-500 text-white shadow-sm transition'
+              : 'count-btn py-3 rounded-2xl font-extrabold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 transition';
+          });
+        });
+      });
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
