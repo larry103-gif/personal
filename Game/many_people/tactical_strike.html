@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="UTF-8">
+<!-- saved from url=(0077)https://larry103-gif.github.io/personal/Game/many_people/tactical_strike.html -->
+<html lang="zh-Hant"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tactical Strike 3D - 戰術突擊 3D</title>
     <!-- Tailwind CSS & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
@@ -204,6 +204,31 @@
             box-shadow: 0 0 20px rgba(0, 0, 0, 0.85), inset 0 0 16px rgba(16, 185, 129, 0.18);
         }
 
+        /* 觸控裝置專屬虛擬搖桿與按鍵 */
+        #touch-controls {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .touch-btn {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            color: #f8fafc;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+            touch-action: none;
+        }
+        .touch-btn:active {
+            transform: scale(0.92);
+            background: rgba(245, 158, 11, 0.85);
+            color: #0f172a;
+        }
+
         /* 自訂捲軸 */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
@@ -367,17 +392,45 @@
         </div>
     </div>
 
+    <!-- 手機 / 平板專屬觸控操作層 -->
+    <div id="touch-controls" class="hidden fixed inset-0 z-25 pointer-events-none">
+        <!-- 右半螢幕視角滑動區 -->
+        <div id="touch-look-zone" class="fixed top-0 right-0 w-1/2 h-full pointer-events-auto"></div>
+
+        <!-- 左下虛擬搖桿 -->
+        <div id="joystick-base" class="fixed bottom-8 left-8 w-32 h-32 rounded-full bg-slate-900/50 border-2 border-amber-400/50 backdrop-blur-sm pointer-events-auto flex items-center justify-center">
+            <div id="joystick-knob" class="w-14 h-14 rounded-full bg-amber-400/80 shadow-lg border-2 border-white/60 pointer-events-none"></div>
+        </div>
+
+        <!-- 右下戰術觸控按鈕 -->
+        <div class="fixed bottom-6 right-6 flex flex-col items-end gap-3 pointer-events-auto">
+            <div class="flex gap-2.5">
+                <button id="tbtn-overdrive" class="touch-btn w-12 h-12 text-sm border-cyan-400/70 text-cyan-300">⚡</button>
+                <button id="tbtn-grenade" class="touch-btn w-12 h-12 text-sm border-emerald-400/70 text-emerald-300">💣</button>
+                <button id="tbtn-reload" class="touch-btn w-12 h-12 text-xs">R</button>
+                <button id="tbtn-jump" class="touch-btn w-12 h-12 text-xs">跳</button>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="tbtn-ads" class="touch-btn w-16 h-16 text-xs border-sky-400/70 text-sky-300">開鏡</button>
+                <button id="tbtn-fire" class="touch-btn w-24 h-24 text-base bg-rose-600/80 border-rose-300 text-white shadow-rose-600/40">開火</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 主選單 -->
     <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/84 backdrop-blur-sm p-4">
         <div class="tac-panel tac-corner rounded-xl p-7 max-w-3xl w-full text-center">
             <div class="flex justify-between items-center mb-4">
                 <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded border border-slate-700">
                     <span class="text-[11px] text-slate-400">代號</span>
-                    <input id="input-callsign" type="text" maxlength="12" value="特戰隊員" class="bg-transparent text-amber-400 font-bold text-sm outline-none w-28" />
+                    <input id="input-callsign" type="text" maxlength="12" value="特戰隊員" class="bg-transparent text-amber-400 font-bold text-sm outline-none w-28">
                 </div>
                 <div class="flex items-center gap-3">
+                    <div id="device-badge" class="bg-slate-800/90 border border-cyan-500/40 px-2.5 py-1.5 rounded text-cyan-300 font-bold text-xs">
+                        🖥 偵測中...
+                    </div>
                     <div class="bg-amber-500/15 border border-amber-400/50 px-3 py-1.5 rounded text-amber-300 font-black text-sm">
-                        💰 <span id="menu-credits">500</span> 戰術金幣
+                        💰 <span id="menu-credits">3245</span> 戰術金幣
                     </div>
                     <button id="btn-open-config" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-300 cursor-pointer">
                         ⚙ 連線設定
@@ -474,7 +527,7 @@
                             <div class="text-xs text-slate-400 mb-1">選擇難度 (4階)</div>
                             <select id="select-room-diff" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1.5 text-xs font-bold text-white outline-none">
                                 <option value="easy">簡單 (0.7x / 0.8x💰)</option>
-                                <option value="normal" selected>普通 (1.0x / 1.0x💰)</option>
+                                <option value="normal" selected="">普通 (1.0x / 1.0x💰)</option>
                                 <option value="hard">困難 (1.45x / 1.4x💰)</option>
                                 <option value="hell">地獄 (2.0x / 2.2x💰)</option>
                             </select>
@@ -489,7 +542,7 @@
                     <div>
                         <h3 class="text-sm font-black text-emerald-400 mb-3">輸入房號加入房間</h3>
                         <div class="text-xs text-slate-400 mb-1.5">4 位數房間代碼</div>
-                        <input id="input-room-code" type="text" maxlength="4" placeholder="例如：4821" class="w-full bg-slate-950 border border-slate-600 rounded px-3 py-2 text-center text-xl font-black tracking-[0.4em] text-amber-400 outline-none mb-3" />
+                        <input id="input-room-code" type="text" maxlength="4" placeholder="例如：4821" class="w-full bg-slate-950 border border-slate-600 rounded px-3 py-2 text-center text-xl font-black tracking-[0.4em] text-amber-400 outline-none mb-3">
                     </div>
                     <button id="btn-join-room" class="w-full py-2.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm tracking-widest cursor-pointer">
                         加入房間
@@ -522,7 +575,7 @@
 
                 <div class="flex justify-between items-center gap-3">
                     <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                        <input id="chk-fill-bots" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+                        <input id="chk-fill-bots" type="checkbox" checked="" class="accent-amber-500 w-4 h-4">
                         <span>自動以 AI 機器人補滿空位 (立即開戰)</span>
                     </label>
                     <div class="flex gap-2">
@@ -546,7 +599,7 @@
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="bg-amber-500/20 border border-amber-400/60 px-4 py-1.5 rounded text-amber-300 font-black">
-                        💰 <span id="armory-credits">500</span> 金幣
+                        💰 <span id="armory-credits">3245</span> 金幣
                     </div>
                     <button id="btn-armory-back" class="px-4 py-2 rounded bg-slate-800 hover:bg-slate-700 text-sm font-bold cursor-pointer">完成並返回</button>
                 </div>
@@ -606,7 +659,7 @@
                 預設已啟用「本地 / 模擬多人模式」，不填寫也能直接開房與 AI 隊友/敵軍對戰。<br>
                 若要啟用真實跨裝置即時同步，請貼上您的 <code>firebaseConfig</code> JSON 物件後點擊連線：
             </p>
-            <textarea id="firebase-config-input" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-slate-950 border border-slate-700 rounded p-3 text-xs font-mono text-cyan-300 outline-none mb-3"></textarea>
+            <textarea id="firebase-config-input" rows="7" placeholder="{&quot;apiKey&quot;:&quot;...&quot;,&quot;authDomain&quot;:&quot;...&quot;,&quot;projectId&quot;:&quot;...&quot;,&quot;appId&quot;:&quot;...&quot;}" class="w-full bg-slate-950 border border-slate-700 rounded p-3 text-xs font-mono text-cyan-300 outline-none mb-3"></textarea>
             <div id="config-msg" class="text-xs mb-3 h-4 text-amber-400"></div>
             <div class="flex justify-end gap-2">
                 <button id="btn-config-clear" class="px-3 py-2 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">清除並使用本地模式</button>
@@ -1058,6 +1111,46 @@
     const keys = {};
     let mouseLeftDown = false, mouseRightDown = false, crosshairSpread = 0;
 
+    // 裝置偵測狀態：'mobile' | 'tablet' | 'desktop'
+    let deviceType = 'desktop';
+    let isTouchDevice = false;
+    const touchMoveVec = { x: 0, y: 0 };
+
+    function detectDevice() {
+        const ua = navigator.userAgent || '';
+        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        const w = Math.min(window.innerWidth, window.innerHeight);
+        const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isTabletUA = isIPad || /Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+        const isMobileUA = /Mobi|iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
+
+        if (isTabletUA || (hasTouch && w >= 600 && w <= 1024)) {
+            deviceType = 'tablet';
+            isTouchDevice = true;
+        } else if (isMobileUA || (hasTouch && w < 600)) {
+            deviceType = 'mobile';
+            isTouchDevice = true;
+        } else {
+            deviceType = 'desktop';
+            isTouchDevice = false;
+        }
+
+        const badge = document.getElementById('device-badge');
+        if (badge) {
+            if (deviceType === 'mobile') {
+                badge.textContent = '📱 手機版 (觸控)';
+                badge.className = 'bg-emerald-500/15 border border-emerald-400/50 px-2.5 py-1.5 rounded text-emerald-300 font-bold text-xs';
+            } else if (deviceType === 'tablet') {
+                badge.textContent = '📲 平板版 (觸控)';
+                badge.className = 'bg-sky-500/15 border border-sky-400/50 px-2.5 py-1.5 rounded text-sky-300 font-bold text-xs';
+            } else {
+                badge.textContent = '🖥 電腦版 (鍵鼠)';
+                badge.className = 'bg-slate-800/90 border border-cyan-500/40 px-2.5 py-1.5 rounded text-cyan-300 font-bold text-xs';
+            }
+        }
+        document.body.dataset.device = deviceType;
+    }
+
     // UI 快取
     const ui = {
         start: document.getElementById('start-screen'),
@@ -1146,6 +1239,7 @@
         buildDust();
         buildWeaponContainer();
         bindEvents();
+        detectDevice();
         updateMenuCredits();
         animate();
     }
@@ -1948,11 +2042,18 @@
 
         gameState = 'PLAYING';
         spawnWave();
-        renderer.domElement.requestPointerLock();
+        const tc = document.getElementById('touch-controls');
+        if (isTouchDevice) {
+            if (tc) tc.classList.remove('hidden');
+        } else {
+            if (tc) tc.classList.add('hidden');
+            renderer.domElement.requestPointerLock();
+        }
     }
 
     function endGame() {
         gameState = 'GAMEOVER'; endOverdrive(); document.exitPointerLock();
+        const tc = document.getElementById('touch-controls'); if (tc) tc.classList.add('hidden');
         ui.hud.classList.add('hidden'); ui.crosshair.classList.add('hidden'); ui.scope.classList.add('hidden'); ui.optic.classList.add('hidden');
         document.getElementById('go-wave').textContent = matchMode === 'solo' ? `第 ${wave} 波` : '多人對戰';
         document.getElementById('go-kills').textContent = kills;
@@ -1964,6 +2065,7 @@
 
     function returnToMenu() {
         gameState = 'MENU'; endOverdrive(); document.exitPointerLock();
+        const tc = document.getElementById('touch-controls'); if (tc) tc.classList.add('hidden');
         ui.hud.classList.add('hidden'); ui.pause.classList.add('hidden'); ui.gameover.classList.add('hidden');
         ui.lobby.classList.add('hidden'); ui.armory.classList.add('hidden');
         ui.crosshair.classList.add('hidden'); ui.scope.classList.add('hidden'); ui.optic.classList.add('hidden');
@@ -2089,7 +2191,102 @@
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            detectDevice();
         });
+
+        // 綁定手機 / 平板觸控操作事件
+        const joyBase = document.getElementById('joystick-base');
+        const joyKnob = document.getElementById('joystick-knob');
+        let joyTouchId = null;
+        if (joyBase && joyKnob) {
+            const updateJoy = (touch) => {
+                const rect = joyBase.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const maxR = rect.width * 0.36;
+                let dx = touch.clientX - cx;
+                let dy = touch.clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+                joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+                touchMoveVec.x = dx / maxR;
+                touchMoveVec.y = dy / maxR;
+            };
+            joyBase.addEventListener('touchstart', e => {
+                e.preventDefault();
+                const t = e.changedTouches[0];
+                joyTouchId = t.identifier;
+                updateJoy(t);
+            }, { passive: false });
+            joyBase.addEventListener('touchmove', e => {
+                e.preventDefault();
+                for (const t of e.changedTouches) {
+                    if (t.identifier === joyTouchId) updateJoy(t);
+                }
+            }, { passive: false });
+            const resetJoy = (e) => {
+                for (const t of e.changedTouches) {
+                    if (t.identifier === joyTouchId) {
+                        joyTouchId = null;
+                        joyKnob.style.transform = 'translate(0px, 0px)';
+                        touchMoveVec.x = 0; touchMoveVec.y = 0;
+                    }
+                }
+            };
+            joyBase.addEventListener('touchend', resetJoy);
+            joyBase.addEventListener('touchcancel', resetJoy);
+        }
+
+        const lookZone = document.getElementById('touch-look-zone');
+        let lookTouchId = null, lastLookX = 0, lastLookY = 0;
+        if (lookZone) {
+            lookZone.addEventListener('touchstart', e => {
+                const t = e.changedTouches[0];
+                lookTouchId = t.identifier;
+                lastLookX = t.clientX; lastLookY = t.clientY;
+            }, { passive: true });
+            lookZone.addEventListener('touchmove', e => {
+                if (gameState !== 'PLAYING') return;
+                e.preventDefault();
+                for (const t of e.changedTouches) {
+                    if (t.identifier === lookTouchId) {
+                        const sens = player.isADS ? 0.0022 : 0.0048;
+                        player.yaw -= (t.clientX - lastLookX) * sens;
+                        player.pitch = Math.max(-Math.PI/2.2, Math.min(Math.PI/2.2, player.pitch - (t.clientY - lastLookY) * sens));
+                        lastLookX = t.clientX; lastLookY = t.clientY;
+                    }
+                }
+            }, { passive: false });
+            const endLook = e => {
+                for (const t of e.changedTouches) {
+                    if (t.identifier === lookTouchId) lookTouchId = null;
+                }
+            };
+            lookZone.addEventListener('touchend', endLook);
+            lookZone.addEventListener('touchcancel', endLook);
+        }
+
+        const fireBtn = document.getElementById('tbtn-fire');
+        if (fireBtn) {
+            fireBtn.addEventListener('touchstart', e => { e.preventDefault(); mouseLeftDown = true; fireWeapon(); }, { passive: false });
+            fireBtn.addEventListener('touchend', e => { e.preventDefault(); mouseLeftDown = false; }, { passive: false });
+            fireBtn.addEventListener('touchcancel', () => { mouseLeftDown = false; });
+        }
+        const adsBtn = document.getElementById('tbtn-ads');
+        if (adsBtn) {
+            adsBtn.addEventListener('touchstart', e => { e.preventDefault(); mouseRightDown = !mouseRightDown; }, { passive: false });
+        }
+        const jumpBtn = document.getElementById('tbtn-jump');
+        if (jumpBtn) {
+            jumpBtn.addEventListener('touchstart', e => { e.preventDefault(); keys['Space'] = true; }, { passive: false });
+            jumpBtn.addEventListener('touchend', () => { keys['Space'] = false; });
+        }
+        const reloadBtn = document.getElementById('tbtn-reload');
+        if (reloadBtn) reloadBtn.addEventListener('touchstart', e => { e.preventDefault(); startReload(); }, { passive: false });
+        const grenBtn = document.getElementById('tbtn-grenade');
+        if (grenBtn) grenBtn.addEventListener('touchstart', e => { e.preventDefault(); throwGrenade(); }, { passive: false });
+        const odBtn = document.getElementById('tbtn-overdrive');
+        if (odBtn) odBtn.addEventListener('touchstart', e => { e.preventDefault(); activateOverdrive(); }, { passive: false });
     }
 
     /* =========================================================================
@@ -2179,6 +2376,8 @@
         const move = new THREE.Vector3();
         if (keys['KeyW']) move.add(fwd); if (keys['KeyS']) move.sub(fwd);
         if (keys['KeyD']) move.add(right); if (keys['KeyA']) move.sub(right);
+        if (Math.abs(touchMoveVec.y) > 0.05) move.addScaledVector(fwd, -touchMoveVec.y);
+        if (Math.abs(touchMoveVec.x) > 0.05) move.addScaledVector(right, touchMoveVec.x);
 
         const isSprinting = (keys['ShiftLeft'] || keys['ShiftRight']) && !player.isCrouching && !player.isADS && move.lengthSq() > 0 && player.stamina > 2;
         if (isSprinting && !player.overdriveActive) player.stamina = Math.max(0, player.stamina - 20 * dt);
@@ -2333,5 +2532,6 @@
 
     init();
     </script>
-</body>
-</html>
+
+
+</body></html>
