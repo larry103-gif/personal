@@ -42,7 +42,7 @@
       position: fixed; top: 14px; left: 14px; z-index: 10;
       background: rgba(10, 15, 28, 0.85); border-left: 4px solid #38bdf8;
       padding: 8px 12px; border-radius: 4px; font-size: 12px; line-height: 1.5;
-      min-width: 190px;
+      min-width: 210px;
     }
     #matchup b { color: #f8fafc; font-size: 13px; }
     #speed-box {
@@ -81,7 +81,7 @@
 
     /* 實況紀錄 */
     #log {
-      position: fixed; bottom: 72px; left: 14px; width: 280px; max-height: 110px;
+      position: fixed; bottom: 72px; left: 14px; width: 290px; max-height: 120px;
       overflow-y: auto; background: rgba(10, 15, 28, 0.72); border-radius: 6px;
       padding: 6px 10px; font-size: 11px; color: #e2e8f0; z-index: 10; line-height: 1.5;
     }
@@ -93,7 +93,7 @@
     }
     .modal-card {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-      padding: 24px; width: 92%; max-width: 520px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      padding: 24px; width: 92%; max-width: 540px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     }
     .modal-card h1 { font-size: 22px; margin-bottom: 6px; color: #38bdf8; }
     .modal-card p { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
@@ -145,22 +145,22 @@
     </select>
     <button class="primary" id="btn-pitch">AI 投球 (Space)</button>
     <button class="swing" id="btn-swing">揮棒擊球 (Enter / 點擊)</button>
-    <button id="btn-promote" style="display:none;">農場升降</button>
+    <button id="btn-promote" style="display:none;">農場升降 (MLB/3A/2A/1A)</button>
     <button id="btn-menu">更換球隊</button>
   </div>
 
   <div id="setup-modal">
     <div class="modal-card">
       <h1>REAL BASEBALL 3D</h1>
-      <p>過肩視角 3D 棒球對戰（預留 Firebase 連線狀態架構）</p>
+      <p>過肩視角 3D 棒球對戰（MLB 30隊含3A/2A/1A · CPBL 6隊 · NPB 12隊 · KBO 10隊）</p>
       <div class="row">
         <div class="field">
           <label>選擇聯盟</label>
           <select id="sel-league">
-            <option value="MLB">MLB (含 3A/2A/1A 農場)</option>
-            <option value="CPBL">CPBL 中華職棒</option>
-            <option value="NPB">NPB 日本職棒</option>
-            <option value="KBO">KBO 韓國職棒</option>
+            <option value="MLB">MLB 大聯盟 (30隊 + 3A/2A/1A)</option>
+            <option value="CPBL">CPBL 中華職棒 (6隊)</option>
+            <option value="NPB">NPB 日本職棒 (12隊)</option>
+            <option value="KBO">KBO 韓國職棒 (10隊)</option>
           </select>
         </div>
         <div class="field">
@@ -185,18 +185,49 @@
     </div>
   </div>
 
-  <!-- Three.js CDN -->
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
     /* ==========================================
-     * 1. 真實聯盟資料庫 (MLB 含農場 / CPBL / NPB / KBO)
+     * 1. 完整真實聯盟資料庫 (MLB 30隊 / CPBL 6隊 / NPB 12隊 / KBO 10隊)
      * ========================================== */
     const LEAGUES = {
       MLB: [
-        { code: "LAD", name: "道奇 Dodgers", level: "MLB", pitcher: "山本由伸", pSpd: 156, batter: "大谷翔平", con: 94, pwr: 99, farm: { AAA: "道奇 3A (OKC)", AA: "道奇 2A (Tulsa)", A: "道奇 1A (Rancho)" } },
-        { code: "BOS", name: "紅襪 Red Sox", level: "MLB", pitcher: "B. Bello", pSpd: 155, batter: "R. Devers", con: 88, pwr: 93, farm: { AAA: "紅襪 3A (Worcester)", AA: "紅襪 2A (Portland)", A: "紅襪 1A (Greenville)" } },
-        { code: "NYY", name: "洋基 Yankees", level: "MLB", pitcher: "G. Cole", pSpd: 157, batter: "A. Judge", con: 90, pwr: 99, farm: { AAA: "洋基 3A (SWB)", AA: "洋基 2A (Somerset)", A: "洋基 1A (Hudson)" } },
-        { code: "HOU", name: "太空人 Astros", level: "MLB", pitcher: "F. Valdez", pSpd: 153, batter: "Y. Alvarez", con: 92, pwr: 96, farm: { AAA: "太空人 3A", AA: "太空人 2A", A: "太空人 1A" } }
+        // 美聯東區 (AL East)
+        { code: "BAL", name: "金鶯 Orioles", level: "MLB", pitcher: "C. Burnes", pSpd: 155, batter: "G. Henderson", con: 88, pwr: 91, farm: { AAA: "Norfolk (3A)", AA: "Bowie (2A)", A: "Delmarva (1A)" } },
+        { code: "BOS", name: "紅襪 Red Sox", level: "MLB", pitcher: "B. Bello", pSpd: 155, batter: "R. Devers", con: 88, pwr: 93, farm: { AAA: "Worcester (3A)", AA: "Portland (2A)", A: "Greenville (1A)" } },
+        { code: "NYY", name: "洋基 Yankees", level: "MLB", pitcher: "G. Cole", pSpd: 157, batter: "A. Judge", con: 90, pwr: 99, farm: { AAA: "Scranton/WB (3A)", AA: "Somerset (2A)", A: "Hudson Valley (1A)" } },
+        { code: "TB",  name: "光芒 Rays", level: "MLB", pitcher: "S. McClanahan", pSpd: 156, batter: "Y. Diaz", con: 90, pwr: 82, farm: { AAA: "Durham (3A)", AA: "Montgomery (2A)", A: "Bowling Green (1A)" } },
+        { code: "TOR", name: "藍鳥 Blue Jays", level: "MLB", pitcher: "K. Gausman", pSpd: 154, batter: "V. Guerrero Jr.", con: 91, pwr: 92, farm: { AAA: "Buffalo (3A)", AA: "New Hampshire (2A)", A: "Vancouver (1A)" } },
+        // 美聯中區 (AL Central)
+        { code: "CWS", name: "白襪 White Sox", level: "MLB", pitcher: "G. Crochet", pSpd: 157, batter: "L. Robert Jr.", con: 82, pwr: 88, farm: { AAA: "Charlotte (3A)", AA: "Birmingham (2A)", A: "Winston-Salem (1A)" } },
+        { code: "CLE", name: "守護者 Guardians", level: "MLB", pitcher: "T. Bibee", pSpd: 153, batter: "J. Ramirez", con: 92, pwr: 91, farm: { AAA: "Columbus (3A)", AA: "Akron (2A)", A: "Lake County (1A)" } },
+        { code: "DET", name: "老虎 Tigers", level: "MLB", pitcher: "T. Skubal", pSpd: 156, batter: "R. Greene", con: 85, pwr: 86, farm: { AAA: "Toledo (3A)", AA: "Erie (2A)", A: "West Michigan (1A)" } },
+        { code: "KC",  name: "皇家 Royals", level: "MLB", pitcher: "C. Ragans", pSpd: 155, batter: "B. Witt Jr.", con: 94, pwr: 92, farm: { AAA: "Omaha (3A)", AA: "NW Arkansas (2A)", A: "Quad Cities (1A)" } },
+        { code: "MIN", name: "雙城 Twins", level: "MLB", pitcher: "P. Lopez", pSpd: 154, batter: "B. Buxton", con: 80, pwr: 91, farm: { AAA: "St. Paul (3A)", AA: "Wichita (2A)", A: "Cedar Rapids (1A)" } },
+        // 美聯西區 (AL West)
+        { code: "HOU", name: "太空人 Astros", level: "MLB", pitcher: "F. Valdez", pSpd: 153, batter: "Y. Alvarez", con: 92, pwr: 96, farm: { AAA: "Sugar Land (3A)", AA: "Corpus Christi (2A)", A: "Asheville (1A)" } },
+        { code: "LAA", name: "天使 Angels", level: "MLB", pitcher: "T. Anderson", pSpd: 147, batter: "M. Trout", con: 86, pwr: 95, farm: { AAA: "Salt Lake (3A)", AA: "Rocket City (2A)", A: "Tri-City (1A)" } },
+        { code: "ATH", name: "運動家 Athletics", level: "MLB", pitcher: "M. Miller", pSpd: 162, batter: "B. Rooker", con: 84, pwr: 92, farm: { AAA: "Las Vegas (3A)", AA: "Midland (2A)", A: "Lansing (1A)" } },
+        { code: "SEA", name: "水手 Mariners", level: "MLB", pitcher: "L. Castillo", pSpd: 156, batter: "J. Rodriguez", con: 86, pwr: 89, farm: { AAA: "Tacoma (3A)", AA: "Arkansas (2A)", A: "Everett (1A)" } },
+        { code: "TEX", name: "遊騎兵 Rangers", level: "MLB", pitcher: "N. Eovaldi", pSpd: 154, batter: "C. Seager", con: 90, pwr: 92, farm: { AAA: "Round Rock (3A)", AA: "Frisco (2A)", A: "Hickory (1A)" } },
+        // 國聯東區 (NL East)
+        { code: "ATL", name: "勇士 Braves", level: "MLB", pitcher: "C. Sale", pSpd: 154, batter: "R. Acuna Jr.", con: 91, pwr: 93, farm: { AAA: "Gwinnett (3A)", AA: "Mississippi (2A)", A: "Rome (1A)" } },
+        { code: "MIA", name: "馬林魚 Marlins", level: "MLB", pitcher: "S. Alcantara", pSpd: 157, batter: "J. Burger", con: 78, pwr: 88, farm: { AAA: "Jacksonville (3A)", AA: "Pensacola (2A)", A: "Beloit (1A)" } },
+        { code: "NYM", name: "大都會 Mets", level: "MLB", pitcher: "千賀滉大", pSpd: 155, batter: "F. Lindor", con: 87, pwr: 88, farm: { AAA: "Syracuse (3A)", AA: "Binghamton (2A)", A: "Brooklyn (1A)" } },
+        { code: "PHI", name: "費城人 Phillies", level: "MLB", pitcher: "Z. Wheeler", pSpd: 156, batter: "B. Harper", con: 89, pwr: 93, farm: { AAA: "Lehigh Valley (3A)", AA: "Reading (2A)", A: "Jersey Shore (1A)" } },
+        { code: "WSH", name: "國民 Nationals", level: "MLB", pitcher: "M. Gore", pSpd: 155, batter: "C. Abrams", con: 84, pwr: 80, farm: { AAA: "Rochester (3A)", AA: "Harrisburg (2A)", A: "Wilmington (1A)" } },
+        // 國聯中區 (NL Central)
+        { code: "CHC", name: "小熊 Cubs", level: "MLB", pitcher: "今永昇太", pSpd: 149, batter: "鈴木誠也", con: 86, pwr: 86, farm: { AAA: "Iowa (3A)", AA: "Tennessee (2A)", A: "South Bend (1A)" } },
+        { code: "CIN", name: "紅人 Reds", level: "MLB", pitcher: "H. Greene", pSpd: 160, batter: "E. De La Cruz", con: 83, pwr: 89, farm: { AAA: "Louisville (3A)", AA: "Chattanooga (2A)", A: "Dayton (1A)" } },
+        { code: "MIL", name: "釀酒人 Brewers", level: "MLB", pitcher: "F. Peralta", pSpd: 154, batter: "C. Yelich", con: 88, pwr: 83, farm: { AAA: "Nashville (3A)", AA: "Biloxi (2A)", A: "Wisconsin (1A)" } },
+        { code: "PIT", name: "海盜 Pirates", level: "MLB", pitcher: "P. Skenes", pSpd: 161, batter: "B. Reynolds", con: 87, pwr: 85, farm: { AAA: "Indianapolis (3A)", AA: "Altoona (2A)", A: "Greensboro (1A)" } },
+        { code: "STL", name: "紅雀 Cardinals", level: "MLB", pitcher: "S. Gray", pSpd: 151, batter: "N. Arenado", con: 85, pwr: 86, farm: { AAA: "Memphis (3A)", AA: "Springfield (2A)", A: "Peoria (1A)" } },
+        // 國聯西區 (NL West)
+        { code: "ARI", name: "響尾蛇 Diamondbacks", level: "MLB", pitcher: "Z. Gallen", pSpd: 152, batter: "K. Marte", con: 90, pwr: 90, farm: { AAA: "Reno (3A)", AA: "Amarillo (2A)", A: "Hillsboro (1A)" } },
+        { code: "COL", name: "落磯 Rockies", level: "MLB", pitcher: "K. Freeland", pSpd: 147, batter: "E. Tovar", con: 84, pwr: 81, farm: { AAA: "Albuquerque (3A)", AA: "Hartford (2A)", A: "Spokane (1A)" } },
+        { code: "LAD", name: "道奇 Dodgers", level: "MLB", pitcher: "山本由伸", pSpd: 156, batter: "大谷翔平", con: 94, pwr: 99, farm: { AAA: "OKC (3A)", AA: "Tulsa (2A)", A: "Rancho Cucamonga (1A)" } },
+        { code: "SD",  name: "教士 Padres", level: "MLB", pitcher: "達比修有", pSpd: 153, batter: "F. Tatis Jr.", con: 87, pwr: 92, farm: { AAA: "El Paso (3A)", AA: "San Antonio (2A)", A: "Fort Wayne (1A)" } },
+        { code: "SF",  name: "巨人 Giants", level: "MLB", pitcher: "L. Webb", pSpd: 150, batter: "M. Chapman", con: 81, pwr: 87, farm: { AAA: "Sacramento (3A)", AA: "Richmond (2A)", A: "Eugene (1A)" } }
       ],
       CPBL: [
         { code: "CTB", name: "中信兄弟", level: "CPBL", pitcher: "德保拉", pSpd: 147, batter: "岳政華", con: 82, pwr: 76 },
@@ -209,14 +240,28 @@
       NPB: [
         { code: "GNT", name: "讀賣巨人", level: "NPB", pitcher: "戶鄉翔征", pSpd: 152, batter: "岡本和真", con: 86, pwr: 92 },
         { code: "HSH", name: "阪神虎", level: "NPB", pitcher: "才木浩人", pSpd: 154, batter: "近本光司", con: 89, pwr: 74 },
-        { code: "SBH", name: "軟銀鷹", level: "NPB", pitcher: "L. Moinelo", pSpd: 156, batter: "柳田悠岐", con: 88, pwr: 90 },
-        { code: "FTR", name: "日本火腿", level: "NPB", pitcher: "伊藤大海", pSpd: 153, batter: "萬波中正", con: 80, pwr: 89 }
+        { code: "DBY", name: "橫濱 DeNA 海灣之星", level: "NPB", pitcher: "東克樹", pSpd: 149, batter: "牧秀悟", con: 88, pwr: 87 },
+        { code: "CRP", name: "廣島東洋鯉魚", level: "NPB", pitcher: "森下暢仁", pSpd: 152, batter: "小園海斗", con: 86, pwr: 70 },
+        { code: "SWL", name: "養樂多燕子", level: "NPB", pitcher: "吉村貢司郎", pSpd: 150, batter: "村上宗隆", con: 82, pwr: 96 },
+        { code: "DRG", name: "中日龍", level: "NPB", pitcher: "高橋宏斗", pSpd: 157, batter: "細川成也", con: 83, pwr: 86 },
+        { code: "SBH", name: "福岡軟銀鷹", level: "NPB", pitcher: "L. Moinelo", pSpd: 156, batter: "近藤健介", con: 93, pwr: 83 },
+        { code: "FTR", name: "北海道日本火腿鬥士", level: "NPB", pitcher: "伊藤大海", pSpd: 153, batter: "萬波中正", con: 80, pwr: 89 },
+        { code: "LOT", name: "千葉羅德海洋", level: "NPB", pitcher: "種市篤暉", pSpd: 153, batter: "S. Polanco", con: 81, pwr: 86 },
+        { code: "EAG", name: "東北樂天金鷲", level: "NPB", pitcher: "早川隆久", pSpd: 149, batter: "淺村榮斗", con: 84, pwr: 85 },
+        { code: "ORX", name: "歐力士猛牛", level: "NPB", pitcher: "宮城大彌", pSpd: 151, batter: "森友哉", con: 87, pwr: 82 },
+        { code: "LIO", name: "埼玉西武獅", level: "NPB", pitcher: "今井達也", pSpd: 157, batter: "源田壯亮", con: 84, pwr: 65 }
       ],
       KBO: [
         { code: "KIA", name: "KIA 虎", level: "KBO", pitcher: "梁玹種", pSpd: 146, batter: "金倒永", con: 90, pwr: 91 },
-        { code: "SSG", name: "三星獅", level: "KBO", pitcher: "元兌仁", pSpd: 149, batter: "具滋昱", con: 89, pwr: 85 },
+        { code: "SSL", name: "三星獅", level: "KBO", pitcher: "元兌仁", pSpd: 149, batter: "具滋昱", con: 89, pwr: 85 },
         { code: "LGT", name: "LG 雙子", level: "KBO", pitcher: "任燦圭", pSpd: 144, batter: "洪昌基", con: 88, pwr: 70 },
-        { code: "KTW", name: "KT 巫師", level: "KBO", pitcher: "高永表", pSpd: 138, batter: "姜白虎", con: 85, pwr: 86 }
+        { code: "DSB", name: "斗山熊", level: "KBO", pitcher: "郭彬", pSpd: 153, batter: "梁義智", con: 89, pwr: 82 },
+        { code: "KTW", name: "KT 巫師", level: "KBO", pitcher: "高永表", pSpd: 138, batter: "姜白虎", con: 85, pwr: 86 },
+        { code: "SSG", name: "SSG 登陸者", level: "KBO", pitcher: "金廣鉉", pSpd: 147, batter: "崔廷", con: 84, pwr: 92 },
+        { code: "LTG", name: "樂天巨人", level: "KBO", pitcher: "朴世雄", pSpd: 149, batter: "V. Reyes", con: 92, pwr: 78 },
+        { code: "HWE", name: "韓華鷹", level: "KBO", pitcher: "柳賢振", pSpd: 145, batter: "盧施煥", con: 82, pwr: 88 },
+        { code: "NCD", name: "NC 恐龍", level: "KBO", pitcher: "K. Hart", pSpd: 149, batter: "M. Davidson", con: 80, pwr: 94 },
+        { code: "KWH", name: "培證英雄", level: "KBO", pitcher: "河映敏", pSpd: 148, batter: "宋成文", con: 88, pwr: 80 }
       ]
     };
 
@@ -232,12 +277,11 @@
       awayScore: 0, homeScore: 0,
       balls: 0, strikes: 0, outs: 0,
       bases: [false, false, false],
-      phase: "ready", // ready | pitching | hit
+      phase: "ready",
       pitchData: null
     };
     function syncAction(action) {
       // 未來串接 Firebase Realtime Database / Firestore 時於此同步
-      // db.ref('rooms/' + roomId + '/actions').push(action);
       return action;
     }
 
@@ -249,7 +293,6 @@
     scene.fog = new THREE.Fog(0x8bb6d9, 75, 210);
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 400);
-    // 打者右後上方過肩視角 (類似 MLB The Show)
     camera.position.set(1.2, 2.1, 4.6);
     camera.lookAt(0, 1.5, -24);
 
@@ -259,7 +302,6 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.getElementById("game-container").appendChild(renderer.domElement);
 
-    // 光源
     const hemi = new THREE.HemisphereLight(0xdbeafe, 0x3f6212, 0.85);
     scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.25);
@@ -268,7 +310,6 @@
     sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    // 草皮地板 (加上簡單條紋貼圖)
     const grassCanvas = document.createElement("canvas");
     grassCanvas.width = 512; grassCanvas.height = 512;
     const gctx = grassCanvas.getContext("2d");
@@ -287,7 +328,6 @@
     field.receiveShadow = true;
     scene.add(field);
 
-    // 內野紅土扇形與本壘板
     const dirtMat = new THREE.MeshStandardMaterial({ color: 0xb67b4b, roughness: 0.95 });
     const homeDirt = new THREE.Mesh(new THREE.CircleGeometry(4.2, 32), dirtMat);
     homeDirt.rotation.x = -Math.PI / 2; homeDirt.position.set(0, 0.01, 0);
@@ -305,7 +345,6 @@
     plate.position.set(0, 0.03, 0);
     scene.add(plate);
 
-    // 邊線
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const lineL = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 95), lineMat);
     lineL.rotation.x = -Math.PI / 2; lineL.rotation.z = Math.PI / 4;
@@ -316,7 +355,6 @@
     lineR.position.set(33, 0.02, -33);
     scene.add(lineR);
 
-    // 外野綠色全壘打牆 (Green Monster 風格)
     const wallMat = new THREE.MeshStandardMaterial({ color: 0x2f5e4e, roughness: 0.8 });
     const wall = new THREE.Mesh(new THREE.BoxGeometry(110, 11, 2), wallMat);
     wall.position.set(-18, 5.5, -72);
@@ -327,7 +365,6 @@
     wallR.rotation.y = -0.35;
     scene.add(wallR);
 
-    // 外野記分板大螢幕
     const board = new THREE.Mesh(
       new THREE.BoxGeometry(26, 9, 1.2),
       new THREE.MeshStandardMaterial({ color: 0x111827 })
@@ -336,7 +373,6 @@
     board.rotation.y = -0.22;
     scene.add(board);
 
-    // 看台觀眾點陣
     const stand = new THREE.Mesh(
       new THREE.BoxGeometry(75, 10, 16),
       new THREE.MeshStandardMaterial({ color: 0x475569 })
@@ -345,7 +381,6 @@
     stand.rotation.y = -0.2;
     scene.add(stand);
 
-    // 照明燈塔
     function addLightTower(x, z) {
       const pole = new THREE.Mesh(
         new THREE.CylinderGeometry(0.45, 0.65, 34, 8),
@@ -365,7 +400,6 @@
     addLightTower(-2, -76);
     addLightTower(48, -60);
 
-    // 3D 投手模型 (簡化人形)
     const pitcherGroup = new THREE.Group();
     const pBody = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 0.35), new THREE.MeshStandardMaterial({ color: 0x64748b }));
     pBody.position.y = 1.25; pBody.castShadow = true;
@@ -377,7 +411,6 @@
     pitcherGroup.position.set(0, 0.35, -18.4);
     scene.add(pitcherGroup);
 
-    // 3D 打者背影 + 球棒 (位於畫面正前方偏右)
     const batterGroup = new THREE.Group();
     const jerseyMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
     const pantsMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
@@ -392,7 +425,6 @@
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), new THREE.MeshStandardMaterial({ color: 0x111827 }));
     helmet.position.y = 2.02;
 
-    // 球棒 pivot
     const batPivot = new THREE.Group();
     batPivot.position.set(-0.28, 1.58, -0.15);
     const bat = new THREE.Mesh(
@@ -406,7 +438,6 @@
     batterGroup.position.set(0.62, 0, 1.0);
     scene.add(batterGroup);
 
-    // 3D 棒球
     const ball = new THREE.Mesh(
       new THREE.SphereGeometry(0.11, 16, 16),
       new THREE.MeshStandardMaterial({ color: 0xffffff })
@@ -419,7 +450,6 @@
      * ========================================== */
     let swingAnim = 0;
     const ballVel = new THREE.Vector3();
-    let ballT = 0;
 
     function showBanner(text, color = "#facc15") {
       const b = document.getElementById("banner");
@@ -445,7 +475,12 @@
       const bTeam = gameState.top ? gameState.away : gameState.home;
       document.getElementById("pitcher-name").textContent = `${pTeam.pitcher} (${pTeam.pSpd}km/h)`;
       document.getElementById("batter-name").textContent = `${bTeam.batter} (打${bTeam.con}/長${bTeam.pwr})`;
-      document.getElementById("league-tag").textContent = `${gameState.league} · 層級: ${gameState.farmTier}`;
+
+      let tag = `${gameState.league} · 層級: ${gameState.farmTier}`;
+      if (gameState.league === "MLB" && gameState.farmTier !== "MLB" && bTeam.farm) {
+        tag += ` (${bTeam.farm[gameState.farmTier]})`;
+      }
+      document.getElementById("league-tag").textContent = tag;
 
       document.querySelectorAll("#dots-b .dot").forEach((d, i) => d.classList.toggle("b-on", i < gameState.balls));
       document.querySelectorAll("#dots-s .dot").forEach((d, i) => d.classList.toggle("s-on", i < gameState.strikes));
@@ -506,7 +541,6 @@
 
       gameState.phase = "pitching";
       gameState.pitchData = { spd, isStrikeZone };
-      ballT = 0;
       syncAction({ type: "pitch", spd, targetX, targetY });
     }
 
@@ -535,7 +569,7 @@
         ballVel.set((Math.random() - 0.5) * 4, 2.5, -14);
         showBanner("BUNT", "#38bdf8");
         advanceRunners(1);
-        addOut("犧牲觸擊推进跑者");
+        addOut("犧牲觸擊推進跑者");
       } else if (roll > 88) {
         ballVel.set((Math.random() - 0.5) * 14, 17, -48);
         showBanner("HOME RUN!", "#facc15");
@@ -575,16 +609,13 @@
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
 
-      // 揮棒旋轉動畫
       if (swingAnim > 0) {
         swingAnim -= dt * 3.8;
         batPivot.rotation.y = Math.sin((1 - swingAnim) * Math.PI) * 2.2;
         if (swingAnim <= 0) batPivot.rotation.y = 0;
       }
 
-      // 投球與擊球飛行軌跡
       if (gameState.phase === "pitching") {
-        ballT += dt;
         ball.position.addScaledVector(ballVel, dt);
         if (ball.position.z >= 1.2) {
           ball.visible = false;
