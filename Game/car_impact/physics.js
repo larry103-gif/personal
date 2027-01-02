@@ -1,10 +1,103 @@
-// 車體 3D 建模、頂點皺折變形、碎片粒子、AI 車流與警車系統
+// 車體 3D 建模、GLTFLoader 真實模型支援、頂點皺折變形、碎片粒子、AI 車流與警車系統
 const PhysicsSys = {
   debris: [],     // 噴飛的烤漆碎片與火花
   aiCars: [],     // AI 交通車
   policeCars: [], // 警車
+  gltfLoader: null,
+  modelCache: {}, // 快取已載入的 .glb 場景，避免重複下載
 
-  // 建立流線型 3D 車輛模型（支援頂點變形）
+  // 車款 ID 對應的外部 .glb 檔案路徑（可自行新增其他車款）
+  MODEL_PATHS: {
+    porsche_911: {
+      url: 'models/2023_porsche_mission_x_concept.glb',
+      rotY: Math.PI // 若車頭方向相反，可改成 0 或 Math.PI / 2 或 -Math.PI / 2
+    }
+  },
+
+  getLoader() {
+    if (!this.gltfLoader && typeof THREE.GLTFLoader === 'function') {
+      this.gltfLoader = new THREE.GLTFLoader();
+    }
+    return this.gltfLoader;
+  },
+
+  // 載入並替換為真實 .glb 模型
+  attachGLTFModel(carObj, spec, envMap) {
+    const cfg = this.MODEL_PATHS[spec.id];
+    const loader = this.getLoader();
+    if (!cfg || !loader) return;
+
+    const applyModel = (gltfScene) => {
+      const model = gltfScene.clone(true);
+
+      // 套用反光與陰影
+      model.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && envMap) {
+            child.material = child.material.clone();
+            child.material.envMap = envMap;
+            child.material.envMapIntensity = 1.2;
+            child.material.needsUpdate = true;
+          }
+        }
+      });
+
+      // 先旋轉對齊車頭方向
+      model.rotation.y = cfg.rotY || 0;
+      model.updateMatrixWorld(true);
+
+      // 計算包圍盒，等比例縮放到符合遊戲車長並貼齊地面
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxDim = Math.max(size.x, size.z) || 1;
+      const targetLen = spec.l || 4.6;
+      const scale = targetLen / maxDim;
+      model.scale.setScalar(scale);
+
+      model.updateMatrixWorld(true);
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const center = new THREE.Vector3();
+      scaledBox.getCenter(center);
+
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      model.position.y -= scaledBox.min.y;
+
+      // 隱藏原本的佔位方塊，保留陰影與燈光群組
+      carObj.lowerMesh.visible = false;
+      carObj.cabinMesh.visible = false;
+      if (carObj.glassMesh) carObj.glassMesh.visible = false;
+      if (carObj.fBumper) carObj.fBumper.visible = false;
+      if (carObj.rBumper) carObj.rBumper.visible = false;
+      if (carObj.spoiler) carObj.spoiler.visible = false;
+      carObj.wheels.forEach(w => { w.visible = false; });
+
+      carObj.group.add(model);
+      carObj.gltfModel = model;
+    };
+
+    if (this.modelCache[cfg.url]) {
+      applyModel(this.modelCache[cfg.url]);
+      return;
+    }
+
+    loader.load(
+      cfg.url,
+      (gltf) => {
+        this.modelCache[cfg.url] = gltf.scene;
+        applyModel(gltf.scene);
+      },
+      undefined,
+      (err) => {
+        console.warn('無法載入 .glb 模型，將保留預設車身：', cfg.url, err);
+      }
+    );
+  },
+
+  // 建立流線型 3D 車輛模型（支援頂點變形與 GLTF 外部模型）
   createCarMesh(spec, tune = {}, envMap = null, isPolice = false) {
     const group = new THREE.Group();
     const w = spec.w || 1.85;
@@ -64,9 +157,9 @@ const PhysicsSys = {
     cabinMesh.userData.origPos = new Float32Array(cabinGeo.attributes.position.array);
 
     // 前後擋風玻璃與側窗
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, cabinH * 0.72, cabinL * 0.92), glassMat);
-    glass.position.set(0, cabinMesh.position.y - cabinH * 0.04, cabinZ);
-    group.add(glass);
+    const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, cabinH * 0.72, cabinL * 0.92), glassMat);
+    glassMesh.position.set(0, cabinMesh.position.y - cabinH * 0.04, cabinZ);
+    group.add(glassMesh);
 
     // 前後保桿
     const fBumper = new THREE.Mesh(new THREE.BoxGeometry(w * 1.02, h * 0.16, 0.28), darkMat);
@@ -158,47 +251,64 @@ const PhysicsSys = {
     shadowPlane.position.y = 0.03;
     group.add(shadowPlane);
 
-    return {
+    const carObj = {
       group,
       lowerMesh,
       cabinMesh,
+      glassMesh,
       fBumper,
       rBumper,
+      spoiler,
       wheels,
       tailLights,
       lightBarRed,
       lightBarBlue,
+      gltfModel: null,
       damage: { front: 0, mid: 0, rear: 0 },
       spec
     };
+
+    // 若此車款有對應 .glb 檔案且不是警車，自動載入替換
+    if (!isPolice) {
+      this.attachGLTFModel(carObj, spec, envMap);
+    }
+
+    return carObj;
   },
 
   // BeamNG 風格：依撞擊區域進行頂點皺折變形
   applyDeformation(carObj, localHitZ, strength) {
-    const meshes = [carObj.lowerMesh, carObj.cabinMesh];
-    const amt = Math.min(0.45, strength * 0.35);
+    // 外部 GLTF 模型時只記錄損壞與輕微晃動，避免破壞複雜網格效能
+    if (carObj.gltfModel) {
+      const tilt = Math.min(0.18, strength * 0.14);
+      carObj.gltfModel.rotation.z = (Math.random() - 0.5) * tilt;
+      carObj.gltfModel.rotation.x = (localHitZ < 0 ? 1 : -1) * tilt * 0.6;
+    } else {
+      const meshes = [carObj.lowerMesh, carObj.cabinMesh];
+      const amt = Math.min(0.45, strength * 0.35);
 
-    meshes.forEach(mesh => {
-      const pos = mesh.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const vx = pos.getX(i);
-        const vy = pos.getY(i);
-        const vz = pos.getZ(i);
-        const distZ = Math.abs(vz - localHitZ);
-        if (distZ < 1.8) {
-          const factor = (1 - distZ / 1.8) * amt;
-          const dirZ = vz > 0 ? -1 : 1;
-          pos.setXYZ(
-            i,
-            vx + (Math.random() - 0.5) * factor * 0.6,
-            vy + (Math.random() - 0.3) * factor * 0.5,
-            vz + dirZ * factor * 1.4
-          );
+      meshes.forEach(mesh => {
+        const pos = mesh.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          const distZ = Math.abs(vz - localHitZ);
+          if (distZ < 1.8) {
+            const factor = (1 - distZ / 1.8) * amt;
+            const dirZ = vz > 0 ? -1 : 1;
+            pos.setXYZ(
+              i,
+              vx + (Math.random() - 0.5) * factor * 0.6,
+              vy + (Math.random() - 0.3) * factor * 0.5,
+              vz + dirZ * factor * 1.4
+            );
+          }
         }
-      }
-      pos.needsUpdate = true;
-      mesh.geometry.computeVertexNormals();
-    });
+        pos.needsUpdate = true;
+        mesh.geometry.computeVertexNormals();
+      });
+    }
 
     // 紀錄分區損壞百分比
     const dmgAdd = Math.min(45, strength * 35);
@@ -207,8 +317,12 @@ const PhysicsSys = {
     else carObj.damage.mid = Math.min(100, carObj.damage.mid + dmgAdd);
   },
 
-  // 修復車輛（還原所有皺折頂點）
+  // 修復車輛（還原所有皺折頂點與 GLTF 傾角）
   repairCar(carObj) {
+    if (carObj.gltfModel) {
+      carObj.gltfModel.rotation.x = 0;
+      carObj.gltfModel.rotation.z = 0;
+    }
     [carObj.lowerMesh, carObj.cabinMesh].forEach(mesh => {
       const orig = mesh.userData.origPos;
       if (orig) {
