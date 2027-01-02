@@ -2,259 +2,82 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>汽車模擬器 - 台北 3D</title>
   <link rel="stylesheet" href="style.css" />
+
   <!-- Three.js 3D 引擎 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- GLTFLoader 用於載入 .glb 真實 3D 車輛模型 -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <!-- Meshopt 解碼器（讀取壓縮後的 .glb 必須） -->
+  <script src="https://unpkg.com/meshoptimizer@0.20.0/meshopt_decoder.js"></script>
 </head>
 <body>
-  <!-- 3D 遊戲畫面容器 -->
+  <!-- 3D 畫面容器 -->
   <div id="game-container"></div>
 
-  <!-- 手機橫向遊玩提示 -->
-  <div id="rotate-hint" class="overlay hidden">
-    <div class="glass-card">
-      <div class="rotate-icon">📱↻</div>
-      <h2>請將手機轉為橫向</h2>
-      <p>以獲得最佳駕駛與撞擊體驗</p>
-    </div>
-  </div>
-
-  <!-- 簡易入口選單（先不放複雜封面，直接選模式開玩） -->
-  <div id="menu-overlay" class="overlay">
-    <div class="glass-card menu-panel">
-      <h1 class="game-title">汽車模擬器</h1>
-      <p class="subtitle">台北 3D 開放世界 × 撞擊物理</p>
-
-      <div class="mode-grid">
-        <button class="mode-btn" data-mode="free">
-          <span class="icon">🚗</span>
-          <strong>自由開車</strong>
-          <small>暢遊完整台北</small>
-        </button>
-        <button class="mode-btn" data-mode="crash">
-          <span class="icon">💥</span>
-          <strong>撞車模擬器</strong>
-          <small>慢動作 / 重播 / 拍照</small>
-        </button>
-        <button class="mode-btn" data-mode="mission">
-          <span class="icon">🎯</span>
-          <strong>闖關模式</strong>
-          <small>停車 / 限時 / 撞擊測試</small>
-        </button>
-        <button class="mode-btn" data-mode="taxi">
-          <span class="icon">🚕</span>
-          <strong>載客 / 外送</strong>
-          <small>賺取獎金買車改裝</small>
-        </button>
-        <button class="mode-btn" data-mode="police">
-          <span class="icon">🚨</span>
-          <strong>警匪追逐</strong>
-          <small>1~5 星通緝圍捕</small>
-        </button>
-      </div>
-
-      <div class="menu-footer">
-        <button id="btn-open-garage-menu" class="action-btn secondary">🔧 車庫與改裝</button>
-        <span id="menu-money" class="money-badge">$0</span>
+  <!-- 封面選單 -->
+  <div id="menu-overlay">
+    <div class="menu-content">
+      <h1>汽車模擬器</h1>
+      <p class="subtitle">TAIPEI CITY 3D • IMPACT PHYSICS</p>
+      <div class="menu-buttons">
+        <button id="btn-start" class="btn-primary">開始遊戲</button>
+        <button id="btn-garage" class="btn-secondary">車庫 / 改裝</button>
       </div>
     </div>
   </div>
 
-  <!-- 遊戲中 HUD -->
-  <div id="hud" class="hidden">
-    <!-- 左上角：狀態、區域、任務提示 -->
+  <!-- 遊戲內 HUD -->
+  <div id="hud" style="display: none;">
+    <!-- 左上角資訊 -->
     <div class="hud-top-left">
-      <div class="hud-chip">
-        <span id="hud-mode-label">自由開車</span>
-        <span class="divider">|</span>
-        <span id="hud-district">信義計畫區</span>
-      </div>
-      <div class="hud-chip money">$<span id="hud-money">0</span></div>
-      <div id="hud-wanted" class="hud-chip wanted hidden">
-        <span id="wanted-stars">★☆☆☆☆</span>
-      </div>
-      <div id="hud-mission" class="hud-card hidden">
-        <div id="mission-title">任務目標</div>
-        <div id="mission-desc">前往指定地點</div>
-        <div id="mission-timer" class="hidden">00:00</div>
-      </div>
+      <div id="location-tag">撞車模擬器 | 中正區</div>
+      <div id="money-display">$ 15,000</div>
     </div>
 
-    <!-- 右上角：功能按鈕列 -->
+    <!-- 右上角工具列 -->
     <div class="hud-top-right">
-      <button id="btn-cam" class="hud-btn" title="切換視角 (C)">📷 追尾</button>
-      <button id="btn-weather" class="hud-btn" title="天氣與時間">☀️ 晴天</button>
-      <button id="btn-slowmo" class="hud-btn" title="慢動作 (T)">⏱️ 1x</button>
-      <button id="btn-repair" class="hud-btn" title="修復車輛 (R)">🛠️ 修復</button>
-      <button id="btn-garage" class="hud-btn" title="車庫與改裝">🔧 車庫</button>
-      <button id="btn-replay" class="hud-btn" title="撞擊重播">⏪ 重播</button>
-      <button id="btn-photo" class="hud-btn" title="拍照模式">📸 拍照</button>
-      <button id="btn-menu" class="hud-btn danger" title="返回選單">☰</button>
+      <button id="btn-camera" class="hud-btn">視角</button>
+      <button id="btn-garage-hud" class="hud-btn">車庫</button>
+      <button id="btn-repair" class="hud-btn">修復</button>
+      <button id="btn-menu" class="hud-btn">選單</button>
     </div>
 
-    <!-- 左下角：GPS 小地圖 -->
-    <div class="hud-bottom-left">
-      <div class="minimap-box">
-        <canvas id="minimap" width="160" height="160"></canvas>
-        <div class="minimap-label">GPS 台北</div>
-      </div>
+    <!-- 左下角小地圖 -->
+    <div id="minimap-container">
+      <canvas id="minimap" width="160" height="160"></canvas>
+      <div class="minimap-label">GPS 台北</div>
     </div>
 
-    <!-- 右下角：儀表板與車體結構損壞圖 -->
+    <!-- 底部操作提示 -->
+    <div id="controls-hint">
+      [WASD/方向鍵] 駕駛 • [空白鍵] 手煞車 • [Shift] 氮氣 • [R] 修復 • [C] 視角
+    </div>
+
+    <!-- 右下角時速表 -->
     <div class="hud-bottom-right">
-      <!-- 車體損壞圖 -->
-      <div class="damage-panel">
-        <svg viewBox="0 0 80 120" width="54" height="80">
-          <!-- 車頭 -->
-          <rect id="dmg-front" x="18" y="8" width="44" height="26" rx="8" fill="#22c55e" stroke="#0f172a" stroke-width="2" />
-          <!-- 車身 -->
-          <rect id="dmg-mid" x="16" y="36" width="48" height="44" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2" />
-          <!-- 車尾 -->
-          <rect id="dmg-rear" x="18" y="82" width="44" height="26" rx="8" fill="#22c55e" stroke="#0f172a" stroke-width="2" />
-          <!-- 擋風玻璃 -->
-          <rect x="22" y="38" width="36" height="12" rx="3" fill="rgba(15,23,42,0.55)" />
-        </svg>
-        <div id="dmg-text">100%</div>
-      </div>
-
-      <!-- 時速表 -->
-      <div class="speedo-panel">
-        <div class="speed-val" id="hud-speed">0</div>
-        <div class="speed-unit">KM/H</div>
-        <div class="gear-row">
-          <span id="hud-gear" class="gear-badge">D</span>
-          <div class="nos-bar-wrap">
-            <div id="nos-bar" class="nos-bar"></div>
-          </div>
-          <span class="nos-label">NOS</span>
-        </div>
-        <div class="signal-row">
-          <span id="sig-left" class="sig">◀</span>
-          <span id="sig-hazard" class="sig">▲</span>
-          <span id="sig-right" class="sig">▶</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 手機版觸控操作介面 -->
-    <div id="touch-controls" class="touch-controls hidden">
-      <div class="touch-left">
-        <button id="t-left" class="t-btn steer">◀</button>
-        <button id="t-right" class="t-btn steer">▶</button>
-      </div>
-      <div class="touch-right">
-        <div class="touch-sub">
-          <button id="t-horn" class="t-btn mini">📢</button>
-          <button id="t-nos" class="t-btn mini nos">NOS</button>
-          <button id="t-handbrake" class="t-btn mini warn">P</button>
-        </div>
-        <div class="touch-pedals">
-          <button id="t-brake" class="t-btn pedal brake">煞車</button>
-          <button id="t-gas" class="t-btn pedal gas">油門</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 鍵盤提示（電腦版） -->
-    <div class="key-hints">
-      [WASD/方向鍵] 駕駛 · [空白鍵] 手煞車 · [Shift] 氮氣 · [Q/E/Z] 方向燈/雙黃燈 · [H] 喇叭 · [C] 視角 · [R] 修復
+      <div id="speed-display">0</div>
+      <div class="speed-unit">KM/H</div>
     </div>
   </div>
 
-  <!-- 撞擊重播控制列 -->
-  <div id="replay-bar" class="replay-bar hidden">
-    <span>⏪ 撞擊重播</span>
-    <input id="replay-slider" type="range" min="0" max="100" value="0" />
-    <button id="replay-play" class="hud-btn">⏸️</button>
-    <button id="replay-close" class="hud-btn danger">結束重播</button>
-  </div>
-
-  <!-- 拍照模式控制列 -->
-  <div id="photo-bar" class="replay-bar hidden">
-    <span>📸 拍照模式（拖曳畫面旋轉鏡頭）</span>
-    <button id="photo-filter" class="hud-btn">濾鏡：自然</button>
-    <button id="photo-save" class="hud-btn">💾 存檔截圖</button>
-    <button id="photo-close" class="hud-btn danger">離開</button>
-  </div>
-
-  <!-- 車庫與改裝視窗 -->
-  <div id="modal-garage" class="overlay hidden">
-    <div class="glass-card garage-panel">
-      <div class="garage-header">
-        <h2>車庫與改裝</h2>
-        <div class="garage-header-right">
-          <span class="money-badge">$<span id="garage-money">0</span></span>
-          <button id="btn-close-garage" class="hud-btn danger">✕</button>
-        </div>
-      </div>
-
-      <div class="garage-tabs">
-        <button class="tab-btn active" data-tab="cars">車輛選擇</button>
-        <button class="tab-btn" data-tab="tune">改裝與塗裝</button>
-      </div>
-
-      <!-- 車輛列表分頁 -->
-      <div id="tab-cars" class="tab-content">
-        <div class="filter-row">
-          <select id="filter-brand"><option value="all">全部品牌</option></select>
-          <select id="filter-type">
-            <option value="all">全部車種</option>
-            <option value="keivan">發財車/輕型</option>
-            <option value="sedan">房車</option>
-            <option value="suv">休旅</option>
-            <option value="taxi">計程車</option>
-            <option value="sports">跑車/超跑</option>
-            <option value="bus">公車/大型</option>
-          </select>
-          <input id="filter-search" type="text" placeholder="搜尋車款..." />
-        </div>
-        <div id="car-list" class="car-grid"></div>
-      </div>
-
-      <!-- 改裝分頁 -->
-      <div id="tab-tune" class="tab-content hidden">
-        <div class="tune-grid">
-          <div class="tune-group">
-            <label>車漆顏色</label>
-            <input id="tune-color" type="color" value="#e11d48" />
-          </div>
-          <div class="tune-group">
-            <label>烤漆質感</label>
-            <select id="tune-finish">
-              <option value="metallic">金屬烤漆</option>
-              <option value="matte">消光</option>
-              <option value="chrome">電鍍亮面</option>
-            </select>
-          </div>
-          <div class="tune-group">
-            <label>加裝尾翼</label>
-            <input id="tune-spoiler" type="checkbox" />
-          </div>
-          <div class="tune-group">
-            <label>引擎升級 (Lv.<span id="lv-engine">1</span>)</label>
-            <button id="btn-up-engine" class="action-btn">升級 ($5,000)</button>
-          </div>
-          <div class="tune-group">
-            <label>煞車升級 (Lv.<span id="lv-brake">1</span>)</label>
-            <button id="btn-up-brake" class="action-btn">升級 ($3,000)</button>
-          </div>
-          <div class="tune-group">
-            <label>氮氣升級 (Lv.<span id="lv-nos">1</span>)</label>
-            <button id="btn-up-nos" class="action-btn">升級 ($4,000)</button>
-          </div>
-        </div>
-      </div>
+  <!-- 車庫面板（可選） -->
+  <div id="garage-modal" style="display: none;">
+    <div class="garage-panel">
+      <h2>車庫選擇</h2>
+      <div id="car-list"></div>
+      <button id="btn-close-garage" class="btn-secondary">返回</button>
     </div>
   </div>
 
-  <!-- 模組化 JS（依序載入） -->
-  <script src="vehicles.js"></script>
+  <!-- 模組化 JS（請確認檔名與你資料夾內的檔案一致） -->
+  <script src="data.js"></script>
   <script src="audio.js"></script>
-  <script src="textures.js"></script>
-  <script src="map.js"></script>
+  <script src="city.js"></script>
   <script src="physics.js"></script>
+  <script src="ui.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
