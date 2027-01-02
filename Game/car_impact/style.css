@@ -1,0 +1,763 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1120;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  color: #f8fafc;
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+#game-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 通用玻璃擬態遮罩 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 16px;
+}
+
+.glass-card {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 24px;
+}
+
+/* 手機橫向提示 */
+#rotate-hint .glass-card {
+  text-align: center;
+  max-width: 320px;
+}
+.rotate-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+/* 入口選單 */
+.menu-panel {
+  width: 100%;
+  max-width: 680px;
+  text-align: center;
+}
+
+.game-title {
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #38bdf8, #f8fafc 50%, #fb7185);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: #94a3b8;
+  font-size: 14px;
+  margin-bottom: 22px;
+  letter-spacing: 1px;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.mode-btn:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.22);
+}
+
+.mode-btn .icon {
+  font-size: 26px;
+}
+
+.mode-btn strong {
+  font-size: 15px;
+}
+
+.mode-btn small {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.money-badge {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #34d399;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #fff;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.action-btn.secondary {
+  background: rgba(51, 65, 85, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+/* HUD 主容器 */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+#hud button,
+#hud input,
+.replay-bar button,
+.replay-bar input {
+  pointer-events: auto;
+}
+
+/* 左上角 */
+.hud-top-left {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.hud-chip {
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-chip .divider {
+  color: #64748b;
+}
+
+.hud-chip.money {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.hud-chip.wanted {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.55);
+  letter-spacing: 2px;
+}
+
+.hud-card {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 12px;
+  padding: 10px 14px;
+  max-width: 240px;
+}
+
+#mission-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+#mission-desc {
+  font-size: 12px;
+  color: #e2e8f0;
+  margin-top: 2px;
+}
+
+#mission-timer {
+  font-size: 16px;
+  font-weight: 900;
+  color: #facc15;
+  margin-top: 4px;
+}
+
+/* 右上角按鈕列 */
+.hud-top-right {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 60vw;
+}
+
+.hud-btn {
+  background: rgba(15, 23, 42, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #f8fafc;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: #38bdf8;
+}
+
+.hud-btn.danger {
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+}
+
+/* 左下角小地圖 */
+.hud-bottom-left {
+  position: absolute;
+  bottom: 16px;
+  left: 14px;
+}
+
+.minimap-box {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(56, 189, 248, 0.5);
+  background: rgba(2, 6, 23, 0.85);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+#minimap {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.minimap-label {
+  position: absolute;
+  bottom: 4px;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(226, 232, 240, 0.9);
+  background: rgba(2, 6, 23, 0.65);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* 右下角儀表板與損壞圖 */
+.hud-bottom-right {
+  position: absolute;
+  bottom: 16px;
+  right: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.damage-panel {
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#dmg-text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #e2e8f0;
+  margin-top: 2px;
+}
+
+.speedo-panel {
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  padding: 10px 14px;
+  min-width: 132px;
+  text-align: right;
+}
+
+.speed-val {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+
+.speed-unit {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 1px;
+}
+
+.gear-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.gear-badge {
+  background: #0ea5e9;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.nos-bar-wrap {
+  flex: 1;
+  height: 8px;
+  background: rgba(51, 65, 85, 0.9);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.nos-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #06b6d4, #3b82f6, #a855f7);
+  transition: width 0.08s linear;
+}
+
+.nos-label {
+  font-size: 9px;
+  font-weight: 800;
+  color: #a855f7;
+}
+
+.signal-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
+.sig {
+  font-size: 12px;
+  color: #475569;
+  font-weight: 900;
+}
+
+.sig.active {
+  color: #22c55e;
+  text-shadow: 0 0 8px #22c55e;
+}
+
+.sig.hazard.active {
+  color: #f59e0b;
+  text-shadow: 0 0 8px #f59e0b;
+}
+
+/* 鍵盤提示 */
+.key-hints {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: rgba(226, 232, 240, 0.78);
+  background: rgba(2, 6, 23, 0.55);
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* 重播 / 拍照控制列 */
+.replay-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#replay-slider {
+  width: 180px;
+}
+
+/* 車庫視窗 */
+.garage-panel {
+  width: 100%;
+  max-width: 860px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.garage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.garage-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.garage-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.7);
+  color: #cbd5e1;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: #0ea5e9;
+  color: #fff;
+  border-color: #38bdf8;
+}
+
+.tab-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-row select,
+.filter-row input {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.filter-row input {
+  flex: 1;
+  min-width: 140px;
+}
+
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 10px;
+}
+
+.car-card {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.car-card.selected {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.18);
+}
+
+.car-card-title {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.car-card-meta {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.car-card-stats {
+  font-size: 11px;
+  color: #e2e8f0;
+  line-height: 1.4;
+}
+
+.car-card-btn {
+  margin-top: 4px;
+  padding: 7px;
+  border-radius: 8px;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #0ea5e9;
+  color: #fff;
+}
+
+.car-card-btn.locked {
+  background: #f59e0b;
+  color: #0f172a;
+}
+
+.car-card-btn.owned {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.tune-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.tune-group {
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tune-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.tune-group input[type="color"] {
+  width: 100%;
+  height: 40px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tune-group select {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #fff;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+/* 手機觸控按鈕 */
+.touch-controls {
+  position: fixed;
+  inset: auto 0 18px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 18px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.touch-left,
+.touch-right {
+  pointer-events: auto;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.touch-right {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.touch-sub,
+.touch-pedals {
+  display: flex;
+  gap: 10px;
+}
+
+.t-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-weight: 900;
+  border-radius: 16px;
+  touch-action: manipulation;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.t-btn:active,
+.t-btn.pressed {
+  background: rgba(14, 165, 233, 0.65);
+  border-color: #38bdf8;
+  transform: scale(0.94);
+}
+
+.t-btn.steer {
+  width: 68px;
+  height: 68px;
+  font-size: 26px;
+  border-radius: 50%;
+}
+
+.t-btn.pedal {
+  width: 70px;
+  height: 92px;
+  font-size: 14px;
+}
+
+.t-btn.pedal.gas {
+  background: rgba(16, 185, 129, 0.45);
+  border-color: rgba(52, 211, 153, 0.7);
+}
+
+.t-btn.pedal.brake {
+  background: rgba(244, 63, 94, 0.45);
+  border-color: rgba(251, 113, 133, 0.7);
+}
+
+.t-btn.mini {
+  width: 48px;
+  height: 40px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.t-btn.mini.nos {
+  background: rgba(168, 85, 247, 0.5);
+  border-color: rgba(192, 132, 252, 0.8);
+}
+
+.t-btn.mini.warn {
+  background: rgba(245, 158, 11, 0.5);
+  border-color: rgba(251, 191, 36, 0.8);
+}
+
+/* 手機/窄螢幕自動調整 */
+@media (max-width: 900px), (pointer: coarse) {
+  .key-hints {
+    display: none;
+  }
+  .minimap-box {
+    width: 108px;
+    height: 108px;
+  }
+  .hud-bottom-left {
+    bottom: auto;
+    top: 56px;
+    left: 10px;
+  }
+  .hud-bottom-right {
+    bottom: auto;
+    top: 56px;
+    right: 10px;
+  }
+  .damage-panel svg {
+    width: 38px;
+    height: 56px;
+  }
+  .speedo-panel {
+    min-width: 96px;
+    padding: 6px 10px;
+  }
+  .speed-val {
+    font-size: 26px;
+  }
+  .hud-top-right .hud-btn {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+}
