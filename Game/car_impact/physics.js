@@ -6,10 +6,10 @@ const PhysicsSys = {
   gltfLoader: null,
   modelCache: {}, // 快取已載入的 .glb 場景，避免重複下載
 
-  // 車款 ID 對應的外部 .glb 檔案路徑（可自行新增其他車款）
+  // 車款 ID 對應的外部 .glb 檔案路徑（已對齊 -v2 檔名）
   MODEL_PATHS: {
     porsche_911: {
-      url: 'models/2023_porsche_mission_x_concept.glb',
+      url: 'models/2023_porsche_mission_x_concept-v2.glb',
       rotY: Math.PI // 若車頭方向相反，可改成 0 或 Math.PI / 2 或 -Math.PI / 2
     }
   },
