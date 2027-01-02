@@ -1,4 +1,4 @@
-// 車體 3D 建模、GLTFLoader 真實模型支援、頂點皺折變形、碎片粒子、AI 車流與警車系統
+// 車體 3D 建模、GLTFLoader + Meshopt 真實模型支援、頂點皺折變形、碎片粒子、AI 車流與警車系統
 const PhysicsSys = {
   debris: [],     // 噴飛的烤漆碎片與火花
   aiCars: [],     // AI 交通車
@@ -17,6 +17,9 @@ const PhysicsSys = {
   getLoader() {
     if (!this.gltfLoader && typeof THREE.GLTFLoader === 'function') {
       this.gltfLoader = new THREE.GLTFLoader();
+      if (typeof MeshoptDecoder !== 'undefined') {
+        this.gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+      }
     }
     return this.gltfLoader;
   },
